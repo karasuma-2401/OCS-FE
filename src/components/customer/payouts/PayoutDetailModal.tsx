@@ -42,12 +42,8 @@ export const PayoutDetailModal: React.FC<PayoutDetailModalProps> = ({
       title={`Chi tiết giải ngân ${payout.payoutNumber}`}
       description={`Hợp đồng ký gửi: ${payout.contractNumber} · Tạo lúc ${payoutDateTime(payout.createdAt)}`}
       className="!max-w-2xl"
-      footer={
-        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            Đóng
-          </Button>
-
+      footer={canDispute || canConfirm ?
+        <div className="flex flex-wrap items-center justify-end gap-3 w-full">
           <div className="flex items-center gap-2">
             {canDispute && (
               <Button
@@ -72,12 +68,12 @@ export const PayoutDetailModal: React.FC<PayoutDetailModalProps> = ({
               </Button>
             )}
           </div>
-        </div>
+        </div> : undefined
       }
     >
       <div className="space-y-6">
         {/* Status & Deadline Header Banner */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-lavender/40 bg-brand-pink-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface-dashboard p-4">
           <div>
             <span className="text-xs font-semibold text-text-secondary">
               Mã lệnh giải ngân
@@ -175,7 +171,7 @@ export const PayoutDetailModal: React.FC<PayoutDetailModalProps> = ({
         {/* Banking and Payout Summary */}
         <section aria-label="Thông tin thanh toán" className="grid gap-4 sm:grid-cols-2">
           {/* Amount Card */}
-          <div className="rounded-xl border border-brand-lavender/40 bg-paper p-4 space-y-1">
+          <div className="rounded-xl border border-border bg-surface-dashboard p-4 space-y-1">
             <span className="text-xs text-muted">Số tiền giải ngân thực nhận</span>
             <p className="text-2xl font-bold tabular-nums text-brand-highlight">
               {payoutMoney(payout.totalAmount)}
@@ -188,7 +184,7 @@ export const PayoutDetailModal: React.FC<PayoutDetailModalProps> = ({
           </div>
 
           {/* Bank Account Info Card */}
-          <div className="rounded-xl border border-border bg-paper p-4 space-y-2 text-xs">
+          <div className="rounded-xl border border-border bg-surface-dashboard p-4 space-y-2 text-xs">
             <span className="font-bold text-ink flex items-center gap-1.5">
               <Building2 size={15} className="text-brand-highlight" />
               <span>Tài khoản nhận tiền</span>

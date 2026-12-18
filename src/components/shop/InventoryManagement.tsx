@@ -1454,18 +1454,7 @@ export function InventoryManagement() {
 
               {/* Shared Pagination */}
               {data.totalPages > 1 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4 sm:px-6">
-                  <p className="text-xs text-text-secondary">
-                    Trang{" "}
-                    <strong className="tabular-nums text-brand-ink">
-                      {page}
-                    </strong>{" "}
-                    / {data.totalPages} ·{" "}
-                    <strong className="tabular-nums text-brand-ink">
-                      {data.totalCount.toLocaleString("vi-VN")}
-                    </strong>{" "}
-                    sản phẩm
-                  </p>
+                <div className="border-t border-border px-4 py-4 sm:px-6">
                   <Pagination
                     page={page}
                     totalPages={data.totalPages}

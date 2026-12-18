@@ -31,7 +31,7 @@ export function EmptyState({
     <div
       {...props}
       className={joinClasses(
-        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-paper px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white px-6 py-10 text-center",
         className,
       )}
     >

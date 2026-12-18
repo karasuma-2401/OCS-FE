@@ -301,7 +301,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
               role="dialog"
               aria-modal="true"
               aria-label="Hóa đơn chờ VietQR"
-              className="relative flex h-full w-full max-w-md flex-col bg-paper shadow-2xl border-l border-brand-lavender/40"
+              className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl border-l border-brand-lavender/40"
             >
               {/* Top brand gradient hairline */}
               <div
@@ -314,7 +314,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
               />
 
               {/* Drawer Header */}
-              <header className="shrink-0 border-b border-border/70 bg-brand-pink-surface/65 px-4 py-3.5 space-y-3">
+              <header className="shrink-0 border-b border-border/70 bg-white px-4 py-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-pink-light text-brand-highlight">

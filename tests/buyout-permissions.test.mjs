@@ -32,17 +32,17 @@ new Function('require', 'module', 'exports', compiled)(name => {
 test('buyout review controls require both an eligible role and approval permission', () => {
   roles = ['Manager']; permissions = ['products.read', 'products.create', 'products.approve'];
   let html = renderToStaticMarkup(React.createElement(moduleObject.exports.BuyoutManagement));
-  assert.match(html, /Chờ duyệt/);
+  assert.doesNotMatch(html, /role="tablist"/);
   assert.match(html, /Lập phiếu/);
   assert.doesNotMatch(html, /Cấu hình tự duyệt/);
   roles = ['Staff'];
   html = renderToStaticMarkup(React.createElement(moduleObject.exports.BuyoutManagement));
-  assert.doesNotMatch(html, /aria-pressed="false"[^>]*>Chờ duyệt/);
+  assert.doesNotMatch(html, /role="tab"[^>]*>(?:(?!<\/button>)[\s\S])*Chờ duyệt/);
   assert.match(html, /Lập phiếu/);
   assert.doesNotMatch(html, /Cấu hình tự duyệt/);
   roles = ['Manager']; permissions = ['products.read'];
   html = renderToStaticMarkup(React.createElement(moduleObject.exports.BuyoutManagement));
-  assert.doesNotMatch(html, /aria-pressed="false"[^>]*>Chờ duyệt/);
+  assert.doesNotMatch(html, /role="tab"[^>]*>(?:(?!<\/button>)[\s\S])*Chờ duyệt/);
   assert.doesNotMatch(html, /Lập phiếu/);
   assert.doesNotMatch(html, /Cấu hình tự duyệt/);
 });
@@ -55,6 +55,7 @@ test('buyout creation opens direct reception in buyout mode and a linked receipt
   roles = ['Manager']; permissions.push('products.approve');
   query = 'view=history&buyoutId=example-id';
   const html = renderToStaticMarkup(React.createElement(moduleObject.exports.BuyoutManagement));
-  assert.match(html, /aria-pressed="true"[^>]*>Lịch sử thu mua/);
+  assert.match(html, /Danh sách phiếu thu mua/);
+  assert.doesNotMatch(html, /role="tablist"/);
   query = '';
 });

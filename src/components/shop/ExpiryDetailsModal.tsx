@@ -105,8 +105,8 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
   ];
   const handoverValid = chosenProducts.length > 0 && (!donate || Boolean(organization.trim() && evidence.trim()));
   const subtitle = mode === 'handover' ? (confirming ? 'Kiểm tra trước khi xác nhận bàn giao' : donate ? 'Chọn sản phẩm đã bàn giao cho tổ chức nhận' : 'Chọn sản phẩm đã trả cho khách') : mode === 'unclaimed' ? 'Chuyển hàng khách không nhận sang quyên góp' : mode === 'receipts' ? 'Các lần bàn giao quyên góp' : mode === 'print' ? 'Biên nhận bàn giao' : 'Thông tin khách hàng và sản phẩm hết hạn';
-  return <Modal open onClose={onClose} disabled={busy} className="!w-[calc(100vw-2rem)] !max-w-[960px]" contentClassName="!bg-white" title={`Hợp đồng ${detail.contractNumber}`} description={subtitle} footer={loading || loadError ? undefined : <div className="flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <Button variant="outline" className="w-full sm:w-auto" disabled={busy} onClick={() => mode === 'details' ? onClose() : switchMode(mode === 'print' ? 'receipts' : 'details')}>{mode === 'details' ? 'Đóng' : 'Quay lại'}</Button>
+  return <Modal open onClose={onClose} disabled={busy} className="!w-[calc(100vw-2rem)] !max-w-[960px]" contentClassName="!bg-white" title={`Hợp đồng ${detail.contractNumber}`} description={subtitle} footer={loading || loadError || (mode === 'details' && !donate && !canHandOver) ? undefined : <div className="flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+    {mode !== 'details' && <Button variant="outline" className="w-full sm:w-auto" disabled={busy} onClick={() => switchMode(mode === 'print' ? 'receipts' : 'details')}>Quay lại</Button>}
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
       {mode === 'details' && <>{donate && <Button variant="outline" onClick={() => switchMode('receipts')}>Biên nhận</Button>}{canHandOver && <Button onClick={startHandover}>{donate ? 'Bàn giao quyên góp' : 'Trả hàng cho khách'}</Button>}</>}
       {(mode === 'handover' || mode === 'unclaimed') && (confirming ? <><Button variant="outline" disabled={busy} onClick={() => setConfirming(false)}>Chỉnh lại</Button><Button loading={busy} onClick={() => void submit()}>{mode === 'unclaimed' ? 'Duyệt chuyển quyên góp' : donate ? 'Xác nhận đã bàn giao' : 'Xác nhận đã trả khách'}</Button></> : <Button disabled={mode === 'unclaimed' ? !unclaimedValid || !deadlineReached : !handoverValid} onClick={() => { setError(''); setConfirming(true); }}>Kiểm tra và xác nhận</Button>)}
@@ -117,7 +117,7 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
       {error && <AlertBanner variant="error" message={error} />}
       {notice && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} />}
       {mode === 'details' && <>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-pink-surface p-4"><div><p className="text-xs text-muted">Khách ký gửi</p><p className="mt-1 font-bold text-brand-ink">{detail.customerName || 'Khách ký gửi'}</p><p className="mt-1 text-sm text-text-secondary">{detail.customerPhone || 'Chưa có số điện thoại'}</p></div><div className="flex flex-wrap gap-2"><ExpiryTypeBadge type={detail.type} /><Badge variant={detail.status === 'Completed' ? 'success' : 'warning'}>{expiryLabel(detail)}</Badge></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-dashboard p-4"><div><p className="text-xs text-muted">Khách ký gửi</p><p className="mt-1 font-bold text-brand-ink">{detail.customerName || 'Khách ký gửi'}</p><p className="mt-1 text-sm text-text-secondary">{detail.customerPhone || 'Chưa có số điện thoại'}</p></div><div className="flex flex-wrap gap-2"><ExpiryTypeBadge type={detail.type} /><Badge variant={detail.status === 'Completed' ? 'success' : 'warning'}>{expiryLabel(detail)}</Badge></div></div>
         <dl className="grid gap-3 text-sm sm:grid-cols-3">{[['Ngày hết hạn', expiryDate(detail.endsAt)], [donate ? 'Hướng xử lý' : 'Hạn khách nhận hàng', donate ? 'Quyên góp' : expiryDate(detail.collectionDeadline)], ['Tiến độ', `${detail.products.length - pending.length}/${detail.products.length} món đã xử lý`]].map(([label, value]) => <div key={label} className="rounded-xl border border-border bg-white p-4"><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 font-semibold text-ink">{value}</dd></div>)}</dl>
         <section><h3 className="mb-3 font-bold text-brand-ink">Sản phẩm ({detail.products.length})</h3><Table className="!bg-white [&_th]:!px-3 [&_td]:!px-3" columns={productColumns} data={detail.products} rowKey="id" /></section>
         {canHandOver && <p className="text-sm text-muted">{pending.length} món đang chờ. Chọn “{donate ? 'Bàn giao quyên góp' : 'Trả hàng cho khách'}” để ghi nhận lần bàn giao này.</p>}
@@ -138,12 +138,12 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
             </dl>
           </article>)}</div>
         </details>}
-        {canUnclaimed && <section className="rounded-xl border border-brand-lavender/40 bg-brand-pink-surface/60 p-4">
+        {canUnclaimed && <section className="rounded-xl border border-border bg-surface-dashboard p-4">
           <div className="flex items-start gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-brand-highlight"><HeartHandshake size={18} aria-hidden="true" /></span>
             <div className="min-w-0 flex-1"><h3 className="text-sm font-semibold text-ink">Khách không đến nhận?</h3><p className="mt-1 text-sm leading-relaxed text-muted">{deadlineReached ? `Có thể xem xét chuyển ${pending.length} món còn lại sang quyên góp.` : detail.collectionDeadline ? `Có thể xem xét từ ${expiryDate(detail.collectionDeadline)}.` : 'Chưa có hạn nhận hàng để duyệt chuyển quyên góp.'}</p></div>
           </div>
-          <div className="mt-3 flex flex-col gap-3 border-t border-brand-lavender/30 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-relaxed text-muted">Cần ghi rõ lý do và căn cứ trước khi duyệt chuyển.</p>
             <Button size="sm" variant="outline" className="w-full shrink-0 sm:w-auto" disabled={!deadlineReached} onClick={() => { setBasis(''); setReason(''); switchMode('unclaimed'); }}>Xem xét quyên góp</Button>
           </div>

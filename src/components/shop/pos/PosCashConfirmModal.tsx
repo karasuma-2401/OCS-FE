@@ -188,7 +188,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
             <span>Đơn giá</span>
           </div>
 
-          <div className="rounded-xl border border-border/75 bg-paper overflow-hidden">
+          <div className="rounded-xl border border-border/75 bg-surface-dashboard overflow-hidden">
             <div className="max-h-40 overflow-y-auto divide-y divide-border/50 [scrollbar-width:thin]">
               {cart.map((item, index) => (
                 <div

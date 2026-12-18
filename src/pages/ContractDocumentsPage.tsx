@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { LinkedContractModal } from '@/components/shop/customers/LinkedContractModal';
 import {
@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  ExternalLink,
   FileCog,
   FileText,
   PackageCheck,
@@ -33,9 +32,8 @@ import {
   Card,
   Combobox,
   DatePicker,
-  DetailIconButton,
-  DetailPanel,
-  DetailSplitLayout,
+  TableDetailButton,
+  Modal,
   EmptyState,
   ErrorState,
   Input,
@@ -47,9 +45,11 @@ import {
 } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
+import { printContractSheet } from '@/components/shop/printContractSheet';
 
-const PAGE_SIZE = 20;
-const MAX_SUMMARY_PAGES = 10;
+const PAGE_SIZE = 10;
+const API_PAGE_SIZE = 20;
+const MAX_SUMMARY_PAGES = 10000;
 
 type ContractQuickFilter = 'all' | 'Active' | 'Completed' | 'Cancelled';
 
@@ -58,6 +58,7 @@ interface ContractSummaryCounts {
   active: number;
   completed: number;
   cancelled: number;
+  complete: boolean;
 }
 
 const statusLabels: Record<string, string> = {
@@ -128,17 +129,10 @@ export function ContractListPage() {
   const [detail, setDetail] = useState<ContractDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
-  const [panelClosing, setPanelClosing] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [panelLabels, setPanelLabels] = useState<BarcodeLabelProduct[] | null>(null);
-
-  const detailRef = useRef<HTMLElement>(null);
-  const closeTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-  }, []);
+  const [hasNextPage, setHasNextPage] = useState(false);
 
   // Debounce live search 300ms giống InventoryManagement
   useEffect(() => {
@@ -192,45 +186,10 @@ export function ContractListPage() {
     setQuery(search.trim());
   };
 
-  const selectContract = useCallback(
-    (contractId: string) => {
-      if (closeTimerRef.current) {
-        window.clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
-      setPanelClosing(false);
-      setHighlightedId(contractId);
-      if (contractId === selectedId) {
-        if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          detailRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-          detailRef.current?.focus({ preventScroll: true });
-        }
-        return;
-      }
-      setSelectedId(contractId);
-    },
-    [selectedId],
-  );
-
-  const closeDetailPanel = useCallback(() => {
-    if (!selectedId || panelClosing) return;
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      setSelectedId(null);
-      setPanelClosing(false);
-      document.getElementById('contract-search')?.focus();
-      return;
-    }
-    setPanelClosing(true);
-    closeTimerRef.current = window.setTimeout(() => {
-      setSelectedId(null);
-      setPanelClosing(false);
-      document.getElementById('contract-search')?.focus();
-    }, 190);
-  }, [selectedId, panelClosing]);
+  const selectContract = useCallback((contractId: string) => {
+    setHighlightedId(contractId);
+    setSelectedId(contractId);
+  }, []);
 
   const copyContractCode = (code: string, id: string) => {
     void navigator.clipboard?.writeText(code);
@@ -252,17 +211,21 @@ export function ContractListPage() {
     (async () => {
       try {
         const all: ContractListItem[] = [];
+        let complete = false;
         for (let p = 1; p <= MAX_SUMMARY_PAGES; p++) {
           const batch = await listContracts({ page: p });
+          if (!active) return;
           all.push(...batch);
-          if (batch.length < PAGE_SIZE) break;
+          if (batch.length < API_PAGE_SIZE) { complete = true; break; }
         }
         if (!active) return;
+        if (!complete) throw new Error('Không thể tải đầy đủ thống kê hợp đồng.');
         setSummary({
           total: all.length,
           active: all.filter(x => (x.status || 'Active') === 'Active').length,
           completed: all.filter(x => x.status === 'Completed').length,
           cancelled: all.filter(x => x.status === 'Cancelled').length,
+          complete,
         });
       } catch {
         // Giữ yên nếu lỗi tạm thời; lỗi chính xử lý ở bảng danh sách
@@ -279,15 +242,32 @@ export function ContractListPage() {
     let active = true;
     setLoading(true);
     setError('');
-    listContracts({
-      page,
+    const filters = {
       query: query || undefined,
       status: status || undefined,
       fromDate: fromDate ? `${fromDate}T00:00:00Z` : undefined,
       toDate: toDate ? `${toDate}T23:59:59Z` : undefined,
-    })
-      .then(data => {
+    };
+    const apiPage = Math.ceil(page / 2);
+    listContracts({ ...filters, page: apiPage })
+      .then(async batch => {
+        const start = page % 2 === 1 ? 0 : PAGE_SIZE;
+        const visible = batch.slice(start, start + PAGE_SIZE);
+        let hasNext = batch.length > start + PAGE_SIZE;
+        if (page % 2 === 0 && batch.length === API_PAGE_SIZE) {
+          hasNext = (await listContracts({ ...filters, page: apiPage + 1 })).length > 0;
+        }
+        const data = await Promise.all(visible.map(async item => {
+          try {
+            const contract = await getContractDetail(item.id);
+            return { ...item, endsAt: contract.endsAt, productCount: contract.products.length };
+          } catch {
+            return item;
+          }
+        }));
         if (!active) return;
+        if (page > 1 && data.length === 0) { setPage(page - 1); return; }
+        setHasNextPage(hasNext);
         setItems(data);
         setHasLoadedOnce(true);
         setHighlightedId(prev => (prev && data.some(x => x.id === prev) ? prev : null));
@@ -325,13 +305,6 @@ export function ContractListPage() {
       });
     return () => { active = false; };
   }, [selectedId, retry]);
-
-  useEffect(() => {
-    if (!selectedId || typeof window === 'undefined' || !window.matchMedia('(max-width: 1023px)').matches) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    detailRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-    detailRef.current?.focus({ preventScroll: true });
-  }, [selectedId]);
 
   if (!permitted) return <Navigate to="/unauthorized" replace />;
 
@@ -433,6 +406,19 @@ export function ContractListPage() {
       render: item => new Date(item.signedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
     },
     {
+      key: 'endsAt',
+      header: 'Ngày hết hạn',
+      cellClassName: 'whitespace-nowrap text-xs tabular-nums text-text-secondary',
+      render: item => item.endsAt ? new Date(item.endsAt).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—',
+    },
+    {
+      key: 'productCount',
+      header: 'Số sản phẩm',
+      headerClassName: 'text-center',
+      cellClassName: 'text-center tabular-nums',
+      render: item => item.productCount ?? '—',
+    },
+    {
       key: 'status',
       header: 'Trạng thái',
       headerClassName: 'w-36 text-center',
@@ -448,12 +434,11 @@ export function ContractListPage() {
     },
     {
       key: 'actions',
-      header: <span className="sr-only">Chi tiết</span>,
-      headerClassName: 'w-14 text-right',
-      cellClassName: 'w-14 text-right whitespace-nowrap',
+      header: 'Thao tác',
+      headerClassName: 'text-center',
+      cellClassName: 'text-center whitespace-nowrap',
       render: item => (
-        <DetailIconButton
-          label={`Xem chi tiết hợp đồng ${item.contractNumber}`}
+        <TableDetailButton
           onClick={() => selectContract(item.id)}
         />
       ),
@@ -461,9 +446,9 @@ export function ContractListPage() {
   ];
 
   const totalCountEstimate =
-    !hasFilter && summary
+    !hasFilter && summary?.complete
       ? summary.total
-      : !query && !fromDate && !toDate && status && summary
+      : !query && !fromDate && !toDate && status && summary?.complete
         ? status === 'Active'
           ? summary.active
           : status === 'Completed'
@@ -476,9 +461,7 @@ export function ContractListPage() {
   const totalPages =
     totalCountEstimate !== undefined
       ? Math.max(1, Math.ceil(totalCountEstimate / PAGE_SIZE))
-      : items.length < PAGE_SIZE
-        ? page
-        : page + 1;
+      : page + (hasNextPage ? 1 : 0);
 
   const activeDetail = detail?.id === selectedId ? detail : null;
 
@@ -548,7 +531,6 @@ export function ContractListPage() {
           />
         )}
 
-        <DetailSplitLayout open={Boolean(selectedId)}>
           <Card className="min-w-0 !bg-white !p-0">
             {/* Header & Bộ lọc theo chuẩn InventoryManagement */}
             <div className="border-b border-border px-4 py-5 sm:px-6">
@@ -679,7 +661,7 @@ export function ContractListPage() {
             {loading && !hasLoadedOnce ? (
               <SkeletonLoading
                 variant="table"
-                columns={5}
+                columns={7}
                 count={5}
                 className="p-5 sm:p-6"
                 label="Đang tải danh sách hợp đồng..."
@@ -725,7 +707,7 @@ export function ContractListPage() {
                   }}
                 >
                   <Table
-                    className="rounded-none border-0 !bg-white"
+                    className={`!rounded-t-none ${totalPages > 1 ? '!rounded-b-none' : '!rounded-b-2xl'} !border-0 !bg-white`}
                     columns={columns}
                     data={items}
                     rowKey="id"
@@ -738,21 +720,7 @@ export function ContractListPage() {
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4 sm:px-6">
-                    <p className="text-xs text-text-secondary">
-                      Trang{' '}
-                      <strong className="tabular-nums text-brand-ink">{page}</strong>
-                      {' '}/ {totalPages}
-                      {totalCountEstimate !== undefined && (
-                        <>
-                          {' '}·{' '}
-                          <strong className="tabular-nums text-brand-ink">
-                            {totalCountEstimate.toLocaleString('vi-VN')}
-                          </strong>{' '}
-                          hợp đồng
-                        </>
-                      )}
-                    </p>
+                  <div className="border-t border-border px-4 py-4 sm:px-6">
                     <Pagination
                       page={page}
                       totalPages={totalPages}
@@ -769,16 +737,28 @@ export function ContractListPage() {
             )}
           </Card>
 
-          {/* Panel trượt chi tiết bên phải có cuộn độc lập giống InventoryDetailPanel */}
           {selectedId && (
-            <DetailPanel
-              panelRef={detailRef}
+            <Modal
+              open
               title="Chi tiết hợp đồng"
               description="Thông tin ký kết, sản phẩm ký gửi và thao tác in ấn"
-              className={`border border-border shadow-sm ${panelClosing ? 'animate-inv-panel-out' : 'animate-inv-panel-in'}`}
-              onClose={closeDetailPanel}
+              className="!max-w-3xl"
+              onClose={() => setSelectedId(null)}
+              suspendFocusTrap={Boolean(linkedContractId || panelLabels !== null)}
+              footer={activeDetail && <>
+                <Button size="sm" variant="outline" onClick={() => setPanelLabels(activeDetail.products.map(p => ({
+                  id: p.id, name: p.name, barcode: p.barcode, listedPrice: p.listedPrice,
+                  size: p.size || undefined, brand: p.brandName || undefined,
+                  condition: p.conditionPercentage ? `${p.conditionPercentage}%` : undefined,
+                })))} startIcon={<Tag size={14} aria-hidden="true" />}>In tem ({activeDetail.products.length})</Button>
+                <Button size="sm" onClick={() => setParams(current => {
+                  const next = new URLSearchParams(current);
+                  next.set('contractId', activeDetail.id);
+                  return next;
+                })} startIcon={<FileText size={14} aria-hidden="true" />}>Xem &amp; In A4</Button>
+              </>}
             >
-              <div className="space-y-4 p-5 text-sm">
+              <div className="space-y-4 text-sm">
                 {detailLoading && !activeDetail ? (
                   <SkeletonLoading variant="detail" label="Đang tải chi tiết hợp đồng..." />
                 ) : detailError && !activeDetail ? (
@@ -790,7 +770,7 @@ export function ContractListPage() {
                 ) : activeDetail ? (
                   <>
                     {/* Header mã HĐ & Trạng thái */}
-                    <div className="rounded-xl bg-brand-pink-surface/60 p-4">
+                    <div className="rounded-xl bg-surface-dashboard p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
@@ -819,35 +799,7 @@ export function ContractListPage() {
                         </Badge>
                       </div>
 
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => navigate(`/shop/contracts/${activeDetail.id}`)}
-                          startIcon={<ExternalLink size={14} aria-hidden="true" />}
-                        >
-                          Xem & In A4
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setPanelLabels(
-                              activeDetail.products.map(p => ({
-                                id: p.id,
-                                name: p.name,
-                                barcode: p.barcode,
-                                listedPrice: p.listedPrice,
-                                size: p.size || undefined,
-                                brand: p.brandName || undefined,
-                                condition: p.conditionPercentage ? `${p.conditionPercentage}%` : undefined,
-                              })),
-                            )
-                          }
-                          startIcon={<Tag size={14} aria-hidden="true" />}
-                        >
-                          In tem ({activeDetail.products.length})
-                        </Button>
-                      </div>
+
                     </div>
 
                     {/* Thông tin khách hàng */}
@@ -952,9 +904,8 @@ export function ContractListPage() {
                   </>
                 ) : null}
               </div>
-            </DetailPanel>
+            </Modal>
           )}
-        </DetailSplitLayout>
 
         <ContractTermsRequestsPanel />
       </div>
@@ -1007,119 +958,7 @@ export function ContractPdfPage() {
 
   if (!permitted) return <Navigate to="/unauthorized" replace />;
 
-  const handlePrint = async () => {
-    const sheet = document.getElementById('contract-printable-sheet');
-    if (!sheet) {
-      window.print();
-      return;
-    }
-
-    try {
-      const images = Array.from(sheet.querySelectorAll<HTMLImageElement>('img'));
-      await Promise.race([
-        Promise.all(images.map(image => image.decode().catch(() => {}))),
-        new Promise(resolve => setTimeout(resolve, 800)),
-      ]);
-      await Promise.race([
-        document.fonts.ready.catch(() => {}),
-        new Promise(resolve => setTimeout(resolve, 500)),
-      ]);
-
-      const iframe = document.createElement('iframe');
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      iframe.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(iframe);
-
-      const frameDoc = iframe.contentWindow?.document;
-      if (!frameDoc) {
-        window.print();
-        return;
-      }
-
-      const styleSheets = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
-        .map(el => el.outerHTML)
-        .join('\n');
-
-      frameDoc.open();
-      frameDoc.write(`
-        <!DOCTYPE html>
-        <html lang="vi">
-          <head>
-            <meta charset="utf-8" />
-            <title>Hợp đồng ký gửi - #${contract?.contractNumber || 'OCS'}</title>
-            <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-            <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-            ${styleSheets}
-            <style>
-              @page {
-                size: A4 portrait;
-                margin: 8mm 10mm;
-              }
-              *, *::before, *::after {
-                box-sizing: border-box;
-              }
-              html, body {
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-              }
-              #contract-printable-sheet {
-                margin: 0 !important;
-                padding: 0 !important;
-                border: none !important;
-                box-shadow: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                position: static !important;
-              }
-              table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-                page-break-inside: auto;
-              }
-              tr {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              .signature-block {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-            </style>
-          </head>
-          <body>
-            ${sheet.outerHTML}
-          </body>
-        </html>
-      `);
-      frameDoc.close();
-
-      iframe.contentWindow?.focus();
-      setTimeout(() => {
-        try {
-          iframe.contentWindow?.print();
-        } finally {
-          setTimeout(() => {
-            if (document.body.contains(iframe)) {
-              document.body.removeChild(iframe);
-            }
-          }, 1500);
-        }
-      }, 300);
-    } catch {
-      window.print();
-    }
-  };
+  const handlePrint = () => printContractSheet('contract-printable-sheet', contract?.contractNumber);
 
   const handleOpenLabels = () => {
     if (contract && contract.products.length > 0) {

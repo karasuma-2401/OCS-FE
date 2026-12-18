@@ -18,6 +18,7 @@ export interface ModalProps {
   loadingFallback?: ReactNode;
   disabled?: boolean;
   closeOnBackdrop?: boolean;
+  suspendFocusTrap?: boolean;
   className?: string;
   bodyClassName?: string;
   contentClassName?: string;
@@ -37,6 +38,7 @@ export function Modal({
   loadingFallback,
   disabled = false,
   closeOnBackdrop = true,
+  suspendFocusTrap = false,
   className,
   bodyClassName,
   contentClassName,
@@ -48,8 +50,10 @@ export function Modal({
   const dialogRef = useRef<HTMLElement>(null);
   const closeDisabled = loading || disabled;
   const closeDisabledRef = useRef(closeDisabled);
+  const suspendFocusTrapRef = useRef(suspendFocusTrap);
   const onCloseRef = useRef(onClose);
   closeDisabledRef.current = closeDisabled;
+  suspendFocusTrapRef.current = suspendFocusTrap;
   onCloseRef.current = onClose;
 
   useEffect(() => {
@@ -73,6 +77,7 @@ export function Modal({
 
     (getFocusableElements()[0] ?? dialog)?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (suspendFocusTrapRef.current) return;
       if (event.key === "Escape" && !closeDisabledRef.current) {
         onCloseRef.current();
         return;
@@ -137,12 +142,12 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         aria-busy={loading || undefined}
         className={twMerge(joinClasses(
-          "animate-inv-modal-in my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col rounded-2xl bg-paper shadow-2xl sm:max-h-[calc(100dvh-2rem)]",
+          "animate-inv-modal-in my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)]",
           appearance === "default" && "border border-brand-lavender/50",
           className,
         ))}
       >
-        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 overflow-hidden rounded-t-[15px] border-b px-4 py-4 sm:px-6 sm:py-6", appearance === "default" ? "border-brand-lavender/30 bg-brand-pink-surface" : "border-border bg-paper")}>
+        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 overflow-hidden rounded-t-[15px] border-b bg-white px-4 py-3 sm:px-6 sm:py-4", appearance === "default" ? "border-brand-lavender/30" : "border-border")}>
           {appearance === "default" && <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-1"
@@ -185,7 +190,7 @@ export function Modal({
         </div>
         {footer && (
           <fieldset disabled={closeDisabled} className="min-w-0 shrink-0 border-0 p-0">
-            <footer className={twMerge("flex flex-wrap justify-end gap-2 border-t border-border px-4 py-4 sm:px-6", footerClassName)}>
+            <footer className={twMerge("flex flex-wrap justify-end gap-2 rounded-b-[15px] border-t border-border bg-paper px-4 py-3 sm:px-6 sm:py-4", footerClassName)}>
               {footer}
             </footer>
           </fieldset>

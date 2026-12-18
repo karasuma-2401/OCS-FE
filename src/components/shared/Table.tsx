@@ -174,7 +174,7 @@ export function Table<T>({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "overflow-hidden rounded-xl border border-brand-lavender/40 bg-paper",
+        "overflow-hidden rounded-xl border border-brand-lavender/40 bg-white",
         disabled && "pointer-events-none opacity-60",
         className,
       )}
