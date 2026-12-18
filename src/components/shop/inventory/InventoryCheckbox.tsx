@@ -27,40 +27,45 @@ export function InventoryCheckbox({
   const active = checked || indeterminate;
   return (
     <label
-      className={`group relative inline-flex size-5 cursor-pointer items-center justify-center rounded-[6px] border transition-all duration-150 select-none focus-within:ring-2 focus-within:ring-brand-pink-focus focus-within:ring-offset-1 ${
-        disabled
-          ? "cursor-not-allowed opacity-45"
-          : active
-            ? "border-brand-highlight bg-brand-highlight text-white active:scale-90"
-            : "border-border bg-white hover:border-brand-highlight hover:bg-brand-pink-surface active:scale-90"
+      className={`group relative inline-flex size-6 cursor-pointer items-center justify-center select-none ${
+        disabled ? "cursor-not-allowed opacity-45" : ""
       } ${className}`}
     >
       <input
         ref={inputRef}
         type="checkbox"
-        className="absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         checked={checked}
         disabled={disabled}
         aria-checked={indeterminate ? "mixed" : checked}
         aria-label={ariaLabel}
         onChange={(event) => onChange(event.target.checked)}
       />
-      {checked && (
-        <Check
-          size={13}
-          strokeWidth={3}
-          aria-hidden="true"
-          className="pointer-events-none animate-inv-pop text-white"
-        />
-      )}
-      {indeterminate && !checked && (
-        <Minus
-          size={13}
-          strokeWidth={3}
-          aria-hidden="true"
-          className="pointer-events-none animate-inv-pop text-white"
-        />
-      )}
+      <span
+        aria-hidden="true"
+        className={`inline-flex size-5 items-center justify-center rounded-[6px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-pink-focus peer-focus-visible:ring-offset-1 ${
+          disabled
+            ? ""
+            : active
+              ? "border-brand-highlight bg-brand-highlight text-white group-active:scale-90"
+              : "border-border bg-white group-hover:border-brand-highlight group-hover:bg-brand-pink-surface group-active:scale-90"
+        }`}
+      >
+        {checked && (
+          <Check
+            size={13}
+            strokeWidth={3}
+            className="pointer-events-none animate-inv-pop text-white"
+          />
+        )}
+        {indeterminate && !checked && (
+          <Minus
+            size={13}
+            strokeWidth={3}
+            className="pointer-events-none animate-inv-pop text-white"
+          />
+        )}
+      </span>
     </label>
   );
 }

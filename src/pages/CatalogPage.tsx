@@ -239,11 +239,11 @@ export function CatalogPage() {
   return (
     <div className={`
       customer-page pt-8 pb-20 max-[600px]:pt-6 max-[600px]:pb-12 [&_h1]:mt-5 [&_h1]:mb-4
-      [&_h1]:text-[clamp(2.8rem,5vw,5rem)] [&_h1]:leading-[1.05] [&_h1]:font-[750] [&_h1]:tracking-[-.065em]
-      [&_h1]:text-[#29252d] [&_h1_span]:text-[#b97891] landing-container mx-auto
+      [&_h1]:text-[clamp(2.8rem,5vw,5rem)] [&_h1]:leading-[1.05] [&_h1]:font-extrabold [&_h1]:tracking-[-.065em]
+      [&_h1]:text-[#29252d] [&_h1_span]:text-[#8D536C] landing-container mx-auto
       w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
     `}>
-      <div className="customer-breadcrumb flex items-center gap-[.65rem] text-[.72rem] text-[#9c8e96] [&_a]:text-[#81747d] [&_a:hover]:text-[#ae6580]">
+      <div className="customer-breadcrumb flex items-center gap-[.65rem] text-[.72rem] text-[#665B62] [&_a]:text-[#5E545B] [&_a:hover]:text-[#8D536C]">
         <Link to="/">Trang chủ</Link>
         <span aria-hidden="true">/</span>
         <span>Khám phá</span>
@@ -252,10 +252,10 @@ export function CatalogPage() {
       <header className={`
         customer-page__heading flex items-end justify-between gap-8 pt-[4.5rem] pb-16 max-[600px]:pt-[3.25rem]
         max-[600px]:pb-11 [&>div>p]:max-w-[430px] [&>div>p]:text-[.9rem] [&>div>p]:leading-[1.8]
-        [&>div>p]:text-[#817780] catalog-heading
+        [&>div>p]:text-[#5E545B] catalog-heading
       `}>
         <div>
-          <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">
+          <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">
             <span /> THE OCS COLLECTION
           </span>
           <h1>
@@ -265,7 +265,7 @@ export function CatalogPage() {
           </h1>
           <p>Mỗi món đồ đều có một câu chuyện. Biết đâu bạn sẽ tìm thấy điều mình yêu thích ở đây.</p>
         </div>
-        <div className="customer-heading-note flex items-center gap-[.85rem] border-l border-[#e6d5dc] px-[1.2rem] py-4 text-xs leading-[1.6] text-[#a37686] max-[600px]:hidden">
+        <div className="customer-heading-note flex items-center gap-[.85rem] border-l border-[#e6d5dc] px-[1.2rem] py-4 text-xs leading-[1.6] text-[#7A465B] max-[600px]:hidden">
           <Sparkles size={18} aria-hidden="true" />
           <span>
             Chọn điều bạn thích.
@@ -280,10 +280,10 @@ export function CatalogPage() {
           customer-section-heading mb-[1.7rem] flex items-end justify-between gap-4 max-[600px]:flex-col
           max-[600px]:items-start [&_h2]:!mt-[.65rem] [&_h2]:!text-[clamp(1.45rem,2.3vw,2rem)]
           [&_h2]:!tracking-[-.045em] [&_h2]:text-[#302a32] [&_p]:mt-[.55rem] [&_p]:text-[.8rem]
-          [&_p]:text-[#8a8087]
+          [&_p]:text-[#665B62]
         `}>
           <div>
-            <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span>
+            <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span>
             <h2 id="catalog-title">Một chút cảm hứng cho bạn.</h2>
             <p>Chọn một danh mục hoặc tìm kiếm món đồ yêu thích.</p>
           </div>
@@ -305,12 +305,13 @@ export function CatalogPage() {
 
         <div className="catalog-toolbar flex items-stretch justify-between gap-4 rounded-xl border border-[#eee6e9] bg-white p-[.85rem] max-[850px]:flex-col">
           <label className={`
-            catalog-search flex min-w-40 flex-1 items-center gap-[.7rem] px-2 text-[#a18e97] focus-within:rounded
+            catalog-search flex min-w-40 flex-1 items-center gap-[.7rem] px-2 text-[#7A465B] focus-within:rounded
             focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-[#bd6b8a]
             max-[850px]:min-h-[38px] [&_input]:w-full [&_input]:min-w-0 [&_input]:border-0 [&_input]:bg-transparent
             [&_input]:text-[.78rem] [&_input]:text-[#39313a] [&_input]:outline-none
+            [&_input]:placeholder:text-[#5E545B] [&_input]:placeholder:opacity-100
           `}>
-            <Search size={17} aria-hidden="true" />
+            <Search size={17} className="shrink-0" aria-hidden="true" />
             <span className="sr-only">Tìm kiếm sản phẩm</span>
             <input
               type="search"
@@ -352,7 +353,7 @@ export function CatalogPage() {
         </div>
 
         <div className={`
-          catalog-results flex min-h-[3.8rem] items-center justify-between gap-4 text-[.72rem] text-[#92868e]
+          catalog-results flex min-h-[3.8rem] items-center justify-between gap-4 text-[.72rem] text-[#665B62]
           [&_button]:inline-flex [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-[.3rem]
           [&_button]:font-semibold [&_button]:text-[#a65f7a]
         `}>

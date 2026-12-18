@@ -1833,7 +1833,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               }
                             }}
                             placeholder="0"
-                            className="w-full rounded-xl border border-border bg-white py-1.5 pl-3 pr-7 text-right text-base sm:text-lg font-black text-ink placeholder:text-muted/60 focus:border-brand-highlight focus:outline-none focus:ring-1 focus:ring-brand-highlight/30 shadow-2xs"
+                            className="w-full rounded-xl border border-border bg-white py-1.5 pl-3 pr-7 text-right text-base sm:text-lg font-black text-ink placeholder:text-[#56655C] placeholder:opacity-100 focus:border-brand-highlight focus:outline-none focus:ring-1 focus:ring-brand-highlight/30 shadow-2xs"
                           />
                           <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-bold text-muted">
                             ₫

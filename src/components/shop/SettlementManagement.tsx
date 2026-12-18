@@ -734,7 +734,7 @@ export function SettlementManagement() {
             role="tab"
             aria-selected={view === 'contracts'}
             onClick={() => setView('contracts')}
-            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus:outline-none select-none shrink-0 cursor-pointer transition-all ${
+            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8D536C] select-none shrink-0 cursor-pointer transition-all ${
               view === 'contracts'
                 ? 'h-12 z-20 text-brand-ink font-bold'
                 : 'h-11 z-10 text-brand-highlight font-medium hover:text-brand-ink'
@@ -789,7 +789,7 @@ export function SettlementManagement() {
             role="tab"
             aria-selected={view === 'payouts'}
             onClick={() => setView('payouts')}
-            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus:outline-none select-none shrink-0 cursor-pointer transition-all ${
+            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8D536C] select-none shrink-0 cursor-pointer transition-all ${
               view === 'payouts'
                 ? 'h-12 z-20 text-brand-ink font-bold'
                 : 'h-11 z-10 text-brand-highlight font-medium hover:text-brand-ink'

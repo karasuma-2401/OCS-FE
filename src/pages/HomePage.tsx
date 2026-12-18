@@ -72,7 +72,7 @@ export function HomePage() {
           landing-hero grid min-h-[570px] grid-cols-[.82fr_1fr] items-stretch gap-[5%] pt-[30px]
           max-[850px]:min-h-0 max-[850px]:grid-cols-2 max-[850px]:gap-6 max-[600px]:flex max-[600px]:flex-col
           max-[600px]:pt-0 [&_h1]:mt-[1.7rem] [&_h1]:mb-[1.2rem] [&_h1]:text-[clamp(3.4rem,6.1vw,6.5rem)]
-          [&_h1]:leading-[.98] [&_h1]:font-[750] [&_h1]:tracking-[-.07em]
+          [&_h1]:leading-[.98] [&_h1]:font-extrabold [&_h1]:tracking-[-.07em]
           max-[600px]:[&_h1]:text-[clamp(3.4rem,14vw,5rem)] [&_h1_span]:text-[#df9db5] landing-container mx-auto
           w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
         `}>
@@ -81,7 +81,7 @@ export function HomePage() {
             max-[600px]:pt-[3.75rem] max-[600px]:pb-4 [&>p]:max-w-[345px] [&>p]:text-[.95rem] [&>p]:leading-[1.8]
             [&>p]:text-[#746d76]
           `}>
-            <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><span /> SECONDHAND, FIRST CHOICE</span>
+            <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><span /> SECONDHAND, FIRST CHOICE</span>
             <h1>Đồ đẹp.<br />Chuyện mới<span>.</span></h1>
             <p>Món đồ bạn từng yêu thích có thể bắt đầu một hành trình mới, cùng một người mới.</p>
             <div className="landing-hero__actions mt-8 flex flex-wrap items-center gap-[1.6rem]">
@@ -92,7 +92,7 @@ export function HomePage() {
               `}>Khám phá sản phẩm <ArrowRight size={17} aria-hidden="true" /></Link>
               <Link to="/consign" className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]">Tìm hiểu ký gửi <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
-            <span className="landing-hero__note mt-16 inline-flex items-center gap-[.55rem] text-[.68rem] text-[#948790] max-[600px]:mt-8"><Recycle size={15} aria-hidden="true" /> Mặc theo cách của bạn, thêm một vòng đời mới.</span>
+            <span className="landing-hero__note mt-16 inline-flex items-center gap-[.55rem] text-[.68rem] text-[#665B62] max-[600px]:mt-8"><Recycle size={15} aria-hidden="true" /> Mặc theo cách của bạn, thêm một vòng đời mới.</span>
           </div>
           <div className={`
             landing-hero__visual relative min-h-[520px] overflow-hidden rounded-[125px_10px_10px_10px] bg-[#ead4d6]
@@ -105,20 +105,20 @@ export function HomePage() {
         </section>
 
         <section className="landing-discover py-[90px] max-[600px]:py-16 landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]" id="kham-pha">
-          <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start"><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">EXPLORE OCS</span><h2>Mặc đẹp theo cách riêng.</h2></div><Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem danh mục <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+          <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start"><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">EXPLORE OCS</span><h2>Mặc đẹp theo cách riêng.</h2></div><Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem danh mục <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
           <div className="landing-discover__grid grid grid-cols-2 gap-4 max-[600px]:grid-cols-1">
             <Link className={`
               landing-discover__card relative flex min-h-[220px] flex-col items-start justify-between gap-6
               rounded-[10px] p-6 text-[#504249] transition-transform duration-200 hover:-translate-y-[3px]
               max-[600px]:min-h-[190px] [&_h3]:m-0 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_p]:mt-[.45rem]
-              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#827880] landing-discover__card--one bg-[#f0e4e7]
-            `} to="/catalog"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#947d86]">01 / KHÁM PHÁ</span><Shirt size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Tìm món đồ hợp bạn</h3><p>Những lựa chọn cho phong cách mỗi ngày.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
+              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#5E545B] landing-discover__card--one bg-[#f0e4e7]
+            `} to="/catalog"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#7A465B]">01 / KHÁM PHÁ</span><Shirt size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Tìm món đồ hợp bạn</h3><p>Những lựa chọn cho phong cách mỗi ngày.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
             <Link className={`
               landing-discover__card relative flex min-h-[220px] flex-col items-start justify-between gap-6
               rounded-[10px] p-6 text-[#504249] transition-transform duration-200 hover:-translate-y-[3px]
               max-[600px]:min-h-[190px] [&_h3]:m-0 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_p]:mt-[.45rem]
-              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#827880] landing-discover__card--two bg-[#e9e7e6]
-            `} to="/consign"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#947d86]">02 / KÝ GỬI</span><Recycle size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Trao đồ thêm hành trình</h3><p>Để những món đồ cũ tiếp tục được yêu thích.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
+              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#5E545B] landing-discover__card--two bg-[#e9e7e6]
+            `} to="/consign"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#7A465B]">02 / KÝ GỬI</span><Recycle size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Trao đồ thêm hành trình</h3><p>Để những món đồ cũ tiếp tục được yêu thích.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
           </div>
         </section>
 
@@ -133,11 +133,11 @@ export function HomePage() {
         <section className={`
           landing-featured pb-20 [&_.landing-section-heading]:mb-[.7rem] [&_.landing-section-heading_p]:mt-[.7rem]
           [&_.landing-section-heading_p]:text-[.8rem] [&_.landing-section-heading_p]:leading-[1.6]
-          [&_.landing-section-heading_p]:text-[#827880] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
+          [&_.landing-section-heading_p]:text-[#5E545B] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
           max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
         `} aria-labelledby="landing-featured-title">
           <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start">
-            <div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span><h2 id="landing-featured-title">Một chút cảm hứng cho bạn.</h2><p>Những món đồ nhỏ, thêm nhiều cách thể hiện chính mình.</p></div>
+            <div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span><h2 id="landing-featured-title">Một chút cảm hứng cho bạn.</h2><p>Những món đồ nhỏ, thêm nhiều cách thể hiện chính mình.</p></div>
             <Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem tất cả <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
           {isLoading ? (
@@ -175,9 +175,9 @@ export function HomePage() {
         <section className={`
           landing-banner flex min-h-[245px] items-center justify-between gap-8 rounded-[10px] bg-[#f0e1e5] px-16
           py-12 max-[600px]:flex-col max-[600px]:items-start max-[600px]:p-8 [&_p]:mt-3 [&_p]:text-[.82rem]
-          [&_p]:text-[#7d7077] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
+          [&_p]:text-[#5E545B] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
           max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><Sparkles size={14} aria-hidden="true" /> MỘT VÒNG ĐỜI MỚI</span><h2>Một lựa chọn nhỏ.<br />Thêm nhiều điều thú vị.</h2><p>Khám phá thời trang secondhand cùng OCS.</p></div><Link to="/catalog" className={`
+        `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><Sparkles size={14} aria-hidden="true" /> MỘT VÒNG ĐỜI MỚI</span><h2>Một lựa chọn nhỏ.<br />Thêm nhiều điều thú vị.</h2><p>Khám phá thời trang secondhand cùng OCS.</p></div><Link to="/catalog" className={`
           landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
           py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
           hover:-translate-y-px hover:bg-button-pastel-hover
