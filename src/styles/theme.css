@@ -73,11 +73,28 @@
   --color-surface-default: #FFFFFF;
   --color-surface-active: #FCF9FC;
 
-  --text-heading-xl: 32px;
-  --text-heading-lg: 24px;
-  --text-heading-md: 20px;
-  --text-body: 15px;
-  --text-caption: 11px;
+  --text-heading-xl: 2rem;
+  --text-heading-lg: 1.5rem;
+  --text-heading-md: 1.25rem;
+  --text-heading-sm: 1.125rem;
+  --text-body: 1rem;
+  --text-body-sm: 0.875rem;
+  --text-caption: 0.75rem;
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
 
   --radius-control: 8px;
   --radius-card: 12px;
