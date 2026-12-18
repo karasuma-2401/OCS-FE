@@ -29,17 +29,17 @@ export function Card({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "rounded-2xl border border-brand-lavender/40 bg-paper p-5 shadow-sm sm:p-6",
+        "flex flex-col gap-4 rounded-2xl border border-brand-lavender/40 bg-paper p-4 shadow-sm sm:p-6",
         disabled && "pointer-events-none opacity-60",
         className,
       )}
     >
       {(title || description || actions) && (
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            {title && <h2 className="font-bold text-ink">{title}</h2>}
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            {title && <h2 className="text-lg font-semibold leading-[1.33] text-ink">{title}</h2>}
             {description && (
-              <p className="mt-1 text-sm text-muted">{description}</p>
+              <p className="text-sm leading-normal text-muted">{description}</p>
             )}
           </div>
           {actions}

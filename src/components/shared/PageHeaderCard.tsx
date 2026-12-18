@@ -15,9 +15,9 @@ export function PageHeaderCard({ icon, title, description, actions, titleId }: P
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="shrink-0 rounded-xl bg-brand-pink-light p-3 text-brand-highlight">{icon}</span>
-          <div>
-            <h1 id={titleId} className="text-lg font-bold text-brand-ink">{title}</h1>
-            <p className="text-sm text-muted">{description}</p>
+          <div className="flex flex-col gap-2">
+            <h1 id={titleId} className="text-2xl font-bold leading-tight text-brand-ink sm:text-[2rem]">{title}</h1>
+            <p className="text-sm leading-normal text-muted">{description}</p>
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 self-start sm:self-auto">{actions}</div>

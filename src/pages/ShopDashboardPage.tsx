@@ -110,7 +110,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
   }
 
   return (
-    <div className={`flex min-h-screen flex-col gap-4 bg-white px-3 pt-[11px] lg:flex-row lg:items-start ${activeTab === 'pos' ? 'pb-3' : 'pb-12'}`}>
+    <div className="flex min-h-screen flex-col gap-4 bg-white lg:flex-row lg:items-start">
       <ShopNavBar
         activeItem={activeTab}
         showAccounts={canOpenScreen('accounts')}
@@ -137,28 +137,28 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
         }}
       />
 
-      <main className={`mx-auto w-full max-w-7xl min-w-0 flex-1 text-text-primary ${activeTab === 'pos' ? 'p-3 sm:px-5 sm:py-3' : 'p-4 sm:p-6'}`}>
+      <main className={`mx-auto w-full max-w-7xl min-w-0 flex-1 text-text-primary ${activeTab === 'pos' ? 'p-4 sm:px-6 sm:py-4' : 'p-4 sm:p-6 lg:p-8'}`}>
         {activeTab !== 'consignment' && <h1 className="sr-only">{currentTabInfo.title}</h1>}
 
         {logoutError && <p role="alert" className="mb-4 text-sm text-red-700">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
-        {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <>
+        {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
           <PageHeaderCard
             icon={activeTab === 'customers' ? <Users size={24} aria-hidden="true" /> : <BarChart3 size={24} aria-hidden="true" />}
             title={currentTabInfo.title}
             description={currentTabInfo.desc}
           />
-          <Card className="mt-5 p-6">
+          <Card className="p-6">
             <div className="rounded-xl border border-dashed border-border bg-white p-8 text-center">
               <p className="text-sm font-semibold text-ink">
                 Mô-đun {currentTabInfo.title} đang hoạt động trong phiên bản {user?.roles?.join('/')} .
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-2 text-xs text-muted">
                 Dữ liệu được xác thực an toàn qua phiên HttpOnly cookie và bảo vệ CSRF.
               </p>
             </div>
           </Card>
-        </>}
+        </div>}
       </main>
     </div>
   );

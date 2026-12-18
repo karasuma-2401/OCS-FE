@@ -142,7 +142,7 @@ export function Modal({
           className,
         ))}
       >
-        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 overflow-hidden rounded-t-[15px] border-b px-4 py-3 sm:px-6 sm:py-4", appearance === "default" ? "border-brand-lavender/30 bg-brand-pink-surface" : "border-border bg-paper")}>
+        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 overflow-hidden rounded-t-[15px] border-b px-4 py-4 sm:px-6 sm:py-6", appearance === "default" ? "border-brand-lavender/30 bg-brand-pink-surface" : "border-border bg-paper")}>
           {appearance === "default" && <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-1"
@@ -151,12 +151,12 @@ export function Modal({
                 "linear-gradient(90deg, var(--color-brand-pink-gradient), var(--color-brand-lavender-gradient) 52%, var(--color-brand-blue-gradient))",
             }}
           />}
-          <div>
-            <h2 id={titleId} className="text-lg font-bold text-ink">
+          <div className="flex flex-col gap-2">
+            <h2 id={titleId} className="text-lg font-semibold leading-[1.33] text-ink">
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-muted">
+              <p id={descriptionId} className="text-sm leading-normal text-muted">
                 {description}
               </p>
             )}
@@ -166,26 +166,26 @@ export function Modal({
             onClick={onClose}
             disabled={closeDisabled}
             aria-label="Đóng hộp thoại"
-            className="rounded-lg p-1.5 text-muted transition hover:bg-brand-pink-light hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-pink-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-brand-pink-light hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-pink-focus disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </header>
         {error && (
-          <div className="px-5 pt-4 sm:px-6" role="alert">
+          <div className="px-4 pt-4 sm:px-6" role="alert">
             <InlineError>{error}</InlineError>
           </div>
         )}
         <div className={twMerge("min-h-0 min-w-0 overflow-y-auto", bodyClassName)}>
           <fieldset disabled={closeDisabled} className="min-w-0 border-0 p-0">
-            <div className={twMerge("px-4 py-4 sm:px-6 sm:py-5", contentClassName)}>
+            <div className={twMerge("px-4 py-4 sm:px-6 sm:py-6", contentClassName)}>
               {loading ? (loadingFallback ?? <Loading />) : children}
             </div>
           </fieldset>
         </div>
         {footer && (
           <fieldset disabled={closeDisabled} className="min-w-0 shrink-0 border-0 p-0">
-            <footer className={twMerge("flex flex-wrap justify-end gap-2 border-t border-border px-4 py-3 sm:px-6 sm:py-4", footerClassName)}>
+            <footer className={twMerge("flex flex-wrap justify-end gap-2 border-t border-border px-4 py-4 sm:px-6", footerClassName)}>
               {footer}
             </footer>
           </fieldset>
