@@ -48,16 +48,17 @@ export function WithdrawalDetailsModal({ item, customer, onClose, onUpdated, onR
   const ended = detail.status === 'Cancelled' || detail.status === 'Rejected';
   const currentStep = detail.status === 'Pending' ? 0 : detail.status === 'Approved' ? (detail.paymentStatus === 'Paid' ? 2 : 1) : -1;
   const progress = [
-    { title: '1. Duyệt yêu cầu', done: !!detail.approvedAt || detail.status === 'Approved' || detail.status === 'Completed',
+    { title: 'Duyệt yêu cầu', done: !!detail.approvedAt || detail.status === 'Approved' || detail.status === 'Completed',
       text: detail.approvedAt ? withdrawalDate(detail.approvedAt) : detail.status === 'Rejected' ? 'Đã từ chối' : detail.status === 'Cancelled' ? 'Khách đã hủy' : 'Chưa duyệt' },
-    { title: '2. Thu phí', done: !!detail.paidAt || detail.paymentStatus === 'Paid' && (detail.status === 'Approved' || detail.status === 'Completed'),
+    { title: 'Thu phí', done: !!detail.paidAt || detail.paymentStatus === 'Paid' && (detail.status === 'Approved' || detail.status === 'Completed'),
       text: detail.paidAt ? withdrawalDate(detail.paidAt) : fee.label },
-    { title: '3. Bàn giao', done: !!detail.handedOverAt || detail.status === 'Completed',
+    { title: 'Bàn giao', done: !!detail.handedOverAt || detail.status === 'Completed',
       text: detail.handedOverAt ? withdrawalDate(detail.handedOverAt) : ended ? 'Không thực hiện · phiếu đã kết thúc' : detail.status === 'Approved' && detail.paymentStatus === 'Paid' ? 'Chờ nhận hàng' : 'Chưa đến bước bàn giao' },
   ];
   const stoppedStep = ended ? progress.findIndex(step => !step.done) : -1;
   const allowed = (action: Action) => available[action] && (customer ? action === 'cancel' :
     action !== 'cancel' && hasPermission(`withdrawals.${action === 'reject' ? 'approve' : action === 'pay' ? 'payment' : action}`));
+  const actions = (['approve', 'reject', 'pay', 'handover', 'cancel'] as Action[]).filter(allowed);
   function start(action: Action) { setMode(action); setNote(''); setReference(''); setMethod('VietQr'); setConfirmed(false); setError(''); setNotice(''); }
   const valid = mode && allowed(mode) && (confirmed || mode === 'pay' && method === 'VietQr') &&
     (!(mode === 'reject' || mode === 'handover') || Boolean(note.trim()));
@@ -92,39 +93,45 @@ export function WithdrawalDetailsModal({ item, customer, onClose, onUpdated, onR
     { key: 'fee', header: 'Phí rút', render: p => <strong className="whitespace-nowrap text-brand-highlight">{withdrawalMoney(p.penaltyAmount)}</strong> },
   ];
   return <><Modal open={!qrOpen} onClose={onClose} disabled={busy} title={mode ? actionLabels[mode] : 'Chi tiết yêu cầu rút hàng'}
-    description={`Phiếu ${detail.id.slice(0, 8).toUpperCase()} · Gửi ${withdrawalDate(detail.requestedAt)}`} className="max-w-3xl"
-    footer={mode ? <><Button variant="outline" disabled={busy} onClick={() => { setMode(null); setError(''); }}>Quay lại</Button><Button form={formId} type="submit" variant={mode === 'reject' || mode === 'cancel' ? 'danger' : 'primary'} loading={busy} disabled={!valid || !!loadError}>{mode === 'pay' && method === 'VietQr' ? 'Mở VietQR' : actionLabels[mode]}</Button></> : <Button variant="outline" onClick={onClose}>Đóng</Button>}>
+    description={`Phiếu ${detail.id.slice(0, 8).toUpperCase()} · Gửi ${withdrawalDate(detail.requestedAt)}`} className="max-w-3xl" contentClassName="!bg-white"
+    footer={mode ? <><Button variant="outline" disabled={busy} onClick={() => { setMode(null); setError(''); }}>Quay lại</Button><Button form={formId} type="submit" variant={mode === 'reject' || mode === 'cancel' ? 'danger' : 'primary'} loading={busy} disabled={!valid || !!loadError}>{mode === 'pay' && method === 'VietQr' ? 'Mở VietQR' : actionLabels[mode]}</Button></> : !loading && !loadError && actions.length > 0 ? actions.map(action => <Button key={action} variant={action === 'reject' || action === 'cancel' ? 'outline' : 'primary'} onClick={() => start(action)}>{actionLabels[action]}</Button>) : undefined}>
     {loading ? <SkeletonLoading variant="table" label="Đang tải yêu cầu rút hàng..." /> : loadError ? <ErrorState title="Không thể tải phiếu mới nhất" description={loadError} onRetry={() => setRetry(x => x + 1)} /> : <div className="space-y-5">
       {error && <AlertBanner variant="error" title="Chưa thể hoàn tất thao tác" message={error} />}
       {notice && <AlertBanner variant="success" message={notice} />}
       <div className="flex flex-wrap items-center gap-2"><WithdrawalStatusBadge status={detail.status} /><Badge variant={fee.tone}>{fee.label}</Badge></div>
       <p className="text-sm leading-relaxed text-muted">{withdrawalNextStep(detail, customer)}</p>
-      {!customer && <div className="rounded-xl bg-surface-dashboard p-4"><p className="font-bold">{detail.customerName || 'Khách ký gửi'}</p><p className="mt-1 text-sm text-muted">{detail.customerPhone || 'Chưa có số điện thoại'}</p></div>}
-      <div><p className="text-xs font-semibold text-muted">Lý do rút hàng</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{detail.reason || 'Chưa có thông tin'}</p></div>
+      <div className="rounded-xl bg-surface-dashboard p-4">
+        {!customer && <div className="border-b border-border pb-3"><p className="text-xs font-medium text-muted">Khách ký gửi</p><p className="mt-1 font-bold text-ink">{detail.customerName || 'Khách ký gửi'}</p><p className="mt-1 text-sm text-muted">{detail.customerPhone || 'Chưa có số điện thoại'}</p></div>}
+        <div className={!customer ? 'pt-3' : undefined}><p className="text-sm font-semibold text-ink">Lý do rút hàng</p><p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{detail.reason || 'Chưa có thông tin'}</p></div>
+      </div>
       {detail.status === 'Rejected' && <AlertBanner variant="error" title="Lý do từ chối" message={<span className="whitespace-pre-wrap break-words">{detail.decisionNote || 'Chưa có lý do được ghi nhận. Vui lòng liên hệ cửa hàng.'}</span>} />}
       {customer && (detail.status === 'Cancelled' || detail.status === 'Rejected') && <AlertBanner variant="info" message="Bạn có thể gửi yêu cầu mới cho những món vẫn đủ điều kiện rút. Phiếu cũ được giữ lại trong lịch sử; phí sẽ được kiểm tra lại trước khi gửi." action={onRequestAgain ? { label: 'Chọn món để gửi lại', onClick: () => onRequestAgain(detail) } : undefined} />}
-      <div><p className="mb-2 text-sm font-semibold">{detail.items.length} món trong yêu cầu</p><Table columns={columns} data={detail.items} rowKey="productId" /></div>
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lavender/40 bg-brand-pink-surface p-4"><div><p className="text-sm font-semibold">{ended ? 'Phí trên phiếu đã kết thúc' : 'Tổng phí theo yêu cầu'}</p><p className="mt-1 text-xs text-muted">{fee.caption}</p></div><strong className={`text-xl tabular-nums ${ended ? 'text-muted' : 'text-brand-highlight'}`}>{withdrawalMoney(detail.totalPenaltyAmount)}</strong></div>
-      <ol className="grid gap-3 text-sm sm:grid-cols-3" aria-label="Tiến trình xử lý">
+      <div><p className="mb-2 text-sm font-semibold">{detail.items.length} món trong yêu cầu</p><Table className="!bg-white" columns={columns} data={detail.items} rowKey="productId" /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-pink/40 bg-brand-pink-surface p-4"><div><p className="text-sm font-semibold">{ended ? 'Phí trên phiếu đã kết thúc' : 'Tổng phí theo yêu cầu'}</p><p className="mt-1 text-xs text-muted">{fee.caption}</p></div><strong className={`text-xl tabular-nums ${ended ? 'text-muted' : 'text-brand-highlight'}`}>{withdrawalMoney(detail.totalPenaltyAmount)}</strong></div>
+      <section aria-label="Tiến trình xử lý">
+      <h3 className="mb-3 text-sm font-semibold text-ink">Tiến trình xử lý</h3>
+      <ol className="text-sm sm:grid sm:grid-cols-3">
         {progress.map((step, index) => {
           const current = index === currentStep;
           const stopped = index === stoppedStep;
-          const tone = step.done ? 'border-state-success/30 bg-state-success-soft text-state-success-strong'
-            : current ? 'border-brand-highlight bg-brand-pink-light text-brand-highlight ring-1 ring-brand-highlight/20'
-            : stopped && detail.status === 'Rejected' ? 'border-state-danger/30 bg-state-danger-soft text-state-danger'
-            : 'border-border bg-surface-dashboard/50 text-muted';
-          return <li key={step.title} aria-current={current ? 'step' : undefined} className={`rounded-xl border p-3 ${tone}`}>
-            <div className="flex items-center justify-between gap-2"><p className="font-semibold">{step.title}</p>
-              {step.done ? <><CheckCircle2 size={18} className="shrink-0" aria-hidden="true" /><span className="sr-only">Đã hoàn thành</span></>
-                : current ? <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold"><CircleDot size={14} aria-hidden="true" />Hiện tại</span>
-                : stopped ? <><CircleX size={18} className="shrink-0" aria-hidden="true" /><span className="sr-only">Đã dừng</span></> : null}
-            </div><p className="mt-1 text-xs">{step.text}</p>
+          const tone = step.done ? 'text-state-success-strong'
+            : current ? 'text-state-info-strong'
+            : stopped && detail.status === 'Rejected' ? 'text-state-danger'
+            : 'text-muted';
+          return <li key={step.title} aria-current={current ? 'step' : undefined} className="relative flex gap-3 pb-4 last:pb-0 sm:block sm:pb-0 sm:pr-4">
+            {index < progress.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[9px] top-5 w-px bg-border sm:bottom-auto sm:left-5 sm:right-0 sm:top-[9px] sm:h-px sm:w-auto" />}
+            <span className={`relative z-10 flex size-5 shrink-0 items-center justify-center bg-white ${tone}`}>
+              {step.done ? <CheckCircle2 size={20} aria-hidden="true" /> : current ? <CircleDot size={20} aria-hidden="true" /> : stopped ? <CircleX size={20} aria-hidden="true" /> : <span className="size-2.5 rounded-full border-2 border-current" />}
+            </span>
+            <div className="min-w-0 sm:mt-2"><p className={`font-semibold ${tone}`}>{step.title}{step.done && <span className="sr-only"> Đã hoàn thành</span>}{current && <span className="ml-2 text-xs font-medium">Hiện tại</span>}</p>
+              <p className="mt-0.5 text-xs text-muted">{stopped ? (detail.status === 'Rejected' ? 'Đã từ chối' : 'Đã hủy') : step.text}</p>
+            </div>
           </li>;
         })}
       </ol>
+      </section>
       {detail.handoverEvidence && <div><p className="text-xs font-semibold text-muted">Ghi nhận bàn giao</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{detail.handoverEvidence}</p></div>}
       {detail.status === 'Approved' && !mode && <AlertBanner variant="info" message={detail.paymentStatus === 'Paid' ? 'Phí đã được xử lý. Hàng đang chờ bàn giao cho khách.' : 'Yêu cầu đã được duyệt. Cần thu đủ phí trước khi bàn giao hàng.'} />}
-      {!mode && <div className="flex flex-wrap gap-2">{(['approve', 'reject', 'pay', 'handover', 'cancel'] as Action[]).filter(allowed).map(action => <Button key={action} variant={action === 'reject' || action === 'cancel' ? 'outline' : 'primary'} onClick={() => start(action)}>{actionLabels[action]}</Button>)}</div>}
       {mode && <form id={formId} onSubmit={submit} className="space-y-4 rounded-xl border border-brand-lavender/40 bg-surface-dashboard p-4">
         {mode === 'reject' && <Input label="Lý do từ chối" required maxLength={1000} value={note} onChange={e => setNote(e.target.value)} disabled={busy} helperText="Khách sẽ thấy đầy đủ lý do này khi theo dõi yêu cầu." />}
         {mode === 'handover' && <Input label="Bằng chứng / biên bản bàn giao" required maxLength={1000} value={note} onChange={e => setNote(e.target.value)} disabled={busy} placeholder="Ví dụ: Khách đã nhận đủ hàng, biên bản BG-001" />}

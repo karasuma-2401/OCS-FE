@@ -4,8 +4,10 @@ import { AlertCircle, ArrowRight, Banknote, Check, CheckCircle2, Clock3, FileChe
 import { settlementsApi, type Payout, type PayoutHistory, type SettlementContract, type SettlementLine, type SettlementPreview } from '@/api/settlements';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
-import { AlertBanner, Badge, Button, Card, Combobox, Input, Modal, PageHeaderCard, Pagination, Skeleton, SkeletonLoading, Table, type BadgeVariant, type TableColumn } from '@/components/shared';
+import { useToast } from '@/context/ToastContext';
+import { AlertBanner, Badge, Button, Card, Combobox, Input, Modal, PageHeaderCard, Pagination, Skeleton, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
+import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 
 const PAGE_SIZE = 10;
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value) + ' ₫';
@@ -163,7 +165,7 @@ function SettlementSummary({ lines, enteredFee }: { lines: SettlementLine[]; ent
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {figures.map(([label, amount]) => (
-        <div key={label} className="rounded-card border border-border bg-surface-subtle p-3">
+        <div key={label} className="rounded-card border border-border bg-surface-dashboard p-3">
           <p className="text-xs text-muted">{label}</p>
           <p className="mt-1 font-bold tabular-nums text-ink">{amount === null ? 'Chưa nhập' : money(amount)}</p>
         </div>
@@ -194,6 +196,8 @@ export function SettlementManagement() {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const [preview, setPreview] = useState<SettlementPreview | null>(null);
   const [selected, setSelected] = useState<Payout | null>(null);
+  const [selectedContractRowId, setSelectedContractRowId] = useState<string | null>(null);
+  const [selectedPayoutRowId, setSelectedPayoutRowId] = useState<string | null>(linkedPayoutId);
   const [history, setHistory] = useState<PayoutHistory[]>([]);
   const [view, setView] = useState<'contracts' | 'payouts'>(linkedPayoutId ? 'payouts' : 'contracts');
   const [contractQuery, setContractQuery] = useState('');
@@ -206,7 +210,7 @@ export function SettlementManagement() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const toast = useToast();
   const [fee, setFee] = useState('');
   const [feeDescription, setFeeDescription] = useState('');
   const [bankCode, setBankCode] = useState('');
@@ -216,6 +220,13 @@ export function SettlementManagement() {
   const [rejectReason, setRejectReason] = useState('');
   const [proof, setProof] = useState('');
   const [reference, setReference] = useState('');
+
+  useEffect(() => {
+    if (error && !preview && !selected) {
+      toast.error(error);
+      setError('');
+    }
+  }, [error, preview, selected, toast]);
 
   const load = useCallback(async () => {
     try {
@@ -227,6 +238,7 @@ export function SettlementManagement() {
   useEffect(() => { void load(); }, [load]);
 
   const openPreview = async (contractId: string) => {
+    setSelectedContractRowId(contractId);
     setBusy(true); setError('');
     try { setPreview(await settlementsApi.preview(contractId)); setFee(''); setFeeDescription(''); }
     catch (cause) { setError(errorText(cause)); }
@@ -234,6 +246,7 @@ export function SettlementManagement() {
   };
 
   const openPayout = useCallback(async (id: string) => {
+    setSelectedPayoutRowId(id);
     setBusy(true); setError(''); setHistory([]); setAction('details');
     try {
       const [payout, events] = await Promise.all([settlementsApi.payout(id), settlementsApi.history(id)]);
@@ -265,7 +278,7 @@ export function SettlementManagement() {
   };
 
   const refreshPayout = async (id: string, message: string) => {
-    await load(); await openPayout(id); setNotice(message);
+    await load(); await openPayout(id); toast.success(message);
   };
   const createPayout = async () => {
     if (!preview || busy) return;
@@ -436,19 +449,9 @@ export function SettlementManagement() {
 
   const contractColumns: TableColumn<SettlementContract>[] = [
     {
-      key: 'status',
-      header: 'Trạng thái',
-      headerClassName: 'text-center',
-      cellClassName: 'text-center',
-      render: c => (
-        <Badge variant={contractStatusVariant[c.contractStatus] ?? 'neutral'}>
-          {contractStatusLabel[c.contractStatus] ?? c.contractStatus}
-        </Badge>
-      ),
-    },
-    {
       key: 'customer',
       header: 'Khách hàng',
+      headerClassName: 'text-left xl:w-[15%]',
       render: c => (
         <div className="max-w-[170px]">
           <p className="truncate font-semibold text-ink" title={c.customerName || 'Khách ký gửi'}>
@@ -463,7 +466,7 @@ export function SettlementManagement() {
     {
       key: 'bankAccount',
       header: 'Tình trạng tài khoản',
-      headerClassName: 'text-center',
+      headerClassName: 'text-center xl:w-[16%]',
       cellClassName: 'text-center',
       render: c => (
         c.bankCode && c.bankAccountNumber ? (
@@ -482,7 +485,7 @@ export function SettlementManagement() {
     {
       key: 'sold',
       header: 'Đã bán',
-      headerClassName: 'text-center',
+      headerClassName: 'text-center xl:w-[7%]',
       cellClassName: 'text-center',
       render: c => (
         <span className="font-semibold tabular-nums text-ink">
@@ -493,7 +496,7 @@ export function SettlementManagement() {
     {
       key: 'active',
       header: 'Đang bán',
-      headerClassName: 'text-center',
+      headerClassName: 'text-center xl:w-[7%]',
       cellClassName: 'text-center',
       render: c => (
         <span className="font-semibold tabular-nums text-ink">
@@ -504,7 +507,7 @@ export function SettlementManagement() {
     {
       key: 'progress',
       header: 'Tiến độ',
-      headerClassName: 'text-center',
+      headerClassName: 'text-center xl:w-[12%]',
       cellClassName: 'text-center',
       render: c => {
         const activeCount = c.activeProductCount ?? 0;
@@ -534,8 +537,8 @@ export function SettlementManagement() {
     {
       key: 'amounts',
       header: 'Khoản chờ tất toán',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right whitespace-nowrap',
+      headerClassName: 'text-right xl:w-[18%]',
+      cellClassName: 'text-right break-words',
       render: c => {
         const kind = resolveEligibilityKind(c);
         const eligible = c.eligiblePayoutAmount ?? 0;
@@ -559,12 +562,30 @@ export function SettlementManagement() {
         );
       },
     },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      headerClassName: 'text-center xl:w-[17%]',
+      cellClassName: 'text-center',
+      render: c => (
+        <Badge variant={contractStatusVariant[c.contractStatus] ?? 'neutral'}>
+          {contractStatusLabel[c.contractStatus] ?? c.contractStatus}
+        </Badge>
+      ),
+    },
+    {
+      key: 'action',
+      header: 'Thao tác',
+      headerClassName: 'w-24 text-left xl:w-[8%]',
+      render: contract => <TableDetailButton onClick={() => void openPreview(contract.contractId)} />,
+    },
   ];
 
   const payoutColumns: TableColumn<Payout>[] = [
     {
       key: 'scope',
       header: 'Phân loại',
+      headerClassName: 'text-left xl:w-[14%]',
       render: p => (
         <Badge variant="neutral">
           {resolveScopeLabel(p.lines)}
@@ -574,6 +595,7 @@ export function SettlementManagement() {
     {
       key: 'customer',
       header: 'Khách hàng',
+      headerClassName: 'text-left xl:w-[15%]',
       render: p => (
         <div className="max-w-[170px]">
           <p className="truncate font-semibold text-ink" title={p.customerName || 'Khách ký gửi'}>
@@ -588,6 +610,7 @@ export function SettlementManagement() {
     {
       key: 'bank',
       header: 'Tài khoản nhận',
+      headerClassName: 'text-left xl:w-[16%]',
       render: p => p.bankCode && p.bankAccountNumber
         ? (
           <div className="max-w-[170px] space-y-1 text-xs">
@@ -603,6 +626,7 @@ export function SettlementManagement() {
     {
       key: 'breakdown',
       header: 'Cấu phần bảng kê',
+      headerClassName: 'text-left xl:w-[18%]',
       render: p => {
         if (p.lines.length === 0) {
           return <span className="text-xs text-muted">Khoản gộp {money(p.totalAmount)} · chưa tách dòng</span>;
@@ -622,19 +646,46 @@ export function SettlementManagement() {
     {
       key: 'totalAmount',
       header: 'Tổng thực chi',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right whitespace-nowrap',
+      headerClassName: 'text-right xl:w-[13%]',
+      cellClassName: 'text-right break-words',
       render: p => <strong className="text-sm tabular-nums text-brand-ink">{money(p.totalAmount)}</strong>,
     },
     {
       key: 'status',
       header: 'Trạng thái',
+      headerClassName: 'text-left xl:w-[16%]',
       render: p => <Badge variant={stateVariant[p.status]}>{stateLabel[p.status]}</Badge>,
+    },
+    {
+      key: 'action',
+      header: 'Thao tác',
+      headerClassName: 'w-24 text-left xl:w-[8%]',
+      render: payout => <TableDetailButton onClick={() => void openPayout(payout.id)} />,
     },
   ];
 
   const previewKind = preview ? (preview.eligibilityKind ?? (preview.blockReason ? 'Blocked' : preview.lines.length > 0 ? (preview.isCompensationOnly ? 'ReadyInterim' : 'ReadyFinal') : 'SettledOrEmpty')) : null;
   const previewShowsSameLinesAsDeferred = Boolean(preview && preview.isMidTerm && !preview.isCompensationOnly && preview.deferredLines && preview.deferredLines.length > 0 && preview.lines.every(l => l.type !== 'Compensation'));
+  const contractFilterOptions = [
+    { value: 'all', label: 'Tất cả trạng thái' }, { value: 'ready', label: 'Sẵn sàng lập' },
+    { value: 'openPayout', label: 'Đang có lệnh chi' }, { value: 'waiting', label: 'Có tiền chờ cuối đợt' },
+    { value: 'empty', label: '0 ₫ / Đã xong' },
+  ];
+  const payoutFilterOptions = [
+    { value: 'all', label: 'Tất cả trạng thái' }, { value: 'active', label: 'Đang xử lý' },
+    { value: 'Pending', label: 'Chờ duyệt' }, { value: 'Approved', label: 'Đã duyệt · chờ chuyển' },
+    { value: 'Transferred', label: 'Đã chuyển · chờ xác nhận' }, { value: 'Completed', label: 'Hoàn tất' },
+    ...(summaryStats.rejectedCount > 0 ? [{ value: 'Rejected', label: 'Từ chối' }] : []),
+  ];
+  const currentQuery = view === 'contracts' ? contractQuery : payoutQuery;
+  const currentFilter = view === 'contracts' ? contractFilter : payoutStatusFilter;
+  const setCurrentQuery = view === 'contracts' ? setContractQuery : setPayoutQuery;
+  const setCurrentFilter = view === 'contracts' ? setContractFilter : setPayoutStatusFilter;
+  const currentOptions = view === 'contracts' ? contractFilterOptions : payoutFilterOptions;
+  const filterChips: ListFilterChip[] = [
+    ...(currentQuery.trim() ? [{ id: 'query', label: `Tìm: ${currentQuery.trim()}`, onRemove: () => setCurrentQuery('') }] : []),
+    ...(currentFilter !== 'all' ? [{ id: 'status', label: `Trạng thái: ${currentOptions.find(option => option.value === currentFilter)?.label ?? currentFilter}`, onRemove: () => setCurrentFilter('all') }] : []),
+  ];
 
   return (
     <section className="space-y-5" aria-labelledby="settlements-heading">
@@ -643,10 +694,7 @@ export function SettlementManagement() {
         title="Quyết toán & giải ngân"
         titleId="settlements-heading"
         description="Thống kê nguồn tiền hợp đồng, giải thích điều kiện lập quyết toán, duyệt lệnh chi và lưu chứng từ chuyển khoản."
-        actions={<Button variant="outline" onClick={() => void load()} startIcon={<RefreshCw size={16} />}>Làm mới</Button>}
       />
-      {notice && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} />}
-      {error && !preview && !selected && <AlertBanner variant="error" message={error} />}
 
       {/* Bảng thống kê 4 chỉ số tài chính & tiến độ lệnh chi */}
       <div className="space-y-3" aria-busy={loading}>
@@ -727,7 +775,7 @@ export function SettlementManagement() {
 
       {/* File Folder Tab Navigation (White & Pink Style) */}
       <div>
-        <div className="flex items-end relative z-10 -mb-px" role="tablist" aria-label="Chức năng quyết toán">
+        <div className="relative z-10 -mb-px flex items-end max-sm:overflow-x-auto" role="tablist" aria-label="Chức năng quyết toán">
           {/* Tab 1: Hợp đồng & lập quyết toán */}
           <button
             type="button"
@@ -744,7 +792,7 @@ export function SettlementManagement() {
             <div
               className={`absolute inset-0 rounded-tl-2xl transition-colors ${
                 view === 'contracts'
-                  ? 'bg-white border-t border-l border-brand-lavender/40'
+                  ? 'bg-white border-t border-l border-brand-lavender/40 drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]'
                   : 'bg-brand-pink-light group-hover:bg-[#F6DEE5]'
               }`}
             >
@@ -797,7 +845,7 @@ export function SettlementManagement() {
           >
             {/* Background Shape */}
             {view === 'payouts' ? (
-              <div className="absolute inset-0 bg-white border-t border-brand-lavender/40">
+              <div className="absolute inset-0 border-t border-brand-lavender/40 bg-white drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]">
                 {/* Left Concave Wing */}
                 <div className="absolute top-0 left-[-23px] h-full w-6 pointer-events-none z-30">
                   <svg className="w-full h-full overflow-visible" viewBox="0 0 24 48" preserveAspectRatio="none" fill="none">
@@ -851,48 +899,37 @@ export function SettlementManagement() {
           </button>
         </div>
 
-        <Card
-          className={`!bg-white ${view === 'contracts' ? '!rounded-tl-none' : ''}`}
-        >
+        <Card className="!rounded-tl-none !bg-white">
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-bold text-brand-ink">{view === 'contracts' ? 'Danh sách hợp đồng' : 'Danh sách lệnh chi'}</h2>
+          <Button variant="outline" size="sm" disabled={loading} onClick={() => { setLoading(true); void load(); }} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
+        </div>
 
         {view === 'contracts' ? (
-          <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_280px]">
-              <Input aria-label="Tìm hợp đồng quyết toán" placeholder="Tìm mã hợp đồng, khách hàng, SĐT, mã lệnh chi…" value={contractQuery} onChange={e => setContractQuery(e.target.value)} startAdornment={<Search size={17} />} />
-              <Combobox
-                ariaLabel="Trạng thái hợp đồng"
+          <div className="mt-4 space-y-4">
+            <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setContractQuery(contractQuery.trim()); setContractPage(1); }}>
+              <div className="min-w-52 flex-1"><Input label="Tìm hợp đồng" placeholder="Tìm mã hợp đồng, khách hàng, SĐT, mã lệnh chi…" value={contractQuery} onChange={e => setContractQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
+              <div className="w-full sm:w-52"><Combobox
+                label="Trạng thái hợp đồng"
                 value={contractFilter}
                 onChange={setContractFilter}
-                options={[
-                  { value: 'all', label: 'Tất cả' },
-                  { value: 'ready', label: 'Sẵn sàng lập' },
-                  { value: 'openPayout', label: 'Đang có lệnh chi' },
-                  { value: 'waiting', label: 'Có tiền chờ cuối đợt' },
-                  { value: 'empty', label: '0 ₫ / Đã xong' },
-                ]}
-              />
-            </div>
+                options={contractFilterOptions}
+              /></div>
+              <Button type="submit">Tìm kiếm</Button>
+            </form>
+            <ListFilterChips filters={filterChips} onReset={() => { setCurrentQuery(''); setCurrentFilter('all'); }} />
 
-            <div className="flex items-center justify-between px-1 text-xs text-text-secondary">
+            {filteredContracts.length === 0 && <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
               <span>
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredContracts.length}</strong> hợp đồng
               </span>
-            </div>
+            </div>}
 
             {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : (
               <>
-                <Table
-                  className="!bg-white"
-                  columns={contractColumns}
-                  data={pagedContracts}
-                  rowKey="contractId"
-                  onRowClick={c => void openPreview(c.contractId)}
-                  emptyTitle="Không có hợp đồng phù hợp"
-                  emptyMessage="Thử chọn bộ lọc khác hoặc xóa từ khóa tìm kiếm."
-                />
-                {contractTotalPages > 1 && <Pagination page={contractPage} totalPages={contractTotalPages} onPageChange={setContractPage} aria-label="Phân trang hợp đồng quyết toán" />}
                 {filteredContracts.length > 0 && (
-                  <div className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface-subtle p-4 text-xs sm:grid-cols-5">
+                  <div className="-mx-5 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
                     <div><span className="text-muted">Hợp đồng đang lọc</span><p className="mt-1 font-bold tabular-nums text-ink">{filteredContracts.length} HĐ</p></div>
                     <div><span className="text-muted">Đủ điều kiện lập ngay</span><p className="mt-1 font-bold tabular-nums text-state-success-strong">{money(contractTotals.eligible)}</p></div>
                     <div><span className="text-muted">Doanh thu chờ cuối đợt</span><p className="mt-1 font-bold tabular-nums text-ink">{money(contractTotals.waitingSales)}</p></div>
@@ -900,57 +937,64 @@ export function SettlementManagement() {
                     <div><span className="text-muted">Đã hoàn tất trước đó</span><p className="mt-1 font-bold tabular-nums text-brand-ink">{money(contractTotals.completedAmount)}</p></div>
                   </div>
                 )}
+                <Table
+                  className="-mx-5 !rounded-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5"
+                  columns={contractColumns}
+                  data={pagedContracts}
+                  rowKey="contractId"
+                  selectedRowKey={selectedContractRowId}
+                  selectionAppearance="accent"
+                  onRowClick={contract => setSelectedContractRowId(contract.contractId)}
+                  emptyTitle="Không có hợp đồng phù hợp"
+                  emptyMessage="Thử chọn bộ lọc khác hoặc xóa từ khóa tìm kiếm."
+                />
+                {contractTotalPages > 1 && <Pagination page={contractPage} totalPages={contractTotalPages} onPageChange={setContractPage} aria-label="Phân trang hợp đồng quyết toán" />}
               </>
             )}
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_280px]">
-              <Input aria-label="Tìm lệnh chi" placeholder="Mã lệnh chi, hợp đồng, khách hàng, SĐT…" value={payoutQuery} onChange={e => setPayoutQuery(e.target.value)} startAdornment={<Search size={17} />} />
-              <Combobox
-                ariaLabel="Trạng thái lệnh chi"
+          <div className="mt-4 space-y-4">
+            <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setPayoutQuery(payoutQuery.trim()); setPayoutPage(1); }}>
+              <div className="min-w-52 flex-1"><Input label="Tìm lệnh chi" placeholder="Mã lệnh chi, hợp đồng, khách hàng, SĐT…" value={payoutQuery} onChange={e => setPayoutQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
+              <div className="w-full sm:w-52"><Combobox
+                label="Trạng thái lệnh chi"
                 value={payoutStatusFilter}
                 onChange={setPayoutStatusFilter}
-                options={[
-                  { value: 'all', label: 'Tất cả' },
-                  { value: 'active', label: 'Đang xử lý' },
-                  { value: 'Pending', label: 'Chờ duyệt' },
-                  { value: 'Approved', label: 'Đã duyệt · chờ chuyển' },
-                  { value: 'Transferred', label: 'Đã chuyển · chờ xác nhận' },
-                  { value: 'Completed', label: 'Hoàn tất' },
-                  ...(summaryStats.rejectedCount > 0 ? [{ value: 'Rejected', label: 'Từ chối' }] : []),
-                ]}
-              />
-            </div>
+                options={payoutFilterOptions}
+              /></div>
+              <Button type="submit">Tìm kiếm</Button>
+            </form>
+            <ListFilterChips filters={filterChips} onReset={() => { setCurrentQuery(''); setCurrentFilter('all'); }} />
 
-            <div className="flex items-center justify-between px-1 text-xs text-text-secondary">
+            {filteredPayouts.length === 0 && <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
               <span>
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
-            </div>
+            </div>}
             {loading ? <SkeletonLoading variant="table" columns={6} count={4} label="Đang tải danh sách lệnh chi..." /> : (
               <>
+                {filteredPayouts.length > 0 && (
+                  <div className="-mx-5 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">
+                    <div><span className="text-muted">Số lệnh chi</span><p className="mt-0.5 font-bold tabular-nums text-ink">{filteredPayouts.length}</p></div>
+                    <div><span className="text-muted">Doanh thu ròng</span><p className="mt-0.5 font-bold tabular-nums text-ink">{money(payoutTotals.sales)}</p></div>
+                    <div><span className="text-muted">Bồi thường sự cố</span><p className="mt-0.5 font-bold tabular-nums text-brand-highlight">{money(payoutTotals.comp)}</p></div>
+                    <div><span className="text-muted">Chưa tách dòng</span><p className="mt-0.5 font-bold tabular-nums text-text-secondary">{money(payoutTotals.legacy)}</p></div>
+                    <div><span className="text-muted">Phí dịch vụ</span><p className="mt-0.5 font-bold tabular-nums text-state-danger">{money(payoutTotals.serviceFee)}</p></div>
+                    <div><span className="text-muted">Tổng thực chi</span><p className="mt-0.5 font-bold tabular-nums text-brand-ink">{money(payoutTotals.net)}</p></div>
+                  </div>
+                )}
                 <Table
-                  className="!bg-white"
+                  className="-mx-5 !rounded-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5"
                   columns={payoutColumns}
                   data={pagedPayouts}
                   rowKey="id"
-                  selectedRowKey={selected?.id ?? null}
-                  onRowClick={p => void openPayout(p.id)}
+                  selectedRowKey={selectedPayoutRowId}
+                  selectionAppearance="accent"
+                  onRowClick={payout => setSelectedPayoutRowId(payout.id)}
                   emptyTitle="Chưa có lệnh chi phù hợp"
                   emptyMessage="Lệnh chi sẽ xuất hiện tại đây sau khi duyệt bồi thường sự cố hoặc lập quyết toán hợp đồng."
                 />
                 {payoutTotalPages > 1 && <Pagination page={payoutPage} totalPages={payoutTotalPages} onPageChange={setPayoutPage} aria-label="Phân trang lệnh chi" />}
-                {filteredPayouts.length > 0 && (
-                  <div className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface-subtle p-4 text-xs sm:grid-cols-6">
-                    <div><span className="text-muted">Số lệnh chi</span><p className="mt-1 font-bold tabular-nums text-ink">{filteredPayouts.length}</p></div>
-                    <div><span className="text-muted">Doanh thu ròng</span><p className="mt-1 font-bold tabular-nums text-ink">{money(payoutTotals.sales)}</p></div>
-                    <div><span className="text-muted">Bồi thường sự cố</span><p className="mt-1 font-bold tabular-nums text-brand-highlight">{money(payoutTotals.comp)}</p></div>
-                    <div><span className="text-muted">Chưa tách dòng</span><p className="mt-1 font-bold tabular-nums text-text-secondary">{money(payoutTotals.legacy)}</p></div>
-                    <div><span className="text-muted">Phí dịch vụ</span><p className="mt-1 font-bold tabular-nums text-state-danger">{money(payoutTotals.serviceFee)}</p></div>
-                    <div><span className="text-muted">Tổng thực chi</span><p className="mt-1 font-bold tabular-nums text-brand-ink">{money(payoutTotals.net)}</p></div>
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -969,7 +1013,7 @@ export function SettlementManagement() {
       >
         {preview && (
           <div className="space-y-4">
-            <div className="grid gap-3 rounded-card border border-border bg-surface-subtle p-4 text-sm sm:grid-cols-2">
+            <div className="grid gap-3 rounded-card border border-border bg-surface-dashboard p-4 text-sm sm:grid-cols-2">
               <div className="space-y-1">
                 <p><strong className="text-ink">Hợp đồng:</strong> {preview.contractNumber}</p>
                 <p><strong className="text-ink">Khách ký gửi:</strong> {preview.customerName || 'Khách ký gửi'} ({preview.customerPhone || '—'})</p>
@@ -1041,7 +1085,7 @@ export function SettlementManagement() {
             />
 
             {previewShowsSameLinesAsDeferred ? (
-              <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-subtle p-4">
+              <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-dashboard p-3.5">
                 <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
                   <span>Doanh thu bán hàng đã thu tiền (chờ đủ điều kiện cuối đợt để lập chi)</span>
                   <span className="tabular-nums text-ink">{money(preview.deferredAmount ?? preview.totalAmount)}</span>
@@ -1056,7 +1100,7 @@ export function SettlementManagement() {
                   emptyText={preview.openPayoutId ? 'Các khoản hiện tại đã được đưa vào lệnh chi đang mở.' : 'Chưa có khoản tiền đủ điều kiện quyết toán.'}
                 />
                 {preview.deferredLines && preview.deferredLines.length > 0 && (
-                  <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-subtle p-4">
+                  <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-dashboard p-3.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
                       <span>Doanh thu bán hàng chờ quyết toán cuối đợt</span>
                       <span className="tabular-nums text-ink">{money(preview.deferredAmount ?? 0)}</span>
@@ -1068,7 +1112,7 @@ export function SettlementManagement() {
             )}
 
             {canManage && !preview.blockReason && preview.lines.length > 0 && (
-              <div className="space-y-3 rounded-card border border-border bg-surface-subtle p-4">
+              <div className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
                 <DecimalMoneyInput
                   label="Phí dịch vụ do quản lý nhập (₫)"
                   value={fee}
@@ -1105,6 +1149,34 @@ export function SettlementManagement() {
         error={error || undefined}
         disabled={busy}
         className="!w-[calc(100vw-2rem)] !max-w-3xl !rounded-card [&>header]:!rounded-t-card"
+        footer={selected && canManage && (selected.status === 'Pending' || selected.status === 'Approved') ? (
+          action === 'details' ? (
+            selected.status === 'Pending' ? <>
+              <Button variant="outline" onClick={() => setAction('fee')}>Sửa phí dịch vụ</Button>
+              <Button variant="outline" onClick={() => setAction('payment')}>Sửa tài khoản nhận</Button>
+              <Button variant="outline" onClick={() => setAction('reject')} startIcon={<X size={16} />}>Từ chối</Button>
+              <Button onClick={() => setAction('approve')} startIcon={<Check size={16} />}>Duyệt lệnh chi</Button>
+            </> : <Button onClick={() => setAction('transfer')} startIcon={<Send size={16} />}>Ghi nhận giải ngân</Button>
+          ) : <>
+            <Button variant="outline" onClick={() => setAction('details')}>Quay lại</Button>
+            {action === 'approve' ? <Button
+              disabled={!selected.bankCode || !selected.bankAccountNumber || !selected.bankAccountHolder}
+              loading={busy}
+              onClick={() => void runAction(
+                () => settlementsApi.approve(selected.id),
+                selected.lines.some(line => line.type === 'Compensation')
+                  ? 'Đã duyệt lệnh chi và cập nhật trạng thái bồi thường sự cố sang Đã bồi thường.'
+                  : 'Đã duyệt lệnh chi.',
+              )}
+            >Xác nhận duyệt</Button> : <Button
+              type="submit"
+              form={`payout-${action}-form`}
+              variant={action === 'reject' ? 'danger' : 'primary'}
+              disabled={action === 'transfer' && !proof}
+              loading={busy}
+            >{action === 'payment' ? 'Lưu tài khoản' : action === 'fee' ? 'Lưu phí' : action === 'reject' ? 'Xác nhận từ chối' : 'Lưu chứng từ và chuyển khoản'}</Button>}
+          </>
+        ) : undefined}
       >
         {selected && (
           <div className="space-y-5">
@@ -1113,7 +1185,52 @@ export function SettlementManagement() {
               <Badge variant={stateVariant[selected.status]}>{stateLabel[selected.status]}</Badge>
             </div>
 
-            <div className="rounded-card border border-border bg-surface-subtle p-4 text-xs text-text-secondary sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+            {action === 'approve' && selected.status === 'Pending' && (
+              <div className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
+                <p className="text-sm text-ink">Xác nhận duyệt lệnh chi {money(selected.totalAmount)} tới {selected.bankAccountNumber || 'tài khoản chưa nhập'}? Sau khi duyệt, bảng kê và tài khoản nhận sẽ được khóa.</p>
+                {(!selected.bankCode || !selected.bankAccountNumber || !selected.bankAccountHolder) && (
+                  <AlertBanner variant="warning" message="Cần cập nhật đủ thông tin tài khoản nhận trước khi duyệt lệnh chi." />
+                )}
+              </div>
+            )}
+            {action === 'payment' && selected.status === 'Pending' && (
+              <form id="payout-payment-form" onSubmit={submitPayment} className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
+                <h3 className="font-bold text-ink">Cập nhật tài khoản nhận</h3>
+                <Input label="Ngân hàng" value={bankCode} onChange={event => setBankCode(event.target.value)} maxLength={50} required />
+                <Input label="Số tài khoản" value={bankNumber} onChange={event => setBankNumber(event.target.value)} maxLength={50} required />
+                <Input label="Chủ tài khoản" value={bankHolder} onChange={event => setBankHolder(event.target.value)} maxLength={200} required />
+                <Input label="Lý do cập nhật" value={changeReason} onChange={event => setChangeReason(event.target.value)} maxLength={1000} required />
+              </form>
+            )}
+            {action === 'fee' && selected.status === 'Pending' && (
+              <form id="payout-fee-form" onSubmit={submitFee} className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
+                <h3 className="font-bold text-ink">Cập nhật phí dịch vụ</h3>
+                <DecimalMoneyInput
+                  label="Phí dịch vụ (₫)"
+                  value={fee}
+                  onChange={setFee}
+                  placeholder="0"
+                  helperText="Tự động thêm dấu chấm ngăn cách; để trống hoặc nhập 0 nếu không thu phí."
+                />
+                <Input label="Mô tả phí" value={feeDescription} onChange={event => setFeeDescription(event.target.value)} maxLength={1000} required={feeAmount > 0} />
+                <Input label="Lý do cập nhật" value={changeReason} onChange={event => setChangeReason(event.target.value)} maxLength={1000} required />
+              </form>
+            )}
+            {action === 'reject' && selected.status === 'Pending' && (
+              <form id="payout-reject-form" onSubmit={submitReject} className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
+                <label className="block text-xs font-bold uppercase tracking-wide text-ink">Lý do từ chối<textarea className={textareaClass} value={rejectReason} onChange={event => setRejectReason(event.target.value)} maxLength={1000} rows={3} required /></label>
+              </form>
+            )}
+            {action === 'transfer' && selected.status === 'Approved' && (
+              <form id="payout-transfer-form" onSubmit={submitTransfer} className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
+                <h3 className="font-bold text-ink">Ghi nhận chuyển khoản</h3>
+                <label className="block text-xs font-bold uppercase tracking-wide text-ink">Ảnh ủy nhiệm chi / biên lai<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadProof} className={fileClass} /></label>
+                {proof && <PayoutProof uploadedUrl={proof} />}
+                <Input label="Mã giao dịch ngân hàng" value={reference} onChange={event => setReference(event.target.value)} maxLength={100} required />
+              </form>
+            )}
+            {action === 'details' && <>
+            <div className="rounded-card border border-border bg-surface-dashboard p-3.5 text-xs text-text-secondary sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               <div>
                 <span className="text-muted">Mã lệnh chi:</span>
                 <p className="mt-1 font-bold text-brand-highlight">{selected.payoutNumber}</p>
@@ -1133,13 +1250,13 @@ export function SettlementManagement() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <div className="space-y-1 rounded-card border border-border bg-surface-subtle p-4 text-sm text-ink">
+              <div className="space-y-1 rounded-card border border-border bg-surface-dashboard p-4 text-sm text-ink">
                 <h3 className="mb-2 font-bold">Tài khoản nhận</h3>
                 <p>Ngân hàng: {selected.bankCode || 'Chưa có'}</p>
                 <p>Số tài khoản: {selected.bankAccountNumber || 'Chưa có'}</p>
                 <p>Chủ tài khoản: {selected.bankAccountHolder || 'Chưa có'}</p>
               </div>
-              <div className="space-y-1 rounded-card border border-border bg-surface-subtle p-4 text-sm text-ink">
+              <div className="space-y-1 rounded-card border border-border bg-surface-dashboard p-4 text-sm text-ink">
                 <h3 className="mb-2 font-bold">Phê duyệt & giải ngân</h3>
                 <p>Người duyệt: {selected.approvedByName || '—'}</p>
                 <p>Duyệt lúc: {dateTime(selected.approvedAt)}</p>
@@ -1157,7 +1274,7 @@ export function SettlementManagement() {
                   <SettlementLines lines={selected.lines} />
                 </>
               )}
-              <div className="mt-3 flex justify-between font-bold text-ink"><span>Thực trả</span><span className="tabular-nums">{money(selected.totalAmount)}</span></div>
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-card border border-brand-pink/40 bg-brand-pink-surface p-4 font-bold text-ink"><span>Thực trả</span><span className="text-lg tabular-nums text-brand-highlight">{money(selected.totalAmount)}</span></div>
             </div>
             {selected.rejectionReason && <AlertBanner variant="warning" message={'Từ chối bởi ' + (selected.rejectedByName || 'quản lý') + ' lúc ' + dateTime(selected.rejectedAt) + ': ' + selected.rejectionReason} />}
             {selected.proofUrl && <div><h3 className="mb-2 text-sm font-bold text-ink">Chứng từ giải ngân</h3><PayoutProof payoutId={selected.id} /></div>}
@@ -1182,84 +1299,12 @@ export function SettlementManagement() {
                 }
               />
             )}
-            {canManage && selected.status === 'Pending' && (
-              <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                <Button variant="outline" onClick={() => setAction('fee')}>Sửa phí dịch vụ</Button>
-                <Button variant="outline" onClick={() => setAction('payment')}>Sửa tài khoản nhận</Button>
-                <Button onClick={() => setAction('approve')} startIcon={<Check size={16} />}>Duyệt lệnh chi</Button>
-                <Button variant="danger" onClick={() => setAction('reject')} startIcon={<X size={16} />}>Từ chối</Button>
-              </div>
-            )}
-            {canManage && selected.status === 'Approved' && <Button onClick={() => setAction('transfer')} startIcon={<Send size={16} />}>Ghi nhận giải ngân</Button>}
-            {action === 'approve' && selected.status === 'Pending' && (
-              <div className="space-y-3 rounded-card border border-border bg-brand-pink-surface p-4">
-                <p className="text-sm text-ink">Xác nhận duyệt lệnh chi {money(selected.totalAmount)} tới {selected.bankAccountNumber || 'tài khoản chưa nhập'}? Sau khi duyệt, bảng kê và tài khoản nhận sẽ được khóa.</p>
-                {(!selected.bankCode || !selected.bankAccountNumber || !selected.bankAccountHolder) && (
-                  <AlertBanner variant="warning" message="Cần cập nhật đủ thông tin tài khoản nhận trước khi duyệt lệnh chi." />
-                )}
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={() => setAction('details')}>Quay lại</Button>
-                  <Button
-                    disabled={!selected.bankCode || !selected.bankAccountNumber || !selected.bankAccountHolder}
-                    loading={busy}
-                    onClick={() => void runAction(
-                      () => settlementsApi.approve(selected.id),
-                      selected.lines.some(line => line.type === 'Compensation')
-                        ? 'Đã duyệt lệnh chi và cập nhật trạng thái bồi thường sự cố sang Đã bồi thường.'
-                        : 'Đã duyệt lệnh chi.',
-                    )}
-                  >
-                    Xác nhận duyệt
-                  </Button>
-                </div>
-              </div>
-            )}
-            {action === 'payment' && selected.status === 'Pending' && (
-              <form onSubmit={submitPayment} className="space-y-3 rounded-card border border-border bg-brand-pink-surface p-4">
-                <h3 className="font-bold text-ink">Cập nhật tài khoản nhận</h3>
-                <Input label="Ngân hàng" value={bankCode} onChange={event => setBankCode(event.target.value)} maxLength={50} required />
-                <Input label="Số tài khoản" value={bankNumber} onChange={event => setBankNumber(event.target.value)} maxLength={50} required />
-                <Input label="Chủ tài khoản" value={bankHolder} onChange={event => setBankHolder(event.target.value)} maxLength={200} required />
-                <Input label="Lý do cập nhật" value={changeReason} onChange={event => setChangeReason(event.target.value)} maxLength={1000} required />
-                <div className="flex gap-2"><Button variant="outline" onClick={() => setAction('details')}>Hủy</Button><Button type="submit" loading={busy}>Lưu tài khoản</Button></div>
-              </form>
-            )}
-            {action === 'fee' && selected.status === 'Pending' && (
-              <form onSubmit={submitFee} className="space-y-3 rounded-card border border-border bg-brand-pink-surface p-4">
-                <h3 className="font-bold text-ink">Cập nhật phí dịch vụ</h3>
-                <DecimalMoneyInput
-                  label="Phí dịch vụ (₫)"
-                  value={fee}
-                  onChange={setFee}
-                  placeholder="0"
-                  helperText="Tự động thêm dấu chấm ngăn cách; để trống hoặc nhập 0 nếu không thu phí."
-                />
-                <Input label="Mô tả phí" value={feeDescription} onChange={event => setFeeDescription(event.target.value)} maxLength={1000} required={feeAmount > 0} />
-                <Input label="Lý do cập nhật" value={changeReason} onChange={event => setChangeReason(event.target.value)} maxLength={1000} required />
-                <div className="flex gap-2"><Button variant="outline" onClick={() => setAction('details')}>Hủy</Button><Button type="submit" loading={busy}>Lưu phí</Button></div>
-              </form>
-            )}
-            {action === 'reject' && selected.status === 'Pending' && (
-              <form onSubmit={submitReject} className="space-y-3 rounded-card border border-border bg-brand-pink-surface p-4">
-                <label className="block text-xs font-bold uppercase tracking-wide text-ink">Lý do từ chối<textarea className={textareaClass} value={rejectReason} onChange={event => setRejectReason(event.target.value)} maxLength={1000} rows={3} required /></label>
-                <div className="flex gap-2"><Button variant="outline" onClick={() => setAction('details')}>Hủy</Button><Button type="submit" variant="danger" loading={busy}>Xác nhận từ chối</Button></div>
-              </form>
-            )}
-            {action === 'transfer' && selected.status === 'Approved' && (
-              <form onSubmit={submitTransfer} className="space-y-3 rounded-card border border-border bg-brand-pink-surface p-4">
-                <h3 className="font-bold text-ink">Ghi nhận chuyển khoản</h3>
-                <label className="block text-xs font-bold uppercase tracking-wide text-ink">Ảnh ủy nhiệm chi / biên lai<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadProof} className={fileClass} /></label>
-                {proof && <PayoutProof uploadedUrl={proof} />}
-                <Input label="Mã giao dịch ngân hàng" value={reference} onChange={event => setReference(event.target.value)} maxLength={100} required />
-                <div className="flex gap-2"><Button variant="outline" onClick={() => setAction('details')}>Hủy</Button><Button type="submit" disabled={!proof} loading={busy}>Lưu chứng từ và chuyển khoản</Button></div>
-              </form>
-            )}
             <div className="border-t border-border pt-4">
               <h3 className="mb-2 text-sm font-bold text-ink">Lịch sử thao tác</h3>
               {history.length === 0 ? <p className="text-sm text-muted">Chưa có bản ghi lịch sử.</p> : (
                 <ol className="space-y-2">
                   {history.map((event, index) => (
-                    <li key={event.occurredAt + index} className="rounded-card border border-border bg-surface-subtle p-3 text-xs text-ink">
+                    <li key={event.occurredAt + index} className="rounded-card border border-border bg-surface-dashboard p-3 text-xs text-ink">
                       <strong>{auditActionLabel[event.action] ?? event.action}</strong> · {dateTime(event.occurredAt)}
                       {event.actorName && <span className="block text-muted">Người thao tác: {event.actorName}</span>}
                       {event.reason && <span className="block text-muted">Lý do: {event.reason}</span>}
@@ -1269,6 +1314,7 @@ export function SettlementManagement() {
                 </ol>
               )}
             </div>
+            </>}
           </div>
         )}
       </Modal>

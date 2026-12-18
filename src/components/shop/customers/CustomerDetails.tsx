@@ -46,9 +46,9 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
       return target ? <Button variant="outline" size="sm" endIcon={<ArrowUpRight size={14} aria-hidden="true" />} onClick={() => onOpenRecord(target, tab, page)}>Xem chi tiết</Button> : <span className="text-xs text-muted">Chưa có quyền truy cập</span>;
     } },
   ];
-  return <Modal open onClose={onClose} title={!overview && !error ? <><span className="sr-only">Hồ sơ khách hàng</span><Skeleton className="h-7 w-56" /></> : overview?.fullName || 'Hồ sơ khách hàng'} description="Thông tin và lịch sử giao dịch tại cửa hàng." className="!max-w-6xl" footer={<Button variant="outline" onClick={onClose}>Đóng</Button>}>
+  return <Modal open onClose={onClose} title={!overview && !error ? <><span className="sr-only">Hồ sơ khách hàng</span><Skeleton className="h-7 w-56" /></> : overview?.fullName || 'Hồ sơ khách hàng'} description="Thông tin và lịch sử giao dịch tại cửa hàng." className="!max-w-6xl">
     {error ? <ErrorState title="Không thể tải hồ sơ" description={error} onRetry={() => setAttempt(v => v + 1)} /> : !overview ? <CustomerDetailsSkeleton /> : <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-pink-surface p-4"><div><p className="font-bold text-brand-ink">{overview.fullName}</p><p className="mt-1 text-sm text-text-secondary">{overview.phoneNumber} · {overview.email || 'Chưa có email'}</p></div><Badge variant={statusTone(overview.status)}>{accountStatuses[overview.status] || overview.status}</Badge></div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-dashboard p-4"><div><p className="font-bold text-brand-ink">{overview.fullName}</p><p className="mt-1 text-sm text-text-secondary">{overview.phoneNumber} · {overview.email || 'Chưa có email'}</p></div><Badge variant={statusTone(overview.status)}>{accountStatuses[overview.status] || overview.status}</Badge></div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{[
         ['Hợp đồng ký gửi', overview.contractCount], ['Sản phẩm đã tiếp nhận', overview.productCount], ['Hàng ký gửi đang bán', overview.onSaleCount], ['Hàng ký gửi đã bán', overview.soldCount], ['Phiếu thu mua', overview.buyoutCount],
       ].map(([label, value]) => <div key={label} className="rounded-xl border border-border p-3"><p className="text-xs text-muted">{label}</p><p className="mt-2 text-xl font-bold text-brand-highlight">{value}</p></div>)}</div>
@@ -70,7 +70,7 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
         }} onClick={() => { setTab(item.id); setPage(1); }}>{item.label}</Button>)}</div>
         <div id="customer-history" role="tabpanel" aria-labelledby={`customer-tab-${tab}`}>
           {historyError ? <ErrorState title="Không thể tải lịch sử" description={historyError} onRetry={() => setAttempt(v => v + 1)} /> : <Table columns={columns} data={history?.items || []} rowKey={row => `${row.id}-${row.reference}-${row.at}`} selectedRowKey={selectedRow} selectionAppearance="accent" onRowClick={row => setSelectedRow(`${row.id}-${row.reference}-${row.at}`)} loading={!history} className="rounded-none border-0 !bg-white" emptyTitle="Chưa có lịch sử" emptyMessage={`Khách hàng chưa có dữ liệu ${selectedTab.label.toLocaleLowerCase('vi-VN')}.`} />}
-          {history && history.totalCount > 0 && <div className="space-y-2 border-t border-border p-3"><p className="text-center text-xs text-muted">{history.totalCount} bản ghi</p><Pagination page={page} totalPages={Math.ceil(history.totalCount / history.pageSize)} onPageChange={setPage} /></div>}
+          {history && history.totalCount > history.pageSize && <div className="border-t border-border p-3"><Pagination page={page} totalPages={Math.ceil(history.totalCount / history.pageSize)} onPageChange={setPage} /></div>}
         </div>
       </section>
     </div>}

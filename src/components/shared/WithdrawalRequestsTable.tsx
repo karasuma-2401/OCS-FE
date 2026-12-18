@@ -119,15 +119,15 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
       : error ? <ErrorState title="Không thể tải yêu cầu" description={error} onRetry={() => setRetry(x => x + 1)} />
       : !rows.length ? <EmptyState className="border-0" title={chips.length ? 'Không có yêu cầu phù hợp' : 'Chưa có yêu cầu rút hàng'} description={chips.length ? 'Thử thay đổi hoặc xóa bộ lọc để xem kết quả.' : customer ? 'Yêu cầu và kết quả xử lý của cửa hàng sẽ xuất hiện ở đây.' : 'Các yêu cầu khách gửi sẽ xuất hiện ở đây để duyệt và bàn giao.'} />
       : <>
-        <div className="hidden lg:block"><Table className="rounded-none border-0 !bg-white" columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} /></div>
-        <ul className="divide-y divide-border lg:hidden" aria-label="Danh sách yêu cầu rút hàng">{rows.map(row => <li key={row.id} className="space-y-3 p-4">
+        <div className="hidden lg:block"><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-2xl'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} /></div>
+        <ul className={`divide-y divide-border lg:hidden ${total > PAGE_SIZE ? '' : 'overflow-hidden rounded-b-2xl'}`} aria-label="Danh sách yêu cầu rút hàng">{rows.map(row => <li key={row.id} className="space-y-3 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-brand-highlight">#{row.id.slice(0, 8).toUpperCase()}</p><p className="mt-1 text-xs text-muted">Gửi {withdrawalDate(row.requestedAt)}</p></div><TableDetailButton onClick={() => openDetail(row)} /></div>
           {!customer && <p className="whitespace-normal break-words text-sm"><strong>{row.customerName || 'Khách ký gửi'}</strong> · {row.customerPhone || 'Chưa có số điện thoại'}</p>}
           <RequestProducts row={row} />
           <div className="flex flex-wrap items-center justify-between gap-3"><WithdrawalStatusBadge status={row.status} /><div className="text-right"><RequestFee row={row} /></div></div>
         </li>)}</ul>
       </>}
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4"><p className="text-xs text-muted">Tự cập nhật mỗi 30 giây</p>{!error && total > PAGE_SIZE && <Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} />}</div>
+    {!error && total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}
     </Card>
   </div>;
 }

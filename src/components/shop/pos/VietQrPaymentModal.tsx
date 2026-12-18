@@ -592,9 +592,9 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
               </div>
 
               {/* Right Column: Unified Transfer Details Card */}
-              <div className="flex flex-col rounded-2xl border border-border/80 bg-paper overflow-hidden md:col-span-7">
+              <div className="flex flex-col rounded-2xl border border-border/80 bg-white overflow-hidden md:col-span-7">
                 {/* Highlighted Amount Band */}
-                <div className="border-b border-border/70 bg-brand-pink-surface/75 px-4 py-3.5">
+                <div className="border-b border-border/70 bg-surface-dashboard px-4 py-3.5">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                     Số tiền cần thanh toán
                   </span>

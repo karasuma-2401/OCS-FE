@@ -9,6 +9,7 @@ import { screenPaths } from '@/auth/permissions';
 import { AlertBanner, Badge, Button, Card, Combobox, EmptyState, ErrorState, Input, Modal, PageHeaderCard, SkeletonLoading, Table, TableDetailButton, type BadgeVariant } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
+import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import type { PagedResponse } from '@/api/products';
 import { Pagination } from '@/components/shared';
 import { getActionPresentation, getActorTypeLabel, parseAuditChanges } from '@/components/shop/audit-logs/auditLogLabels';
@@ -123,12 +124,12 @@ export function IncidentManagement() {
   const [counts, setCounts] = useState<IncidentCounts | null>(null);
   const [countsLoading, setCountsLoading] = useState(true);
   const [selected, setSelected] = useState<IncidentReport | null>(null);
+  const [selectedRowId, setSelectedRowId] = useState<string | null>(selectedId);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
   const [detailRefresh, setDetailRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -183,7 +184,13 @@ export function IncidentManagement() {
     { id: 'Approved', label: 'Đã duyệt bồi thường', value: counts?.Approved, hint: 'Chờ xử lý lệnh chi', icon: ShieldCheck, tone: 'bg-state-success-soft text-state-success' },
     { id: 'Compensated', label: 'Đã duyệt chi', value: counts?.Compensated, hint: 'Theo dõi tại Quyết toán', icon: Check, tone: 'bg-brand-lavender/40 text-brand-ink' },
   ];
-  const selectStatus = (next: IncidentFilter) => { setStatus(next); setPage(1); };
+  const selectStatus = (next: IncidentFilter) => { setStatus(next); setPage(1); setSelectedRowId(null); };
+  const clearSearch = () => { setSearch(''); setQuery(''); setPage(1); setSelectedRowId(null); };
+  const resetFilters = () => { clearSearch(); setStatus('all'); };
+  const filterChips: ListFilterChip[] = [
+    ...(query ? [{ id: 'query', label: `Tìm: ${query}`, onRemove: clearSearch }] : []),
+    ...(status !== 'all' ? [{ id: 'status', label: `Trạng thái: ${summaryCards.find(card => card.id === status)?.label ?? status}`, onRemove: () => selectStatus('all') }] : []),
+  ];
 
   useEffect(() => {
     if (!selectedId) { setSelected(null); return; }
@@ -226,8 +233,8 @@ export function IncidentManagement() {
   }, [isCreatePage, canCreate, linkedBarcode]);
 
   const openDetail = (id: string) => {
+    setSelectedRowId(id);
     setError('');
-    setNotice('');
     setSearchParams(current => {
       const next = new URLSearchParams(current);
       next.set('report', id);
@@ -244,7 +251,7 @@ export function IncidentManagement() {
   };
   const refreshSelected = async (updated: IncidentReport, message: string) => {
     setSelected(updated);
-    setNotice(message);
+    toast.success(message);
     setDetailRefresh(current => current + 1);
     await Promise.all([load(), loadCounts()]);
   };
@@ -278,7 +285,7 @@ export function IncidentManagement() {
     try {
       const created = await incidentsApi.create({ productId: product.id, type, description, evidenceUrls: newEvidence });
       setProduct(null); setBarcode(''); setNewEvidence([]);
-      setNotice('Đã gửi biên bản. Sản phẩm được tạm giữ cho tới khi quản lý xử lý.');
+      toast.success('Đã gửi biên bản. Sản phẩm được tạm giữ cho tới khi quản lý xử lý.');
       navigate(`${screenPaths.incidents}?report=${encodeURIComponent(created.id)}`);
     } catch (cause) {
       setError(errorText(cause));
@@ -349,7 +356,6 @@ export function IncidentManagement() {
         ? <Button variant="outline" onClick={() => navigate(screenPaths.incidents)} startIcon={<ClipboardList size={16} />}>Danh sách biên bản</Button>
         : canCreate ? <Button onClick={() => navigate(`${screenPaths.incidents}/new`)} startIcon={<Plus size={16} />}>Tạo biên bản</Button> : undefined}
     />
-    {notice && !selectedId && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} />}
     {error && !selectedId && <AlertBanner variant="error" message={error} />}
     {isCreatePage ? (
       <Card className="!bg-white" title="Tra cứu sản phẩm" description="Tra cứu sản phẩm ký gửi đang bán trước khi ghi nhận sự cố.">
@@ -395,10 +401,10 @@ export function IncidentManagement() {
               </div>
               <Button variant="outline" size="sm" disabled={loading} onClick={() => { void load(); void loadCounts(); }} startIcon={<RefreshCw size={14} className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
-              <Input id="incident-search" aria-label="Tìm biên bản sự cố" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={() => { setSearch(''); setQuery(''); setPage(1); }} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} /></button> : undefined} placeholder="Barcode, sản phẩm, hợp đồng, khách hàng…" />
-            <Combobox
-              ariaLabel="Trạng thái biên bản"
+            <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedRowId(null); }}>
+              <div className="min-w-52 flex-1"><Input id="incident-search" label="Tìm biên bản sự cố" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={clearSearch} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} placeholder="Barcode, sản phẩm, hợp đồng, khách hàng…" /></div>
+            <div className="w-full sm:w-52"><Combobox
+              label="Trạng thái biên bản"
               value={status}
               onChange={value => selectStatus(value as IncidentFilter)}
               options={[
@@ -408,16 +414,19 @@ export function IncidentManagement() {
                 { value: 'Approved', label: 'Đã duyệt bồi thường' },
                 { value: 'Compensated', label: 'Đã duyệt chi' },
               ]}
-            />
-          </div>
+            /></div>
+            <Button type="submit">Tìm kiếm</Button>
+          </form>
+          <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-          {loading && !data ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải biên bản..." /> : (
+          {loading && !data ? <SkeletonLoading variant="table" columns={4} count={4} className="p-4" label="Đang tải biên bản..." /> : (
             <Table
               className="!rounded-t-none !rounded-b-2xl !border-0 !bg-white"
               rowKey="id"
               data={data?.items ?? []}
-              selectedRowKey={selectedId}
-              onRowClick={item => openDetail(item.id)}
+              selectedRowKey={selectedRowId}
+              selectionAppearance="accent"
+              onRowClick={item => setSelectedRowId(item.id)}
               emptyTitle="Chưa có biên bản phù hợp"
               emptyMessage="Thử thay đổi bộ lọc hoặc tạo biên bản mới."
               columns={[
@@ -461,8 +470,7 @@ export function IncidentManagement() {
               ]}
             />
           )}
-          {data && data.totalPages > 1 && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4 sm:px-6">
-            <p className="text-xs text-text-secondary">Trang {page} / {data.totalPages} · {data.totalCount.toLocaleString('vi-VN')} biên bản</p>
+          {data && data.totalPages > 1 && <div className="border-t border-border px-4 py-4 sm:px-6">
             <Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} loading={loading} />
           </div>}
         </Card>
@@ -476,7 +484,6 @@ export function IncidentManagement() {
           className="!w-[calc(100vw-2rem)] !max-w-3xl !overflow-hidden !rounded-card [&>header]:!rounded-t-card"
           contentClassName="!bg-white"
         >
-          {notice && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} className="mb-4" />}
             {detailLoading || (!detailError && selected?.id !== selectedId) ? <SkeletonLoading variant="list" count={3} label="Đang tải biên bản..." />
               : detailError ? <ErrorState title="Không thể tải biên bản" description={detailError} onRetry={() => setDetailRefresh(current => current + 1)} />
               : selected?.id === selectedId ? <IncidentDetail report={selected} busy={busy} canCreate={canCreate} canReview={canReview} canViewSettlement={canViewSettlement} onOpenPayout={payoutId => navigate(`${screenPaths.settlement}?payout=${encodeURIComponent(payoutId)}`)} compensation={compensation} reviewNote={reviewNote} recheckReason={recheckReason} resubmissionDescription={resubmissionDescription} onResubmissionDescription={setResubmissionDescription} onCompensation={setCompensation} onReviewNote={setReviewNote} onRecheckReason={setRecheckReason} onApprove={approve} onRequestRecheck={requestRecheck} onResubmit={resubmit} onUpload={uploadEvidence} evidence={newEvidence} onRemoveEvidence={index => setNewEvidence(current => current.filter((_, i) => i !== index))} />
@@ -529,7 +536,7 @@ function IncidentDetail(props: {
       />
     )}
     <div><h4 className="mb-2 text-sm font-bold text-ink">Ảnh chứng cứ</h4><EvidenceStrip urls={report.evidenceUrls} /></div>
-    {recheck && <form onSubmit={props.onResubmit} className="space-y-3 rounded-card border border-brand-lavender/40 bg-brand-pink-surface p-4">
+    {recheck && <form onSubmit={props.onResubmit} className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
       <h4 className="font-bold text-brand-ink">Bổ sung theo yêu cầu quản lý</h4>
       <label className="block text-xs font-bold uppercase tracking-wide text-ink">Mô tả cập nhật<textarea value={props.resubmissionDescription} onChange={event => props.onResubmissionDescription(event.target.value)} maxLength={2000} rows={2} className={textareaClass} /></label>
       <EvidenceUpload label={`Thêm ảnh chứng cứ (đã chọn ${report.evidenceUrls.length + props.evidence.length}/10)`} busy={busy} onUpload={props.onUpload} />

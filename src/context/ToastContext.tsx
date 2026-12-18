@@ -294,7 +294,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             setIsDeckExpanded(false);
             resumeAllTimers();
           }}
-          className="pointer-events-none fixed inset-x-3 bottom-3 z-[200] flex flex-col items-center pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:top-auto sm:bottom-4 sm:right-4 sm:w-full sm:max-w-[23.5rem] sm:items-end print:hidden"
+          className="pointer-events-none fixed inset-x-3 bottom-3 z-[1100] flex flex-col items-center pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:top-auto sm:bottom-4 sm:right-4 sm:w-full sm:max-w-[23.5rem] sm:items-end print:hidden"
         >
           {/* Compact Deck Toolbar when 2+ toasts are active */}
           {toasts.length > 1 && (

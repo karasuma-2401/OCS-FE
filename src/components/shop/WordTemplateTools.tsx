@@ -82,7 +82,7 @@ export function WordTemplateTools({ kind }: { kind: TemplateKind }) {
     {message && <p role="status" className="text-sm text-state-success">{message}</p>}
     {errors.length > 0 && <ul role="alert" className="list-disc pl-5 text-sm text-state-danger">{errors.map((error, index) => <li key={`${index}-${error}`}>{error}</li>)}</ul>}
     {kind === 'product' && previewUrl && <div className="space-y-2"><p className="text-sm text-muted">Đây là mẫu chứa tham số; bố cục xem trong trình duyệt có thể khác Word.</p><WordDocumentPreview url={previewUrl} /><Button variant="ghost" onClick={() => setPreviewUrl('')}>Đóng xem mẫu</Button></div>}
-    <Modal open={kind === 'contract' && Boolean(previewUrl)} onClose={() => setPreviewUrl('')} title="Xem mẫu Word" description="Đây là mẫu chứa tham số; bản xem trong trình duyệt có thể khác Word." className="max-w-[96rem]" footer={<Button onClick={() => setPreviewUrl('')}>Đóng</Button>}>
+    <Modal open={kind === 'contract' && Boolean(previewUrl)} onClose={() => setPreviewUrl('')} title="Xem mẫu Word" description="Đây là mẫu chứa tham số; bản xem trong trình duyệt có thể khác Word." className="max-w-[96rem]">
       {previewUrl && <WordDocumentPreview url={previewUrl} />}
     </Modal>
   </div>;

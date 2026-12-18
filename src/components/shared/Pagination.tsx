@@ -22,7 +22,7 @@ export function Pagination({
   className,
   ...props
 }: PaginationProps) {
-  if (totalPages <= 0) return null;
+  if (totalPages <= 1) return null;
 
   const currentPage = Math.min(Math.max(1, page), totalPages);
   const start = Math.max(1, currentPage - siblingCount);

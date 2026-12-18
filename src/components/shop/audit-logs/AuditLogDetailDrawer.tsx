@@ -174,10 +174,10 @@ export function AuditLogDetailDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-inv-panel-in flex h-full w-full max-w-2xl flex-col border-l border-brand-lavender/40 bg-paper shadow-2xl focus:outline-none"
+        className="animate-inv-panel-in flex h-full w-full max-w-2xl flex-col border-l border-brand-lavender/40 bg-white shadow-2xl focus:outline-none"
       >
         {/* Header matching OCS Modal / DetailPanel */}
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-brand-lavender/30 bg-brand-pink-surface px-5 py-4 sm:px-6">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-brand-lavender/30 bg-white px-5 py-4 sm:px-6">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={actionMeta.variant}>{actionMeta.label}</Badge>
@@ -208,7 +208,7 @@ export function AuditLogDetailDrawer({
               <span className="font-mono text-xs font-semibold text-brand-highlight">{displayTarget}</span>.
             </p>
             {log.reason && (
-              <div className="rounded-xl border border-brand-pink/35 bg-brand-pink-surface/65 px-3.5 py-2.5 text-xs leading-relaxed text-brand-ink">
+              <div className="rounded-xl border border-border bg-surface-dashboard px-3.5 py-2.5 text-xs leading-relaxed text-brand-ink">
                 <span className="font-semibold text-brand-highlight">Lý do ghi nhận: </span>
                 {log.reason}
               </div>

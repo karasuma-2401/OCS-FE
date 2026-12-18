@@ -52,9 +52,11 @@ test('ContractPageLayout renders ShopNavBar as direct flex child so sticky sideb
   assert.match(html, /^<div class="[^"]*lg:flex-row lg:items-start[^"]*"><header data-navbar="print:hidden">Sidebar<\/header><main/);
 });
 
-test('ContractListPage follows InventoryManagement workspace pattern with KPI strip, Table, DetailSplitLayout and DetailPanel', () => {
+test('ContractListPage displays contract details in a modal with print actions', () => {
   const updates = [];
   const navigations = [];
+  const parameterUpdates = [];
+  const buttons = [];
   let tableProps;
   let openDetailIcon;
   let summaryProps;
@@ -110,8 +112,8 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
   // 0: page, 1: search, 2: query, 3: status, 4: fromDate, 5: toDate, 6: dateKey,
   // 7: items, 8: hasLoadedOnce, 9: loading, 10: error, 11: retry,
   // 12: summary, 13: summaryLoading,
-  // 14: highlightedId, 15: selectedId, 16: detail, 17: detailLoading, 18: detailError, 19: panelClosing, 20: copiedId,
-  // 21: panelLabels
+  // 14: highlightedId, 15: selectedId, 16: detail, 17: detailLoading, 18: detailError, 19: copiedId,
+  // 20: panelLabels, 21: hasNextPage
   const slots = [
     1,
     'HD-2026',
@@ -132,9 +134,9 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
     sampleDetail,
     false,
     '',
+    null,
+    null,
     false,
-    null,
-    null,
   ];
 
   const { ContractListPage } = compile('../src/pages/ContractDocumentsPage.tsx', {
@@ -151,7 +153,7 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
       Navigate: () => null,
       useNavigate: () => target => navigations.push(target),
       useParams: () => ({}),
-      useSearchParams: () => [new URLSearchParams(), () => {}],
+      useSearchParams: () => [new URLSearchParams('status=Active'), (...args) => parameterUpdates.push(args)],
     },
     '@/context/AuthContext': { useAuth: () => ({ hasRole: role => role === 'Manager', hasPermission: () => true }) },
     '@/context/ToastContext': { useToast: () => ({ info() {}, success() {}, error() {} }) },
@@ -160,6 +162,7 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
     '@/components/shop/BarcodeLabels': { BarcodePrintDialog: () => null },
     '@/components/shop/ContractTermsRequestsPanel': { ContractTermsRequestsPanel: () => null },
     '@/components/shop/customers/LinkedContractModal': { LinkedContractModal: () => null },
+    '@/components/shop/printContractSheet': { printContractSheet: () => {} },
     '@/components/shop/ContractPageLayout': {
       ContractPageLayout: ({ headerActions, children }) =>
         React.createElement('div', null, headerActions, children),
@@ -181,17 +184,18 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
     '@/components/shared': {
       AlertBanner: ({ description }) => React.createElement('div', { role: 'alert' }, description),
       Badge: ({ variant, children }) => React.createElement('span', { 'data-badge': variant }, children),
-      Button: ({ children, onClick }) => React.createElement('button', { onClick }, children),
+      Button: ({ children, onClick }) => {
+        buttons.push({ children, onClick });
+        return React.createElement('button', { onClick }, children);
+      },
       Card: ({ className, children }) => React.createElement('section', { className }, children),
       Combobox: () => null,
       DatePicker: () => null,
-      DetailSplitLayout: ({ open, children }) =>
-        React.createElement('div', { 'data-split-open': String(open) }, children),
-      DetailPanel: ({ title, children }) =>
-        React.createElement('aside', { 'aria-label': title }, children),
-      DetailIconButton: ({ onClick, label }) => {
+      Modal: ({ title, children, footer }) =>
+        React.createElement('section', { role: 'dialog', 'aria-label': title }, children, footer),
+      TableDetailButton: ({ onClick }) => {
         openDetailIcon = onClick;
-        return React.createElement('button', { 'aria-label': label, onClick });
+        return React.createElement('button', { onClick }, 'Chi tiết');
       },
       EmptyState: ({ title }) => React.createElement('div', null, title),
       ErrorState: ({ description }) => React.createElement('div', null, description),
@@ -214,7 +218,7 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
   const html = renderToStaticMarkup(React.createElement(ContractListPage));
 
   assert.deepEqual(summaryProps.cards.map(c => c.value), [25, 18, 5, 2]);
-  assert.match(html, /data-split-open="true"/);
+  assert.match(html, /role="dialog"/);
   assert.match(html, /aria-label="Chi tiết hợp đồng"/);
   assert.match(html, /Áo khoác Denim/);
   assert.match(html, /!bg-white/);
@@ -229,4 +233,9 @@ test('ContractListPage follows InventoryManagement workspace pattern with KPI st
   assert.deepEqual(updates[0], [14, 'contract-1']);
 
   assert.equal(typeof openDetailIcon, 'function');
+
+  buttons.find(button => button.children === 'Xem & In A4').onClick();
+  assert.equal(navigations.length, 0);
+  assert.equal(parameterUpdates.length, 1);
+  assert.equal(parameterUpdates[0][0](new URLSearchParams('status=Active')).toString(), 'status=Active&contractId=contract-1');
 });

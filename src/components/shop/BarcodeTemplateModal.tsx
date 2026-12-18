@@ -254,7 +254,7 @@ export function BarcodeTemplateModal({
             <form
               id="barcode-template-form"
               onSubmit={(e) => void handleSave(e)}
-              className="space-y-4 rounded-2xl border border-border bg-paper p-5"
+              className="space-y-4 rounded-2xl border border-border bg-surface-dashboard p-5"
             >
               <h3 className="text-sm font-extrabold uppercase tracking-wide text-ink">
                 Thông số nhãn in

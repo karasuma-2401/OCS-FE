@@ -937,10 +937,7 @@ export function BarcodePrintPage() {
 
           {/* Phân trang chuẩn OCS */}
           {data && data.totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-4 py-3 text-xs text-muted">
-              <span>
-                Trang {data.page} / {data.totalPages} · Tổng {data.totalCount.toLocaleString('vi-VN')} sản phẩm
-              </span>
+            <div className="border-t border-border/60 px-4 py-3">
               <Pagination
                 page={data.page}
                 totalPages={data.totalPages}
