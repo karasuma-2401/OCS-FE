@@ -28,7 +28,7 @@ const menuItems: MenuItem[] = [
   { id: "login", label: "Đăng nhập", href: "/login" },
 ];
 
-const bookingButtonClasses = "inline-flex h-[27px] w-[116px] basis-[116px] cursor-pointer items-center justify-center gap-[5px] rounded-full border-0 bg-brand-pink text-[8px] leading-none font-semibold text-brand-ink shadow-[0_4px_10px_color-mix(in_srgb,var(--color-brand-pink)_35%,transparent)] transition-[background-color,transform,box-shadow] duration-200 enabled:hover:-translate-y-px enabled:hover:bg-brand-pink-hover enabled:hover:shadow-[0_5px_12px_color-mix(in_srgb,var(--color-brand-pink)_45%,transparent)] enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none";
+const bookingButtonClasses = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand-pink px-4 py-2 text-sm leading-normal font-semibold whitespace-nowrap text-brand-ink shadow-[0_4px_10px_color-mix(in_srgb,var(--color-brand-pink)_35%,transparent)] transition-[background-color,transform,box-shadow] duration-200 enabled:hover:-translate-y-px enabled:hover:bg-brand-pink-hover enabled:hover:shadow-[0_5px_12px_color-mix(in_srgb,var(--color-brand-pink)_45%,transparent)] enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none";
 
 export default function CusNavBar({
   initialActive = "home",
@@ -80,7 +80,7 @@ export default function CusNavBar({
         className={[
           isMobile
             ? "rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-ink no-underline transition-colors duration-200"
-            : "flex min-h-8 items-center rounded-md px-[5px] text-[8px] leading-[1.4] font-semibold whitespace-nowrap text-brand-ink no-underline transition-colors duration-200",
+            : "flex min-h-11 items-center rounded-md px-3 py-2 text-sm leading-normal font-semibold whitespace-nowrap text-brand-ink no-underline transition-colors duration-200",
           isActive && isMobile ? "bg-brand-pink-surface" : "",
           isDisabled ? "pointer-events-none cursor-not-allowed opacity-40" : "hover:bg-brand-pink-surface hover:text-brand-highlight",
         ]
@@ -103,18 +103,18 @@ export default function CusNavBar({
       [&_a:focus-visible]:outline-brand-pink-focus [&_button:focus-visible]:outline-2
       [&_button:focus-visible]:outline-offset-[3px] [&_button:focus-visible]:outline-brand-pink-focus
     `}>
-      <nav className="flex min-h-[49px] w-full items-center px-[22px] max-md:justify-between max-md:px-4" aria-label="Điều hướng chính">
+      <nav className="flex min-h-16 w-full items-center justify-between gap-4 px-4 sm:px-6" aria-label="Điều hướng chính">
         {/* BRAND */}
         <a
           href="/"
-          className="flex basis-[23%] items-center gap-[9px] text-brand-ink no-underline max-md:basis-auto"
+          className="flex items-center gap-2 text-brand-ink no-underline"
           onClick={(event) => handleNavigate(event, menuItems[0])}
         >
-          <span className="grid size-[18px] shrink-0 place-items-center overflow-hidden rounded-full bg-brand-pink-light">
+          <span className="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-pink-light">
             {logoSrc ? (
               <img src={logoSrc} alt="" className="size-full object-contain" />
             ) : (
-              <span className="text-[10px] leading-none font-bold text-brand-ink" aria-hidden="true">
+              <span className="text-xs leading-none font-bold text-brand-ink" aria-hidden="true">
                 O
               </span>
             )}
@@ -124,25 +124,25 @@ export default function CusNavBar({
         </a>
 
         {/* DESKTOP MENU */}
-        <div className="flex basis-[41%] items-center justify-between max-md:hidden">
+        <div className="flex items-center gap-2 max-md:hidden">
           {menuItems.map((item) => renderMenuItem(item))}
         </div>
 
         {/* DESKTOP CTA */}
         <button
           type="button"
-          className={`${bookingButtonClasses} ml-[6.5%] max-md:hidden`}
+          className={`${bookingButtonClasses} max-md:hidden`}
           disabled={bookingDisabled}
           onClick={onBooking}
         >
           <span>Đặt lịch ký gửi</span>
-          <ArrowRight size={12} strokeWidth={2} aria-hidden="true" />
+          <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
         </button>
 
         {/* MOBILE TOGGLE */}
         <button
           type="button"
-          className="hidden size-[34px] cursor-pointer items-center justify-center rounded-lg border-0 bg-brand-pink-surface text-brand-ink max-md:flex"
+          className="hidden size-11 cursor-pointer items-center justify-center rounded-lg border-0 bg-brand-pink-surface text-brand-ink max-md:flex"
           aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
           aria-expanded={mobileOpen}
           aria-controls={mobileMenuId}
@@ -166,7 +166,7 @@ export default function CusNavBar({
 
         <button
           type="button"
-          className={`${bookingButtonClasses} mt-2 max-md:h-10 max-md:w-full max-md:basis-10 max-md:text-[13px]`}
+          className={`${bookingButtonClasses} mt-2 max-md:w-full`}
           disabled={bookingDisabled}
           onClick={() => {
             setMobileOpen(false);
