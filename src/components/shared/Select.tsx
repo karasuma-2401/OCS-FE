@@ -36,55 +36,57 @@ export function Select({
       .join(" ") || undefined;
 
   return (
-    <div className="w-full">
+    <div className="flex w-full flex-col gap-2">
       {label && (
         <label
           htmlFor={selectId}
-          className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink"
+          className="block text-xs font-medium uppercase tracking-wide leading-normal text-ink"
         >
           {label}
         </label>
       )}
-      <div className="relative">
-        <select
-          {...props}
-          id={selectId}
-          disabled={disabled || loading}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby={describedBy}
-          aria-busy={loading || undefined}
-          className={joinClasses(
-            "w-full appearance-none rounded-xl border bg-paper px-3.5 py-2.5 pr-10 text-sm text-ink outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
-            error
-              ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
-              : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",
-            className,
+      <div className="flex flex-col gap-1">
+        <div className="relative">
+          <select
+            {...props}
+            id={selectId}
+            disabled={disabled || loading}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={describedBy}
+            aria-busy={loading || undefined}
+            className={joinClasses(
+              "w-full appearance-none rounded-xl border bg-paper px-4 py-3 pr-10 text-sm leading-normal text-ink outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+              error
+                ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
+                : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",
+              className,
+            )}
+          >
+            {children}
+          </select>
+          {loading ? (
+            <LoaderCircle
+              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight"
+              aria-label="Đang tải"
+            />
+          ) : (
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
           )}
-        >
-          {children}
-        </select>
-        {loading ? (
-          <LoaderCircle
-            className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight"
-            aria-label="Đang tải"
-          />
-        ) : (
-          <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
+        </div>
+        {helperText && !error && (
+          <p id={helperId} className="text-xs leading-normal text-muted">
+            {helperText}
+          </p>
+        )}
+        {error && (
+          <div id={errorId}>
+            <InlineError>{error}</InlineError>
+          </div>
         )}
       </div>
-      {helperText && !error && (
-        <p id={helperId} className="mt-1.5 text-xs text-muted">
-          {helperText}
-        </p>
-      )}
-      {error && (
-        <div id={errorId}>
-          <InlineError>{error}</InlineError>
-        </div>
-      )}
     </div>
   );
 }

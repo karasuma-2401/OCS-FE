@@ -39,61 +39,63 @@ export function Input({
       .join(" ") || undefined;
 
   return (
-    <div className="w-full">
+    <div className="flex w-full flex-col gap-2">
       {label && (
         <label
           htmlFor={inputId}
-          className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink"
+          className="block text-xs font-medium uppercase tracking-wide leading-normal text-ink"
         >
           {label}
         </label>
       )}
-      <div className="relative">
-        {startAdornment && (
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">
-            {startAdornment}
-          </span>
-        )}
-        <input
-          {...props}
-          id={inputId}
-          disabled={disabled || loading}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby={describedBy}
-          aria-busy={loading || undefined}
-          className={joinClasses(
-            "w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-[#56655C] placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
-            error
-              ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
-              : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",
-            startAdornment ? "pl-10" : undefined,
-            endAdornment || loading ? "pr-10" : undefined,
-            className,
-          )}
-        />
-        {loading ? (
-          <LoaderCircle
-            className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight"
-            aria-label="Đang tải"
-          />
-        ) : (
-          endAdornment && (
-            <span className="absolute inset-y-0 right-3 flex items-center text-muted">
-              {endAdornment}
+      <div className="flex flex-col gap-1">
+        <div className="relative">
+          {startAdornment && (
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">
+              {startAdornment}
             </span>
-          )
+          )}
+          <input
+            {...props}
+            id={inputId}
+            disabled={disabled || loading}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={describedBy}
+            aria-busy={loading || undefined}
+            className={joinClasses(
+              "w-full rounded-xl border bg-paper px-4 py-3 text-sm leading-normal text-ink outline-none transition placeholder:text-[#56655C] placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+              error
+                ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
+                : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",
+              startAdornment ? "pl-10" : undefined,
+              endAdornment || loading ? "pr-10" : undefined,
+              className,
+            )}
+          />
+          {loading ? (
+            <LoaderCircle
+              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight"
+              aria-label="Đang tải"
+            />
+          ) : (
+            endAdornment && (
+              <span className="absolute inset-y-0 right-3 flex items-center text-muted">
+                {endAdornment}
+              </span>
+            )
+          )}
+        </div>
+        {helperText && !error && (
+          <p id={helperId} className="text-xs leading-normal text-muted">
+            {helperText}
+          </p>
+        )}
+        {error && (
+          <div id={errorId}>
+            <InlineError>{error}</InlineError>
+          </div>
         )}
       </div>
-      {helperText && !error && (
-        <p id={helperId} className="mt-1.5 text-xs text-muted">
-          {helperText}
-        </p>
-      )}
-      {error && (
-        <div id={errorId}>
-          <InlineError>{error}</InlineError>
-        </div>
-      )}
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function Badge({
       aria-disabled={disabled || undefined}
       aria-busy={loading || undefined}
       className={joinClasses(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium leading-[1.33]",
         badgeVariants[variant],
         disabled && "opacity-50",
         className,
