@@ -146,13 +146,14 @@ export function ShopSummaryStrip<T extends string>({
     <div
       ref={gridRef}
       className={`relative grid gap-3 ${gridClassName}`}
+      role="region"
       aria-busy={loading}
       aria-label={ariaLabel}
     >
       {/* Viền trượt mượt theo thẻ KPI đang chọn */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-10 rounded-2xl border border-brand-highlight/60 bg-brand-pink-surface/25 shadow-xs transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] will-change-[transform,width,height] motion-reduce:transition-none"
+        className="pointer-events-none absolute left-0 top-0 z-10 rounded-2xl border border-brand-highlight/60 bg-brand-pink-surface/25 shadow-xs transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] will-change-transform motion-reduce:transition-none"
         style={{
           width: `${indicator.width}px`,
           height: `${indicator.height}px`,

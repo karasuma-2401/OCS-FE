@@ -62,7 +62,7 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
               onError={() => setHasImageError(true)}
             />
           ) : (
-            <div className="product-card__placeholder flex size-full flex-col items-center justify-center gap-[.35rem] bg-[#f7f1f3] text-xs text-[#a89aa1]" aria-label="Sản phẩm chưa có ảnh bìa">
+            <div className="product-card__placeholder flex size-full flex-col items-center justify-center gap-[.35rem] bg-[#f7f1f3] text-xs text-[#665B62]" aria-label="Sản phẩm chưa có ảnh bìa">
               <Shirt size={28} aria-hidden="true" />
               <span>Chưa có ảnh bìa</span>
             </div>
@@ -79,9 +79,9 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
           product-card__details px-[.55rem] pt-4 pb-[.55rem] max-[600px]:px-1 max-[600px]:pt-[.8rem]
           max-[600px]:pb-[.35rem] [&_h3]:mt-[.55rem] [&_h3]:text-[.92rem] [&_h3]:leading-[1.4] [&_h3]:font-bold
           [&_h3]:text-[#302a32] max-[600px]:[&_h3]:text-[.8rem] [&_p]:mt-[.45rem] [&_p]:text-[.73rem]
-          [&_p]:leading-normal [&_p]:text-[#9a8e95] max-[600px]:[&_p]:text-[.66rem]
+          [&_p]:leading-normal [&_p]:text-[#665B62] max-[600px]:[&_p]:text-[.66rem]
         `}>
-          <div className="product-card__meta flex justify-between gap-2 text-[.62rem] font-semibold tracking-[.05em] text-[#a5939d] uppercase max-[600px]:text-[.56rem]">
+          <div className="product-card__meta flex justify-between gap-2 text-[.62rem] font-semibold tracking-[.05em] text-[#665B62] uppercase max-[600px]:text-[.56rem]">
             <span>{product.category?.name || 'Sản phẩm'}</span>
             <span>{product.brand?.name || ''}</span>
           </div>
@@ -92,10 +92,10 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
           <div className={`
             product-card__bottom mt-[1.3rem] flex items-center justify-between gap-2 max-[600px]:mt-[.85rem]
             max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[.3rem] [&_strong]:text-base
-            [&_strong]:text-[#a95676] [&_span]:text-[.65rem] [&_span]:text-[#aaa0a6]
+            [&_strong]:text-[#8D536C]
           `}>
             <strong>{formatVndPrice(product.listedPrice)}</strong>
-            <span className="product-status shrink-0 rounded-full bg-[#edf4ee] px-2 py-[.3rem] text-[.6rem] font-bold text-[#618169]">Đang bán</span>
+            <span className="product-status shrink-0 rounded-full bg-[#edf4ee] px-2 py-[.3rem] text-[.6rem] font-bold text-[#2E5A38]">Đang bán</span>
           </div>
         </div>
       </Link>

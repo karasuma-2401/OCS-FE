@@ -16,7 +16,7 @@ export function PageHeaderCard({ icon, title, description, actions, titleId }: P
         <div className="flex items-center gap-3">
           <span className="shrink-0 rounded-xl bg-brand-pink-light p-3 text-brand-highlight">{icon}</span>
           <div>
-            <h2 id={titleId} className="text-lg font-bold text-brand-ink">{title}</h2>
+            <h1 id={titleId} className="text-lg font-bold text-brand-ink">{title}</h1>
             <p className="text-sm text-muted">{description}</p>
           </div>
         </div>
