@@ -41,8 +41,8 @@ const auditActionLabel: Record<string, string> = {
   PayoutCreated: 'Lập lệnh chi', PayoutUpdated: 'Cập nhật lệnh chi',
   UpdatePayment: 'Đổi tài khoản nhận', UpdateServiceFee: 'Điều chỉnh phí dịch vụ',
 };
-const fileClass = 'mt-1.5 block w-full rounded-control border border-border bg-paper px-3 py-2 text-xs text-ink file:mr-3 file:rounded-control file:border-0 file:bg-brand-pink-surface file:px-3 file:py-1.5 file:font-semibold file:text-brand-ink';
-const textareaClass = 'mt-1.5 w-full rounded-control border border-border bg-paper px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
+const fileClass = 'mt-2 block w-full rounded-control border border-border bg-paper px-3 py-2 text-xs text-ink file:mr-3 file:rounded-control file:border-0 file:bg-brand-pink-surface file:px-3 file:py-2 file:font-semibold file:text-brand-ink';
+const textareaClass = 'mt-2 w-full rounded-control border border-border bg-paper px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
 const errorText = (error: unknown) => {
   const problem = parseProblemDetails(error);
   return problem.detail || problem.title || 'Không thể tải hoặc lưu quyết toán.';
@@ -467,11 +467,11 @@ export function SettlementManagement() {
       cellClassName: 'text-center',
       render: c => (
         c.bankCode && c.bankAccountNumber ? (
-          <div className="mx-auto max-w-[170px] space-y-0.5 text-xs">
+          <div className="mx-auto max-w-[170px] space-y-1 text-xs">
             <p className="truncate font-semibold text-brand-ink" title={c.bankCode}>{c.bankCode}</p>
             <p className="truncate font-mono text-ink" title={c.bankAccountNumber}>{c.bankAccountNumber}</p>
             {c.bankAccountHolder && (
-              <p className="truncate text-[11px] text-muted" title={c.bankAccountHolder}>{c.bankAccountHolder}</p>
+              <p className="truncate text-xs text-muted" title={c.bankAccountHolder}>{c.bankAccountHolder}</p>
             )}
           </div>
         ) : (
@@ -516,7 +516,7 @@ export function SettlementManagement() {
             <div>
               <Badge variant="success">Đã xử lý hết</Badge>
               {(c.compensatedProductCount ?? 0) > 0 && (
-                <p className="mt-0.5 text-[11px] text-brand-highlight">{c.compensatedProductCount} bồi thường</p>
+                <p className="mt-1 text-xs text-brand-highlight">{c.compensatedProductCount} bồi thường</p>
               )}
             </div>
           );
@@ -525,7 +525,7 @@ export function SettlementManagement() {
           <div>
             <Badge variant="warning">Chờ xử lý</Badge>
             {(c.compensatedProductCount ?? 0) > 0 && (
-              <p className="mt-0.5 text-[11px] text-brand-highlight">{c.compensatedProductCount} bồi thường</p>
+              <p className="mt-1 text-xs text-brand-highlight">{c.compensatedProductCount} bồi thường</p>
             )}
           </div>
         );
@@ -545,7 +545,7 @@ export function SettlementManagement() {
           return <span className="text-xs text-muted">0 ₫</span>;
         }
         return (
-          <div className="space-y-0.5 text-xs tabular-nums">
+          <div className="space-y-1 text-xs tabular-nums">
             {eligible > 0 && (
               <p className="font-bold text-state-success-strong">Có thể chi: {money(eligible)}</p>
             )}
@@ -590,11 +590,11 @@ export function SettlementManagement() {
       header: 'Tài khoản nhận',
       render: p => p.bankCode && p.bankAccountNumber
         ? (
-          <div className="max-w-[170px] space-y-0.5 text-xs">
+          <div className="max-w-[170px] space-y-1 text-xs">
             <p className="truncate font-semibold text-brand-ink" title={p.bankCode}>{p.bankCode}</p>
             <p className="truncate font-mono text-ink" title={p.bankAccountNumber}>{p.bankAccountNumber}</p>
             {p.bankAccountHolder && (
-              <p className="truncate text-[11px] text-muted" title={p.bankAccountHolder}>{p.bankAccountHolder}</p>
+              <p className="truncate text-xs text-muted" title={p.bankAccountHolder}>{p.bankAccountHolder}</p>
             )}
           </div>
         )
@@ -611,7 +611,7 @@ export function SettlementManagement() {
         const comp = sumLines(p.lines, 'Compensation');
         const serviceFee = sumLines(p.lines, 'ServiceFee');
         return (
-          <div className="space-y-0.5 text-xs tabular-nums">
+          <div className="space-y-1 text-xs tabular-nums">
             {salesNet !== 0 && <p className="text-ink">Doanh thu ròng: <strong>{money(salesNet)}</strong></p>}
             {comp > 0 && <p className="text-brand-highlight">Bồi thường: <strong>{money(comp)}</strong></p>}
             {serviceFee !== 0 && <p className="text-state-danger">Phí DV: <strong>{money(serviceFee)}</strong></p>}
@@ -662,9 +662,9 @@ export function SettlementManagement() {
                   <p className="text-xs font-semibold text-text-secondary">Sẵn sàng lập lệnh chi</p>
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-state-success-soft text-state-success"><CheckCircle2 size={15} /></span>
                 </div>
-                <p className="mt-1.5 text-xl font-bold tabular-nums text-brand-ink">{money(summaryStats.readyAmount)}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink tabular-nums">{summaryStats.readyCount} hợp đồng đủ điều kiện</p>
-                <p className="mt-0.5 text-[11px] text-muted tabular-nums">Bán hàng: {money(summaryStats.readySales)} · Bồi thường: {money(summaryStats.readyComp)}</p>
+                <p className="mt-2 text-xl font-bold tabular-nums text-brand-ink">{money(summaryStats.readyAmount)}</p>
+                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.readyCount} hợp đồng đủ điều kiện</p>
+                <p className="mt-1 text-xs text-muted tabular-nums">Bán hàng: {money(summaryStats.readySales)} · Bồi thường: {money(summaryStats.readyComp)}</p>
               </>}
             </Card>
           </button>
@@ -680,9 +680,9 @@ export function SettlementManagement() {
                   <p className="text-xs font-semibold text-text-secondary">Khoản chờ đủ điều kiện</p>
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-state-info-soft text-state-info"><Clock3 size={15} /></span>
                 </div>
-                <p className="mt-1.5 text-xl font-bold tabular-nums text-ink">{money(summaryStats.waitingSalesAmount + summaryStats.waitingCompAmount)}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink tabular-nums">{summaryStats.waitingCount} hợp đồng đang chờ cuối đợt</p>
-                <p className="mt-0.5 text-[11px] text-muted tabular-nums">Bán hàng: {money(summaryStats.waitingSalesAmount)} · Bồi thường: {money(summaryStats.waitingCompAmount)}</p>
+                <p className="mt-2 text-xl font-bold tabular-nums text-ink">{money(summaryStats.waitingSalesAmount + summaryStats.waitingCompAmount)}</p>
+                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.waitingCount} hợp đồng đang chờ cuối đợt</p>
+                <p className="mt-1 text-xs text-muted tabular-nums">Bán hàng: {money(summaryStats.waitingSalesAmount)} · Bồi thường: {money(summaryStats.waitingCompAmount)}</p>
               </>}
             </Card>
           </button>
@@ -698,9 +698,9 @@ export function SettlementManagement() {
                   <p className="text-xs font-semibold text-text-secondary">Lệnh chi đang xử lý</p>
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-state-warning-soft text-state-warning"><Wallet size={15} /></span>
                 </div>
-                <p className="mt-1.5 text-xl font-bold tabular-nums text-state-warning-strong">{money(summaryStats.activePayoutAmount)}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink tabular-nums">{summaryStats.activePayoutCount} lệnh chi chưa hoàn tất</p>
-                <p className="mt-0.5 text-[11px] text-muted tabular-nums">Chờ duyệt: {summaryStats.pendingCount} · Chờ chuyển/xác nhận: {summaryStats.approvedCount + summaryStats.transferredCount}</p>
+                <p className="mt-2 text-xl font-bold tabular-nums text-state-warning-strong">{money(summaryStats.activePayoutAmount)}</p>
+                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.activePayoutCount} lệnh chi chưa hoàn tất</p>
+                <p className="mt-1 text-xs text-muted tabular-nums">Chờ duyệt: {summaryStats.pendingCount} · Chờ chuyển/xác nhận: {summaryStats.approvedCount + summaryStats.transferredCount}</p>
               </>}
             </Card>
           </button>
@@ -716,9 +716,9 @@ export function SettlementManagement() {
                   <p className="text-xs font-semibold text-text-secondary">Đã hoàn tất giải ngân</p>
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-pink-light text-brand-highlight"><Banknote size={15} /></span>
                 </div>
-                <p className="mt-1.5 text-xl font-bold tabular-nums text-state-success-strong">{money(summaryStats.completedAmount)}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink tabular-nums">{summaryStats.completedCount} lệnh chi đã thanh toán</p>
-                <p className="mt-0.5 text-[11px] text-muted tabular-nums">{summaryStats.settledEmptyCount} hợp đồng không phát sinh dư nợ (0 ₫)</p>
+                <p className="mt-2 text-xl font-bold tabular-nums text-state-success-strong">{money(summaryStats.completedAmount)}</p>
+                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.completedCount} lệnh chi đã thanh toán</p>
+                <p className="mt-1 text-xs text-muted tabular-nums">{summaryStats.settledEmptyCount} hợp đồng không phát sinh dư nợ (0 ₫)</p>
               </>}
             </Card>
           </button>
@@ -873,7 +873,7 @@ export function SettlementManagement() {
               />
             </div>
 
-            <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
+            <div className="flex items-center justify-between px-1 text-xs text-text-secondary">
               <span>
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredContracts.length}</strong> hợp đồng
               </span>
@@ -892,12 +892,12 @@ export function SettlementManagement() {
                 />
                 {contractTotalPages > 1 && <Pagination page={contractPage} totalPages={contractTotalPages} onPageChange={setContractPage} aria-label="Phân trang hợp đồng quyết toán" />}
                 {filteredContracts.length > 0 && (
-                  <div className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface-subtle p-3.5 text-xs sm:grid-cols-5">
-                    <div><span className="text-muted">Hợp đồng đang lọc</span><p className="mt-0.5 font-bold tabular-nums text-ink">{filteredContracts.length} HĐ</p></div>
-                    <div><span className="text-muted">Đủ điều kiện lập ngay</span><p className="mt-0.5 font-bold tabular-nums text-state-success-strong">{money(contractTotals.eligible)}</p></div>
-                    <div><span className="text-muted">Doanh thu chờ cuối đợt</span><p className="mt-0.5 font-bold tabular-nums text-ink">{money(contractTotals.waitingSales)}</p></div>
-                    <div><span className="text-muted">Đang nằm trong lệnh mở</span><p className="mt-0.5 font-bold tabular-nums text-brand-highlight">{money(contractTotals.openPayout)}</p></div>
-                    <div><span className="text-muted">Đã hoàn tất trước đó</span><p className="mt-0.5 font-bold tabular-nums text-brand-ink">{money(contractTotals.completedAmount)}</p></div>
+                  <div className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface-subtle p-4 text-xs sm:grid-cols-5">
+                    <div><span className="text-muted">Hợp đồng đang lọc</span><p className="mt-1 font-bold tabular-nums text-ink">{filteredContracts.length} HĐ</p></div>
+                    <div><span className="text-muted">Đủ điều kiện lập ngay</span><p className="mt-1 font-bold tabular-nums text-state-success-strong">{money(contractTotals.eligible)}</p></div>
+                    <div><span className="text-muted">Doanh thu chờ cuối đợt</span><p className="mt-1 font-bold tabular-nums text-ink">{money(contractTotals.waitingSales)}</p></div>
+                    <div><span className="text-muted">Đang nằm trong lệnh mở</span><p className="mt-1 font-bold tabular-nums text-brand-highlight">{money(contractTotals.openPayout)}</p></div>
+                    <div><span className="text-muted">Đã hoàn tất trước đó</span><p className="mt-1 font-bold tabular-nums text-brand-ink">{money(contractTotals.completedAmount)}</p></div>
                   </div>
                 )}
               </>
@@ -923,7 +923,7 @@ export function SettlementManagement() {
               />
             </div>
 
-            <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
+            <div className="flex items-center justify-between px-1 text-xs text-text-secondary">
               <span>
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
@@ -942,13 +942,13 @@ export function SettlementManagement() {
                 />
                 {payoutTotalPages > 1 && <Pagination page={payoutPage} totalPages={payoutTotalPages} onPageChange={setPayoutPage} aria-label="Phân trang lệnh chi" />}
                 {filteredPayouts.length > 0 && (
-                  <div className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface-subtle p-3.5 text-xs sm:grid-cols-6">
-                    <div><span className="text-muted">Số lệnh chi</span><p className="mt-0.5 font-bold tabular-nums text-ink">{filteredPayouts.length}</p></div>
-                    <div><span className="text-muted">Doanh thu ròng</span><p className="mt-0.5 font-bold tabular-nums text-ink">{money(payoutTotals.sales)}</p></div>
-                    <div><span className="text-muted">Bồi thường sự cố</span><p className="mt-0.5 font-bold tabular-nums text-brand-highlight">{money(payoutTotals.comp)}</p></div>
-                    <div><span className="text-muted">Chưa tách dòng</span><p className="mt-0.5 font-bold tabular-nums text-text-secondary">{money(payoutTotals.legacy)}</p></div>
-                    <div><span className="text-muted">Phí dịch vụ</span><p className="mt-0.5 font-bold tabular-nums text-state-danger">{money(payoutTotals.serviceFee)}</p></div>
-                    <div><span className="text-muted">Tổng thực chi</span><p className="mt-0.5 font-bold tabular-nums text-brand-ink">{money(payoutTotals.net)}</p></div>
+                  <div className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface-subtle p-4 text-xs sm:grid-cols-6">
+                    <div><span className="text-muted">Số lệnh chi</span><p className="mt-1 font-bold tabular-nums text-ink">{filteredPayouts.length}</p></div>
+                    <div><span className="text-muted">Doanh thu ròng</span><p className="mt-1 font-bold tabular-nums text-ink">{money(payoutTotals.sales)}</p></div>
+                    <div><span className="text-muted">Bồi thường sự cố</span><p className="mt-1 font-bold tabular-nums text-brand-highlight">{money(payoutTotals.comp)}</p></div>
+                    <div><span className="text-muted">Chưa tách dòng</span><p className="mt-1 font-bold tabular-nums text-text-secondary">{money(payoutTotals.legacy)}</p></div>
+                    <div><span className="text-muted">Phí dịch vụ</span><p className="mt-1 font-bold tabular-nums text-state-danger">{money(payoutTotals.serviceFee)}</p></div>
+                    <div><span className="text-muted">Tổng thực chi</span><p className="mt-1 font-bold tabular-nums text-brand-ink">{money(payoutTotals.net)}</p></div>
                   </div>
                 )}
               </>
@@ -991,9 +991,9 @@ export function SettlementManagement() {
                 ['Đang bán / xử lý', preview.activeProductCount ?? 0],
                 ['Đã chi trước đó', `${preview.completedPayoutCount ?? 0} (${money(preview.completedPayoutAmount ?? 0)})`],
               ].map(([label, val]) => (
-                <div key={String(label)} className="rounded-card border border-border bg-white p-2.5 text-xs">
+                <div key={String(label)} className="rounded-card border border-border bg-white p-3 text-xs">
                   <p className="text-muted">{label}</p>
-                  <p className="mt-0.5 font-bold tabular-nums text-ink">{val}</p>
+                  <p className="mt-1 font-bold tabular-nums text-ink">{val}</p>
                 </div>
               ))}
             </div>
@@ -1029,9 +1029,9 @@ export function SettlementManagement() {
               icon={previewKind === 'ReadyFinal' || previewKind === 'ReadyInterim' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
               title={preview.eligibilityReason || 'Điều kiện quyết toán'}
               message={
-                <ul className="mt-1 space-y-0.5 text-xs">
+                <ul className="mt-1 space-y-1 text-xs">
                   {resolveEligibilityFactors(preview).map(factor => (
-                    <li key={factor} className="flex items-start gap-1.5">
+                    <li key={factor} className="flex items-start gap-2">
                       <span aria-hidden="true">•</span>
                       <span>{factor}</span>
                     </li>
@@ -1041,7 +1041,7 @@ export function SettlementManagement() {
             />
 
             {previewShowsSameLinesAsDeferred ? (
-              <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-subtle p-3.5">
+              <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-subtle p-4">
                 <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
                   <span>Doanh thu bán hàng đã thu tiền (chờ đủ điều kiện cuối đợt để lập chi)</span>
                   <span className="tabular-nums text-ink">{money(preview.deferredAmount ?? preview.totalAmount)}</span>
@@ -1056,7 +1056,7 @@ export function SettlementManagement() {
                   emptyText={preview.openPayoutId ? 'Các khoản hiện tại đã được đưa vào lệnh chi đang mở.' : 'Chưa có khoản tiền đủ điều kiện quyết toán.'}
                 />
                 {preview.deferredLines && preview.deferredLines.length > 0 && (
-                  <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-subtle p-3.5">
+                  <div className="space-y-2 rounded-card border border-dashed border-border bg-surface-subtle p-4">
                     <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
                       <span>Doanh thu bán hàng chờ quyết toán cuối đợt</span>
                       <span className="tabular-nums text-ink">{money(preview.deferredAmount ?? 0)}</span>
@@ -1113,22 +1113,22 @@ export function SettlementManagement() {
               <Badge variant={stateVariant[selected.status]}>{stateLabel[selected.status]}</Badge>
             </div>
 
-            <div className="rounded-card border border-border bg-surface-subtle p-3.5 text-xs text-text-secondary sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+            <div className="rounded-card border border-border bg-surface-subtle p-4 text-xs text-text-secondary sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               <div>
                 <span className="text-muted">Mã lệnh chi:</span>
-                <p className="mt-0.5 font-bold text-brand-highlight">{selected.payoutNumber}</p>
+                <p className="mt-1 font-bold text-brand-highlight">{selected.payoutNumber}</p>
               </div>
               <div>
                 <span className="text-muted">Ngày lập:</span>
-                <p className="mt-0.5 font-semibold text-ink">{dateTime(selected.createdAt)}</p>
+                <p className="mt-1 font-semibold text-ink">{dateTime(selected.createdAt)}</p>
               </div>
               <div>
                 <span className="text-muted">Phân loại:</span>
-                <p className="mt-0.5 font-semibold text-ink">{resolveScopeLabel(selected.lines)}</p>
+                <p className="mt-1 font-semibold text-ink">{resolveScopeLabel(selected.lines)}</p>
               </div>
               <div>
                 <span className="text-muted">Hợp đồng:</span>
-                <p className="mt-0.5 font-semibold text-ink">{selected.contractNumber}</p>
+                <p className="mt-1 font-semibold text-ink">{selected.contractNumber}</p>
               </div>
             </div>
 
