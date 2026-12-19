@@ -19,6 +19,7 @@ import {
   Badge,
   Button,
   Card,
+  DataTableCard,
   Combobox,
   DatePicker,
   ErrorState,
@@ -664,8 +665,8 @@ export function AuditLogsPanel() {
 
       {/* Full-Width Audit Table */}
       {(!error || data) && (
-        <Card className="!bg-white !p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <DataTableCard className="overflow-hidden !bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-5 text-xs text-muted sm:px-6">
             <span>
               {data ? (
                 <>
@@ -679,12 +680,10 @@ export function AuditLogsPanel() {
                 'Đang tải dữ liệu nhật ký...'
               )}
             </span>
-            <span className="hidden sm:inline">
-              Bấm vào bất kỳ dòng nào để xem chi tiết thay đổi Trước / Sau
-            </span>
           </div>
 
           <Table
+            className="!rounded-none !border-0 !bg-white"
             columns={columns}
             data={data?.items ?? []}
             rowKey="id"
@@ -697,13 +696,13 @@ export function AuditLogsPanel() {
 
           {data && totalPages > 1 && (
             <Pagination
-              className="mt-4"
+              className="border-t border-border p-4"
               page={page}
               totalPages={totalPages}
               onPageChange={setPage}
             />
           )}
-        </Card>
+        </DataTableCard>
       )}
 
       {/* Slide-Over Forensic Detail Drawer */}

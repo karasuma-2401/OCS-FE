@@ -314,7 +314,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       const problem = parseProblemDetails(err);
       setProductsError(
         problem.status === 0
-          ? 'Không thể kết nối đến máy chủ API (Port 5204). Vui lòng kiểm tra backend đang chạy.'
+          ? 'Không thể kết nối. Vui lòng kiểm tra kết nối và thử lại.'
           : problem.title || problem.detail || 'Không thể tải danh sách sản phẩm từ kho.'
       );
     } finally {
@@ -783,7 +783,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       });
 
       if (!session || !session.transactionId || !session.saleInvoiceId) {
-        throw new Error('Máy chủ API không phản hồi phiên thanh toán VietQR hợp lệ.');
+        throw new Error('Không nhận được thông tin thanh toán VietQR hợp lệ.');
       }
 
       setVietQrSession(session);
@@ -800,7 +800,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       setIsNetworkError(Boolean(isNetErr));
       if (isNetErr) {
         setCheckoutError(
-          'Lỗi kết nối mạng: Không thể kết nối tới máy chủ POS (API) để khởi tạo mã VietQR. Giỏ hàng vẫn được giữ nguyên.'
+          'Không thể tạo mã VietQR. Giỏ hàng vẫn được giữ nguyên.'
         );
       } else {
         setCheckoutError(
@@ -939,7 +939,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
 
       // Strict check: Only show success when API confirms real invoice
       if (!response || !response.invoiceNumber) {
-        throw new Error('Máy chủ API không phản hồi thông tin hóa đơn hợp lệ.');
+        throw new Error('Không nhận được thông tin hóa đơn hợp lệ.');
       }
 
       // Close confirmation dialog
@@ -979,7 +979,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
 
       if (isNetErr) {
         setCheckoutError(
-          'Lỗi kết nối mạng: Không thể kết nối tới máy chủ POS (API). Giao dịch CHƯA được thực hiện trên hệ thống, hàng CHƯA được bán và KHÔNG CÓ hóa đơn nào được tạo. Toàn bộ giỏ hàng và tiền khách đưa vẫn được bảo lưu an toàn. Vui lòng kiểm tra lại kết nối mạng Internet hoặc máy chủ, sau đó nhấn "Thử lại thanh toán".'
+          'Không thể hoàn tất thanh toán. Hàng chưa được bán, hóa đơn chưa được tạo; giỏ hàng và thông tin tiền khách đưa vẫn được giữ lại. Vui lòng kiểm tra kết nối và thử lại.'
         );
       } else if (problem.status === 409) {
         setCheckoutError(

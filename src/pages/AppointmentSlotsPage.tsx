@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Clock3, Plus } from 'lucide-react';
 import { appointmentApi, type ManagedTimeSlot } from '@/api/appointmentApi';
 import { parseProblemDetails } from '@/api/auth';
-import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, Input, Modal, SkeletonLoading, Table } from '@/components/shared';
+import { AlertBanner, Badge, Button, DataTableCard, Combobox, ErrorState, Input, ListCountSkeleton, Modal, SkeletonLoading, Table } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 
 type FormState = { startTime: string; endTime: string; maxCustomers: string; isActive: boolean };
@@ -58,10 +58,10 @@ export function AppointmentSlotsPage() {
   return <ContractPageLayout title="Quản lý khung giờ hẹn" description="Thiết lập giờ tiếp nhận và số khách tối đa cho mỗi khung giờ trong một ngày." icon={<Clock3 size={22} aria-hidden="true" />} headerActions={<Button startIcon={<Plus size={16} aria-hidden="true" />} onClick={() => openEditor(null)}>Thêm khung giờ</Button>} backTo="/shop/consignment" backLabel="Lịch hẹn và tiếp nhận">
     <div className="space-y-5">
       {notice && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} />}
-      <Card className="!overflow-hidden !bg-white !p-0">
+      <DataTableCard className="!overflow-hidden !bg-white !p-0">
         <div className="border-b border-border px-4 py-5 sm:px-6">
           <h2 className="text-base font-bold text-brand-ink">Khung giờ tiếp nhận</h2>
-          <p className="mt-0.5 text-xs text-text-secondary">{loading ? 'Đang tải khung giờ…' : `${slots.length} khung giờ · ${slots.filter(slot => slot.isActive).length} đang áp dụng`}</p>
+          {loading ? <ListCountSkeleton /> : !error && <p className="mt-0.5 text-xs text-text-secondary">{slots.length} khung giờ · {slots.filter(slot => slot.isActive).length} đang áp dụng</p>}
         </div>
         {loading ? <SkeletonLoading variant="table" columns={4} label="Đang tải khung giờ..." /> : error ? <ErrorState title="Không thể tải khung giờ" description={error} onRetry={() => setRetry(value => value + 1)} className="!rounded-none !border-0 !bg-white" /> : <Table<ManagedTimeSlot>
           className="!rounded-none !border-0 !bg-white"
@@ -77,7 +77,7 @@ export function AppointmentSlotsPage() {
           ]}
         />}
         <p className="border-t border-border bg-surface-dashboard/50 px-4 py-3 text-xs leading-5 text-text-secondary sm:px-6">Ngừng áp dụng sẽ ẩn khung giờ khỏi lượt đặt mới; các lịch đã đặt vẫn được giữ. Với khung giờ đã có lịch, hãy tạo khung giờ mới nếu muốn thay đổi giờ bắt đầu hoặc kết thúc.</p>
-      </Card>
+      </DataTableCard>
     </div>
     <Modal open={open} onClose={() => { if (!saving) setOpen(false); }} title={editing ? 'Chỉnh sửa khung giờ' : 'Thêm khung giờ'} description="Số khách tối đa áp dụng riêng cho từng ngày." disabled={saving} error={formError || undefined} className="!overflow-hidden !rounded-card !bg-white [&>header]:!rounded-t-card" contentClassName="!bg-white" footer={<><Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button><Button type="submit" form="slot-form" loading={saving}>Lưu khung giờ</Button></>}>
       <form id="slot-form" onSubmit={event => void submit(event)} className="space-y-4">

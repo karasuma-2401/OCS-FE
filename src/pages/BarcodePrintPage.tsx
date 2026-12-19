@@ -37,6 +37,9 @@ import {
   Badge,
   Button,
   Card,
+  DataTableCard,
+  DATA_TABLE_HEADER_CELL,
+  DATA_TABLE_CELL,
   Combobox,
   EmptyState,
   ErrorState,
@@ -629,11 +632,11 @@ export function BarcodePrintPage() {
         )}
 
         {/* Bảng Desktop & Danh sách Card Mobile */}
-        <Card className="overflow-hidden p-0">
+        <DataTableCard className="overflow-hidden !bg-white">
           {/* Thanh tiến trình mảnh khi đang chuyển trang / lọc để giữ danh sách không giật */}
-          <div className="h-0.5 w-full overflow-hidden bg-transparent" aria-hidden="true">
+          <div className="relative h-0 w-full" aria-hidden="true">
             {loading && data && (
-              <div className="animate-inv-progress-indeterminate h-full w-1/3 bg-brand-highlight" />
+              <div className="animate-inv-progress-indeterminate absolute inset-x-0 top-0 z-10 h-0.5 w-1/3 bg-brand-highlight" />
             )}
           </div>
 
@@ -799,7 +802,7 @@ export function BarcodePrintPage() {
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead className="bg-surface-dashboard/70 text-xs font-semibold text-text-secondary select-none">
                     <tr>
-                      <th scope="col" className="w-12 px-3 py-3 text-center">
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-12 text-center`}>
                         <InventoryCheckbox
                           checked={allCurrentPageSelected}
                           indeterminate={someCurrentPageSelected}
@@ -807,11 +810,11 @@ export function BarcodePrintPage() {
                           ariaLabel="Chọn tất cả sản phẩm trên trang"
                         />
                       </th>
-                      <th scope="col" className="w-48 px-3 py-3 font-semibold">Mã Barcode</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Sản phẩm</th>
-                      <th scope="col" className="w-32 px-3 py-3 text-right font-semibold whitespace-nowrap">Giá niêm yết</th>
-                      <th scope="col" className="w-32 px-3 py-3 text-center font-semibold whitespace-nowrap">Trạng thái</th>
-                      <th scope="col" className="w-52 px-3 py-3 text-right font-semibold whitespace-nowrap">Bản sao & In</th>
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-48 font-semibold`}>Mã Barcode</th>
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>Sản phẩm</th>
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-32 text-right font-semibold whitespace-nowrap`}>Giá niêm yết</th>
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-32 text-center font-semibold whitespace-nowrap`}>Trạng thái</th>
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-52 text-right font-semibold whitespace-nowrap`}>Bản sao & In</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
@@ -834,7 +837,7 @@ export function BarcodePrintPage() {
                         >
                           {/* Checkbox với chỉ báo cạnh trái phẳng khi được chọn */}
                           <td
-                            className={`relative px-3 py-3 text-center ${
+                            className={`relative ${DATA_TABLE_CELL} text-center ${
                               isSelected ? 'shadow-[inset_3px_0_0_0_var(--color-brand-highlight)]' : ''
                             }`}
                             onClick={e => e.stopPropagation()}
@@ -849,7 +852,7 @@ export function BarcodePrintPage() {
 
                           {/* Mã Barcode 1-click copy */}
                           <td
-                            className="px-3 py-3 whitespace-nowrap"
+                            className={`${DATA_TABLE_CELL} whitespace-nowrap`}
                             onClick={e => e.stopPropagation()}
                             onDoubleClick={e => e.stopPropagation()}
                           >
@@ -869,7 +872,7 @@ export function BarcodePrintPage() {
                           </td>
 
                           {/* Tên sản phẩm, thuộc tính & vị trí kho */}
-                          <td className="px-4 py-3">
+                          <td className={DATA_TABLE_CELL}>
                             <p className="line-clamp-1 text-sm font-semibold text-brand-ink" title={item.name}>
                               {item.name}
                             </p>
@@ -890,12 +893,12 @@ export function BarcodePrintPage() {
                           </td>
 
                           {/* Giá niêm yết */}
-                          <td className="px-3 py-3 text-right font-bold tabular-nums text-ink whitespace-nowrap">
+                          <td className={`${DATA_TABLE_CELL} text-right font-bold tabular-nums text-ink whitespace-nowrap`}>
                             {formatVndPrice(item.listedPrice)}
                           </td>
 
                           {/* Trạng thái */}
-                          <td className="px-3 py-3 text-center">
+                          <td className={`${DATA_TABLE_CELL} text-center`}>
                             <Badge variant={statusBadgeVariant(item.status)} className="whitespace-nowrap">
                               {statusLabel(item.status)}
                             </Badge>
@@ -903,7 +906,7 @@ export function BarcodePrintPage() {
 
                           {/* Số lượng bản sao + Nút in nhanh */}
                           <td
-                            className="px-3 py-3 text-right"
+                            className={`${DATA_TABLE_CELL} text-right`}
                             onClick={e => e.stopPropagation()}
                             onDoubleClick={e => e.stopPropagation()}
                           >
@@ -946,7 +949,7 @@ export function BarcodePrintPage() {
               />
             </div>
           )}
-        </Card>
+        </DataTableCard>
 
         {/* Thanh tác vụ nổi (Sticky Bottom Bar) phẳng theo chuẩn OCS */}
         {selectedCount > 0 && (

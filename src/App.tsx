@@ -22,6 +22,7 @@ import { CustomerEarlyWithdrawalsPage } from './pages/EarlyWithdrawalsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ReceptionPage } from './pages/ReceptionPage';
+import { BuyoutReceptionPage } from './pages/BuyoutReceptionPage';
 import { ContractIntakePage } from './pages/ContractIntakePage';
 import { ContractListPage, ContractPdfPage } from './pages/ContractDocumentsPage';
 import { ContractTemplatePage } from './pages/ContractTemplatePage';
@@ -81,6 +82,7 @@ export default function App() {
       {/* Protected Shop / Admin routes */}
       <Route path="/shop/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><NotificationsPage /></ProtectedRoute>} />
       <Route path="/admin/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><NotificationsPage /></ProtectedRoute>} />
+      <Route path="/shop/reception/buyout/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><BuyoutReceptionPage /></ProtectedRoute>} />
       <Route path="/shop/reception/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ReceptionPage /></ProtectedRoute>} />
       <Route path="/shop/contracts/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ContractIntakePage /></ProtectedRoute>} />
       <Route path="/shop/appointment-slots" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><AppointmentSlotsPage /></ProtectedRoute>} />

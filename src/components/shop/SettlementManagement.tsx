@@ -5,9 +5,10 @@ import { settlementsApi, type Payout, type PayoutHistory, type SettlementContrac
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { AlertBanner, Badge, Button, Card, Combobox, Input, Modal, PageHeaderCard, Pagination, Skeleton, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
+import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 
 const PAGE_SIZE = 10;
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value) + ' ₫';
@@ -208,6 +209,8 @@ export function SettlementManagement() {
   const [payoutPage, setPayoutPage] = useState(1);
   const [action, setAction] = useState<Action>('details');
   const [loading, setLoading] = useState(true);
+  const [hasSummary, setHasSummary] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const toast = useToast();
@@ -231,8 +234,8 @@ export function SettlementManagement() {
   const load = useCallback(async () => {
     try {
       const [contractRows, payoutRows] = await Promise.all([settlementsApi.contracts(), settlementsApi.payouts()]);
-      setContracts(contractRows); setPayouts(payoutRows);
-    } catch (cause) { setError(errorText(cause)); }
+      setContracts(contractRows); setPayouts(payoutRows); setHasSummary(true); setLoadError('');
+    } catch (cause) { setLoadError(errorText(cause)); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -687,6 +690,18 @@ export function SettlementManagement() {
     ...(currentFilter !== 'all' ? [{ id: 'status', label: `Trạng thái: ${currentOptions.find(option => option.value === currentFilter)?.label ?? currentFilter}`, onRemove: () => setCurrentFilter('all') }] : []),
   ];
 
+  type SummaryId = 'ready' | 'waiting' | 'active' | 'completed';
+  const activeSummaryCard: SummaryId | null = view === 'contracts'
+    ? contractFilter === 'ready' || contractFilter === 'waiting' ? contractFilter : null
+    : payoutStatusFilter === 'active' || payoutStatusFilter === 'Pending' || payoutStatusFilter === 'inFlight' ? 'active'
+      : payoutStatusFilter === 'Completed' ? 'completed' : null;
+  const summaryCards: ShopSummaryCard<SummaryId>[] = [
+    { id: 'ready', label: 'Sẵn sàng lập lệnh chi', value: hasSummary ? summaryStats.readyAmount : undefined, formatValue: money, hint: `${summaryStats.readyCount} hợp đồng đủ điều kiện`, detail: `Bán hàng: ${money(summaryStats.readySales)} · Bồi thường: ${money(summaryStats.readyComp)}`, icon: CheckCircle2, tone: 'bg-state-success-soft text-state-success' },
+    { id: 'waiting', label: 'Khoản chờ đủ điều kiện', value: hasSummary ? summaryStats.waitingSalesAmount + summaryStats.waitingCompAmount : undefined, formatValue: money, hint: `${summaryStats.waitingCount} hợp đồng đang chờ cuối đợt`, detail: `Bán hàng: ${money(summaryStats.waitingSalesAmount)} · Bồi thường: ${money(summaryStats.waitingCompAmount)}`, icon: Clock3, tone: 'bg-state-info-soft text-state-info' },
+    { id: 'active', label: 'Lệnh chi đang xử lý', value: hasSummary ? summaryStats.activePayoutAmount : undefined, formatValue: money, valueClassName: 'text-state-warning-strong', hint: `${summaryStats.activePayoutCount} lệnh chi chưa hoàn tất`, detail: `Chờ duyệt: ${summaryStats.pendingCount} · Chờ chuyển/xác nhận: ${summaryStats.approvedCount + summaryStats.transferredCount}`, icon: Wallet, tone: 'bg-state-warning-soft text-state-warning' },
+    { id: 'completed', label: 'Đã hoàn tất giải ngân', value: hasSummary ? summaryStats.completedAmount : undefined, formatValue: money, valueClassName: 'text-state-success-strong', hint: `${summaryStats.completedCount} lệnh chi đã thanh toán`, detail: `${summaryStats.settledEmptyCount} hợp đồng không phát sinh dư nợ (0 ₫)`, icon: Banknote, tone: 'bg-brand-pink-light text-brand-highlight' },
+  ];
+
   return (
     <section className="space-y-5" aria-labelledby="settlements-heading">
       <PageHeaderCard
@@ -696,82 +711,18 @@ export function SettlementManagement() {
         description="Thống kê nguồn tiền hợp đồng, giải thích điều kiện lập quyết toán, duyệt lệnh chi và lưu chứng từ chuyển khoản."
       />
 
-      {/* Bảng thống kê 4 chỉ số tài chính & tiến độ lệnh chi */}
-      <div className="space-y-3" aria-busy={loading}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-          <button
-            type="button"
-            onClick={() => { setView('contracts'); setContractFilter('ready'); }}
-            className="text-left group"
-          >
-            <Card className={`h-full !bg-white !p-4 transition ${view === 'contracts' && contractFilter === 'ready' ? 'border-brand-highlight ring-1 ring-brand-highlight/30' : 'hover:border-brand-highlight'}`}>
-              {loading ? <><Skeleton className="h-4 w-28" /><Skeleton className="mt-2 h-6 w-24" /></> : <>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-text-secondary">Sẵn sàng lập lệnh chi</p>
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-state-success-soft text-state-success"><CheckCircle2 size={15} /></span>
-                </div>
-                <p className="mt-2 text-xl font-bold tabular-nums text-brand-ink">{money(summaryStats.readyAmount)}</p>
-                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.readyCount} hợp đồng đủ điều kiện</p>
-                <p className="mt-1 text-xs text-muted tabular-nums">Bán hàng: {money(summaryStats.readySales)} · Bồi thường: {money(summaryStats.readyComp)}</p>
-              </>}
-            </Card>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { setView('contracts'); setContractFilter('waiting'); }}
-            className="text-left group"
-          >
-            <Card className={`h-full !bg-white !p-4 transition ${view === 'contracts' && contractFilter === 'waiting' ? 'border-brand-highlight ring-1 ring-brand-highlight/30' : 'hover:border-brand-highlight'}`}>
-              {loading ? <><Skeleton className="h-4 w-28" /><Skeleton className="mt-2 h-6 w-24" /></> : <>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-text-secondary">Khoản chờ đủ điều kiện</p>
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-state-info-soft text-state-info"><Clock3 size={15} /></span>
-                </div>
-                <p className="mt-2 text-xl font-bold tabular-nums text-ink">{money(summaryStats.waitingSalesAmount + summaryStats.waitingCompAmount)}</p>
-                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.waitingCount} hợp đồng đang chờ cuối đợt</p>
-                <p className="mt-1 text-xs text-muted tabular-nums">Bán hàng: {money(summaryStats.waitingSalesAmount)} · Bồi thường: {money(summaryStats.waitingCompAmount)}</p>
-              </>}
-            </Card>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { setView('payouts'); setPayoutStatusFilter('active'); }}
-            className="text-left group"
-          >
-            <Card className={`h-full !bg-white !p-4 transition ${view === 'payouts' && (payoutStatusFilter === 'active' || payoutStatusFilter === 'Pending' || payoutStatusFilter === 'inFlight') ? 'border-brand-highlight ring-1 ring-brand-highlight/30' : 'hover:border-brand-highlight'}`}>
-              {loading ? <><Skeleton className="h-4 w-28" /><Skeleton className="mt-2 h-6 w-24" /></> : <>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-text-secondary">Lệnh chi đang xử lý</p>
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-state-warning-soft text-state-warning"><Wallet size={15} /></span>
-                </div>
-                <p className="mt-2 text-xl font-bold tabular-nums text-state-warning-strong">{money(summaryStats.activePayoutAmount)}</p>
-                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.activePayoutCount} lệnh chi chưa hoàn tất</p>
-                <p className="mt-1 text-xs text-muted tabular-nums">Chờ duyệt: {summaryStats.pendingCount} · Chờ chuyển/xác nhận: {summaryStats.approvedCount + summaryStats.transferredCount}</p>
-              </>}
-            </Card>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { setView('payouts'); setPayoutStatusFilter('Completed'); }}
-            className="text-left group"
-          >
-            <Card className={`h-full !bg-white !p-4 transition ${view === 'payouts' && payoutStatusFilter === 'Completed' ? 'border-brand-highlight ring-1 ring-brand-highlight/30' : 'hover:border-brand-highlight'}`}>
-              {loading ? <><Skeleton className="h-4 w-28" /><Skeleton className="mt-2 h-6 w-24" /></> : <>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-text-secondary">Đã hoàn tất giải ngân</p>
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-pink-light text-brand-highlight"><Banknote size={15} /></span>
-                </div>
-                <p className="mt-2 text-xl font-bold tabular-nums text-state-success-strong">{money(summaryStats.completedAmount)}</p>
-                <p className="mt-1 text-xs font-medium text-ink tabular-nums">{summaryStats.completedCount} lệnh chi đã thanh toán</p>
-                <p className="mt-1 text-xs text-muted tabular-nums">{summaryStats.settledEmptyCount} hợp đồng không phát sinh dư nợ (0 ₫)</p>
-              </>}
-            </Card>
-          </button>
-        </div>
-      </div>
+      <ShopSummaryStrip
+        cards={summaryCards}
+        loading={loading}
+        activeQuickFilter={activeSummaryCard}
+        onSelectQuickFilter={id => {
+          if (id === 'ready' || id === 'waiting') { setView('contracts'); setContractFilter(id); }
+          else { setView('payouts'); setPayoutStatusFilter(id === 'active' ? 'active' : 'Completed'); }
+        }}
+        gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+        ariaLabel="Thống kê nhanh quyết toán và giải ngân"
+        loadingLabel="Đang tải thống kê quyết toán…"
+      />
 
       {/* File Folder Tab Navigation (White & Pink Style) */}
       <div>
@@ -909,7 +860,7 @@ export function SettlementManagement() {
         {view === 'contracts' ? (
           <div className="mt-4 space-y-4">
             <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setContractQuery(contractQuery.trim()); setContractPage(1); }}>
-              <div className="min-w-52 flex-1"><Input label="Tìm hợp đồng" placeholder="Tìm mã hợp đồng, khách hàng, SĐT, mã lệnh chi…" value={contractQuery} onChange={e => setContractQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
+              <div className="min-w-52 flex-1"><Input variant="filter" label="Tìm hợp đồng" placeholder="Tìm mã hợp đồng, khách hàng, SĐT, mã lệnh chi…" value={contractQuery} onChange={e => setContractQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
               <div className="w-full sm:w-52"><Combobox
                 label="Trạng thái hợp đồng"
                 value={contractFilter}
@@ -920,16 +871,16 @@ export function SettlementManagement() {
             </form>
             <ListFilterChips filters={filterChips} onReset={() => { setCurrentQuery(''); setCurrentFilter('all'); }} />
 
-            {filteredContracts.length === 0 && <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
+            {!loading && !loadError && filteredContracts.length === 0 && <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
               <span>
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredContracts.length}</strong> hợp đồng
               </span>
             </div>}
 
-            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : (
+            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredContracts.length > 0 && (
-                  <div className="-mx-5 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
+                  <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
                     <div><span className="text-muted">Hợp đồng đang lọc</span><p className="mt-1 font-bold tabular-nums text-ink">{filteredContracts.length} HĐ</p></div>
                     <div><span className="text-muted">Đủ điều kiện lập ngay</span><p className="mt-1 font-bold tabular-nums text-state-success-strong">{money(contractTotals.eligible)}</p></div>
                     <div><span className="text-muted">Doanh thu chờ cuối đợt</span><p className="mt-1 font-bold tabular-nums text-ink">{money(contractTotals.waitingSales)}</p></div>
@@ -938,7 +889,7 @@ export function SettlementManagement() {
                   </div>
                 )}
                 <Table
-                  className="-mx-5 !rounded-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5"
+                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${contractTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-2xl sm:-mb-6'}`}
                   columns={contractColumns}
                   data={pagedContracts}
                   rowKey="contractId"
@@ -948,14 +899,14 @@ export function SettlementManagement() {
                   emptyTitle="Không có hợp đồng phù hợp"
                   emptyMessage="Thử chọn bộ lọc khác hoặc xóa từ khóa tìm kiếm."
                 />
-                {contractTotalPages > 1 && <Pagination page={contractPage} totalPages={contractTotalPages} onPageChange={setContractPage} aria-label="Phân trang hợp đồng quyết toán" />}
+                {contractTotalPages > 1 && <div className="-mx-4 -mb-4 !mt-0 border-t border-border p-4 sm:-mx-6 sm:-mb-6"><Pagination page={contractPage} totalPages={contractTotalPages} onPageChange={setContractPage} aria-label="Phân trang hợp đồng quyết toán" /></div>}
               </>
             )}
           </div>
         ) : (
           <div className="mt-4 space-y-4">
             <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setPayoutQuery(payoutQuery.trim()); setPayoutPage(1); }}>
-              <div className="min-w-52 flex-1"><Input label="Tìm lệnh chi" placeholder="Mã lệnh chi, hợp đồng, khách hàng, SĐT…" value={payoutQuery} onChange={e => setPayoutQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
+              <div className="min-w-52 flex-1"><Input variant="filter" label="Tìm lệnh chi" placeholder="Mã lệnh chi, hợp đồng, khách hàng, SĐT…" value={payoutQuery} onChange={e => setPayoutQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
               <div className="w-full sm:w-52"><Combobox
                 label="Trạng thái lệnh chi"
                 value={payoutStatusFilter}
@@ -966,15 +917,15 @@ export function SettlementManagement() {
             </form>
             <ListFilterChips filters={filterChips} onReset={() => { setCurrentQuery(''); setCurrentFilter('all'); }} />
 
-            {filteredPayouts.length === 0 && <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
+            {!loading && !loadError && filteredPayouts.length === 0 && <div className="flex items-center justify-between px-0.5 text-xs text-text-secondary">
               <span>
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
             </div>}
-            {loading ? <SkeletonLoading variant="table" columns={6} count={4} label="Đang tải danh sách lệnh chi..." /> : (
+            {loading ? <SkeletonLoading variant="table" columns={6} count={4} label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredPayouts.length > 0 && (
-                  <div className="-mx-5 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">
+                  <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">
                     <div><span className="text-muted">Số lệnh chi</span><p className="mt-0.5 font-bold tabular-nums text-ink">{filteredPayouts.length}</p></div>
                     <div><span className="text-muted">Doanh thu ròng</span><p className="mt-0.5 font-bold tabular-nums text-ink">{money(payoutTotals.sales)}</p></div>
                     <div><span className="text-muted">Bồi thường sự cố</span><p className="mt-0.5 font-bold tabular-nums text-brand-highlight">{money(payoutTotals.comp)}</p></div>
@@ -984,7 +935,7 @@ export function SettlementManagement() {
                   </div>
                 )}
                 <Table
-                  className="-mx-5 !rounded-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5"
+                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${payoutTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-2xl sm:-mb-6'}`}
                   columns={payoutColumns}
                   data={pagedPayouts}
                   rowKey="id"
@@ -994,7 +945,7 @@ export function SettlementManagement() {
                   emptyTitle="Chưa có lệnh chi phù hợp"
                   emptyMessage="Lệnh chi sẽ xuất hiện tại đây sau khi duyệt bồi thường sự cố hoặc lập quyết toán hợp đồng."
                 />
-                {payoutTotalPages > 1 && <Pagination page={payoutPage} totalPages={payoutTotalPages} onPageChange={setPayoutPage} aria-label="Phân trang lệnh chi" />}
+                {payoutTotalPages > 1 && <div className="-mx-4 -mb-4 !mt-0 border-t border-border p-4 sm:-mx-6 sm:-mb-6"><Pagination page={payoutPage} totalPages={payoutTotalPages} onPageChange={setPayoutPage} aria-label="Phân trang lệnh chi" /></div>}
               </>
             )}
           </div>

@@ -6,7 +6,7 @@ import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { screenPaths } from '@/auth/permissions';
-import { AlertBanner, Badge, Button, Card, Combobox, EmptyState, ErrorState, Input, Modal, PageHeaderCard, SkeletonLoading, Table, TableDetailButton, type BadgeVariant } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, DataTableCard, Combobox, EmptyState, ErrorState, Input, ListCountSkeleton, Modal, PageHeaderCard, SkeletonLoading, Table, TableDetailButton, type BadgeVariant } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
@@ -131,6 +131,7 @@ export function IncidentManagement() {
   const [detailRefresh, setDetailRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [listError, setListError] = useState('');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<IncidentFilter>('all');
@@ -155,11 +156,11 @@ export function IncidentManagement() {
 
   const load = useCallback(async () => {
     const request = ++listRequest.current;
-    setLoading(true); setError('');
+    setLoading(true); setListError('');
     try {
       const result = await incidentsApi.list({ page, pageSize: incidentPageSize, q: query || undefined, status: status === 'all' ? undefined : status });
       if (request === listRequest.current) setData(result);
-    } catch (cause) { if (request === listRequest.current) setError(errorText(cause)); }
+    } catch (cause) { if (request === listRequest.current) setListError(errorText(cause)); }
     finally { if (request === listRequest.current) setLoading(false); }
   }, [page, query, status]);
   const loadCounts = useCallback(async () => {
@@ -392,17 +393,17 @@ export function IncidentManagement() {
       <>
         <ShopSummaryStrip cards={summaryCards} loading={countsLoading} activeQuickFilter={status} onSelectQuickFilter={selectStatus} ariaLabel="Thống kê nhanh sự cố" loadingLabel="Đang tải thống kê sự cố…" />
 
-        <Card className="min-w-0 !bg-white !p-0">
+        <DataTableCard className="min-w-0 !bg-white !p-0">
           <div className="border-b border-border px-4 py-5 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-brand-ink">Danh sách biên bản</h2>
-                {data && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span> biên bản{query || status !== 'all' ? ' phù hợp bộ lọc' : ''}</p>}
+                {loading ? <ListCountSkeleton /> : !listError && data && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span> biên bản{query || status !== 'all' ? ' phù hợp bộ lọc' : ''}</p>}
               </div>
               <Button variant="outline" size="sm" disabled={loading} onClick={() => { void load(); void loadCounts(); }} startIcon={<RefreshCw size={14} className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
             </div>
             <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedRowId(null); }}>
-              <div className="min-w-52 flex-1"><Input id="incident-search" label="Tìm biên bản sự cố" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={clearSearch} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} placeholder="Barcode, sản phẩm, hợp đồng, khách hàng…" /></div>
+              <div className="min-w-52 flex-1"><Input variant="filter" id="incident-search" label="Tìm biên bản sự cố" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={clearSearch} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} placeholder="Barcode, sản phẩm, hợp đồng, khách hàng…" /></div>
             <div className="w-full sm:w-52"><Combobox
               label="Trạng thái biên bản"
               value={status}
@@ -419,7 +420,7 @@ export function IncidentManagement() {
           </form>
           <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-          {loading && !data ? <SkeletonLoading variant="table" columns={4} count={4} className="p-4" label="Đang tải biên bản..." /> : (
+          {loading ? <SkeletonLoading variant="table" columns={4} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
             <Table
               className="!rounded-t-none !rounded-b-2xl !border-0 !bg-white"
               rowKey="id"
@@ -473,7 +474,7 @@ export function IncidentManagement() {
           {data && data.totalPages > 1 && <div className="border-t border-border px-4 py-4 sm:px-6">
             <Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} loading={loading} />
           </div>}
-        </Card>
+        </DataTableCard>
         <Modal
           open={Boolean(selectedId)}
           title="Chi tiết biên bản"

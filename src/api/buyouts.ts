@@ -36,6 +36,7 @@ export interface BuyoutReceipt {
 export const buyoutsApi = {
   async approvalConfig() { return (await apiClient.get<BuyoutApprovalConfig>('/buyouts/approval-config')).data; },
   async updateApprovalConfig(input: { enabled: boolean; threshold: number | null; expectedVersion: string | null; reason: string | null }) { return (await apiClient.put<BuyoutApprovalConfig>('/buyouts/approval-config', input)).data; },
+  async createCustomer(input: import('./contracts').GuestCustomer) { return (await apiClient.post<import('./contracts').ContractCustomer>('/buyouts/customers', input)).data; },
   async customers(query: string) { return (await apiClient.get<BuyoutCustomer[]>('/buyouts/customers', { params: { query: query.trim() } })).data; },
   async list(signal?: AbortSignal) { return (await apiClient.get<Buyout[]>('/buyouts', { signal })).data; },
   async detail(id: string) { return (await apiClient.get<Buyout>(`/buyouts/${encodeURIComponent(id)}`)).data; },

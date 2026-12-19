@@ -22,6 +22,7 @@ import {
   Badge,
   Button,
   Card,
+  DataTableCard,
   Combobox,
   DatePicker,
   EmptyState,
@@ -662,10 +663,9 @@ function PosReportSection({
 
       {/* Details Table */}
       <div ref={transactionsSectionRef} className="scroll-mt-4">
-        <Card
-          className="!bg-white !p-4"
-          title="Giao dịch và hóa đơn"
-          actions={
+        <DataTableCard className="overflow-hidden !bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-5 sm:px-6">
+            <h2 className="text-base font-bold text-brand-ink">Giao dịch và hóa đơn</h2>
             <div className="w-48">
               <Combobox
                 ariaLabel="Lọc theo phương thức thanh toán"
@@ -674,9 +674,9 @@ function PosReportSection({
                 onChange={onPaymentMethodChange}
               />
             </div>
-          }
-        >
+          </div>
           <Table
+            className="!rounded-none !border-0 !bg-white"
             columns={columns}
             data={report.details.items}
             rowKey="transactionId"
@@ -684,12 +684,12 @@ function PosReportSection({
             emptyTitle="Chưa có giao dịch POS thành công trong kỳ"
           />
           <Pagination
-            className="mt-4"
+            className="border-t border-border p-4"
             page={page}
             totalPages={Math.ceil(report.details.totalCount / report.details.pageSize)}
             onPageChange={onPageChange}
           />
-        </Card>
+        </DataTableCard>
       </div>
     </div>
   );

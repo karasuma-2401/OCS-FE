@@ -8,6 +8,8 @@ export interface ShopSummaryCard<T extends string = string> {
   value: number | undefined;
   formatValue?: (value: number) => string;
   hint?: string;
+  detail?: string;
+  valueClassName?: string;
   icon: LucideIcon;
   tone: string;
 }
@@ -54,7 +56,7 @@ export function useAnimatedNumber(target: number | undefined, durationMs = 520) 
     const step = (now: number) => {
       const elapsed = Math.min(1, (now - startTime) / durationMs);
       const eased = 1 - Math.pow(1 - elapsed, 3);
-      const next = Math.round(startValue + (target - startValue) * eased);
+      const next = elapsed === 1 ? target : Math.round(startValue + (target - startValue) * eased);
       currentRef.current = next;
       setDisplay(next);
       if (elapsed < 1) {
@@ -74,13 +76,15 @@ export function useAnimatedNumber(target: number | undefined, durationMs = 520) 
 function KpiCounter({
   value,
   formatValue,
+  valueClassName,
 }: {
   value: number | undefined;
   formatValue?: (value: number) => string;
+  valueClassName?: string;
 }) {
   const animated = useAnimatedNumber(value);
   return (
-    <p className="mt-1.5 text-2xl font-bold tabular-nums text-brand-ink">
+    <p className={`mt-1.5 text-2xl font-bold tabular-nums ${valueClassName ?? 'text-brand-ink'}`}>
       {animated !== undefined
         ? formatValue
           ? formatValue(animated)
@@ -191,11 +195,15 @@ export function ShopSummaryStrip<T extends string>({
             >
               {loading && card.value === undefined ? (
                 <>
-                  <Skeleton className="h-4 w-24 max-w-full" />
-                  <div className="mt-2 flex h-7 items-center">
+                  <div className="flex items-center justify-between gap-2">
+                    <Skeleton className="h-4 w-24 max-w-full" />
+                    <Skeleton className="size-7 shrink-0 rounded-lg" />
+                  </div>
+                  <div className="mt-1.5 flex h-8 items-center">
                     <Skeleton className="h-6 w-12 rounded-md" />
                   </div>
-                  <Skeleton className="mt-2 h-3 w-28 max-w-full" />
+                  <Skeleton className="mt-1 h-4 w-28 max-w-full" />
+                  {card.detail && <Skeleton className="mt-1 h-4 w-36 max-w-full" />}
                 </>
               ) : (
                 <>
@@ -209,12 +217,13 @@ export function ShopSummaryStrip<T extends string>({
                       <Icon size={15} aria-hidden="true" />
                     </span>
                   </div>
-                  <KpiCounter value={card.value} formatValue={card.formatValue} />
+                  <KpiCounter value={card.value} formatValue={card.formatValue} valueClassName={card.valueClassName} />
                   {card.hint && (
                     <p className="mt-1 truncate text-[11px] text-muted">
                       {card.hint}
                     </p>
                   )}
+                  {card.detail && <p className="mt-1 text-xs text-muted">{card.detail}</p>}
                 </>
               )}
             </Card>

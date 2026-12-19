@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Search, X, FileText, Clock3, PackageMinus, CheckCircle2, CircleX } from 'lucide-react';
 import { earlyWithdrawalsApi, type EarlyWithdrawal, type WithdrawalSummary } from '@/api/earlyWithdrawals';
-import { AlertBanner, Badge, Button, Card, Combobox, EmptyState, ErrorState, Input, Pagination, SkeletonLoading, Table, TableDetailButton, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, DataTableCard, Combobox, EmptyState, ErrorState, Input, ListCountSkeleton, Pagination, SkeletonLoading, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { WithdrawalStatusBadge } from './WithdrawalStatusBadge';
@@ -98,10 +98,10 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
   return <div className="space-y-5">
     <ShopSummaryStrip cards={summaryCards} loading={summaryLoading} activeQuickFilter={query || filters.paymentStatus ? null : filters.status || 'all'} onSelectQuickFilter={id => resetFilters(id === 'all' ? '' : id)} ariaLabel="Thống kê nhanh rút hàng sớm" loadingLabel="Đang tải thống kê rút hàng sớm…" />
     {summaryError && <AlertBanner variant="error" title="Không thể tải thống kê" message={summaryError} action={{ label: 'Thử lại', onClick: () => setRetry(x => x + 1) }} />}
-    <Card aria-label={customer ? 'Yêu cầu rút hàng của tôi' : 'Danh sách yêu cầu rút hàng'} className="min-w-0 !bg-white !p-0">
+    <DataTableCard aria-label={customer ? 'Yêu cầu rút hàng của tôi' : 'Danh sách yêu cầu rút hàng'} className="min-w-0 !bg-white !p-0">
     <div className="border-b border-border px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="!mt-0 !text-base !tracking-normal font-bold text-brand-ink">{customer ? 'Theo dõi yêu cầu đã gửi' : 'Danh sách yêu cầu rút hàng'}</h2>{!loading && !error && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{rows.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{total.toLocaleString('vi-VN')}</span> yêu cầu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
+        <div><h2 className="!mt-0 !text-base !tracking-normal font-bold text-brand-ink">{customer ? 'Theo dõi yêu cầu đã gửi' : 'Danh sách yêu cầu rút hàng'}</h2>{loading ? <ListCountSkeleton /> : !error && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{rows.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{total.toLocaleString('vi-VN')}</span> yêu cầu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
         <Button size="sm" variant="outline" aria-label="Làm mới danh sách rút hàng" startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />} disabled={loading} onClick={() => setRetry(x => x + 1)}>Làm mới</Button>
       </div>
       <form className="mt-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedId(null); }}>
@@ -116,8 +116,8 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
       <ListFilterChips filters={chips} onReset={() => resetFilters()} />
     </div>
     {loading ? <SkeletonLoading variant="table" columns={columns.length} count={4} className="p-5" label="Đang tải yêu cầu rút hàng..." />
-      : error ? <ErrorState title="Không thể tải yêu cầu" description={error} onRetry={() => setRetry(x => x + 1)} />
-      : !rows.length ? <EmptyState className="border-0" title={chips.length ? 'Không có yêu cầu phù hợp' : 'Chưa có yêu cầu rút hàng'} description={chips.length ? 'Thử thay đổi hoặc xóa bộ lọc để xem kết quả.' : customer ? 'Yêu cầu và kết quả xử lý của cửa hàng sẽ xuất hiện ở đây.' : 'Các yêu cầu khách gửi sẽ xuất hiện ở đây để duyệt và bàn giao.'} />
+      : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải yêu cầu" description={error} onRetry={() => setRetry(x => x + 1)} />
+      : !rows.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title={chips.length ? 'Không có yêu cầu phù hợp' : 'Chưa có yêu cầu rút hàng'} description={chips.length ? 'Thử thay đổi hoặc xóa bộ lọc để xem kết quả.' : customer ? 'Yêu cầu và kết quả xử lý của cửa hàng sẽ xuất hiện ở đây.' : 'Các yêu cầu khách gửi sẽ xuất hiện ở đây để duyệt và bàn giao.'} />
       : <>
         <div className="hidden lg:block"><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-2xl'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} /></div>
         <ul className={`divide-y divide-border lg:hidden ${total > PAGE_SIZE ? '' : 'overflow-hidden rounded-b-2xl'}`} aria-label="Danh sách yêu cầu rút hàng">{rows.map(row => <li key={row.id} className="space-y-3 p-4">
@@ -128,6 +128,6 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
         </li>)}</ul>
       </>}
     {!error && total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}
-    </Card>
+    </DataTableCard>
   </div>;
 }

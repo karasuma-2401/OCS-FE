@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, RefreshCw, Search } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLinkedRecord } from './customers/useLinkedRecord';
+import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 import { appointmentApi } from '@/api/appointmentApi';
-import { AlertBanner, Badge, Button, Card, Combobox, DatePicker, DetailPanel, DetailSplitLayout, Input, Modal, PageHeaderCard, Table, DetailIconButton, Toast, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, DataTableCard, Combobox, DatePicker, ErrorState, DetailPanel, DetailSplitLayout, Input, Modal, PageHeaderCard, Table, DetailIconButton, Toast, type TableColumn } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import type { Appointment, AppointmentStatus } from '@/types';
 
@@ -23,6 +24,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
   const [date, setDate] = useState(() => localDate(new Date()));
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
   const [items, setItems] = useState<Appointment[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,9 +60,16 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
   }, [date, dateMode, status, today, refresh]);
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase('vi-VN');
-    return items.filter(item => !query || [item.customerName, item.customerPhone, item.trackingNumber].some(value => value?.toLocaleLowerCase('vi-VN').includes(query)));
-  }, [items, search]);
+    const term = query.toLocaleLowerCase('vi-VN');
+    return items.filter(item => !term || [item.customerName, item.customerPhone, item.trackingNumber].some(value => value?.toLocaleLowerCase('vi-VN').includes(term)));
+  }, [items, query]);
+  const resetFilters = () => { setDateMode('upcoming'); setDate(localDate(new Date())); setStatus(''); setSearch(''); setQuery(''); };
+  const filterChips: ListFilterChip[] = [
+    ...(query ? [{ id: 'query', label: `Tìm: ${query}`, onRemove: () => { setSearch(''); setQuery(''); } }] : []),
+    ...(dateMode === 'today' ? [{ id: 'date', label: 'Hôm nay', onRemove: () => setDateMode('upcoming') }] : []),
+    ...(dateMode === 'date' ? [{ id: 'date', label: date ? `Ngày hẹn: ${displayDate(date)}` : 'Chọn ngày hẹn', onRemove: () => setDateMode('upcoming') }] : []),
+    ...(status ? [{ id: 'status', label: `Trạng thái: ${labels[status as AppointmentStatus] || status}`, onRemove: () => setStatus('') }] : []),
+  ];
   const updateStatus = async () => {
     if (!selected || !action || busy) return;
     setBusy(true);
@@ -102,16 +111,20 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
     {notice && <Toast variant="success" title="Thành công" message={notice} onClose={() => setNotice('')} />}
     <PageHeaderCard titleId="appointments-title" icon={<CalendarDays size={24} />} title="Lịch hẹn và tiếp nhận" description="Xem lịch hẹn và tiếp nhận khách ký gửi." actions={<>{onSwitchRole && <Button variant="outline" onClick={onSwitchRole}>Đổi vai trò</Button>}{canManage && <Button variant="outline" onClick={() => navigate('/shop/appointment-slots')}>Quản lý khung giờ</Button>}{canReceive && <Button onClick={() => navigate('/shop/reception/new?direct=1')}>Tiếp nhận khách trực tiếp</Button>}</>} />
     <DetailSplitLayout open={Boolean(selected)}>
-      <Card title="Lịch tiếp nhận" description="Mặc định hiển thị lịch từ hôm nay trở đi." className="min-w-0 !bg-surface-default !border-border">
-        <div className="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <Combobox label="Thời gian" value={dateMode} onChange={value => setDateMode(value as typeof dateMode)} options={[{ value: 'upcoming', label: 'Tất cả ngày sắp tới' }, { value: 'today', label: 'Hôm nay' }, { value: 'date', label: 'Chọn ngày cụ thể' }]} />
-          {dateMode === 'date' && <DatePicker label="Ngày hẹn" value={date} onChange={setDate} />}
-          <Combobox label="Trạng thái" value={status} onChange={setStatus} options={[{ value: '', label: 'Tất cả trạng thái' }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))]} />
-          <Input id="appointment-search" label="Tìm lịch hẹn" placeholder="Tên, số điện thoại hoặc mã hẹn" value={search} onChange={event => setSearch(event.target.value)} />
+      <DataTableCard className="min-w-0 overflow-hidden !bg-white !border-border">
+        <div className="border-b border-border px-4 py-5 sm:px-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-bold text-brand-ink">Lịch tiếp nhận</h2><p className="mt-0.5 text-xs text-text-secondary">Mặc định hiển thị lịch từ hôm nay trở đi.</p></div><Button variant="outline" size="sm" disabled={loading} startIcon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => setRefresh(value => value + 1)}>Làm mới</Button></div>
+        <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); }}>
+          <div className="min-w-52 flex-1"><Input variant="filter" id="appointment-search" label="Tìm lịch hẹn" placeholder="Tên, số điện thoại hoặc mã hẹn" value={search} onChange={event => setSearch(event.target.value)} maxLength={200} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
+          <div className="w-full sm:w-52"><Combobox label="Thời gian" value={dateMode} onChange={value => setDateMode(value as typeof dateMode)} options={[{ value: 'upcoming', label: 'Tất cả ngày sắp tới' }, { value: 'today', label: 'Hôm nay' }, { value: 'date', label: 'Chọn ngày cụ thể' }]} /></div>
+          {dateMode === 'date' && <div className="w-full sm:w-52"><DatePicker label="Ngày hẹn" value={date} onChange={setDate} /></div>}
+          <div className="w-full sm:w-52"><Combobox label="Trạng thái" value={status} onChange={setStatus} options={[{ value: '', label: 'Tất cả trạng thái' }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))]} /></div>
+          <Button type="submit">Tìm kiếm</Button>
+        </form>
+        <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-        {error && <div role="alert" className="mb-3 text-sm text-state-danger">{error} <button className="underline" onClick={() => setRefresh(value => value + 1)}>Thử lại</button></div>}
-        <Table columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />
-      </Card>
+        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
+      </DataTableCard>
       {selected && <DetailPanel panelRef={detailRef} title="Chi tiết lịch hẹn" description="Thông tin và thao tác theo quyền của bạn" disabled={busy} onClose={() => { setSelectedId(null); document.getElementById('appointment-search')?.focus(); }}>
         <div className="p-5">
           <dl className="grid grid-cols-2 gap-4 text-sm">

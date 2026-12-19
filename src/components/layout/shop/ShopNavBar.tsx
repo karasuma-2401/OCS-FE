@@ -322,7 +322,7 @@ export default function ShopNavBar({
               >
                 <CircleUserRound size={19} aria-hidden="true" />
                 <span
-                  className={`max-w-[130px] truncate text-[.85rem] leading-[1.2] font-semibold max-xs:max-w-[92px] ${collapsed ? "lg:hidden" : ""}`}
+                  className={`ml-[3px] max-w-[130px] truncate text-[.85rem] leading-[1.2] font-semibold max-xs:max-w-[92px] ${collapsed ? "lg:hidden" : ""}`}
                 >
                   {profileName}
                 </span>

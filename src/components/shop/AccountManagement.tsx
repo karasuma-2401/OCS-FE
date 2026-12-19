@@ -349,7 +349,7 @@ export function AccountManagement() {
         <button id="accounts-internal-tab" type="button" role="tab" aria-selected={activeTab === 'internal'} aria-controls="accounts-panel" onClick={() => changeTab('internal')} className={`border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${activeTab === 'internal' ? 'border-brand-pink text-brand-ink' : 'border-transparent text-muted hover:text-brand-highlight'}`}>Nội bộ cửa hàng</button>
       </div>}
       <div id="accounts-panel" role={isAdmin ? 'tabpanel' : undefined} aria-labelledby={isAdmin ? `accounts-${activeTab}-tab` : undefined}>
-      <div className="mb-5">
+      <div className="-mx-4 border-b border-border px-4 pb-5 sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-brand-ink">Danh sách tài khoản</h2>
@@ -358,7 +358,7 @@ export function AccountManagement() {
         <Button variant="outline" size="sm" aria-label="Làm mới danh sách tài khoản" disabled={loading} onClick={() => refresh()} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
       </div>
       <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setSearch(searchInput.trim()); setPage(1); setSelectedRowId(null); }}>
-        <div className="min-w-56 flex-1"><Input label="Tìm kiếm" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Tên, email, số điện thoại, username" startAdornment={<Search size={16} />} /></div>
+        <div className="min-w-56 flex-1"><Input variant="filter" label="Tìm kiếm" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Tên, email, số điện thoại, username" startAdornment={<Search size={16} />} /></div>
         <Combobox className="w-44" label="Trạng thái" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} />
         {isAdmin && activeTab === 'internal' && <Combobox className="w-44" label="Vai trò" value={roleFilter} onChange={value => { setRoleFilter(value as RoleCode | ''); setPage(1); }} options={[{ value: '', label: 'Mọi vai trò' }, ...roleOptions.map(role => ({ value: role, label: role }))]} />}
         <Combobox className="w-32" label="Mỗi trang" value={String(pageSize)} onChange={value => { setPageSize(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(size => ({ value: String(size), label: String(size) }))} />
@@ -366,8 +366,8 @@ export function AccountManagement() {
       </form>
       <ListFilterChips filters={filterChips} onReset={() => { setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1); setSelectedRowId(null); }} />
       </div>
-      {loadError ? <ErrorState title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={8} className="-mx-5 px-4 sm:-mx-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
-        <Table className={`-mx-5 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-5 !rounded-b-2xl sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} />
+      {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={8} className="-mx-4 px-4 sm:-mx-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
+        <Table className={`-mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-2xl sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} />
         {data.totalPages > 1 && <div className="mt-5"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
       </>}
       </div>
