@@ -279,7 +279,11 @@ export const ReportsDashboard: React.FC = () => {
           ['Từ ngày', posReport.from],
           ['Đến ngày', posReport.to],
           ['Tổng doanh thu POS (VND)', posReport.totalRevenue],
-          ['Tổng lợi nhuận shop (VND)', (overview?.completedCommission ?? 0) + (overview?.buyoutResaleProfit ?? 0)],
+          ['Tổng lợi nhuận shop (VND)', (overview?.completedCommission ?? 0) + (overview?.buyoutResaleProfit ?? 0) + (overview?.storeProfit ?? 0)],
+          ['Số món hàng cửa hàng đã bán', overview?.storeSoldCount ?? 0],
+          ['Doanh thu hàng cửa hàng (VND)', overview?.storeRevenue ?? 0],
+          ['Giá vốn hàng cửa hàng đã bán (VND)', overview?.storeCost ?? 0],
+          ['Lãi gộp hàng cửa hàng (VND)', overview?.storeProfit ?? 0],
           ['Số hóa đơn đã thu', posReport.invoiceCount],
           ['Tiền mặt (VND)', cash?.amount ?? 0],
           ['VietQR (VND)', vietQr?.amount ?? 0],
@@ -588,6 +592,17 @@ function PosReportSection({
 
   return (
     <div className="space-y-4">
+      <Card title="Hàng cửa hàng" className="!bg-white !p-5">
+        <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[
+            ['Đã bán', String(overview.storeSoldCount ?? 0)],
+            ['Doanh thu trong POS', money(overview.storeRevenue ?? 0)],
+            ['Giá vốn hàng đã bán', money(overview.storeCost ?? 0)],
+            ['Lãi gộp', money(overview.storeProfit ?? 0)],
+          ].map(([label, value]) => <div key={label}><dt className="text-sm text-muted">{label}</dt>
+            <dd className="mt-1 font-bold tabular-nums text-ink">{value}</dd></div>)}
+        </dl>
+      </Card>
       <div ref={chartsSectionRef} className="grid gap-4 lg:grid-cols-3 scroll-mt-4">
         {/* Stacked Bar + Total Line Chart */}
         <Card

@@ -69,6 +69,8 @@ export function inventoryErrorText(error: unknown): string {
 }
 
 interface ProductDetailsSnapshot {
+  Color?: string | null;
+  Material?: string | null;
   Name?: string;
   Size?: string;
   Description?: string | null;
@@ -85,6 +87,8 @@ export function parseDetailsDiff(
     const prev = JSON.parse(previousValue) as ProductDetailsSnapshot;
     const next = JSON.parse(newValue) as ProductDetailsSnapshot;
     const changes: string[] = [];
+    if (prev.Color !== next.Color) changes.push(`Màu sắc: ${prev.Color || '—'} → ${next.Color || '—'}`);
+    if (prev.Material !== next.Material) changes.push(`Chất liệu: ${prev.Material || '—'} → ${next.Material || '—'}`);
     if (prev.Name !== next.Name && next.Name !== undefined) {
       changes.push(`Tên: "${prev.Name ?? "—"}" → "${next.Name}"`);
     }
@@ -107,3 +111,5 @@ export function parseDetailsDiff(
     return [];
   }
 }
+
+export const sourceLabels = { Consignment: 'Ký gửi', Buyout: 'Mua đứt', StoreOwned: 'Hàng cửa hàng' };

@@ -3,7 +3,6 @@ import {
   Package,
   Barcode,
   Tag,
-  ShieldCheck,
   Check,
   ShoppingCart,
   Copy,
@@ -151,7 +150,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
   const description =
     detail?.description ||
     ('description' in product ? product.description : null) ||
-    'Sản phẩm ký gửi chính hãng tại chuỗi OCS. Đã qua quy trình kiểm định chất lượng nghiêm ngặt và dán tem niêm phong.';
+    'Chưa có mô tả cho sản phẩm này.';
   const status = lookupData?.status || ('status' in product ? product.status : 'OnSale');
   const canAddToCart = lookupData ? lookupData.canAddToCart : true;
 
@@ -188,8 +187,8 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
       footer={
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 text-xs text-muted">
-            <ShieldCheck className="size-4 text-emerald-600 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Hàng ký gửi · Đã kiểm duyệt điều kiện bán</span>
+            <Info className="size-4 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Mỗi barcode chỉ được thêm một lần.</span>
           </div>
 
           <div className="flex items-center justify-end gap-2">
@@ -429,7 +428,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
             <div className="rounded-xl border border-border/80 bg-paper p-3 space-y-1.5">
               <h4 className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <Info className="size-3.5 text-brand-highlight" aria-hidden="true" />
-                Mô tả chi tiết & tình trạng hàng ký gửi:
+                Mô tả và tình trạng sản phẩm
               </h4>
               {loadingDetail && !detail ? (
                 <div className="space-y-2 py-1">

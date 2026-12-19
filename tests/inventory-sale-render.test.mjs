@@ -92,3 +92,24 @@ test('quick actions keep incident and editing permissions when space is limited'
   const sold = renderPanel({ status: 'Sold' }, true, { canCreate: true, canReportIncident: true });
   assert.doesNotMatch(sold, /aria-label="Sửa chi tiết"|aria-label="Báo cáo sự cố"|Thao tác khác/);
 });
+
+test('buyout items retain editing and pricing but never expose incident controls', () => {
+  const html = renderPanel({ sourceType: 'Buyout', sourceReference: 'BO-001', status: 'OnSale' },
+    true, { canReportIncident: true, canCreate: true, canUpdatePrice: true });
+  assert.doesNotMatch(html, /Báo cáo sự cố|Thao tác khác/);
+  assert.match(html, /Đổi giá hàng mua đứt/);
+  assert.match(html, /Sửa chi tiết/);
+  assert.match(html, /In barcode/);
+});
+
+test('store stock labels, cost controls and incident actions respect permissions', () => {
+  const store = { sourceType: 'StoreOwned', sourceReference: null, status: 'OnSale', color: 'Đỏ' };
+  const staff = renderPanel(store, true, { canReportIncident: true });
+  assert.match(staff, /Hàng cửa hàng/);
+  assert.match(staff, /Đỏ/);
+  assert.doesNotMatch(staff, /Giá vốn|mua đứt|Báo cáo sự cố|Ghi giảm/);
+  const manager = renderPanel(store, true, { canManageStore: true, canUpdatePrice: true });
+  assert.match(manager, /Đổi giá bán/);
+  assert.match(manager, /Ghi giảm do thất lạc/);
+  assert.doesNotMatch(renderPanel({ ...store, status: 'Sold' }, true, { canManageStore: true }), /Ghi giảm/);
+});

@@ -15,6 +15,8 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
   const [current, setCurrent] = useState(product);
   const [name, setName] = useState(product.name);
   const [size, setSize] = useState(product.size);
+  const [color, setColor] = useState(product.color ?? '');
+  const [material, setMaterial] = useState(product.material ?? '');
   const [description, setDescription] = useState(product.description ?? '');
   const [condition, setCondition] = useState(String(product.conditionPercentage));
   const [location, setLocation] = useState(product.location?.id ?? '');
@@ -23,7 +25,7 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [confirmAction, setConfirmAction] = useState<'discard' | 'offer' | null>(null);
-  const detailsChanged = name.trim() !== current.name || size.trim() !== current.size || description.trim() !== (current.description ?? '') || Number(condition) !== current.conditionPercentage;
+  const detailsChanged = color.trim() !== (current.color ?? '') || material.trim() !== (current.material ?? '') || name.trim() !== current.name || size.trim() !== current.size || description.trim() !== (current.description ?? '') || Number(condition) !== current.conditionPercentage;
   const locationChanged = Boolean(location && location !== current.location?.id);
   const closeEditor = () => {
     if ((canEditDetails && detailsChanged) || (canEditLocation && locationChanged)) {
@@ -55,7 +57,8 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
     if (!name.trim() || !size.trim() || condition === '' || !Number.isInteger(Number(condition)) || Number(condition) < 0 || Number(condition) > 100) {
       setError('Nhập tên, kích thước và tình trạng từ 0 đến 100%.'); return;
     }
-    void save(() => inventoryApi.changeDetails(current.id, current.version, name.trim(), size.trim(), description.trim(), Number(condition)), 'Đã lưu thông tin sản phẩm.');
+    void save(() => inventoryApi.changeDetails(current.id, current.version, name.trim(), size.trim(), description.trim(), Number(condition),
+      current.sourceType === 'StoreOwned' ? { color: color.trim(), material: material.trim() } : undefined), 'Đã lưu thông tin sản phẩm.');
   };
 
   return <Modal open onClose={closeEditor} title="Chỉnh sửa sản phẩm" description={`${current.barcode} · Lưu riêng từng phần để cập nhật thông tin hoặc vị trí.`} error={error} disabled={busy} className="max-w-4xl">
@@ -66,6 +69,10 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Tên sản phẩm" required maxLength={200} value={name} onChange={event => setName(event.target.value)} />
           <Input label="Kích thước" required maxLength={30} value={size} onChange={event => setSize(event.target.value)} />
+          {current.sourceType === 'StoreOwned' && <>
+            <Input label="Màu sắc" maxLength={100} value={color} onChange={event => setColor(event.target.value)} />
+            <Input label="Chất liệu" maxLength={100} value={material} onChange={event => setMaterial(event.target.value)} />
+          </>}
           <Input label="Tình trạng (%)" type="number" required min={0} max={100} step={1} value={condition} onChange={event => setCondition(event.target.value)} />
         </div>
         <label className="block text-sm font-medium text-text-primary">Mô tả<textarea value={description} maxLength={2000} rows={3} onChange={event => setDescription(event.target.value)} className="mt-1.5 w-full rounded-control border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight" /></label>

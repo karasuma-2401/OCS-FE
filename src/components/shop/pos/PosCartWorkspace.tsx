@@ -67,6 +67,16 @@ import {
 } from './posOrders';
 import './posReceipt.css';
 
+function duplicateItemAlert(name: string, heldOrder?: string): ScanAlert {
+  return {
+    type: 'warning',
+    title: heldOrder ? `Sản phẩm đang giữ ở ${heldOrder}` : 'Sản phẩm đã có trong giỏ hàng',
+    message: heldOrder
+      ? `“${name}” đang được giữ trong ${heldOrder}. Hãy bỏ món này khỏi đơn đó trước khi thêm vào đơn hiện tại.`
+      : `“${name}” đã có trong giỏ. Mỗi barcode chỉ được thêm một lần.`,
+  };
+}
+
 export interface PosCartWorkspaceProps {
   isActive?: boolean;
   onSwitchToVietQr?: () => void;
@@ -369,28 +379,18 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       product.barcode
     );
     if (holdingOrder) {
-      setScanAlert({
-        type: 'warning',
-        title: `Sản phẩm đang giữ ở ${holdingOrder.label}`,
-        message: `Mỗi món ký gửi là duy nhất (SL: 1). "${product.name}" hiện đang nằm trong ${holdingOrder.label}.`,
-        product,
-      });
+      setScanAlert({ ...duplicateItemAlert(product.name, holdingOrder.label), product });
       return false;
     }
 
-    // Rule 3: Single-item consignment unique check within active order
+    // Rule 3: Prevent adding the same product twice to the active order
     let added = false;
     setCart((prev) => {
       const alreadyInCart = prev.some(
         (item) => item.id === product.id || (product.barcode && item.barcode === product.barcode)
       );
       if (alreadyInCart) {
-        setScanAlert({
-          type: 'warning',
-          title: 'Sản phẩm đã có trong giỏ hàng',
-          message: `Mỗi sản phẩm ký gửi là duy nhất (x1 món). Sản phẩm "${product.name}" đã tồn tại trong giỏ hàng.`,
-          product,
-        });
+        setScanAlert({ ...duplicateItemAlert(product.name), product });
         return prev;
       }
       added = true;
@@ -547,21 +547,13 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       item.id
     );
     if (holdingOrder) {
-      setScanAlert({
-        type: 'warning',
-        title: `Sản phẩm đang giữ ở ${holdingOrder.label}`,
-        message: `Mỗi sản phẩm ký gửi là duy nhất (SL: 1). "${item.name}" đang được giữ trong ${holdingOrder.label}.`,
-      });
+      setScanAlert(duplicateItemAlert(item.name, holdingOrder.label));
       return;
     }
 
     // 1. Quick check if already in cart or currently flying
     if (cart.some((c) => c.id === item.id) || flyingProductIds.has(item.id)) {
-      setScanAlert({
-        type: 'warning',
-        title: 'Sản phẩm đã có trong giỏ hàng',
-        message: `Mỗi sản phẩm ký gửi là duy nhất (x1 món). Sản phẩm "${item.name}" đã có trong giỏ.`,
-      });
+      setScanAlert(duplicateItemAlert(item.name));
       return;
     }
 
@@ -1354,7 +1346,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               <Package className="size-8 text-muted/45" aria-hidden="true" />
                             )}
 
-                            {/* Useful consignment condition/size indicator instead of redundant SL: 1 */}
+                            {/* Useful condition/size indicator instead of redundant SL: 1 */}
                             {(p.conditionPercentage > 0 || p.size) && (
                               <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1 pointer-events-none">
                                 {p.conditionPercentage > 0 && (

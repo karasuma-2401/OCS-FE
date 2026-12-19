@@ -14,7 +14,8 @@ export interface InventorySummary {
 export interface InventoryProduct {
   id: string; barcode: string; name: string; size: string; description: string | null;
   conditionPercentage: number; brand: string; category: string; listedPrice: number;
-  sourceType: 'Consignment' | 'Buyout'; sourceReference: string | null; status: string; approvalStatus: string;
+  sourceType: 'Consignment' | 'Buyout' | 'StoreOwned'; sourceReference: string | null; status: string; approvalStatus: string;
+  color?: string | null; material?: string | null;
   version: string; location: InventoryLocation | null; coverImageUrl: string | null;
 }
 export interface InventoryDetail {
@@ -30,7 +31,31 @@ export interface InventoryFilters {
 export interface BulkInventoryItemVersion { id: string; expectedVersion: string }
 export interface BulkInventoryResult { succeededCount: number; failures: { id: string; message: string }[] }
 
+export type StoreOption = { id: string; name: string };
+export type StoreOptions = { brands: StoreOption[]; categories: StoreOption[] };
+export type StockCountItem = { id: string; barcode: string; name: string; location: string | null };
+export interface StoreItem {
+  name: string; size: string; color: string; material: string; description: string;
+  brandId: string; categoryId: string; locationId: string | null;
+  conditionPercentage: number; listedPrice: number; purchasePrice: number; quantity: number;
+  images?: { contentType: string; data: string }[];
+}
+
 export const inventoryApi = {
+  async storeOptions(signal?: AbortSignal) {
+    return (await apiClient.get<StoreOptions>('/inventory/store/options', { signal })).data;
+  },
+  async stockCount(signal?: AbortSignal) {
+    return (await apiClient.get<StockCountItem[]>('/inventory/store/count', { signal })).data;
+  },
+  async intake(requestId: string, items: StoreItem[], offer: boolean) {
+    return (await apiClient.post<InventoryProduct[]>('/inventory/store', { requestId, items, offer })).data;
+  },
+  async adjustStore(id: string, expectedVersion: string, action: string, reason: string, purchasePrice?: number) {
+    return (await apiClient.post<InventoryProduct>('/inventory/' + id + '/store-adjustment', {
+      expectedVersion, action, reason, purchasePrice,
+    })).data;
+  },
   async list(params: InventoryFilters, signal?: AbortSignal) {
     const data = (await apiClient.get<PagedResponse<InventoryProduct>>('/inventory', { params, signal })).data;
     if (Array.isArray(data.items)) data.items = data.items.map(item => ({ ...item, coverImageUrl: resolveApiAssetUrl(item.coverImageUrl) }));
@@ -72,7 +97,7 @@ export const inventoryApi = {
   async changePrice(id: string, expectedVersion: string, price: number, reason: string) {
     return (await apiClient.put<InventoryProduct>(`/inventory/${encodeURIComponent(id)}/price`, { expectedVersion, price, reason })).data;
   },
-  async changeDetails(id: string, expectedVersion: string, name: string, size: string, description: string, conditionPercentage: number) {
-    return (await apiClient.put<InventoryProduct>(`/inventory/${encodeURIComponent(id)}/details`, { expectedVersion, name, size, description, conditionPercentage })).data;
+  async changeDetails(id: string, expectedVersion: string, name: string, size: string, description: string, conditionPercentage: number, extra?: { color: string; material: string }) {
+    return (await apiClient.put<InventoryProduct>(`/inventory/${encodeURIComponent(id)}/details`, { expectedVersion, name, size, description, conditionPercentage, ...extra })).data;
   },
 };

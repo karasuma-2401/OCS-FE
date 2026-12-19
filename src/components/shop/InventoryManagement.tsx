@@ -17,6 +17,7 @@ import {
   List,
   MapPin,
   PackageSearch,
+  Plus,
   Printer,
   RefreshCw,
   RotateCcw,
@@ -51,6 +52,7 @@ import {
 } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { StoreIntakeModal, StockCountModal } from "./inventory/StoreInventoryModals";
 import { InventoryEditModal } from "@/components/shop/InventoryEditModal";
 import { PosBarcodeScannerModal } from "@/components/shop/pos/PosBarcodeScannerModal";
 import { InventoryDetailPanel } from "@/components/shop/inventory/InventoryDetailPanel";
@@ -62,6 +64,7 @@ import {
 } from "@/components/shop/inventory/InventorySummaryStrip";
 import {
   inventoryErrorText,
+  sourceLabels,
   saleStatuses,
   sortOptions,
   statusBadgeVariant,
@@ -179,6 +182,8 @@ export function InventoryManagement() {
     animateMove: boolean;
   }>({ y: 0, height: 0, visible: false, animateMove: false });
 
+  const [storeModal, setStoreModal] = useState<"intake" | "count" | null>(null);
+  const canManageStore = hasPermission("products.store.manage");
   const canRead = hasPermission("products.read");
   const canEditLocation = hasPermission("products.location.update");
   const canOffer = hasPermission("products.offer");
@@ -634,6 +639,20 @@ export function InventoryManagement() {
 
   return (
     <section aria-labelledby="inventory-title" className="space-y-5">
+      {canManageStore && storeModal === "intake" && (
+        <StoreIntakeModal locations={canEditLocation ? locations : []} canOffer={canOffer && canEditLocation}
+          onClose={() => setStoreModal(null)}
+          onCreated={(items) => {
+            setStoreModal(null);
+            resetFilters();
+            setSourceType("StoreOwned");
+            setRefresh(current => current + 1);
+            flashUpdated(items.map(item => item.id));
+            if (items.length === 1) setSelectedId(items[0].id);
+            toast.success(`Đã nhập ${items.length} sản phẩm vào kho.`);
+          }} />
+      )}
+      {canManageStore && storeModal === "count" && <StockCountModal onClose={() => setStoreModal(null)} />}
       <PageHeaderCard
         titleId="inventory-title"
         icon={<PackageSearch size={24} aria-hidden="true" />}
@@ -641,6 +660,10 @@ export function InventoryManagement() {
         description="Theo dõi trạng thái, xếp vị trí kệ kho, mở bán và in tem barcode."
         actions={
           <>
+            {canManageStore && <>
+              <Button startIcon={<Plus size={16} />} onClick={() => setStoreModal("intake")}>Thêm sản phẩm</Button>
+              <Button variant="outline" onClick={() => setStoreModal("count")}>Kiểm kê</Button>
+            </>}
             <Button
               variant="outline"
               size="md"
@@ -895,6 +918,7 @@ export function InventoryManagement() {
                   { value: "", label: "Tất cả nguồn" },
                   { value: "Consignment", label: "Ký gửi" },
                   { value: "Buyout", label: "Mua đứt" },
+                  { value: "StoreOwned", label: sourceLabels.StoreOwned },
                 ]}
               />
               <Combobox
@@ -972,7 +996,7 @@ export function InventoryManagement() {
                     className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-brand-pink/40 bg-white px-2.5 py-0.5 text-xs font-medium text-brand-ink transition hover:border-brand-pink hover:bg-brand-pink-surface"
                   >
                     <span>
-                      Nguồn: {sourceType === "Consignment" ? "Ký gửi" : "Mua đứt"}
+                      Nguồn: {sourceLabels[sourceType as keyof typeof sourceLabels]}
                     </span>
                     <X size={12} aria-hidden="true" />
                   </button>
@@ -1095,9 +1119,7 @@ export function InventoryManagement() {
                               />
                             </div>
                             <span className="absolute right-2.5 top-2.5 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-brand-ink shadow-xs">
-                              {item.sourceType === "Consignment"
-                                ? "Ký gửi"
-                                : "Mua đứt"}
+                              {sourceLabels[item.sourceType]}
                             </span>
                           </div>
                           <div className="flex flex-1 flex-col p-3.5">
@@ -1282,9 +1304,7 @@ export function InventoryManagement() {
                                         {item.name}
                                       </span>
                                       <span className="rounded-md bg-surface-dashboard px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary">
-                                        {item.sourceType === "Consignment"
-                                          ? "Ký gửi"
-                                          : "Mua đứt"}
+                                        {sourceLabels[item.sourceType]}
                                       </span>
                                     </div>
                                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">
@@ -1476,6 +1496,7 @@ export function InventoryManagement() {
             detailError={detailError}
             busy={busy}
             locations={locations}
+            canManageStore={canManageStore}
             canCreate={hasPermission("products.create")}
             canOffer={canOffer}
             canEditLocation={canEditLocation}

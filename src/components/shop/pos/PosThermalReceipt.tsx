@@ -175,9 +175,8 @@ export const PosThermalReceipt: React.FC<PosThermalReceiptProps> = ({
         className="flex flex-col items-center text-center gap-0.5 pb-2 mb-2 border-b border-dashed border-[#B9B7AE] text-[#55625B] text-[11px]"
       >
         <h3 className="font-sans text-sm font-extrabold tracking-tight text-[#18211D] uppercase mb-0.5">
-          CỬA HÀNG THỜI TRANG KÝ GỬI OCS
+          CỬA HÀNG THỜI TRANG OCS
         </h3>
-        <span>Hàng hiệu ký gửi tuyển chọn</span>
         <span>Hotline: 098.765.4321 • Website: ocs.vn</span>
         <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
           <span>{formattedDate}</span>
@@ -330,7 +329,7 @@ export const PosThermalReceipt: React.FC<PosThermalReceiptProps> = ({
           {/* 5. Footer & Policy Notes */}
           <footer className="mt-3.5 space-y-1 text-center font-mono text-[10px] text-muted leading-tight border-t border-dashed border-[#B9B7AE] pt-2.5">
             <p className="font-semibold text-ink">
-              * HÀNG KÝ GỬI ĐÃ QUA SỬ DỤNG - KHÔNG ĐỔI TRẢ *
+              * HÀNG ĐÃ QUA SỬ DỤNG - KHÔNG ĐỔI TRẢ *
             </p>
             <p>Quý khách vui lòng kiểm tra kỹ sản phẩm trước khi rời quầy.</p>
             <p className="font-bold text-ink pt-0.5">
