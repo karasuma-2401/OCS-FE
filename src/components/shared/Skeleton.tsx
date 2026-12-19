@@ -5,6 +5,10 @@ export function Skeleton({ className = '', ...props }: HTMLAttributes<HTMLDivEle
   return <div {...props} aria-hidden="true" className={`animate-pulse rounded-lg bg-[#f1e4e9] motion-reduce:animate-none ${className}`} />;
 }
 
+export function ListCountSkeleton() {
+  return <div role="status" aria-label="Đang tải số lượng kết quả" className="mt-0.5 flex h-4 items-center"><Skeleton className="h-3 w-32" /></div>;
+}
+
 type SkeletonVariant = 'table' | 'cards' | 'list' | 'detail' | 'page' | 'slots' | 'products' | 'permissions' | 'rail';
 
 export interface SkeletonLoadingProps {

@@ -5,6 +5,7 @@ import { joinClasses } from "./joinClasses";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: ReactNode;
+  variant?: 'default' | 'filter';
   error?: ReactNode;
   helperText?: ReactNode;
   loading?: boolean;
@@ -15,6 +16,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export function Input({
   id,
   label,
+  variant = 'default',
   error,
   helperText,
   loading = false,
@@ -39,11 +41,11 @@ export function Input({
       .join(" ") || undefined;
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className={joinClasses("flex w-full flex-col", variant === 'filter' ? "gap-1.5" : "gap-2")}>
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-medium uppercase tracking-wide leading-normal text-ink"
+          className={joinClasses("block text-xs uppercase tracking-wide text-ink", variant === 'filter' ? "font-bold leading-4" : "font-medium leading-normal")}
         >
           {label}
         </label>
@@ -64,6 +66,7 @@ export function Input({
             aria-busy={loading || undefined}
             className={joinClasses(
               "w-full rounded-xl border bg-paper px-4 py-3 text-sm leading-normal text-ink outline-none transition placeholder:text-[#56655C] placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+              variant === 'filter' && "!py-2.5 !leading-5",
               error
                 ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
                 : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",

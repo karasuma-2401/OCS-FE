@@ -6,6 +6,10 @@ import { ErrorState } from "./ErrorState";
 import { SkeletonLoading } from "./Skeleton";
 import { joinClasses } from "./joinClasses";
 
+// Table headers have a minimum height of 40px; cells can grow for wrapped content.
+export const DATA_TABLE_HEADER_CELL = "h-10 px-4 py-3";
+export const DATA_TABLE_CELL = "px-4 py-3";
+
 export interface TableColumn<T> {
   key: string;
   header: ReactNode;
@@ -37,6 +41,7 @@ export interface TableProps<T> extends Omit<
   loading?: boolean;
   error?: ReactNode;
   disabled?: boolean;
+  flush?: boolean;
   emptyTitle?: ReactNode;
   emptyMessage?: ReactNode;
   onRowClick?: (row: T) => void;
@@ -51,6 +56,7 @@ export function Table<T>({
   loading = false,
   error,
   disabled = false,
+  flush = false,
   emptyTitle = "Không có dữ liệu",
   emptyMessage = "Chưa có mục nào để hiển thị.",
   onRowClick,
@@ -66,7 +72,7 @@ export function Table<T>({
       <ErrorState
         title="Không thể tải bảng dữ liệu"
         description={error}
-        className="border-0 shadow-none"
+        className="rounded-none border-0 !bg-white shadow-none"
       />
     );
   } else if (loading) {
@@ -82,7 +88,7 @@ export function Table<T>({
       <EmptyState
         title={emptyTitle}
         description={emptyMessage}
-        className="border-0 shadow-none"
+        className="rounded-none border-0 !bg-white shadow-none"
       />
     );
   } else {
@@ -96,7 +102,7 @@ export function Table<T>({
                   key={column.key}
                   scope="col"
                   className={joinClasses(
-                    "px-4 py-3 font-bold",
+                    DATA_TABLE_HEADER_CELL, "font-bold",
                     column.headerClassName,
                   )}
                 >
@@ -149,7 +155,7 @@ export function Table<T>({
                       <td
                         key={column.key}
                         className={joinClasses(
-                          "px-4 py-3 text-text-primary",
+                          DATA_TABLE_CELL, "text-text-primary",
                           column.cellClassName,
                           selected && columnIndex === 0 && "relative",
                         )}
@@ -174,7 +180,8 @@ export function Table<T>({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "overflow-hidden rounded-xl border border-brand-lavender/40 bg-white",
+        "overflow-hidden bg-white",
+        !flush && "rounded-xl border border-brand-lavender/40",
         disabled && "pointer-events-none opacity-60",
         className,
       )}

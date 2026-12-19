@@ -17,6 +17,7 @@ export function ContractPageLayout({
   activeItem = 'consignment',
   icon,
   headerActions,
+  headerTitleSuffix,
   children,
 }: {
   title?: string;
@@ -27,6 +28,7 @@ export function ContractPageLayout({
   activeItem?: ShopNavId | null;
   icon?: ReactNode;
   headerActions?: ReactNode;
+  headerTitleSuffix?: ReactNode;
   children: ReactNode;
 }) {
   const { user, logout, hasPermission, hasRole } = useAuth();
@@ -82,7 +84,7 @@ export function ContractPageLayout({
         <div className="mb-5 print:hidden">
           <PageHeaderCard
             icon={icon ?? <FileText size={22} aria-hidden="true" />}
-            title={title}
+            title={headerTitleSuffix ? <span className="inline-flex flex-wrap items-center gap-3"><span>{title}</span>{headerTitleSuffix}</span> : title}
             description={description ?? ''}
             actions={headerActions}
           />

@@ -11,7 +11,7 @@ const source = readFileSync(new URL('../src/components/shared/Skeleton.tsx', imp
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 const module = { exports: {} };
 new Function('require', 'module', 'exports', compiled)(require, module, module.exports);
-const { SkeletonLoading } = module.exports;
+const { ListCountSkeleton, SkeletonLoading } = module.exports;
 
 test('loading placeholders announce one accessible status and hide decorative shapes', () => {
   for (const variant of ['table', 'cards', 'list', 'detail', 'page', 'slots', 'products', 'permissions', 'rail']) {
@@ -27,4 +27,11 @@ test('loading placeholders announce one accessible status and hide decorative sh
 test('product skeleton respects the requested number of cards', () => {
   const html = renderToStaticMarkup(React.createElement(SkeletonLoading, { variant: 'products', count: 6 }));
   assert.equal((html.match(/aspect-\[3\/4\]/g) ?? []).length, 6);
+});
+
+test('list count placeholder announces loading and hides its decorative shape', () => {
+  const html = renderToStaticMarkup(React.createElement(ListCountSkeleton));
+  assert.match(html, /role="status"/);
+  assert.match(html, /aria-label="Đang tải số lượng kết quả"/);
+  assert.match(html, /aria-hidden="true"/);
 });

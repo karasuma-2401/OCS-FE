@@ -542,7 +542,7 @@ export function ContractIntakePage() {
               <div className="mb-6 rounded-xl border border-border bg-surface-dashboard/60 p-4">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="w-full max-w-xs">
-                    <Input
+                    <Input variant="filter"
                       id="lookup-phone"
                       label="Tra cứu khách theo số điện thoại"
                       placeholder="Nhập 10 chữ số (bắt đầu bằng 0)"

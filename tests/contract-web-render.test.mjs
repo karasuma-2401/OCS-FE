@@ -22,6 +22,12 @@ new Function('require', 'module', 'exports', sheetCompiled)(name => name === 'lu
 
 new Function('require', 'module', 'exports', compiled)(name => {
   if (name === 'lucide-react') return icons;
+  if (name === '@/components/shared') return {
+    Modal: ({ open, title, description, children, footer }) => open ? React.createElement('section', { role: 'dialog' }, React.createElement('header', null, title, description), children, React.createElement('footer', null, footer)) : null,
+    Button: ({ children, disabled, loading }) => React.createElement('button', { disabled: disabled || loading }, children),
+    Card: ({ title, description, children }) => React.createElement('section', null, React.createElement('h2', null, title), description, children),
+  };
+  if (name === '@/context/ToastContext') return { dispatchGlobalToast: () => {} };
   if (name === '@/components/shop/UnifiedContractSheet' || name === '../UnifiedContractSheet') return sheetModule.exports;
   return require(name);
 }, module, module.exports);
@@ -39,12 +45,22 @@ test('signed web contract retains product details, notes, photos and signature',
   const html = renderToStaticMarkup(React.createElement(ReceptionPrintModal, { open: true, onClose() {}, contract, items, terms: 'Điều khoản đã ký', note: 'Ghi chú đã ký', signature: { contentType: 'image/png', data: 'AAAA' } }));
   for (const value of ['Nhãn đã chốt', 'Linen', '90%', 'Điều khoản đã ký', 'Ghi chú đã ký', 'https://example.test/ao.png', 'data:image/png;base64,AAAA']) assert.ok(html.includes(value), value);
   assert.doesNotMatch(html, /95% Like New/);
+  assert.match(html, /<footer><button[^>]*>In \/ lưu PDF<\/button><\/footer>/);
 });
 
 test('incomplete historical contract is marked as reference and cannot be printed as signed', () => {
   const html = renderToStaticMarkup(React.createElement(ReceptionPrintModal, { open: true, onClose() {}, contract, items, referenceNotice: 'Thiếu chữ ký gốc' }));
   assert.match(html, /BẢN THAM KHẢO/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>.*?In [/] lưu PDF/);
+});
+
+test('completed reception shows the signed contract on the page and can finish', () => {
+  const html = renderToStaticMarkup(React.createElement(ReceptionPrintModal, { open: true, embedded: true, onClose() {}, contract, items, signature: { contentType: 'image/png', data: 'AAAA' } }));
+  assert.match(html, /Hoàn tất tiếp nhận/);
+  assert.match(html, /<button[^>]*>Hoàn tất<\/button>/);
+  assert.match(html, /<button[^>]*>In \/ lưu PDF<\/button>/);
+  assert.match(html, /data:image\/png;base64,AAAA/);
+  assert.doesNotMatch(html, /role="dialog"/);
 });
 
 test('saved reception prints the same employee details and default organization as the signing preview', () => {

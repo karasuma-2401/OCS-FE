@@ -147,7 +147,7 @@ export function ContractSignature({ value, onChange, disabled, onReadingChange, 
           onPointerCancel={finish}
           className="h-20 w-full cursor-crosshair touch-none rounded-lg border border-border bg-surface-default shadow-2xs"
         />
-        <div className="mt-1 flex w-full items-center justify-between px-1 text-[11px]">
+        <div className="mt-1 flex w-full flex-wrap items-center justify-between gap-2 px-1 text-xs">
           <div className="flex items-center gap-2">
             <label className="cursor-pointer font-medium text-brand-highlight hover:underline has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
               Tải ảnh
@@ -174,9 +174,9 @@ export function ContractSignature({ value, onChange, disabled, onReadingChange, 
             )}
           </div>
           {value ? (
-            <span className="text-[10px] font-semibold text-state-success-strong">✓ Đã có chữ ký</span>
+            <span className="font-semibold text-state-success-strong">✓ Đã có chữ ký</span>
           ) : (
-            <span className="text-[10px] italic text-muted">Ký trực tiếp tại đây</span>
+            <span className="text-muted">Ký trực tiếp tại đây</span>
           )}
         </div>
         {error && <div className="w-full"><InlineError>{error}</InlineError></div>}

@@ -177,7 +177,7 @@ export function FunctionPermissions() {
             {activeRole.isProtected && <p className="mt-4 rounded-xl border border-brand-lavender/40 bg-brand-pink-surface p-3 text-sm text-brand-ink">Admin mặc định chỉ có các quyền quản trị cốt lõi. Những quyền này luôn có hiệu lực; các quyền khác có thể bật hoặc tắt theo nhu cầu.</p>}
 
             <div className="mt-5 max-w-md">
-              <Input label="Tìm chức năng" placeholder="Tên chức năng hoặc mã quyền" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} />} />
+              <Input variant="filter" label="Tìm chức năng" placeholder="Tên chức năng hoặc mã quyền" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} />} />
             </div>
 
             <div className="mt-5 space-y-4">

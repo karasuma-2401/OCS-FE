@@ -39,12 +39,15 @@ import {
   AlertBanner,
   Badge,
   Button,
-  Card,
+  Card, DataTableCard,
   Combobox,
   DetailSplitLayout,
+  DATA_TABLE_HEADER_CELL,
+  DATA_TABLE_CELL,
   EmptyState,
   ErrorState,
   Input,
+  ListCountSkeleton,
   Modal,
   PageHeaderCard,
   Pagination,
@@ -657,13 +660,10 @@ export function InventoryManagement() {
         titleId="inventory-title"
         icon={<PackageSearch size={24} aria-hidden="true" />}
         title="Sản phẩm & kho"
-        description="Theo dõi trạng thái, xếp vị trí kệ kho, mở bán và in tem barcode."
+        description={<span className="block text-balance">Theo dõi trạng thái, xếp vị trí kệ kho, mở bán và in tem&nbsp;barcode.</span>}
         actions={
           <>
-            {canManageStore && <>
-              <Button startIcon={<Plus size={16} />} onClick={() => setStoreModal("intake")}>Thêm sản phẩm</Button>
-              <Button variant="outline" onClick={() => setStoreModal("count")}>Kiểm kê</Button>
-            </>}
+            {canManageStore && <Button startIcon={<Plus size={16} />} onClick={() => setStoreModal("intake")}>Thêm sản phẩm</Button>}
             <Button
               variant="outline"
               size="md"
@@ -677,13 +677,6 @@ export function InventoryManagement() {
                   {summary?.unassignedLocationCount} chưa xếp
                 </span>
               )}
-            </Button>
-            <Button
-              size="md"
-              startIcon={<Printer size={16} aria-hidden="true" />}
-              onClick={() => navigate("/shop/inventory/barcode")}
-            >
-              In barcode
             </Button>
           </>
         }
@@ -737,15 +730,15 @@ export function InventoryManagement() {
       )}
 
       <DetailSplitLayout open={Boolean(selectedId)}>
-        <Card className="min-w-0 !bg-white !p-0">
+        <DataTableCard className="min-w-0 !bg-white !p-0">
           {/* Header & Bộ lọc */}
           <div className="border-b border-border px-4 py-5 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-brand-ink">
+                <h2 className="text-base font-bold text-brand-ink">
                   Danh sách sản phẩm
-                </h3>
-                {data && !loading && !loadError && (
+                </h2>
+                {loading ? <ListCountSkeleton /> : data && !loadError && (
                   <p className="mt-0.5 text-xs text-text-secondary">
                     Hiển thị{" "}
                     <span className="font-semibold tabular-nums text-brand-ink">
@@ -760,7 +753,9 @@ export function InventoryManagement() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {canManageStore && <Button variant="outline" size="sm" onClick={() => setStoreModal("count")}>Kiểm kê</Button>}
+                <Button variant="outline" size="sm" startIcon={<Printer size={14} aria-hidden="true" />} onClick={() => navigate("/shop/inventory/barcode")}>In barcode</Button>
                 <div
                   role="group"
                   aria-label="Chế độ hiển thị"
@@ -1013,9 +1008,9 @@ export function InventoryManagement() {
           </div>
 
           {/* Thanh tiến trình mảnh khi tải lại bộ lọc mà không xóa bảng */}
-          <div className="relative h-0.5 w-full overflow-hidden bg-transparent" aria-hidden="true">
+          <div className="relative h-0 w-full" aria-hidden="true">
             {loading && data && (
-              <div className="animate-inv-progress-indeterminate h-full w-1/3 rounded-full bg-brand-pink" />
+              <div className="animate-inv-progress-indeterminate absolute inset-x-0 top-0 z-10 h-0.5 w-1/3 rounded-full bg-brand-pink" />
             )}
           </div>
 
@@ -1029,16 +1024,14 @@ export function InventoryManagement() {
               className="p-5 sm:p-6"
             />
           ) : loadError && !data ? (
-            <div className="p-5">
-              <ErrorState
-                title="Không thể tải danh sách"
+            <ErrorState className="!rounded-none !border-0 !bg-white"
+                  title="Không thể tải danh sách"
                 description={loadError}
                 onRetry={() => setRefresh((current) => current + 1)}
               />
-            </div>
           ) : !data?.items.length ? (
             <EmptyState
-              className="rounded-none border-0 !bg-white py-14"
+              className="rounded-none border-0 !bg-white"
               icon={<PackageSearch size={24} aria-hidden="true" />}
               title={
                 hasFilters
@@ -1090,7 +1083,7 @@ export function InventoryManagement() {
                           onDoubleClick={() => !busy && selectProduct(item)}
                           className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-paper transition-[border-color,background-color,box-shadow,transform] duration-200 ${
                             isHighlighted
-                              ? "border-brand-highlight/60 bg-brand-pink-surface/50 shadow-sm"
+                              ? "border-brand-lavender bg-white shadow-sm"
                               : "border-border hover:-translate-y-0.5 hover:border-brand-lavender hover:shadow-md"
                           } ${isUpdated ? "animate-inv-row-flash" : ""}`}
                         >
@@ -1124,9 +1117,9 @@ export function InventoryManagement() {
                           </div>
                           <div className="flex flex-1 flex-col p-3.5">
                             <div className="flex items-start justify-between gap-2">
-                              <h4 className="line-clamp-1 text-sm font-bold text-brand-ink">
+                              <h3 className="line-clamp-1 text-sm font-bold text-brand-ink">
                                 {item.name}
-                              </h4>
+                              </h3>
                               <span className="shrink-0 text-xs font-semibold text-muted">
                                 {item.conditionPercentage}%
                               </span>
@@ -1228,7 +1221,7 @@ export function InventoryManagement() {
                       <table ref={tableRef} className="w-full text-left text-sm">
                       <thead className="bg-surface-dashboard/70 text-xs font-semibold text-text-secondary">
                         <tr>
-                          <th scope="col" className="w-11 px-4 py-3 text-center">
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-11 text-center`}>
                             <InventoryCheckbox
                               checked={allOnPageSelected}
                               indeterminate={someOnPageSelected}
@@ -1236,19 +1229,19 @@ export function InventoryManagement() {
                               ariaLabel="Chọn tất cả sản phẩm trên trang"
                             />
                           </th>
-                          <th scope="col" className="px-3 py-3">
+                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
                             Sản phẩm
                           </th>
-                          <th scope="col" className="px-3 py-3">
+                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
                             Giá bán
                           </th>
-                          <th scope="col" className="px-3 py-3">
+                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
                             Vị trí
                           </th>
-                          <th scope="col" className="px-3 py-3">
+                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
                             Trạng thái
                           </th>
-                          <th scope="col" className="w-12 px-3 py-3">
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-12`}>
                             <span className="sr-only">Chi tiết</span>
                           </th>
                         </tr>
@@ -1279,14 +1272,10 @@ export function InventoryManagement() {
                                   if (!busy) highlightProduct(item);
                                 }
                               }}
-                              className={`group cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-brand-pink-focus ${
-                                isHighlighted
-                                  ? "bg-brand-pink-surface"
-                                  : "hover:bg-surface-active"
-                              } ${isUpdated ? "animate-inv-row-flash" : ""}`}
+                              className={`group cursor-pointer transition-colors duration-200 hover:bg-surface-active focus-visible:outline-2 focus-visible:outline-brand-pink-focus ${isUpdated ? "animate-inv-row-flash" : ""}`}
                             >
                               <td
-                                className="px-4 py-3.5 text-center"
+                                className={`${DATA_TABLE_CELL} text-center`}
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <InventoryCheckbox
@@ -1295,7 +1284,7 @@ export function InventoryManagement() {
                                   ariaLabel={`Chọn ${item.name}`}
                                 />
                               </td>
-                              <td className="px-3 py-3.5">
+                              <td className={DATA_TABLE_CELL}>
                                 <div className="flex min-w-0 items-center gap-3">
                                   <ProductThumb url={item.coverImageUrl} />
                                   <div className="min-w-0 flex-1">
@@ -1303,7 +1292,7 @@ export function InventoryManagement() {
                                       <span className="truncate font-bold text-brand-ink">
                                         {item.name}
                                       </span>
-                                      <span className="rounded-md bg-surface-dashboard px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary">
+                                      <span className="rounded-md bg-surface-dashboard px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
                                         {sourceLabels[item.sourceType]}
                                       </span>
                                     </div>
@@ -1334,7 +1323,7 @@ export function InventoryManagement() {
                                         )}
                                       </button>
                                       {copiedId === item.id && (
-                                        <span className="animate-inv-pop rounded-full bg-state-success-soft px-1.5 py-0.5 text-[10px] font-bold text-state-success-strong">
+                                        <span className="animate-inv-pop rounded-full bg-state-success-soft px-1.5 py-0.5 text-xs font-bold text-state-success-strong">
                                           Đã chép!
                                         </span>
                                       )}
@@ -1352,10 +1341,10 @@ export function InventoryManagement() {
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-3 py-3.5 font-bold tabular-nums text-brand-ink whitespace-nowrap">
+                              <td className={`${DATA_TABLE_CELL} font-bold tabular-nums text-brand-ink whitespace-nowrap`}>
                                 {formatVndPrice(item.listedPrice)}
                               </td>
-                              <td className="px-3 py-3.5 whitespace-nowrap">
+                              <td className={`${DATA_TABLE_CELL} whitespace-nowrap`}>
                                 {item.location ? (
                                   <span className="inline-flex items-center gap-1 rounded-lg bg-surface-dashboard px-2 py-1 text-xs font-semibold text-brand-ink">
                                     <MapPin
@@ -1371,7 +1360,7 @@ export function InventoryManagement() {
                                   </span>
                                 )}
                               </td>
-                              <td className="px-3 py-3.5">
+                              <td className={DATA_TABLE_CELL}>
                                 <Badge
                                   variant={statusBadgeVariant(item.status)}
                                   className="whitespace-nowrap"
@@ -1380,7 +1369,7 @@ export function InventoryManagement() {
                                 </Badge>
                               </td>
                               <td
-                                className="px-3 py-3.5 text-right"
+                                className={`${DATA_TABLE_CELL} text-right`}
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <button
@@ -1422,12 +1411,9 @@ export function InventoryManagement() {
                         <li
                           key={item.id}
                           onClick={() => !busy && selectProduct(item)}
-                          className={`flex cursor-pointer items-start gap-3 px-4 py-4 transition-colors ${
-                            isSelectedRow
-                              ? "bg-brand-pink-surface"
-                              : "hover:bg-surface-active"
-                          } ${isUpdated ? "animate-inv-row-flash" : ""}`}
+                          className={`relative flex cursor-pointer items-start gap-3 px-4 py-4 transition-colors hover:bg-surface-active ${isUpdated ? "animate-inv-row-flash" : ""}`}
                         >
+                          {isSelectedRow && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 rounded-r bg-brand-pink" />}
                           <div
                             className="pt-1"
                             onClick={(e) => e.stopPropagation()}
@@ -1485,7 +1471,7 @@ export function InventoryManagement() {
               )}
             </div>
           )}
-        </Card>
+        </DataTableCard>
 
         {selectedId && (
           <InventoryDetailPanel

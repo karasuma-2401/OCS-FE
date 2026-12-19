@@ -51,7 +51,7 @@ test('buyout creation opens direct reception in buyout mode and a linked receipt
   roles = ['Staff']; permissions = ['products.read', 'products.create'];
   renderToStaticMarkup(React.createElement(moduleObject.exports.BuyoutManagement));
   createAction();
-  assert.equal(navigatedTo, '/shop/reception/new?direct=1&type=buyout&from=buyouts');
+  assert.equal(navigatedTo, '/shop/reception/buyout/new?direct=1&from=buyouts');
   roles = ['Manager']; permissions.push('products.approve');
   query = 'view=history&buyoutId=example-id';
   const html = renderToStaticMarkup(React.createElement(moduleObject.exports.BuyoutManagement));

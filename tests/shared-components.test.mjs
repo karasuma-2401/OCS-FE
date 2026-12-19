@@ -45,6 +45,15 @@ test('shared input preserves labels, validation descriptions and loading state',
   assert.doesNotMatch(html, /Nhập email/);
 });
 
+test('filter input aligns its bold label and control with a combobox', () => {
+  const { Input } = loadComponent('Input');
+  const html = renderToStaticMarkup(React.createElement(Input, { id: 'search', label: 'Tìm kiếm', variant: 'filter' }));
+  assert.match(html, /gap-1\.5/);
+  assert.match(html, /font-bold leading-4/);
+  assert.match(html, /!py-2\.5 !leading-5/);
+  assert.doesNotMatch(html, /variant="filter"/);
+});
+
 test('modal honors wider layouts and keeps its content scrollable within the viewport', () => {
   const { Modal } = loadComponent('Modal');
   const originalDocument = globalThis.document;
@@ -78,8 +87,29 @@ test('table renders rows and empty state; legacy ui exports the same components'
   const table = renderToStaticMarkup(React.createElement(Table, { columns, data: [{ name: 'Áo khoác' }] }));
   const empty = renderToStaticMarkup(React.createElement(Table, { columns, data: [], emptyTitle: 'Không có sản phẩm' }));
   assert.match(table, /Áo khoác/);
+  assert.match(table, /h-10 px-4 py-3/);
   assert.match(table, /scope="col"/);
   assert.match(empty, /Không có sản phẩm/);
+  const flush = renderToStaticMarkup(React.createElement(Table, { columns, data: [{ name: 'Áo khoác' }], flush: true }));
+  assert.doesNotMatch(flush, /rounded-xl|border-brand-lavender/);
+});
+
+test('empty and error table states are centered and errors do not masquerade as empty data', () => {
+  const { Table } = loadComponent('Table');
+  const columns = [{ key: 'name', header: 'Tên' }];
+  const empty = renderToStaticMarkup(React.createElement(Table, { columns, data: [], flush: true, emptyTitle: 'Không có bản ghi' }));
+  const error = renderToStaticMarkup(React.createElement(Table, { columns, data: [], flush: true, error: 'Lỗi kết nối', emptyTitle: 'Không có bản ghi' }));
+  for (const html of [empty, error]) { assert.match(html, /items-center justify-center/); assert.match(html, /text-center/); assert.match(html, /!bg-white/); }
+  assert.match(error, /role="alert"/);
+  assert.match(error, /Lỗi kết nối/);
+  assert.doesNotMatch(error, /Không có bản ghi/);
+});
+
+test('data table panel keeps the separator and table flush', () => {
+  const { DataTableCard } = loadComponent('Card');
+  const html = renderToStaticMarkup(React.createElement(DataTableCard, null, React.createElement('div', null, 'Bộ lọc'), React.createElement('div', null, 'Bảng')));
+  assert.match(html, /!gap-0/);
+  assert.match(html, /!p-0/);
 });
 
 test('shop detail layout keeps the list in the page and exposes a closable detail region', () => {

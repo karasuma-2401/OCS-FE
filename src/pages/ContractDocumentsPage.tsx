@@ -29,7 +29,7 @@ import {
   AlertBanner,
   Badge,
   Button,
-  Card,
+  Card, DataTableCard,
   Combobox,
   DatePicker,
   TableDetailButton,
@@ -37,6 +37,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  ListCountSkeleton,
   Pagination,
   SkeletonLoading,
   Table,
@@ -531,13 +532,13 @@ export function ContractListPage() {
           />
         )}
 
-          <Card className="min-w-0 !bg-white !p-0">
+          <DataTableCard className="min-w-0 !bg-white !p-0">
             {/* Header & Bộ lọc theo chuẩn InventoryManagement */}
             <div className="border-b border-border px-4 py-5 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-brand-ink">Danh sách hợp đồng</h3>
-                  {!loading && !error && (
+                  {loading ? <ListCountSkeleton /> : !error && (
                     <p className="mt-0.5 text-xs text-text-secondary">
                       Hiển thị{' '}
                       <span className="font-semibold tabular-nums text-brand-ink">
@@ -649,12 +650,13 @@ export function ContractListPage() {
               </div>
 
               <ListFilterChips filters={chips} onReset={handleResetFilters} />
+              <p className="mt-3 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem bảng</p>
             </div>
 
             {/* Thanh tiến trình mảnh khi tải lại bộ lọc mà không xóa bảng */}
-            <div className="relative h-0.5 w-full overflow-hidden bg-transparent" aria-hidden="true">
+            <div className="relative h-0 w-full" aria-hidden="true">
               {loading && hasLoadedOnce && (
-                <div className="animate-inv-progress-indeterminate h-full w-1/3 rounded-full bg-brand-pink" />
+                <div className="animate-inv-progress-indeterminate absolute inset-x-0 top-0 z-10 h-0.5 w-1/3 rounded-full bg-brand-pink" />
               )}
             </div>
 
@@ -667,16 +669,14 @@ export function ContractListPage() {
                 label="Đang tải danh sách hợp đồng..."
               />
             ) : error && !hasLoadedOnce ? (
-              <div className="p-5">
-                <ErrorState
+              <ErrorState className="!rounded-none !border-0 !bg-white"
                   title="Không thể tải danh sách hợp đồng"
                   description={error}
                   onRetry={() => setRetry(value => value + 1)}
                 />
-              </div>
             ) : items.length === 0 ? (
               <EmptyState
-                className="rounded-none border-0 !bg-white py-14 shadow-none"
+                className="rounded-none border-0 !bg-white shadow-none"
                 icon={<FileText size={24} aria-hidden="true" />}
                 title={hasFilter ? 'Không tìm thấy hợp đồng phù hợp' : 'Chưa có hợp đồng nào'}
                 description={
@@ -694,9 +694,6 @@ export function ContractListPage() {
               />
             ) : (
               <div className={`transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`}>
-                <p className="px-4 py-2 text-right text-xs text-muted sm:hidden">
-                  Vuốt ngang để xem bảng
-                </p>
                 <div
                   onDoubleClick={e => {
                     const rowEl = (e.target as HTMLElement).closest('tr');
@@ -735,7 +732,7 @@ export function ContractListPage() {
                 )}
               </div>
             )}
-          </Card>
+          </DataTableCard>
 
           {selectedId && (
             <Modal

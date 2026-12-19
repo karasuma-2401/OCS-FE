@@ -53,13 +53,14 @@ test('customer directory selects rows without opening details and only opens fro
     './customers/customerNavigation': { positivePage: () => 1 },
     './customers/CustomerSkeletons': { CustomerPageSkeleton: () => null },
     './ListFilterChips': { ListFilterChips: () => null },
-    './ShopSummaryStrip': { ShopSummaryStrip: ({ cards, onSelectQuickFilter }) => { assert.deepEqual(cards.map(card => card.value), [20, 18, 4]); selectQuickFilter = onSelectQuickFilter; return null; } },
+    './ShopSummaryStrip': { ShopSummaryStrip: ({ cards, loading, onSelectQuickFilter }) => { if (!loading) assert.deepEqual(cards.map(card => card.value), [20, 18, 4]); selectQuickFilter = onSelectQuickFilter; return null; } },
     './customers/customerPresentation': compile('../src/components/shop/customers/customerPresentation.ts'),
     '@/components/shared': {
       Card: ({ children }) => React.createElement('section', null, children),
+      DataTableCard: ({ children }) => React.createElement('section', null, children),
       PageHeaderCard: ({ title }) => React.createElement('h1', null, title),
       Button: ({ children }) => React.createElement('button', null, children),
-      Input: () => null, Combobox: () => null, SkeletonLoading: () => React.createElement('div', { role: 'status' }, 'Loading table rows'), ErrorState: () => null, Pagination: () => null,
+      Input: () => null, Combobox: () => null, ListCountSkeleton: () => React.createElement('div', { role: 'status' }, 'Loading result count'), SkeletonLoading: () => React.createElement('div', { role: 'status' }, 'Loading table rows'), ErrorState: () => null, Pagination: () => null,
       Badge: ({ children }) => React.createElement('span', null, children),
       TableDetailButton: ({ onClick }) => { openDetails = onClick; return null; },
       Table: ({ data, columns, onRowClick, selectionAppearance, className }) => { assert.equal(selectionAppearance, 'accent'); assert.match(className, /!bg-white/); onRowClick(data[0]); return React.createElement('div', null, columns.flatMap(col => data.map(row => React.createElement('div', { key: `${col.key}-${row.id}` }, col.render?.(row))))); },
@@ -80,8 +81,15 @@ test('customer directory selects rows without opening details and only opens fro
   cursor = 0;
   const loadingHtml = renderToStaticMarkup(React.createElement(CustomerManagement));
   assert.match(loadingHtml, /Loading table rows/);
+  assert.match(loadingHtml, /Loading result count/);
   assert.match(loadingHtml, /Danh sách khách hàng/);
   assert.doesNotMatch(loadingHtml, /Nguyen Test/);
+  slots[3] = null; cursor = 0;
+  const initialLoadingHtml = renderToStaticMarkup(React.createElement(CustomerManagement));
+  assert.match(initialLoadingHtml, /<h1>Khách hàng<\/h1>/);
+  assert.match(initialLoadingHtml, /Loading result count/);
+  assert.match(initialLoadingHtml, /Loading table rows/);
+  slots[3] = data;
   slots[4] = false; slots[7] = 'customer-1'; cursor = 0;
   renderToStaticMarkup(React.createElement(CustomerManagement));
   const before = globalThis.window;

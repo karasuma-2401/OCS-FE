@@ -3,7 +3,7 @@ import { CalendarClock, Search, RefreshCw, X, FileText, Clock3, Handshake, Check
 import { useSearchParams } from 'react-router-dom';
 import { useLinkedRecord } from '@/components/shop/customers/useLinkedRecord';
 import { expiryApi, type ExpiryProcessing } from '@/api/expiry';
-import { AlertBanner, Badge, Button, Card, Combobox, DatePicker, EmptyState, ErrorState, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, DataTableCard, Combobox, DatePicker, EmptyState, ErrorState, Input, ListCountSkeleton, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 import { ShopSummaryStrip } from '@/components/shop/ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ExpiryDetailsModal, ExpiryTypeBadge, expiryDate, expiryLabel, expiryError } from '@/components/shop/ExpiryDetailsModal';
@@ -87,10 +87,10 @@ export function ExpiryProcessingPage() {
     <PageHeaderCard icon={<CalendarClock size={24} aria-hidden="true" />} title="Xử lý hàng ký gửi hết hạn" description="Theo dõi hàng cần trả khách hoặc bàn giao quyên góp." />
     <ShopSummaryStrip cards={summaryCards.map((card, index) => ({ ...card, id: card.status || 'all', value: summary[index] }))} loading={summaryLoading} activeQuickFilter={activeQuickFilter} onSelectQuickFilter={id => resetFilters(id === 'all' ? '' : id)} gridClassName="grid-cols-2 xl:grid-cols-4" ariaLabel="Thống kê nhanh hàng hết hạn" loadingLabel="Đang tải thống kê hàng hết hạn…" />
     {summaryError && <AlertBanner variant="error" title="Không thể tải thống kê" message={summaryError} action={{ label: 'Thử lại', onClick: () => setRefresh(x => x + 1) }} />}
-    <Card aria-label="Danh sách hàng hết hạn" className="min-w-0 !bg-white !p-0">
+    <DataTableCard aria-label="Danh sách hàng hết hạn" className="min-w-0 !bg-white !p-0">
       <div className="border-b border-border px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-base font-bold text-brand-ink">Danh sách hàng hết hạn</h2>{!loading && !error && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{rows.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{total.toLocaleString('vi-VN')}</span> phiếu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
+          <div><h2 className="text-base font-bold text-brand-ink">Danh sách hàng hết hạn</h2>{loading ? <ListCountSkeleton /> : !error && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{rows.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{total.toLocaleString('vi-VN')}</span> phiếu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
           <Button variant="outline" size="sm" aria-label="Làm mới danh sách hàng hết hạn" disabled={loading} onClick={() => setRefresh(x => x + 1)} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
         </div>
         <form className="mt-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); setFilters(current => ({ ...current, q: draft.q.trim(), customer: draft.customer.trim() })); setPage(1); setSelectedId(null); setDetail(null); }}>
@@ -109,9 +109,10 @@ export function ExpiryProcessingPage() {
           <DatePicker key={`to-${dateKey}`} label="Hạn nhận đến" value={filters.to} min={filters.from || undefined} onChange={value => applyField('to', value)} />
         </div>
         <ListFilterChips filters={chips} onReset={() => resetFilters()} />
+        <p className="mt-3 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem bảng</p>
       </div>
-      {loading ? <SkeletonLoading variant="table" columns={7} count={5} className="p-5" label="Đang tải danh sách hàng hết hạn..." /> : error ? <ErrorState title="Không thể tải danh sách" description={error} onRetry={() => setRefresh(x => x + 1)} /> : !rows.length ? <EmptyState className="border-0 !bg-white" title="Không có phiếu phù hợp" description="Thử thay đổi hoặc xóa bộ lọc." /> : <><p className="px-4 py-2 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem bảng</p><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-2xl'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} />{total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}</>}
-    </Card>
+      {loading ? <SkeletonLoading variant="table" columns={7} count={5} className="p-5" label="Đang tải danh sách hàng hết hạn..." /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setRefresh(x => x + 1)} /> : !rows.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title="Không có phiếu phù hợp" description="Thử thay đổi hoặc xóa bộ lọc." /> : <><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-2xl'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} />{total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}</>}
+    </DataTableCard>
     {detail && <ExpiryDetailsModal key={detail.id} item={detail} onClose={() => setDetail(null)} onUpdated={() => setRefresh(x => x + 1)} />}
     {linkedId && (linked.record ? <ExpiryDetailsModal key={linkedId} item={linked.record} onClose={closeLinked} onUpdated={() => setRefresh(x => x + 1)} /> : <Modal open title="Chi tiết hàng hết hạn" onClose={closeLinked}>{linked.error ? <ErrorState title="Không thể mở phiếu" description={linked.error} onRetry={linked.retry} /> : <SkeletonLoading variant="cards" count={2} />}</Modal>)}
   </section>;

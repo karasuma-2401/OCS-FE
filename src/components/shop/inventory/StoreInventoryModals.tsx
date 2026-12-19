@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { inventoryApi, type InventoryLocation, type InventoryProduct, type StoreItem, type StoreOptions, type StockCountItem } from '@/api/inventory';
-import { Button, Input, Modal } from '@/components/shared';
+import { Button, Input, Modal, SkeletonLoading } from '@/components/shared';
 import { inventoryErrorText } from './inventoryHelpers';
 import { downloadCount, downloadTemplate, parseWorkbook } from './storeWorkbook';
 
@@ -82,7 +82,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
         <Button variant={excel ? 'outline' : 'primary'} disabled={busy} onClick={() => { setExcel(false); setError(''); }}>Nhập trực tiếp</Button>
         <Button variant={excel ? 'primary' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }}>Nhập Excel</Button>
       </div>
-      {!options ? <p>{!error && 'Đang tải danh mục…'}</p> : <>
+      {!options ? !error && <SkeletonLoading variant="cards" count={2} label="Đang tải danh mục sản phẩm…" /> : <>
         <fieldset disabled={excel || busy} className={excel ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>
           <Input label="Tên sản phẩm" name="name" required maxLength={200} />
           <Input label="Kích thước" name="size" required maxLength={30} />

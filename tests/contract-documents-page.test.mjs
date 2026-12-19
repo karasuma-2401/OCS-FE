@@ -189,6 +189,7 @@ test('ContractListPage displays contract details in a modal with print actions',
         return React.createElement('button', { onClick }, children);
       },
       Card: ({ className, children }) => React.createElement('section', { className }, children),
+      DataTableCard: ({ className, children }) => React.createElement('section', { className }, children),
       Combobox: () => null,
       DatePicker: () => null,
       Modal: ({ title, children, footer }) =>

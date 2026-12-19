@@ -86,7 +86,7 @@ test('request table stays compact and leaves explanations in Details; only Detai
     '@/components/shop/pos/VietQrPaymentModal': { VietQrPaymentModal: () => null },
     '@/api/earlyWithdrawals': { earlyWithdrawalsApi: {} },
       '@/utils/earlyWithdrawals': helpers,
-      '@/components/shared': { ...ui, Card: Wrap, Input: () => null, Combobox: () => null,
+      '@/components/shared': { ...ui, Card: Wrap, DataTableCard: Wrap, Input: () => null, Combobox: () => null,
         Table: props => { table = props; return ui.Table(props); },
         TableDetailButton: props => { actions.push(props); return React.createElement('button', null, 'Chi tiết'); },
       },

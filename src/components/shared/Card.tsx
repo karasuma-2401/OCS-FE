@@ -59,3 +59,8 @@ export function Card({
     </section>
   );
 }
+
+/** Data table panels meet their header at 0px; table rows may grow with their content. */
+export function DataTableCard({ className, ...props }: CardProps) {
+  return <Card {...props} className={joinClasses("!gap-0 !p-0", className)} />;
+}

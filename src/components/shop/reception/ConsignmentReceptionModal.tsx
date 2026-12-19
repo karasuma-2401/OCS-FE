@@ -1,14 +1,18 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { findContractCustomer, getContractCustomer, updateContractCustomer, type ContractCustomer, type ContractImage } from '@/api/contracts';
+import { getContractCustomer, updateContractCustomer, type ContractCustomer, type ContractImage } from '@/api/contracts';
 import { storageApi } from '@/api/storageApi';
 import { systemConfigApi, type CommissionTierRates } from '@/api/systemConfig';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
-import { Badge, Button, Card, Combobox, EmptyState, Input, Modal, Select, Table, type TableColumn } from '@/components/shared';
+import { dispatchGlobalToast } from '@/context/ToastContext';
+import { Badge, Button, Card, Combobox, DatePicker, EmptyState, Input, Modal, Table, type TableColumn } from '@/components/shared';
 import { ContractSignature } from '@/components/shop/ContractSignature';
 import { SafeMoneyInput, validReceptionPrice } from '@/components/shop/ContractMoneyInput';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
-import { ReceptionIntakeTabs } from './ReceptionIntakeTabs';
+import { ReceptionTimeline } from './ReceptionTimeline';
+import { ReceptionCustomerLookup } from './ReceptionCustomerLookup';
+import { ReceptionCustomerFields } from './ReceptionCustomerFields';
+import { buyoutsApi, type BuyoutCustomer } from '@/api/buyouts';
 import {
   X,
   FileText,
@@ -16,7 +20,6 @@ import {
   Tag,
   Coins,
   Receipt,
-  Save,
   CheckCircle2,
   Loader2,
   RotateCcw,
@@ -43,6 +46,8 @@ import {
   type ReceptionTemplate,
   type ReceptionDraft,
 } from '@/api/consignmentApi';
+
+const showReceptionError = (message: string) => dispatchGlobalToast({ variant: 'error', message });
 
 const DEFAULT_RECEPTION_TEMPLATE: ReceptionTemplate = {
   title: 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG',
@@ -124,8 +129,7 @@ interface ConsignmentReceptionModalProps {
   initialAppointment?: Appointment | null;
   onSuccess: (result: ReceptionContractResult) => void;
   embedded?: boolean;
-  onBuyout?: () => void;
-  canBuyout?: boolean;
+  onBusyChange?: (busy: boolean) => void;
 }
 
 export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps> = ({
@@ -134,8 +138,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   initialAppointment,
   onSuccess,
   embedded = false,
-  onBuyout,
-  canBuyout = true,
+  onBusyChange,
 }) => {
   const { user, hasPermission, hasRole } = useAuth();
   const canUpdateCustomer = hasRole('Admin') || hasPermission('customers.update');
@@ -151,10 +154,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   const [previewLoading, setPreviewLoading] = useState(false);
   const [lookingUpCustomer, setLookingUpCustomer] = useState(false);
   const [customerMessage, setCustomerMessage] = useState('');
-  const [intakeType, setIntakeType] = useState<'consignment' | 'buyout'>('consignment');
+  const [intakeType] = useState<'consignment' | 'buyout'>('consignment');
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [brands, setBrands] = useState<BrandOption[]>([]);
-  const [apiError, setApiError] = useState<string | null>(null);
   const [customerName, setCustomerName] = useState(
     initialAppointment?.customerName || '',
   );
@@ -162,8 +164,10 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     initialAppointment?.customerPhone || '',
   );
   const [customerEmail, setCustomerEmail] = useState('');
+  const [customerQuery, setCustomerQuery] = useState(initialAppointment?.customerPhone || '');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [receptionStep, setReceptionStep] = useState(0);
   const [customerHistoryCount, setCustomerHistoryCount] = useState<number>(0);
   const [termDays, setTermDays] = useState<number>(60);
   const [termDaysInput, setTermDaysInput] = useState<string>('60');
@@ -230,18 +234,24 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
   const customerDirty = Boolean(customerProfile && savedCustomer && (customerEmail !== (savedCustomer.email || '') || extraFields.some(([field]) => (customerProfile[field] || '') !== (savedCustomer[field] || ''))));
   const customerExtra: CustomerExtra = customerProfile ? { identityNumber: customerProfile.identityNumber || '', address: customerProfile.address || '', bankCode: customerProfile.bankCode || '', bankAccountNumber: customerProfile.bankAccountNumber || '', bankAccountHolderName: customerProfile.bankAccountHolderName || '' } : guestExtra;
-  const lookupCustomer = async () => {
-    const phone = customerPhone.trim();
-    if (!/^0\d{9}$/.test(phone)) { setCustomerMessage('Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0.'); return; }
+  const selectCustomer = async (candidate: BuyoutCustomer) => {
     setLookingUpCustomer(true); setCustomerMessage(''); setCustomerProfile(null); setSavedCustomer(null); setNewCustomer(false); setVerifiedPhone('');
     try {
-      const found = await findContractCustomer(phone);
+      const found = await getContractCustomer(candidate.id);
       setCustomerProfile(found); setSavedCustomer(found); setCustomerName(found.fullName); setCustomerPhone(found.phoneNumber); setCustomerEmail(found.email || '');
-      setVerifiedPhone(phone); setCustomerMessage('Đã tìm thấy hồ sơ khách hàng.');
-    } catch (error) {
-      if (parseProblemDetails(error).status === 404) { setNewCustomer(true); setVerifiedPhone(phone); setCustomerMessage('Chưa có hồ sơ. Hãy nhập thông tin khách hàng mới.'); }
-      else setCustomerMessage('Không thể tra cứu khách hàng. Vui lòng thử lại.');
-    } finally { setLookingUpCustomer(false); }
+      setCustomerQuery(found.fullName + ' · ' + found.phoneNumber); setVerifiedPhone(found.phoneNumber); setFieldErrors({});
+    } catch { setCustomerMessage('Không thể tải hồ sơ khách hàng. Vui lòng thử lại.'); }
+    finally { setLookingUpCustomer(false); }
+  };
+  const createCustomer = async () => {
+    if (!customerName.trim() || !/^0\d{9}$/.test(customerPhone.trim())) { showReceptionError('Vui lòng nhập họ tên và số điện thoại hợp lệ.'); return; }
+    setLookingUpCustomer(true);
+    try {
+      const found = await buyoutsApi.createCustomer({ fullName: customerName.trim(), phoneNumber: customerPhone.trim(), email: customerEmail.trim(), ...customerExtra });
+      setCustomerProfile(found); setSavedCustomer(found); setCustomerName(found.fullName); setCustomerPhone(found.phoneNumber); setCustomerEmail(found.email || '');
+      setCustomerQuery(found.fullName + ' · ' + found.phoneNumber); setVerifiedPhone(found.phoneNumber); setNewCustomer(false); setCustomerMessage('Đã thêm hồ sơ khách hàng.'); setFieldErrors({});
+    } catch (error) { showReceptionError(parseProblemDetails(error).detail || parseProblemDetails(error).title || 'Không thể thêm khách hàng.'); }
+    finally { setLookingUpCustomer(false); }
   };
   const saveCustomerProfile = async () => {
     if (!customerProfile || !customerDirty) return;
@@ -364,7 +374,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     if (!open) return;
 
     let cancelled = false;
-    setApiError(null);
+    setReceptionStep(0);
+    setPreviewOpen(false);
+    setItemModalOpen(false);
     setDraftSaveSuccess(false);
     const initialCommission = 20;
     setCommissionShop(initialCommission);
@@ -397,9 +409,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             }
           }
         }
-        if (!cancelled && (!fetchedCats.length || !fetchedBrands.length)) setApiError('Chưa có danh mục hoặc thương hiệu đang hoạt động. Vui lòng cập nhật danh mục trước khi tiếp nhận.');
+        if (!cancelled && (!fetchedCats.length || !fetchedBrands.length)) showReceptionError('Chưa có danh mục hoặc thương hiệu đang hoạt động. Vui lòng cập nhật danh mục trước khi tiếp nhận.');
       } catch {
-        if (!cancelled) { setCategories([]); setBrands([]); setApiError('Không thể tải cấu hình thời hạn ký gửi, danh mục hoặc thương hiệu. Vui lòng tải lại trang trước khi tiếp nhận.'); }
+        if (!cancelled) { setCategories([]); setBrands([]); showReceptionError('Không thể tải cấu hình thời hạn ký gửi, danh mục hoặc thương hiệu. Vui lòng tải lại trang trước khi tiếp nhận.'); }
       }
 
       if (cancelled) return;
@@ -407,7 +419,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
         setCustomerName(initialAppointment.customerName || '');
         setCustomerPhone(initialAppointment.customerPhone || '');
         setCustomerEmail('');
-        getContractCustomer(initialAppointment.customerId).then(found => { if (!cancelled) { setCustomerProfile(found); setSavedCustomer(found); setCustomerName(found.fullName); setCustomerPhone(found.phoneNumber); setCustomerEmail(found.email || ''); } }).catch(() => { if (!cancelled) setCustomerMessage('Không thể tải hồ sơ khách hàng. Vui lòng thử tải lại.'); });
+        getContractCustomer(initialAppointment.customerId).then(found => { if (!cancelled) { setCustomerProfile(found); setSavedCustomer(found); setCustomerName(found.fullName); setCustomerPhone(found.phoneNumber); setCustomerEmail(found.email || ''); setCustomerQuery(found.fullName + ' · ' + found.phoneNumber); } }).catch(() => { if (!cancelled) setCustomerMessage('Không thể tải hồ sơ khách hàng. Vui lòng thử tải lại.'); });
         setBatchNote(initialAppointment.note || '');
         setActiveDraftId(null);
         setDraftBanner(null);
@@ -477,17 +489,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   const handleRestoreDraft = () => {
     if (!draftBanner) return;
     const d = draftBanner.data;
-    if (onBuyout && d.intakeType?.toLowerCase() === 'buyout') {
-      setApiError('Bản nháp mua đứt này thuộc luồng tiếp nhận cũ. Hãy chọn tab Mua đứt để kiểm định và gửi phiếu chờ quản lý duyệt.');
+    if (d.intakeType?.toLowerCase() === 'buyout') {
+      showReceptionError('Bản nháp mua đứt này thuộc luồng tiếp nhận cũ. Hãy mở trang tiếp nhận mua đứt để kiểm định và gửi phiếu chờ quản lý duyệt.');
       return;
     }
     setActiveDraftId(d.draftId);
     if (!initialAppointment && d.customerName) setCustomerName(d.customerName);
     if (!initialAppointment && d.customerPhone) setCustomerPhone(d.customerPhone);
-    if (!initialAppointment) { setCustomerName(d.customerName || ''); setCustomerPhone(d.customerPhone || ''); setCustomerEmail(d.customerEmail || ''); setNewCustomer(true); setVerifiedPhone(''); setCustomerMessage('Vui lòng tra cứu lại số điện thoại trước khi tiếp tục.'); setSavedCustomer(null); setCustomerProfile(null); setGuestExtra({ identityNumber: d.identityNumber || '', address: d.address || '', bankCode: d.bankCode || '', bankAccountNumber: d.bankAccountNumber || '', bankAccountHolderName: d.bankAccountHolderName || '' }); }
-    if (d.intakeType) {
-      setIntakeType(d.intakeType.toLowerCase() === 'buyout' ? 'buyout' : 'consignment');
-    }
+    if (!initialAppointment) { setCustomerQuery(d.customerPhone || ''); setCustomerName(d.customerName || ''); setCustomerPhone(d.customerPhone || ''); setCustomerEmail(d.customerEmail || ''); setNewCustomer(true); setVerifiedPhone(''); setCustomerMessage('Vui lòng tra cứu lại số điện thoại trước khi tiếp tục.'); setSavedCustomer(null); setCustomerProfile(null); setGuestExtra({ identityNumber: d.identityNumber || '', address: d.address || '', bankCode: d.bankCode || '', bankAccountNumber: d.bankAccountNumber || '', bankAccountHolderName: d.bankAccountHolderName || '' }); }
     if (d.termDays) {
       setTermDays(d.termDays);
       setTermDaysInput(String(d.termDays));
@@ -543,7 +552,6 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   };
   const handleSaveDraft = async () => {
     setSavingDraft(true);
-    setApiError(null);
     try {
       const payload = {
         draftId: activeDraftId || undefined,
@@ -587,7 +595,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       setDraftSaveSuccess(true);
       setTimeout(() => setDraftSaveSuccess(false), 3000);
     } catch {
-      setApiError('Không thể lưu bản nháp lên máy chủ.');
+      showReceptionError('Không thể lưu bản nháp lên máy chủ.');
     } finally {
       setSavingDraft(false);
     }
@@ -763,6 +771,27 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     setItems((prev) => prev.filter((i) => i.id !== id));
   };
 
+  const handleContinueCustomer = () => {
+    if (initialAppointment && !customerProfile) { showReceptionError('Vui lòng tải hồ sơ khách theo lịch hẹn trước khi tiếp tục.'); return; }
+    const errors: Record<string, string> = {};
+    const phone = customerPhone.trim() || initialAppointment?.customerPhone || '';
+    const name = customerName.trim() || initialAppointment?.customerName || '';
+    if (!phone) errors.customerPhone = 'Vui lòng nhập số điện thoại chủ ký gửi.';
+    else if (!/^0\d{9}$/.test(phone)) errors.customerPhone = 'Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0.';
+    else if (!initialAppointment && verifiedPhone !== phone) errors.customerPhone = 'Vui lòng tra cứu số điện thoại trước khi tiếp tục.';
+    if (!name) errors.customerName = 'Vui lòng nhập đầy đủ họ tên chủ ký gửi.';
+    if (customerDirty) errors.customerName = 'Vui lòng bấm cập nhật hồ sơ khách hàng trước khi tiếp tục.';
+    const bank = [customerExtra.bankCode, customerExtra.bankAccountNumber, customerExtra.bankAccountHolderName];
+    if (bank.some(value => value.trim()) && bank.some(value => !value.trim())) {
+      if (!customerExtra.bankCode.trim()) errors.bankCode = 'Vui lòng nhập ngân hàng.';
+      if (!customerExtra.bankAccountNumber.trim()) errors.bankAccountNumber = 'Vui lòng nhập số tài khoản.';
+      if (!customerExtra.bankAccountHolderName.trim()) errors.bankAccountHolderName = 'Vui lòng nhập tên chủ tài khoản.';
+    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) { showReceptionError('Vui lòng kiểm tra và sửa các thông tin chưa hợp lệ.'); return; }
+    setReceptionStep(1);
+  };
+
   const handleOpenPreview = async () => {
     const errors: Record<string, string> = {};
     const cleanName = customerName.trim() || initialAppointment?.customerName || '';
@@ -810,12 +839,12 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setApiError('Vui lòng kiểm tra và sửa các thông tin chưa hợp lệ bên dưới.');
+      if (['customerPhone', 'customerName', 'bankCode', 'bankAccountNumber', 'bankAccountHolderName'].some(key => errors[key])) setReceptionStep(0);
+      showReceptionError('Vui lòng kiểm tra và sửa các thông tin chưa hợp lệ.');
       return;
     }
 
     setFieldErrors({});
-    setApiError(null);
     setPreviewLoading(true);
     try {
       const template = intakeType === 'consignment'
@@ -824,8 +853,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       setReceptionTemplate(template || DEFAULT_RECEPTION_TEMPLATE);
       setSignature(null);
       setPreviewOpen(true);
+      setReceptionStep(2);
     } catch {
-      setApiError('Không thể tải mẫu hợp đồng hiện hành. Vui lòng thử lại trước khi ký.');
+      showReceptionError('Không thể tải mẫu hợp đồng hiện hành. Vui lòng thử lại trước khi ký.');
     } finally {
       setPreviewLoading(false);
     }
@@ -837,7 +867,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
   const handleSubmitReception = async () => {
     if (!previewOpen || !signature || readingSignature || submitting) {
-      setApiError('Khách hàng cần xem lại và ký xác nhận trước khi lưu.');
+      showReceptionError('Khách hàng cần xem lại và ký xác nhận trước khi lưu.');
       return;
     }
     const cleanName = customerName.trim() || initialAppointment?.customerName || '';
@@ -882,12 +912,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setApiError('Vui lòng kiểm tra và sửa các thông tin chưa hợp lệ.');
+      setPreviewOpen(false);
+      setSignature(null);
+      setReceptionStep(['customerPhone', 'customerName', 'bankCode', 'bankAccountNumber', 'bankAccountHolderName'].some(key => errors[key]) ? 0 : 1);
+      showReceptionError('Vui lòng kiểm tra và sửa các thông tin chưa hợp lệ.');
       return;
     }
     setFieldErrors({});
     setSubmitting(true);
-    setApiError(null);
     try {
       const payload = {
         appointmentId: initialAppointment?.id,
@@ -945,6 +977,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       }
       setPreviewOpen(false);
       setCreatedContract(result);
+      setReceptionStep(3);
       setPrintModalOpen(true);
     } catch (err: unknown) {
       const axiosErr = err as {
@@ -975,7 +1008,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           axiosErr?.response?.data?.title ||
           'Không thể kết nối hoặc lưu phiếu tiếp nhận lên máy chủ.';
       }
-      setApiError(msg);
+      showReceptionError(msg);
     } finally {
       setSubmitting(false);
     }
@@ -1070,14 +1103,18 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     },
   ];
 
+  React.useEffect(() => {
+    onBusyChange?.(submitting || savingDraft || previewLoading || uploadingFormImages || readingSignature || lookingUpCustomer);
+  }, [onBusyChange, submitting, savingDraft, previewLoading, uploadingFormImages, readingSignature, lookingUpCustomer]);
+
   if (!open) return null;
 
   return (
     <div className={embedded ? "" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"}>
 
-      <div className={embedded ? "relative w-full flex flex-col rounded-2xl bg-surface-default shadow-sm border border-border/70 text-text-primary font-sans" : "relative w-full max-w-6xl max-h-[92vh] flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/70 overflow-hidden text-text-primary font-sans"}>
+      <div className={embedded ? "relative flex w-full flex-col text-text-primary font-sans" : "relative w-full max-w-6xl max-h-[92vh] flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/70 overflow-y-auto text-text-primary font-sans"}>
 
-        <div className={`flex items-center justify-between px-8 py-5 border-b border-border/70 bg-surface-default shrink-0 ${embedded ? 'rounded-t-2xl' : ''}`}>
+        {!embedded && <div className={`flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/70 py-5 ${embedded ? 'px-0' : 'bg-surface-default px-8'}`}>
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-pink-light text-brand-highlight shadow-xs">
               <FileText size={22} />
@@ -1107,19 +1144,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           >
             <X size={20} />
           </button>}
-        </div>
+        </div>}
 
 
-        <div className="flex-1 overflow-y-auto px-8 py-7 space-y-6 text-base [scrollbar-gutter:stable] pb-12">
+        <div className={`flex-1 space-y-6 pt-2 text-base ${receptionStep >= 2 ? 'pb-2' : 'pb-5'} ${embedded ? '' : 'px-8 [scrollbar-gutter:stable]'}`}>
 
 
-          <ReceptionIntakeTabs
-            value={intakeType}
-            onConsignment={() => setIntakeType('consignment')}
-            onBuyout={() => onBuyout ? onBuyout() : setIntakeType('buyout')}
-            canBuyout={canBuyout}
-            disabled={submitting || savingDraft}
-          />
+          <ReceptionTimeline steps={['Thông tin khách hàng', 'Sản phẩm', 'Xem lại và ký', 'Hoàn tất']} current={receptionStep} disabled={submitting || readingSignature || uploadingFormImages || savingDraft || previewLoading || lookingUpCustomer || !!photoModalTarget} canReturn={() => receptionStep < 3} onBack={step => { setPreviewOpen(false); setSignature(null); setReceptionStep(step); }} />
+          {receptionStep === 0 && <>
           {draftBanner && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/90 p-4 text-xs text-blue-900 shadow-xs animate-in fade-in">
               <div className="flex items-center gap-2.5">
@@ -1165,86 +1197,40 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
 
           {/* Card Thông tin khách hàng */}
-          <Card title="Thông tin khách hàng" description={initialAppointment ? 'Hồ sơ khách theo lịch hẹn.' : 'Tra cứu theo số điện thoại trước khi tiếp nhận.'} className="!bg-surface-default !border-border">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Input
-                label="Số điện thoại"
-                type="tel"
-                value={customerPhone}
-                error={fieldErrors.customerPhone}
-                disabled={Boolean(initialAppointment) || lookingUpCustomer}
-                onChange={event => {
-                  setCustomerPhone(event.target.value);
-                  clearFieldError('customerPhone');
-                  setCustomerProfile(null);
-                  setSavedCustomer(null);
-                  setNewCustomer(false);
-                  setVerifiedPhone('');
-                  setGuestExtra(emptyExtra());
-                  setCustomerName('');
-                  setCustomerEmail('');
-                  setCustomerMessage('');
-                }}
+          <Card title="Thông tin khách hàng" description={initialAppointment ? 'Hồ sơ khách theo lịch hẹn.' : undefined} className="!bg-surface-default !border-border">
+            <div>
+              <ReceptionCustomerLookup
+                label="Tên hoặc số điện thoại" placeholder="Nhập tên hoặc số điện thoại để tìm khách hàng"
+                value={customerQuery} error={fieldErrors.customerPhone} disabled={Boolean(initialAppointment)} loading={lookingUpCustomer}
+                selected={Boolean(customerProfile || newCustomer)} showSearch={!initialAppointment}
+                onSelect={candidate => void selectCustomer(candidate)}
+                onCreate={() => { setCustomerProfile(null); setSavedCustomer(null); setNewCustomer(true); setCustomerName(''); setCustomerPhone(/^0\d{9}$/.test(customerQuery.trim()) ? customerQuery.trim() : ''); setCustomerEmail(''); setGuestExtra(emptyExtra()); setCustomerMessage('Nhập thông tin để thêm khách hàng mới.'); }}
+                onChange={value => { setCustomerQuery(value); clearFieldError('customerPhone'); setCustomerProfile(null); setSavedCustomer(null); setNewCustomer(false); setVerifiedPhone(''); setGuestExtra(emptyExtra()); setCustomerName(''); setCustomerPhone(''); setCustomerEmail(''); setCustomerMessage(''); }}
               />
-              {!initialAppointment && (
-                <div className="self-end">
-                  <Button variant="outline" loading={lookingUpCustomer} onClick={() => void lookupCustomer()}>Tra cứu khách hàng</Button>
-                </div>
-              )}
-              {(customerProfile || newCustomer || initialAppointment) && <>
-                <Input
-                  label="Họ và tên"
-                  value={customerName}
-                  error={fieldErrors.customerName}
-                  disabled={Boolean(customerProfile || initialAppointment)}
-                  onChange={event => {
-                    setCustomerName(event.target.value);
-                    clearFieldError('customerName');
-                  }}
-                />
-                <Input
-                  label="Email"
-                  type="email"
-                  value={customerEmail}
-                  error={fieldErrors.customerEmail}
-                  disabled={Boolean(customerProfile) && !canUpdateCustomer}
-                  onChange={event => {
-                    setCustomerEmail(event.target.value);
-                    clearFieldError('customerEmail');
-                  }}
-                />
-                {extraFields.map(([field, label]) => (
-                  <Input
-                    key={field}
-                    label={label}
-                    value={customerExtra[field]}
-                    error={fieldErrors[field]}
-                    disabled={Boolean(customerProfile) && !canUpdateCustomer}
-                    onChange={event => {
-                      const value = event.target.value;
-                      clearFieldError(field);
-                      if (customerProfile) setCustomerProfile(current => current ? { ...current, [field]: value } : null);
-                      else setGuestExtra(current => ({ ...current, [field]: value }));
-                    }}
-                  />
-                ))}
-              </>}
+              {customerMessage && <p role="status" className="mt-3 text-sm text-text-secondary">{customerMessage}</p>}
+              {customerHistoryCount > 0 && <p className="mt-2 text-sm text-muted">Khách đã ký gửi {customerHistoryCount} món.</p>}
+              {initialAppointment && !customerProfile && customerMessage && <Button className="mt-3" variant="outline" loading={lookingUpCustomer} onClick={() => void reloadAppointmentCustomer()}>Tải lại hồ sơ</Button>}
             </div>
-            {customerProfile && canUpdateCustomer && <div className="mt-4"><Button variant="outline" disabled={!customerDirty} loading={lookingUpCustomer} onClick={() => void saveCustomerProfile()}>Cập nhật hồ sơ khách hàng</Button><p className="mt-2 text-xs text-muted">Thay đổi email đăng nhập có thể yêu cầu khách kích hoạt lại tài khoản.</p></div>}
-            {initialAppointment && !customerProfile && customerMessage && <Button variant="outline" loading={lookingUpCustomer} onClick={() => void reloadAppointmentCustomer()}>Tải lại hồ sơ</Button>}
-            {customerMessage && <p role="status" className="mt-3 text-sm text-text-secondary">{customerMessage}</p>}
-            {customerHistoryCount > 0 && <p className="mt-2 text-sm text-muted">Khách đã ký gửi {customerHistoryCount} món.</p>}
+            {(customerProfile || newCustomer) && <ReceptionCustomerFields
+              value={{ fullName: customerName, phoneNumber: customerPhone, email: customerEmail, ...customerExtra }}
+              errors={fieldErrors} isNew={newCustomer} canEdit={canUpdateCustomer} dirty={customerDirty} saving={lookingUpCustomer}
+              onSave={newCustomer ? () => void createCustomer() : () => void saveCustomerProfile()}
+              onChange={(field, value) => {
+                clearFieldError(field === 'fullName' ? 'customerName' : field === 'phoneNumber' ? 'customerPhone' : field === 'email' ? 'customerEmail' : field);
+                if (field === 'fullName') setCustomerName(value);
+                else if (field === 'phoneNumber') setCustomerPhone(value);
+                else if (field === 'email') setCustomerEmail(value);
+                else if (customerProfile) setCustomerProfile(current => current ? { ...current, [field]: value } : null);
+                else setGuestExtra(current => ({ ...current, [field]: value }));
+              }}
+            />}
           </Card>
 
-          <Card className="!bg-surface-default !border-border" title="Thông tin đợt ký gửi" description="Thời hạn, ngày ký và phương thức xử lý sau thời hạn của đợt tiếp nhận.">
+          <Card className="!bg-surface-default !border-border" title="Thông tin đợt ký gửi">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <DatePicker label="Ngày ký tiếp nhận" value={signedAtDate} onChange={setSignedAtDate} />
               <Input
-                label="Ngày ký tiếp nhận"
-                type="date"
-                value={signedAtDate}
-                onChange={event => setSignedAtDate(event.target.value)}
-              />
-              <Input
+                variant="filter"
                 label="Thời hạn (ngày)"
                 type="number"
                 min={1}
@@ -1256,16 +1242,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
                 }}
                 onBlur={() => handleTermDaysChange(Number(termDaysInput) || 1)}
               />
-              <Select
+              <Combobox
                 label="Phương thức hoàn trả"
                 value={expiryHandling}
-                onChange={event => setExpiryHandling(event.target.value as 'Return' | 'Donate')}
-              >
-                <option value="Return">Khách nhận lại đồ khi hết hạn</option>
-                <option value="Donate">Quyên góp từ thiện theo chính sách</option>
-              </Select>
+                onChange={value => setExpiryHandling(value as 'Return' | 'Donate')}
+                options={[{ value: 'Return', label: 'Khách nhận lại đồ khi hết hạn' }, { value: 'Donate', label: 'Quyên góp từ thiện theo chính sách' }]}
+              />
               <div className="sm:col-span-2 lg:col-span-3">
-                <Input
+                <Input variant="filter"
                   label="Ghi chú đợt"
                   value={batchNote}
                   onChange={event => setBatchNote(event.target.value)}
@@ -1275,6 +1259,8 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             </div>
             <p className="mt-3 text-sm font-medium text-brand-highlight">{dateRangeStr}</p>
           </Card>
+          </>}
+          {receptionStep === 1 && <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 
             <div className="rounded-2xl border border-border/80 bg-surface-default p-4.5 shadow-sm relative overflow-hidden">
@@ -1289,11 +1275,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
               <p className="mt-2 text-lg font-extrabold text-text-primary">
                 {items.length} món
               </p>
-              <p className="mt-0.5 text-xs font-medium text-text-muted">
-                {initialAppointment
-                  ? `Dự kiến theo lịch hẹn: ${initialAppointment.estimatedItemCount} món`
-                  : 'Tự tính từ danh sách sản phẩm đã thêm'}
-              </p>
+              {initialAppointment && <p className="mt-0.5 text-xs font-medium text-text-muted">Dự kiến theo lịch hẹn: {initialAppointment.estimatedItemCount} món</p>}
             </div>
 
 
@@ -1345,21 +1327,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
           {/* Card Danh sách sản phẩm dạng draft */}
           <Card
-            className="!bg-surface-default !border-border"
+            className="!bg-surface-default !border-border [&>header]:!flex-nowrap [&>header>div]:min-w-0 [&>header>div]:flex-1 [&>header>button]:shrink-0"
             title={
               <div className="flex items-center gap-2.5">
                 <span className="font-bold text-ink">Danh sách sản phẩm</span>
                 <Badge variant="brand">{items.length} món</Badge>
               </div>
             }
-            description="Thêm món mới hoặc sửa từng dòng trước khi tạo hợp đồng."
-            actions={<Button
-              size="sm"
-              onClick={handleOpenAddItemModal}
-              startIcon={<Plus size={16} aria-hidden="true" />}
-            >
-              Thêm sản phẩm
-            </Button>}
+            actions={<Button size="sm" onClick={handleOpenAddItemModal} startIcon={<Plus size={16} aria-hidden="true" />}>Thêm sản phẩm</Button>}
           >
             {fieldErrors.items && (
               <div className="mb-4 rounded-xl border border-state-danger-border bg-state-danger-soft p-3 text-xs font-semibold text-state-danger">
@@ -1371,134 +1346,41 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
               <EmptyState
                 icon={<Tag size={22} aria-hidden="true" />}
                 title="Chưa có sản phẩm nào trong danh sách"
-                description="Chọn “Thêm sản phẩm” để nhập món đồ đầu tiên."
                 className="!bg-surface-default"
               />
             ) : (
               <Table columns={itemColumns} data={items} rowKey="id" className="!border-border !bg-surface-default" />
             )}
           </Card>
+          </>}
         </div>
-        {/* Footer controls */}
-        <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 px-8 py-5 border-t border-border/70 bg-surface-default shrink-0 ${embedded ? 'rounded-b-2xl' : ''}`}>
-          {(!embedded || apiError) && <div className="flex items-center gap-3">
-            {!embedded && <button
-              type="button"
-              onClick={onClose}
-              className="text-xs font-bold text-text-muted hover:text-text-primary transition px-2 py-1"
-            >
-              Hủy Bỏ
-            </button>}
-            {apiError && (
-              <span className="text-xs font-semibold text-state-danger bg-state-danger-soft px-3 py-1 rounded-xl border border-state-danger-border max-w-md truncate" title={apiError}>
-                {apiError}
-              </span>
-            )}
-          </div>}
-
-          <div className="flex items-center gap-3 sm:ml-auto">
-            <button
-              type="button"
-              onClick={handleSaveDraft}
-              disabled={savingDraft}
-              className="flex items-center gap-2 rounded-2xl border border-border bg-surface-default px-4 py-3 text-xs font-bold text-text-primary hover:bg-surface-dashboard transition shadow-xs disabled:opacity-50"
-              title="Lưu tạm đợt tiếp nhận lên máy chủ để khôi phục khi cần"
-            >
-              {savingDraft ? (
-                <>
-                  <Loader2 size={15} className="animate-spin text-brand-highlight" /> Đang lưu nháp...
-                </>
-              ) : draftSaveSuccess ? (
-                <>
-                  <CheckCircle2 size={15} className="text-emerald-600" /> Đã lưu nháp!
-                </>
-              ) : (
-                <>
-                  <Save size={15} /> Lưu Nháp Đợt
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleOpenPreview()}
-              disabled={previewLoading}
-              className="flex items-center gap-2 rounded-2xl border border-brand-pink/50 bg-brand-pink-light/70 hover:bg-brand-pink-light text-brand-highlight px-5 py-3 text-xs font-extrabold shadow-xs transition active:scale-95"
-            >
-              <FileText size={15} />
-              Xem Lại Phiếu ({items.length} món)
-            </button>
-
-
+        {receptionStep < 2 && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-5">
+          <div className="flex flex-wrap items-center gap-2">
+            {!embedded && <Button variant="outline" onClick={onClose}>Hủy bỏ</Button>}
+            {receptionStep === 1 && <Button variant="outline" onClick={() => setReceptionStep(0)}>Quay lại thông tin</Button>}
           </div>
-        </div>
-      </div>
-
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" loading={savingDraft} onClick={() => void handleSaveDraft()}>{draftSaveSuccess ? 'Đã lưu nháp' : 'Lưu nháp'}</Button>
+            {receptionStep === 0 ? <Button disabled={lookingUpCustomer} onClick={handleContinueCustomer}>Tiếp tục đến sản phẩm</Button> : <Button loading={previewLoading} onClick={() => void handleOpenPreview()}>Xem lại và ký</Button>}
+          </div>
+        </div>}
 
       <Modal
-        open={itemModalOpen}
-        disabled={photoModalTarget !== null}
-        suspendFocusTrap={photoModalTarget !== null}
-        onClose={() => {
-          if (!photoModalTarget && !uploadingFormImages) handleCloseItemModal();
-        }}
-        closeOnBackdrop={!photoModalTarget && !uploadingFormImages}
-        className="!w-[calc(100vw-2rem)] !max-w-5xl"
-        title={
-          <span className="inline-flex flex-wrap items-center gap-2.5">
-            <span>
-              {editingItemId ? 'Chỉnh sửa thông tin sản phẩm' : 'Thêm sản phẩm tiếp nhận'}
-            </span>
-            {editingItemId ? (
-              <Badge variant="warning">Đang chỉnh sửa</Badge>
-            ) : (
-              <Badge variant="brand">Mới</Badge>
-            )}
-          </span>
-        }
-        description="Nhập thông tin sản phẩm và tải ảnh, sau đó bấm thêm để lưu vào danh sách sản phẩm."
-        footer={
-          <div className="flex w-full flex-wrap items-center justify-between gap-3">
-            <div className="rounded-xl bg-brand-pink-surface px-3.5 py-2 border border-brand-pink-light/60">
-              <span className="text-xs text-muted">Dự kiến khách nhận: </span>
-              <span className="text-sm font-extrabold text-brand-highlight">
-                {formatVND(
-                  Math.round(
-                    itemForm.listedPrice *
-                    (intakeType === 'buyout'
-                      ? 0.5
-                      : (100 - (itemForm.commissionRate ?? commissionShop)) / 100),
-                  ),
-                )}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {!editingItemId && (itemForm.name || itemForm.brandId || itemForm.listedPrice > 0 || itemForm.description) && (
-                <Button variant="ghost" size="sm" onClick={() => { setItemForm(emptyItemForm(commissionShop)); setImageUploadError(null); }}>
-                  Làm mới ô nhập
-                </Button>
-              )}
-              <Button variant="outline" disabled={uploadingFormImages} onClick={editingItemId ? handleCancelEdit : handleCloseItemModal}>
-                {editingItemId ? 'Hủy sửa' : 'Hủy'}
-              </Button>
-              <Button
-                onClick={handleSaveItemFromForm}
-                disabled={uploadingFormImages}
-                startIcon={editingItemId ? <CheckCircle2 size={16} /> : <Plus size={16} />}
-              >
-                {editingItemId ? 'Lưu thay đổi' : 'Thêm sản phẩm'}
-              </Button>
-            </div>
-          </div>
-        }
+        open={receptionStep === 1 && itemModalOpen}
+        onClose={handleCloseItemModal}
+        title={editingItemId ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm tiếp nhận'}
+        className="!max-w-6xl"
+        disabled={uploadingFormImages || Boolean(photoModalTarget)}
+        suspendFocusTrap={Boolean(photoModalTarget)}
+        footerClassName="!justify-between !items-center"
+        footer={<><p className="text-sm text-text-secondary">Dự kiến khách nhận: <strong className="text-brand-highlight">{formatVND(Math.round(itemForm.listedPrice * (intakeType === 'buyout' ? 0.5 : (100 - (itemForm.commissionRate ?? commissionShop)) / 100)))}</strong></p><Button onClick={handleSaveItemFromForm} disabled={uploadingFormImages} startIcon={editingItemId ? <CheckCircle2 size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}>{editingItemId ? 'Lưu thay đổi' : 'Thêm sản phẩm'}</Button></>}
       >
         <div id="reception-item-form-section" className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] lg:divide-x lg:divide-border/70">
           {/* Cột trái: Thông tin sản phẩm */}
           <div className="pb-5 lg:pb-0 lg:pr-6 space-y-4">
             <h3 className="text-sm font-bold text-ink">Thông tin sản phẩm</h3>
 
-            <Input
+            <Input variant="filter"
               label="Tên sản phẩm *"
               placeholder="VD: Áo khoác dạ nữ dáng dài..."
               value={itemForm.name}
@@ -1588,7 +1470,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
                   clearItemFormError('listedPrice');
                 }}
               />
-              <Input
+              <Input variant="filter"
                 label="Độ mới (%)"
                 type="text"
                 inputMode="numeric"
@@ -1633,7 +1515,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
                 }}
               />
               {intakeType === 'consignment' && (
-                <Input
+                <Input variant="filter"
                   label="Hoa hồng shop (%)"
                   type="text"
                   inputMode="decimal"
@@ -1974,6 +1856,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       {printModalOpen && createdContract && (
         <ReceptionPrintModal
           open={printModalOpen}
+          embedded={embedded}
           onClose={handleClosePrintModal}
           contract={createdContract}
           items={items}
@@ -1987,122 +1870,63 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
         />
       )}
 
-      {previewOpen && (
-        <div className="fixed inset-0 z-70 flex items-center justify-center p-3 sm:p-5 md:p-6 bg-slate-900/70 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/80 overflow-hidden text-text-primary font-sans">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border/70 bg-surface-dashboard/80 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-pink-light text-brand-highlight shadow-xs">
-                  <FileText size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-text-primary">
-                    Xem Lại Hợp Đồng & Ký Tên Tiếp Nhận
-                  </h3>
-                  <p className="text-[11px] text-text-muted mt-0.5">
-                    Kiểm tra các điều khoản theo hợp đồng mẫu và ký xác nhận trực tiếp vào ô BÊN B bên dưới.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => { if (!submitting) { setSignature(null); setPreviewOpen(false); } }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-text-muted hover:text-text-primary hover:bg-surface-default transition"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
+      {receptionStep === 2 && previewOpen && <Card className="!bg-white" title="Xem lại hợp đồng và ký tên" description="Kiểm tra thông tin và điều khoản, sau đó ký xác nhận tại phần Bên B.">
+        <UnifiedContractSheet
+          title={receptionTemplate?.title || (intakeType === 'buyout' ? 'BIÊN BẢN THU MUA ĐỨT HÀNG HÓA' : 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG')}
+          organizationName={receptionTemplate?.organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)'}
+          headerText={receptionTemplate?.headerText}
+          footerText={receptionTemplate?.footerText}
+          contractNumber="[TẠO MỚI KHI LƯU]"
+          signedAt={signedDateObj.toISOString()}
+          endsAt={endDate.toISOString()}
+          expiryHandling={expiryHandling}
+          employeeName={user?.fullName || 'Nhân viên tiếp nhận'}
+          employeeTitle={user?.roles?.[0] || 'Nhân viên tiếp nhận'}
+          employeePhone={user?.phoneNumber || null}
+          customerName={customerName}
+          customerPhone={customerPhone}
+          customerEmail={customerEmail || null}
+          customerIdentity={customerExtra.identityNumber || null}
+          customerAddress={customerExtra.address || null}
+          bankCode={customerExtra.bankCode || null}
+          bankAccountNumber={customerExtra.bankAccountNumber || null}
+          bankAccountHolderName={customerExtra.bankAccountHolderName || null}
+          products={items.map((it, idx) => ({
+            id: it.id,
+            name: it.name,
+            barcode: (it as any).barcode || `OCS-AUTO-${idx + 1}`,
+            brandName: it.brand,
+            categoryName: it.category,
+            size: it.size,
+            material: it.material,
+            conditionPercentage: Number(it.condition.replace(/[^0-9]/g, '')) || 95,
+            listedPrice: it.listedPrice,
+            agreedCommissionRate: intakeType === 'consignment' ? it.commissionRate : 0,
+            customerPayout: it.customerPayout,
+          }))}
+          terms={intakeType === 'buyout' ? BUYOUT_RECEPTION_TERMS : (receptionTemplate?.effectiveTerms || receptionTemplate?.defaultTerms)}
+          batchNote={batchNote || null}
+          isDraftPreview={true}
+          signatureNode={
+            <ContractSignature
+              value={signature}
+              onChange={setSignature}
+              disabled={submitting || readingSignature}
+              onReadingChange={setReadingSignature}
+              compact={true}
+            />
+          }
+        />
 
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-              <UnifiedContractSheet
-                title={receptionTemplate?.title || (intakeType === 'buyout' ? 'BIÊN BẢN THU MUA ĐỨT HÀNG HÓA' : 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG')}
-                organizationName={receptionTemplate?.organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)'}
-                headerText={receptionTemplate?.headerText}
-                footerText={receptionTemplate?.footerText}
-                contractNumber="[TẠO MỚI KHI LƯU]"
-                signedAt={signedDateObj.toISOString()}
-                endsAt={endDate.toISOString()}
-                expiryHandling={expiryHandling}
-                employeeName={user?.fullName || 'Nhân viên tiếp nhận'}
-                employeeTitle={user?.roles?.[0] || 'Nhân viên tiếp nhận'}
-                employeePhone={user?.phoneNumber || null}
-                customerName={customerName}
-                customerPhone={customerPhone}
-                customerEmail={customerEmail || null}
-                customerIdentity={customerExtra.identityNumber || null}
-                customerAddress={customerExtra.address || null}
-                bankCode={customerExtra.bankCode || null}
-                bankAccountNumber={customerExtra.bankAccountNumber || null}
-                bankAccountHolderName={customerExtra.bankAccountHolderName || null}
-                products={items.map((it, idx) => ({
-                  id: it.id,
-                  name: it.name,
-                  barcode: (it as any).barcode || `OCS-AUTO-${idx + 1}`,
-                  brandName: it.brand,
-                  categoryName: it.category,
-                  size: it.size,
-                  material: it.material,
-                  conditionPercentage: Number(it.condition.replace(/[^0-9]/g, '')) || 95,
-                  listedPrice: it.listedPrice,
-                  agreedCommissionRate: intakeType === 'consignment' ? it.commissionRate : 0,
-                  customerPayout: it.customerPayout,
-                }))}
-                terms={intakeType === 'buyout' ? BUYOUT_RECEPTION_TERMS : (receptionTemplate?.effectiveTerms || receptionTemplate?.defaultTerms)}
-                batchNote={batchNote || null}
-                isDraftPreview={true}
-                signatureNode={
-                  <ContractSignature
-                    value={signature}
-                    onChange={setSignature}
-                    disabled={submitting || readingSignature}
-                    onReadingChange={setReadingSignature}
-                    compact={true}
-                  />
-                }
-              />
-
-              {apiError && <p role="alert" className="text-sm font-semibold text-state-danger text-center">{apiError}</p>}
-            </div>
-
-            <div className="flex items-center justify-between px-6 py-4 border-t border-border/70 bg-surface-default shrink-0">
-              <button
-                type="button"
-                onClick={() => { if (!submitting) { setSignature(null); setPreviewOpen(false); } }}
-                className="flex items-center gap-1.5 rounded-2xl border border-border bg-surface-default hover:bg-surface-dashboard px-4 py-2.5 text-xs font-bold text-text-secondary transition"
-              >
-                <RotateCcw size={14} /> Quay lại chỉnh sửa
-              </button>
-
-              <div className="flex items-center gap-3">
-                {!signature && (
-                  <span className="text-xs text-amber-600 font-semibold italic">
-                    * Vui lòng ký tên vào ô BÊN B trên hợp đồng
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={handleSubmitReception}
-                  disabled={submitting || readingSignature || !signature}
-                  style={{ color: '#FFFFFF' }}
-                  className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-pink to-brand-pink-hover hover:opacity-95 px-6 py-2.5 text-xs font-extrabold !text-white shadow-md transition active:scale-95 disabled:opacity-50"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 size={15} className="animate-spin text-white" /> Đang lưu phiếu...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 size={15} className="text-white" /> Xác Nhận & Lưu Phiếu Tiếp Nhận
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          <Button variant="outline" disabled={submitting || readingSignature} onClick={() => { setSignature(null); setPreviewOpen(false); setReceptionStep(1); }}>Quay lại sản phẩm</Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {!signature && <span className="text-xs font-medium text-state-warning-strong" role="status">Vui lòng ký tên vào ô Bên B trên hợp đồng.</span>}
+            <Button onClick={handleSubmitReception} loading={submitting} disabled={!signature || readingSignature} startIcon={<CheckCircle2 size={16} aria-hidden="true" />}>Xác nhận và lưu phiếu tiếp nhận</Button>
           </div>
         </div>
-      )}
+      </Card>}
+      </div>
     </div>
   );
 };
