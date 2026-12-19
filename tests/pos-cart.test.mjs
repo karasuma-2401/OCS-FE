@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
 
@@ -233,6 +235,32 @@ test('Cash payment success: only shows real invoice from API and clears cart', a
   assert.equal(completedInvoice.changeAmount, 50000);
   assert.equal(cart.length, 0, 'Cart cleared only upon real API confirmation');
   assert.equal(cashGiven, 0);
+});
+
+test('mixed POS receipts show each line, total and return policy without assuming consignment', () => {
+  const source = readFileSync(new URL('../src/components/shop/pos/PosThermalReceipt.tsx', import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const receipt = {};
+  new Function('require', 'exports', compiled)(name => {
+    if (name === './VietQrPaymentModal') return { formatVndCurrency: amount => amount + ' ₫' };
+    if (name === 'lucide-react') return { Trash2: () => null };
+    if (name === './posAudio' || name.endsWith('.css')) return {};
+    return require(name);
+  }, receipt);
+  const items = ['SO-01', 'BO-02', 'KG-03'].map((barcode, index) => ({
+    productId: barcode, barcode, name: 'Áo ' + barcode, price: [125000, 180000, 150000][index],
+  }));
+  const html = renderToStaticMarkup(React.createElement(receipt.PosThermalReceipt, {
+    variant: 'invoice', isPaid: true,
+    invoice: { invoiceNumber: 'INV-01', items, totalAmount: 455000, cashGiven: 500000, changeAmount: 45000 },
+  }));
+  for (const item of items) assert.ok(html.includes(item.name));
+  assert.match(html, /455000 ₫/);
+  assert.match(html, /45000 ₫/);
+  assert.match(html, /KHÔNG ĐỔI TRẢ/);
+  assert.doesNotMatch(html, /ký gửi/i);
 });
 
 test('PosThermalReceipt: long item list activates scrollable container and print styles', () => {

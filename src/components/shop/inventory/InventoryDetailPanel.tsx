@@ -39,6 +39,7 @@ import {
 } from "./InventoryImageLightbox";
 import {
   parseDetailsDiff,
+  sourceLabels,
   statusBadgeVariant,
   statusLabel,
 } from "./inventoryHelpers";
@@ -51,6 +52,7 @@ interface InventoryDetailPanelProps {
   detailError: string;
   busy: boolean;
   locations: InventoryLocation[];
+  canManageStore: boolean;
   canCreate: boolean;
   canOffer: boolean;
   canEditLocation: boolean;
@@ -96,6 +98,7 @@ export function InventoryDetailPanel({
   detailError,
   busy,
   locations,
+  canManageStore,
   canCreate,
   canOffer,
   canEditLocation,
@@ -147,7 +150,7 @@ export function InventoryDetailPanel({
     product &&
     (product.status === "PendingProcessing" || product.status === "OnSale");
   const showEditAction = Boolean(canEditActive && (canCreate || canEditLocation));
-  const showIncidentAction = product?.status === "OnSale" && canReportIncident;
+  const showIncidentAction = product?.status === "OnSale" && product.sourceType === "Consignment" && canReportIncident;
 
   return (
     <>
@@ -429,9 +432,7 @@ export function InventoryDetailPanel({
                 <div>
                   <dt className="text-xs text-text-secondary">Nguồn hàng</dt>
                   <dd className="mt-0.5 font-semibold text-brand-ink">
-                    {product.sourceType === "Consignment"
-                      ? "Ký gửi"
-                      : "Mua đứt"}
+                    {sourceLabels[product.sourceType]}
                   </dd>
                 </div>
                 <div>
@@ -454,10 +455,12 @@ export function InventoryDetailPanel({
                     {product.conditionPercentage}%
                   </dd>
                 </div>
-                {product.sourceType === "Buyout" && (
+                {product.color && <div><dt className="text-xs text-muted">Màu sắc</dt><dd>{product.color}</dd></div>}
+                {product.material && <div><dt className="text-xs text-muted">Chất liệu</dt><dd>{product.material}</dd></div>}
+                {(product.sourceType === "Buyout" || (canManageStore && product.sourceType === "StoreOwned")) && (
                   <div className="col-span-2">
                     <dt className="text-xs text-text-secondary">
-                      Giá vốn mua đứt
+                      {product.sourceType === "Buyout" ? "Giá vốn mua đứt" : "Giá vốn"}
                     </dt>
                     <dd className="mt-0.5 font-semibold tabular-nums text-brand-highlight">
                       {detail.purchasePrice == null
@@ -515,7 +518,9 @@ export function InventoryDetailPanel({
                 </div>
               )}
 
-              {/* Đổi giá hàng mua đứt */}
+              {canManageStore && product.sourceType === "StoreOwned" && canEditActive && (
+                <StoreAdjustment key={product.version} product={product} busy={busy} onRunAction={onRunAction} />
+              )}
               {product.sourceType === "Consignment" ? (
                 <p className="rounded-lg bg-surface-dashboard px-3 py-2 text-xs leading-5 text-text-secondary">
                   Giá ký gửi được cố định theo thỏa thuận hợp đồng với khách.
@@ -526,7 +531,7 @@ export function InventoryDetailPanel({
                   <details className="group border-t border-border pt-4">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-highlight">
                       <span className="flex items-center gap-1.5">
-                        <Tag size={15} aria-hidden="true" /> Đổi giá hàng mua đứt
+                        <Tag size={15} aria-hidden="true" /> {product.sourceType === "StoreOwned" ? "Đổi giá bán" : "Đổi giá hàng mua đứt"}
                       </span>
                       <ChevronDown
                         size={16}
@@ -546,7 +551,7 @@ export function InventoryDetailPanel({
                         label="Giá mới (VNĐ)"
                         type="number"
                         inputMode="decimal"
-                        min="0"
+                        min={product.sourceType === "StoreOwned" ? 1 : 0}
                         step="0.01"
                         required
                         value={newPrice}
@@ -611,9 +616,9 @@ export function InventoryDetailPanel({
                                       ? "Trạng thái"
                                       : item.action === "Location"
                                         ? "Vị trí"
-                                        : "Giá"
+                                        : item.action === "Cost" ? "Giá vốn" : "Giá"
                                 }: ${
-                                  item.action === "Price"
+                                  item.action === "Price" || item.action === "Cost"
                                     ? `${formatVndPrice(Number(item.previousValue || 0))} → ${formatVndPrice(Number(item.newValue || 0))}`
                                     : `${statusLabel(item.previousValue)} → ${statusLabel(item.newValue)}`
                                 }`}
@@ -757,4 +762,35 @@ export function InventoryDetailPanel({
       </Modal>
     </>
   );
+}
+
+function StoreAdjustment({ product, busy, onRunAction }: {
+  product: InventoryProduct;
+  busy: boolean;
+  onRunAction: InventoryDetailPanelProps["onRunAction"];
+}) {
+  const [action, setAction] = useState("Cost");
+  return <details className="border-t border-border pt-4">
+    <summary className="cursor-pointer text-sm font-semibold">Điều chỉnh giá vốn hoặc ghi giảm</summary>
+    <form className="mt-3 space-y-3" onSubmit={async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const reason = String(data.get("reason")).trim();
+      const cost = action === "Cost" ? Number(data.get("cost")) : undefined;
+      await onRunAction(() => inventoryApi.adjustStore(product.id, product.version, action, reason, cost),
+        action === "Cost" ? "Đã cập nhật giá vốn." : "Đã ghi giảm sản phẩm.");
+    }}>
+      <select aria-label="Loại điều chỉnh" className="w-full rounded-xl border border-border p-2 text-sm"
+        value={action} onChange={e => setAction(e.target.value)}>
+        <option value="Cost">Sửa giá vốn</option>
+        <option value="Cancel">Hủy do nhập nhầm</option>
+        <option value="Damaged">Ghi giảm do hư hỏng</option>
+        <option value="Lost">Ghi giảm do thất lạc</option>
+      </select>
+      {action === "Cost" ? <Input name="cost" label="Giá vốn mới (đ)" type="number" min={0} max={Number.MAX_SAFE_INTEGER} required /> :
+        <label className="block text-sm"><input key={action} type="checkbox" required /> Xác nhận ngừng bán và chuyển món này sang trạng thái đã hủy.</label>}
+      <Input name="reason" label="Lý do" maxLength={980} required />
+      <Button type="submit" disabled={busy}>{action === "Cost" ? "Lưu giá vốn" : "Xác nhận ghi giảm"}</Button>
+    </form>
+  </details>;
 }

@@ -60,3 +60,14 @@ test('summary and bulk inventory endpoints forward filters, versions, and abort 
     { method: 'POST', path: '/inventory/bulk-offer', body: { items: [{ id: 'p1', expectedVersion: 'v2' }] } },
   ]);
 });
+
+test('store intake preserves the retry key and versioned cost adjustments', async () => {
+  requests.length = 0;
+  const items = [{ name: 'Áo', quantity: 2, purchasePrice: 0 }];
+  await inventoryApi.intake('request-1', items, true);
+  await inventoryApi.adjustStore('item-1', 'v1', 'Cost', 'Điều chỉnh', 0);
+  assert.deepEqual(requests, [
+    { method: 'POST', path: '/inventory/store', body: { requestId: 'request-1', items, offer: true } },
+    { method: 'POST', path: '/inventory/item-1/store-adjustment', body: { expectedVersion: 'v1', action: 'Cost', reason: 'Điều chỉnh', purchasePrice: 0 } },
+  ]);
+});

@@ -48,6 +48,10 @@ export interface ReportOverview {
   buyoutResaleCost: number;
   buyoutResaleProfit: number;
   soldBuyoutProductCount: number;
+  storeSoldCount: number;
+  storeRevenue: number;
+  storeCost: number;
+  storeProfit: number;
   series: OverviewSeriesPoint[];
 }
 
