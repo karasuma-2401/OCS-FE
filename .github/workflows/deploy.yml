@@ -1,14 +1,6 @@
 name: Deploy Frontend to VPS
 
 on:
-  workflow_run:
-    workflows:
-      - Publish Frontend Image
-    types:
-      - completed
-    branches:
-      - dev
-      - main
   workflow_dispatch:
     inputs:
       target_env:
@@ -21,7 +13,7 @@ on:
           - main
 
 concurrency:
-  group: deploy-frontend-${{ github.event_name == 'workflow_dispatch' && inputs.target_env || github.event.workflow_run.head_branch }}
+  group: deploy-frontend-${{ inputs.target_env }}
   cancel-in-progress: false
 
 permissions:
@@ -32,9 +24,6 @@ permissions:
 jobs:
   deploy:
     name: Deploy via SSH
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Verify required deployment secrets
@@ -55,7 +44,7 @@ jobs:
       - name: Checkout deployment definition
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
 
       - name: Prepare production Compose payload
         id: compose
@@ -65,7 +54,7 @@ jobs:
       - name: Deploy container on VPS
         uses: appleboy/ssh-action@v1.2.0
         env:
-          DEPLOY_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.target_env || github.event.workflow_run.head_branch }}
+          DEPLOY_TAG: ${{ inputs.target_env }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USERNAME: ${{ github.actor }}
