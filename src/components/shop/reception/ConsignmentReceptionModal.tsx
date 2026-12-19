@@ -4,7 +4,7 @@ import { storageApi } from '@/api/storageApi';
 import { systemConfigApi, type CommissionTierRates } from '@/api/systemConfig';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
-import { Badge, Button, Card, Combobox, Input, Modal, Select } from '@/components/shared';
+import { Badge, Button, Card, Combobox, EmptyState, Input, Modal, Select, Table, type TableColumn } from '@/components/shared';
 import { ContractSignature } from '@/components/shop/ContractSignature';
 import { SafeMoneyInput, validReceptionPrice } from '@/components/shop/ContractMoneyInput';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
@@ -984,6 +984,92 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   const formatVND = (num: number) =>
     new Intl.NumberFormat('vi-VN').format(num) + 'đ';
 
+  const itemColumns: TableColumn<ConsignmentItemRow>[] = [
+    {
+      key: 'product',
+      header: 'Sản phẩm',
+      render: item => (
+        <div className="flex min-w-44 items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setPhotoModalTarget({
+              id: item.id,
+              name: item.name,
+              category: item.category,
+              size: item.size,
+              images: item.images || [],
+            })}
+            aria-label={`Xem và thêm ảnh cho ${item.name}`}
+            className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-dashboard text-text-muted hover:border-brand-pink hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-pink-focus"
+          >
+            {item.images?.[0]
+              ? <img src={item.images[0]} alt="" className="size-full object-cover" />
+              : <Camera size={16} aria-hidden="true" />}
+          </button>
+          <div className="min-w-0">
+            <p className="font-bold text-ink">{item.name}</p>
+            <p className="text-xs text-text-muted">{item.images?.length || 0} ảnh</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'classification',
+      header: 'Phân loại',
+      render: item => (
+        <div className="min-w-32 space-y-1 text-xs">
+          <p className="font-semibold text-text-primary">{item.brand || '—'} · {item.category || '—'}</p>
+          <p className="text-text-muted">Size {item.size || '—'}{item.material ? ` · ${item.material}` : ''} · Độ mới {item.conditionPercent}%</p>
+        </div>
+      ),
+    },
+    {
+      key: 'price',
+      header: 'Giá niêm yết',
+      headerClassName: 'text-right',
+      cellClassName: 'text-right whitespace-nowrap font-bold',
+      render: item => formatVND(item.listedPrice),
+    },
+    {
+      key: 'payout',
+      header: 'Khách nhận',
+      headerClassName: 'text-right',
+      cellClassName: 'text-right whitespace-nowrap',
+      render: item => (
+        <div>
+          <p className="font-bold text-brand-highlight">{formatVND(item.customerPayout)}</p>
+          <p className="text-xs text-text-muted">{intakeType === 'consignment' ? `Hoa hồng ${item.commissionRate ?? 20}%` : 'Mua đứt'}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      headerClassName: 'text-center',
+      cellClassName: 'text-center',
+      render: item => (
+        <div className="flex justify-center gap-1">
+          <button
+            type="button"
+            onClick={() => handleStartEdit(item)}
+            aria-label={`Sửa ${item.name}`}
+            className="rounded-control p-2 text-text-muted hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-pink-focus"
+          >
+            <Pencil size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDeleteTarget(item)}
+            aria-label={`Xóa ${item.name}`}
+            className="rounded-control p-2 text-text-muted hover:bg-state-danger-soft hover:text-state-danger focus-visible:outline-2 focus-visible:outline-state-danger"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   if (!open) return null;
 
   return (
@@ -1263,22 +1349,17 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             title={
               <div className="flex items-center gap-2.5">
                 <span className="font-bold text-ink">Danh sách sản phẩm</span>
-                <span className="rounded-full bg-brand-pink-light px-2.5 py-0.5 text-xs font-extrabold text-brand-highlight">
-                  {items.length} món
-                </span>
+                <Badge variant="brand">{items.length} món</Badge>
               </div>
             }
-            description="Mỗi lần ấn thêm sản phẩm sẽ được lưu vào danh sách bên dưới. Bạn có thể xem lại, sửa hoặc xóa từng sản phẩm trước khi tạo hợp đồng."
-            actions={
-              <button
-                type="button"
-                onClick={handleOpenAddItemModal}
-                style={{ color: '#FFFFFF' }}
-                className="flex items-center gap-2 rounded-xl bg-[#E53E8A] hover:bg-[#D42B76] !text-white px-4 py-2 text-sm font-bold shadow-sm transition active:scale-95 shrink-0"
-              >
-                <Plus size={16} /> Thêm sản phẩm
-              </button>
-            }
+            description="Thêm món mới hoặc sửa từng dòng trước khi tạo hợp đồng."
+            actions={<Button
+              size="sm"
+              onClick={handleOpenAddItemModal}
+              startIcon={<Plus size={16} aria-hidden="true" />}
+            >
+              Thêm sản phẩm
+            </Button>}
           >
             {fieldErrors.items && (
               <div className="mb-4 rounded-xl border border-state-danger-border bg-state-danger-soft p-3 text-xs font-semibold text-state-danger">
@@ -1287,144 +1368,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             )}
 
             {items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border py-12 px-4 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-dashboard text-muted mb-3">
-                  <Tag size={22} />
-                </div>
-                <h4 className="text-sm font-bold text-ink">Chưa có sản phẩm nào trong danh sách</h4>
-                <p className="mt-1 text-xs text-muted max-w-sm mx-auto">
-                  Hãy bấm nút <strong className="text-brand-highlight">"Thêm sản phẩm"</strong> ở góc phải phía trên để nhập thông tin sản phẩm tiếp nhận.
-                </p>
-              </div>
+              <EmptyState
+                icon={<Tag size={22} aria-hidden="true" />}
+                title="Chưa có sản phẩm nào trong danh sách"
+                description="Chọn “Thêm sản phẩm” để nhập món đồ đầu tiên."
+                className="!bg-surface-default"
+              />
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-border bg-surface-default">
-                <table className="w-full text-left text-sm border-collapse">
-                  <thead className="bg-surface-dashboard text-xs font-bold uppercase tracking-wider text-muted border-b border-border">
-                    <tr>
-                      <th className="py-3 px-3 text-center w-12">#</th>
-                      <th className="py-3 px-3 text-center w-16">Ảnh</th>
-                      <th className="py-3 px-4">Tên sản phẩm</th>
-                      <th className="py-3 px-3">Thương hiệu</th>
-                      <th className="py-3 px-3">Danh mục</th>
-                      <th className="py-3 px-3 text-center">Size / Vải</th>
-                      <th className="py-3 px-3 text-center">Độ mới</th>
-                      <th className="py-3 px-4 text-right">Giá niêm yết</th>
-                      <th className="py-3 px-3 text-center">Hoa hồng</th>
-                      <th className="py-3 px-4 text-right">Khách nhận</th>
-                      <th className="py-3 px-3 text-center w-24">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/70">
-                    {items.map((item, idx) => (
-                      <tr
-                        key={item.id}
-                        className={`transition ${editingItemId === item.id
-                          ? 'bg-amber-50/70 ring-1 ring-amber-300'
-                          : 'hover:bg-brand-pink-surface/30'
-                          }`}
-                      >
-                        <td className="py-3.5 px-3 text-center font-bold text-muted text-xs">
-                          {idx + 1}
-                        </td>
-                        <td className="py-3.5 px-3 text-center">
-                          {item.images && item.images.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPhotoModalTarget({
-                                  id: item.id,
-                                  name: item.name,
-                                  category: item.category,
-                                  size: item.size,
-                                  images: item.images || [],
-                                })
-                              }
-                              className="relative group inline-block focus:outline-none"
-                              title="Xem / chụp thêm ảnh"
-                            >
-                              <img
-                                src={item.images[0]}
-                                alt={item.name}
-                                className="h-10 w-10 rounded-lg object-cover border border-border shadow-2xs group-hover:opacity-80 transition"
-                              />
-                              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E53E8A] px-1 text-[9px] font-bold text-white shadow-xs">
-                                {item.images.length}
-                              </span>
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPhotoModalTarget({
-                                  id: item.id,
-                                  name: item.name,
-                                  category: item.category,
-                                  size: item.size,
-                                  images: [],
-                                })
-                              }
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-border text-muted hover:border-brand-pink hover:text-brand-highlight hover:bg-brand-pink-surface transition text-xs font-semibold"
-                              title="Tải ảnh cho sản phẩm này"
-                            >
-                              +Ảnh
-                            </button>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-ink">
-                          {item.name}
-                        </td>
-                        <td className="py-3.5 px-3">
-                          <span className="inline-block rounded-md bg-surface-dashboard px-2 py-0.5 text-xs font-semibold text-text-secondary border border-border/60">
-                            {item.brand || '—'}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-3 text-xs text-text-secondary">
-                          {item.category || '—'}
-                        </td>
-                        <td className="py-3.5 px-3 text-center text-xs text-text-secondary">
-                          <span className="font-bold">{item.size || '—'}</span>
-                          {item.material && (
-                            <span className="text-muted block text-[11px]">{item.material}</span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-3 text-center text-xs font-bold text-emerald-700">
-                          {item.conditionPercent}%
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-extrabold text-ink">
-                          {formatVND(item.listedPrice)}
-                        </td>
-                        <td className="py-3.5 px-3 text-center text-xs font-semibold text-text-secondary">
-                          {intakeType === 'consignment' ? `${item.commissionRate ?? 20}%` : '—'}
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-extrabold text-brand-highlight">
-                          {formatVND(item.customerPayout)}
-                        </td>
-                        <td className="py-3.5 px-3 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleStartEdit(item)}
-                              className="p-1.5 rounded-lg text-text-muted hover:text-brand-highlight hover:bg-brand-pink-light/60 transition"
-                              title="Chỉnh sửa sản phẩm này"
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(item)}
-                              className="p-1.5 rounded-lg text-text-muted hover:text-state-danger hover:bg-state-danger-soft transition"
-                              title="Xóa khỏi danh sách"
-                              aria-label={`Xóa ${item.name}`}
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table columns={itemColumns} data={items} rowKey="id" className="!border-border !bg-surface-default" />
             )}
           </Card>
         </div>
@@ -1486,6 +1437,8 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
 
       <Modal
         open={itemModalOpen}
+        disabled={photoModalTarget !== null}
+        suspendFocusTrap={photoModalTarget !== null}
         onClose={() => {
           if (!photoModalTarget && !uploadingFormImages) handleCloseItemModal();
         }}

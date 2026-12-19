@@ -45,6 +45,7 @@ import type { ContractTermsRequest } from '@/api/contractTerms';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { useAuth } from '@/context/AuthContext';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
+import { LinkedContractModal } from '@/components/shop/customers/LinkedContractModal';
 import type { Appointment } from '@/types';
 
 const fieldControlClass =
@@ -154,6 +155,7 @@ export function ContractIntakePage() {
   const [previewTerms, setPreviewTerms] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [created, setCreated] = useState<ContractResponse | null>(null);
+  const [createdContractOpen, setCreatedContractOpen] = useState(false);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -446,6 +448,7 @@ export function ContractIntakePage() {
       }
       const result = await createContract(request);
       setCreated(result);
+      setCreatedContractOpen(true);
       if (!appointmentId) {
         try {
           sessionStorage.removeItem('ocs-direct-contract-draft');
@@ -453,7 +456,6 @@ export function ContractIntakePage() {
           /* Storage can be unavailable. */
         }
       }
-      navigate(`/shop/contracts/${result.id}`, { replace: true });
     } catch (err) {
       const problem = parseProblemDetails(err);
       if (problem.code === 'CONTRACT_TEMPLATE.CHANGED') setTemplateChanged(true);
@@ -495,6 +497,13 @@ export function ContractIntakePage() {
               description={`Mã hợp đồng: ${created.contractNumber}`}
               action={{ label: 'Về danh sách tiếp nhận', onClick: () => navigate('/shop/consignment') }}
             />
+            <Button
+              className="mt-4"
+              startIcon={<Eye size={16} aria-hidden="true" />}
+              onClick={() => setCreatedContractOpen(true)}
+            >
+              Xem & In A4
+            </Button>
           </Card>
         ) : loading ? (
           <Card className="!bg-white">
@@ -1058,6 +1067,10 @@ export function ContractIntakePage() {
               </form>
             )}
           </Card>
+        )}
+
+        {created && createdContractOpen && (
+          <LinkedContractModal id={created.id} onClose={() => setCreatedContractOpen(false)} />
         )}
 
         <Modal
