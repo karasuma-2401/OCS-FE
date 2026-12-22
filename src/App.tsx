@@ -1,34 +1,35 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
-import { CatalogPage } from './pages/CatalogPage';
-import { ConsignPage } from './pages/ConsignPage';
-import { UIComponentsPage } from './pages/UIComponentsPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { VerifyOtpPage } from './pages/VerifyOtpPage';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
-import { ShopDashboardPage } from './pages/ShopDashboardPage';
-import { AppointmentSlotsPage } from './pages/AppointmentSlotsPage';
-import { UnauthorizedPage } from './pages/UnauthorizedPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { AppointmentsPage } from './pages/AppointmentsPage';
-import { ConsignmentTrackingPage } from './pages/ConsignmentTrackingPage';
-import { CustomerEarlyWithdrawalsPage } from './pages/EarlyWithdrawalsPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { ReceptionPage } from './pages/ReceptionPage';
-import { BuyoutReceptionPage } from './pages/BuyoutReceptionPage';
-import { ContractIntakePage } from './pages/ContractIntakePage';
-import { ContractListPage, ContractPdfPage } from './pages/ContractDocumentsPage';
-import { ContractTemplatePage } from './pages/ContractTemplatePage';
-import { BarcodePrintPage } from './pages/BarcodePrintPage';
 import { SkeletonLoading } from './components/shared';
 
+const CatalogPage = React.lazy(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
+const ConsignPage = React.lazy(() => import('./pages/ConsignPage').then((m) => ({ default: m.ConsignPage })));
+const UIComponentsPage = React.lazy(() => import('./pages/UIComponentsPage').then((m) => ({ default: m.UIComponentsPage })));
+const LoginPage = React.lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const VerifyOtpPage = React.lazy(() => import('./pages/VerifyOtpPage').then((m) => ({ default: m.VerifyOtpPage })));
+const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ShopDashboardPage = React.lazy(() => import('./pages/ShopDashboardPage').then((m) => ({ default: m.ShopDashboardPage })));
+const AppointmentSlotsPage = React.lazy(() => import('./pages/AppointmentSlotsPage').then((m) => ({ default: m.AppointmentSlotsPage })));
+const UnauthorizedPage = React.lazy(() => import('./pages/UnauthorizedPage').then((m) => ({ default: m.UnauthorizedPage })));
+const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const AppointmentsPage = React.lazy(() => import('./pages/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })));
+const ConsignmentTrackingPage = React.lazy(() => import('./pages/ConsignmentTrackingPage').then((m) => ({ default: m.ConsignmentTrackingPage })));
+const CustomerEarlyWithdrawalsPage = React.lazy(() => import('./pages/EarlyWithdrawalsPage').then((m) => ({ default: m.CustomerEarlyWithdrawalsPage })));
+const ProfilePage = React.lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const ReceptionPage = React.lazy(() => import('./pages/ReceptionPage').then((m) => ({ default: m.ReceptionPage })));
+const BuyoutReceptionPage = React.lazy(() => import('./pages/BuyoutReceptionPage').then((m) => ({ default: m.BuyoutReceptionPage })));
+const ContractIntakePage = React.lazy(() => import('./pages/ContractIntakePage').then((m) => ({ default: m.ContractIntakePage })));
+const ContractListPage = React.lazy(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractListPage })));
+const ContractPdfPage = React.lazy(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractPdfPage })));
+const ContractTemplatePage = React.lazy(() => import('./pages/ContractTemplatePage').then((m) => ({ default: m.ContractTemplatePage })));
+const BarcodePrintPage = React.lazy(() => import('./pages/BarcodePrintPage').then((m) => ({ default: m.BarcodePrintPage })));
 const ProductRailPreviewPage = React.lazy(() => import('./pages/ProductRailPreviewPage'));
 
 const CustomerLayout: React.FC = () => {
@@ -52,7 +53,8 @@ const CustomerLayout: React.FC = () => {
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<SkeletonLoading variant="page" label="Đang tải trang..." className="p-6" />}>
+      <Routes>
       <Route path="/" element={<HomePage />} />
 
       {/* Public Customer Layout routes */}
@@ -139,6 +141,7 @@ export default function App() {
       <Route element={<CustomerLayout />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

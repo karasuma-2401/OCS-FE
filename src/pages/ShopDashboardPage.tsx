@@ -1,26 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { BarChart3, Users } from 'lucide-react';
 import ShopNavBar, { type ShopNavItem } from '@/components/layout/shop/ShopNavBar';
 import { SHOP_FRAME_CLASS, SHOP_MAIN_CLASS } from '@/components/layout/shop/ShopPageFrame';
 import { useAuth } from '@/context/AuthContext';
-import { Card, PageHeaderCard } from '@/components/shared';
-import { AppointmentManagement } from '@/components/shop/AppointmentManagement';
-import { AccountManagement } from '@/components/shop/AccountManagement';
-import { SystemSettingsWorkspace } from '@/components/shop/SystemSettingsWorkspace';
-import { InventoryManagement } from '@/components/shop/InventoryManagement';
-import { ExpiryProcessingPage } from '@/pages/ExpiryProcessingPage';
-import { StaffEarlyWithdrawalsPage } from '@/pages/EarlyWithdrawalsPage';
-import { BuyoutManagement } from '@/components/shop/BuyoutManagement';
-import { CustomerManagement } from '@/components/shop/CustomerManagement';
+import { Card, PageHeaderCard, SkeletonLoading } from '@/components/shared';
 import { CustomerReturnButton } from '@/components/shop/customers/CustomerReturnButton';
-import { IncidentManagement } from '@/components/shop/IncidentManagement';
-import { SettlementManagement } from '@/components/shop/SettlementManagement';
-import { ReportsDashboard } from '@/components/shop/ReportsDashboard';
-import { ShopOverviewDashboard } from '@/components/shop/dashboard/ShopOverviewDashboard';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
-import { PosPage } from '@/components/shop/pos/PosPage';
 import { screenByPath, screenOrder, screenPaths, screenPermissions, screenRequirements, type ShopNavId } from '@/auth/permissions';
+
+const AppointmentManagement = React.lazy(() => import('@/components/shop/AppointmentManagement').then((m) => ({ default: m.AppointmentManagement })));
+const AccountManagement = React.lazy(() => import('@/components/shop/AccountManagement').then((m) => ({ default: m.AccountManagement })));
+const SystemSettingsWorkspace = React.lazy(() => import('@/components/shop/SystemSettingsWorkspace').then((m) => ({ default: m.SystemSettingsWorkspace })));
+const InventoryManagement = React.lazy(() => import('@/components/shop/InventoryManagement').then((m) => ({ default: m.InventoryManagement })));
+const ExpiryProcessingPage = React.lazy(() => import('@/pages/ExpiryProcessingPage').then((m) => ({ default: m.ExpiryProcessingPage })));
+const StaffEarlyWithdrawalsPage = React.lazy(() => import('@/pages/EarlyWithdrawalsPage').then((m) => ({ default: m.StaffEarlyWithdrawalsPage })));
+const BuyoutManagement = React.lazy(() => import('@/components/shop/BuyoutManagement').then((m) => ({ default: m.BuyoutManagement })));
+const CustomerManagement = React.lazy(() => import('@/components/shop/CustomerManagement').then((m) => ({ default: m.CustomerManagement })));
+const IncidentManagement = React.lazy(() => import('@/components/shop/IncidentManagement').then((m) => ({ default: m.IncidentManagement })));
+const SettlementManagement = React.lazy(() => import('@/components/shop/SettlementManagement').then((m) => ({ default: m.SettlementManagement })));
+const ReportsDashboard = React.lazy(() => import('@/components/shop/ReportsDashboard').then((m) => ({ default: m.ReportsDashboard })));
+const ShopOverviewDashboard = React.lazy(() => import('@/components/shop/dashboard/ShopOverviewDashboard').then((m) => ({ default: m.ShopOverviewDashboard })));
+const PosPage = React.lazy(() => import('@/components/shop/pos/PosPage').then((m) => ({ default: m.PosPage })));
 
 interface ShopDashboardPageProps {
   initialTab?: ShopNavId;
@@ -143,6 +144,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
 
         {logoutError && <p role="alert" className="mb-4 text-sm text-red-700">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
+        <Suspense fallback={<SkeletonLoading variant="cards" count={3} label="Đang tải..." />}>
         {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
           <PageHeaderCard
             icon={activeTab === 'customers' ? <Users size={24} aria-hidden="true" /> : <BarChart3 size={24} aria-hidden="true" />}
@@ -160,6 +162,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
             </div>
           </Card>
         </div>}
+        </Suspense>
       </main>
     </div>
   );
