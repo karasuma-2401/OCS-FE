@@ -38,7 +38,7 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
 
   return (
     <article className={`
-      product-card group/product min-w-0 overflow-hidden rounded-xl border border-[#f0e9ec] bg-white p-[.55rem]
+      product-card group/product min-w-0 overflow-hidden rounded-xl border border-[#ded0d6] bg-white p-[.55rem]
       transition-[transform,box-shadow] duration-[250ms] hover:-translate-y-[3px]
       hover:shadow-[0_12px_28px_rgba(85,60,72,.08)] max-[600px]:p-[.4rem] motion-reduce:transition-none
     `}>

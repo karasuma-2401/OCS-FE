@@ -60,14 +60,16 @@ export function ProductDetailModal({ productId, onClose }: ProductDetailModalPro
     }));
   }, [detailProduct]);
 
+  const showLoading = isDetailLoading || (Boolean(productId) && !detailProduct && !detailError);
+
   return (
     <Modal
       open={Boolean(productId)}
       onClose={onClose}
-      title={detailProduct?.name ?? (isDetailLoading ? 'Đang tải thông tin...' : 'Chi tiết sản phẩm')}
+      title={detailProduct?.name ?? (showLoading ? 'Đang tải thông tin...' : 'Chi tiết sản phẩm')}
       description="Thông tin sản phẩm đang bán tại OCS"
     >
-      {isDetailLoading ? (
+      {showLoading ? (
         <SkeletonLoading variant="detail" label="Đang tải chi tiết sản phẩm..." />
       ) : detailError ? (
         <div className={`

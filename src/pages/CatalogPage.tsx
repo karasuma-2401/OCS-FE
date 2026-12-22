@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, RefreshCw, RotateCcw, Search, Sparkles, X } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, RefreshCw, RotateCcw, Search, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
+import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
-import { Combobox, SkeletonLoading } from '@/components/shared';
+import { Combobox, SearchAutocomplete, SkeletonLoading, type SearchSuggestion } from '@/components/shared';
 import {
   CATEGORY_NAMES,
   CATEGORY_SEED_MAP,
@@ -236,6 +237,38 @@ export function CatalogPage() {
 
   const hasFilters = Boolean(urlQ || resolvedCategory.name !== 'Tất cả' || urlSize || urlCondition || urlPrice || urlSort !== 'newest');
 
+  const searchSuggestions = useMemo<SearchSuggestion[]>(() => {
+    const seen = new Set<string>();
+    const list: SearchSuggestion[] = [];
+
+    for (const product of data.items) {
+      const key = product.name.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      list.push({
+        id: `prod-${product.id}`,
+        label: product.name,
+        meta: product.brand?.name || product.category?.name || 'Sản phẩm',
+        kind: 'product',
+      });
+    }
+
+    for (const cat of CATEGORY_NAMES) {
+      if (cat === 'Tất cả') continue;
+      const key = cat.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push({
+        id: `cat-${cat}`,
+        label: cat,
+        meta: 'Danh mục',
+        kind: 'category',
+      });
+    }
+
+    return list;
+  }, [data.items]);
+
   return (
     <div className={`
       customer-page pt-8 pb-20 max-[600px]:pt-6 max-[600px]:pb-12 [&_h1]:mt-5 [&_h1]:mb-4
@@ -243,39 +276,7 @@ export function CatalogPage() {
       [&_h1]:text-[#29252d] [&_h1_span]:text-[#8D536C] landing-container mx-auto
       w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
     `}>
-      <div className="customer-breadcrumb flex items-center gap-[.65rem] text-[.72rem] text-[#665B62] [&_a]:text-[#5E545B] [&_a:hover]:text-[#8D536C]">
-        <Link to="/">Trang chủ</Link>
-        <span aria-hidden="true">/</span>
-        <span>Khám phá</span>
-      </div>
-
-      <header className={`
-        customer-page__heading flex items-end justify-between gap-8 pt-[4.5rem] pb-16 max-[600px]:pt-[3.25rem]
-        max-[600px]:pb-11 [&>div>p]:max-w-[430px] [&>div>p]:text-[.9rem] [&>div>p]:leading-[1.8]
-        [&>div>p]:text-[#5E545B] catalog-heading
-      `}>
-        <div>
-          <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">
-            <span /> THE OCS COLLECTION
-          </span>
-          <h1>
-            Khám phá món đồ
-            <br />
-            <span>hợp với bạn.</span>
-          </h1>
-          <p>Mỗi món đồ đều có một câu chuyện. Biết đâu bạn sẽ tìm thấy điều mình yêu thích ở đây.</p>
-        </div>
-        <div className="customer-heading-note flex items-center gap-[.85rem] border-l border-[#e6d5dc] px-[1.2rem] py-4 text-xs leading-[1.6] text-[#7A465B] max-[600px]:hidden">
-          <Sparkles size={18} aria-hidden="true" />
-          <span>
-            Chọn điều bạn thích.
-            <br />
-            Mặc theo cách của bạn.
-          </span>
-        </div>
-      </header>
-
-      <section className="catalog-section border-t border-[#ebe3e7] pt-8 pb-[4.5rem]" aria-labelledby="catalog-title" ref={catalogTopRef}>
+      <section className="catalog-section pt-2 pb-[4.5rem]" aria-labelledby="catalog-title" ref={catalogTopRef}>
         <div className={`
           customer-section-heading mb-[1.7rem] flex items-end justify-between gap-4 max-[600px]:flex-col
           max-[600px]:items-start [&_h2]:!mt-[.65rem] [&_h2]:!text-[clamp(1.45rem,2.3vw,2rem)]
@@ -304,22 +305,21 @@ export function CatalogPage() {
         </div>
 
         <div className="catalog-toolbar flex items-stretch justify-between gap-4 rounded-xl border border-[#eee6e9] bg-white p-[.85rem] max-[850px]:flex-col">
-          <label className={`
-            catalog-search flex min-w-40 flex-1 items-center gap-[.7rem] px-2 text-[#7A465B] focus-within:rounded
-            focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-[#bd6b8a]
-            max-[850px]:min-h-[38px] [&_input]:w-full [&_input]:min-w-0 [&_input]:border-0 [&_input]:bg-transparent
-            [&_input]:text-[.78rem] [&_input]:text-[#39313a] [&_input]:outline-none
-            [&_input]:placeholder:text-[#5E545B] [&_input]:placeholder:opacity-100
-          `}>
-            <Search size={17} className="shrink-0" aria-hidden="true" />
-            <span className="sr-only">Tìm kiếm sản phẩm</span>
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Tìm kiếm theo tên sản phẩm"
-            />
-          </label>
+          <SearchAutocomplete
+            value={searchInput}
+            onChange={setSearchInput}
+            suggestions={searchSuggestions}
+            placeholder="Tìm kiếm theo tên sản phẩm"
+            ariaLabel="Tìm kiếm sản phẩm"
+            emptyText="Không có gợi ý phù hợp"
+            onSelect={(item) => {
+              if (item.kind === 'category') {
+                handleCategoryChange(item.label);
+                setSearchInput('');
+                updateUrlParams({ q: undefined, category: item.label, page: 1 });
+              }
+            }}
+          />
           <div className="catalog-selects flex flex-wrap gap-2 max-[600px]:grid max-[600px]:grid-cols-2">
             <Combobox
               className="catalog-combobox w-40 min-w-0 max-[600px]:w-full max-[600px]:[&:nth-child(even)_ul]:right-0"
@@ -385,7 +385,7 @@ export function CatalogPage() {
           </div>
         ) : data.items.length > 0 ? (
           <>
-            <div className="catalog-grid grid grid-cols-3 gap-[1.15rem] max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">
+            <div className="catalog-grid grid grid-cols-5 gap-4 max-[1100px]:grid-cols-3 max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">
               {data.items.map((product) => (
                 <CatalogProductCard
                   key={product.id}
@@ -453,25 +453,11 @@ export function CatalogPage() {
         )}
       </section>
 
-      <section className={`
-        customer-cta flex items-center justify-between gap-8 rounded-xl bg-[#f0e1e5] px-12 py-11
-        max-[600px]:flex-col max-[600px]:items-start max-[600px]:p-8 [&_h2]:!mt-[.65rem]
-        [&_h2]:!text-[clamp(1.45rem,2.3vw,2rem)] [&_h2]:!tracking-[-.045em] [&_h2]:text-[#302a32] [&_p]:mt-2
-        [&_p]:text-[.8rem] [&_p]:text-[#8a7b83]
-      `}>
-        <div>
-          <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">CÙNG OCS</span>
-          <h2>Đồ đẹp cần một hành trình mới?</h2>
-          <p>Khám phá cách ký gửi cùng OCS.</p>
-        </div>
-        <Link to="/consign" className={`
-          landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-          py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-          hover:-translate-y-px hover:bg-button-pastel-hover
-        `}>
-          Tìm hiểu ký gửi <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
+      <CtaCard425
+        title="Đồ đẹp cần một hành trình mới?"
+        ctaLabel="Tìm hiểu ngay"
+        ctaTo="/consign"
+      />
 
       {/* Modal chi tiết sản phẩm kết nối API Public Detail */}
       <ProductDetailModal
