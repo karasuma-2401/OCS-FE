@@ -1,194 +1,540 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Recycle, Shirt, Sparkles } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
-import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
-import { LandingProcess } from '@/components/customer/LandingProcess';
-import { SkeletonLoading } from '@/components/shared';
-import { getPublicProducts, type PublicProduct } from '@/api/products';
-import fashionHero from '@/assets/images/fashion-campaign.jpg';
+import {
+  RUNWAY_ASSET_BASE,
+  RUNWAY_ITEMS_BY_ID,
+  RUNWAY_LOOKS,
+} from '@/data/runwayCatalog';
+import {
+  initRunwayBag,
+  registerRunwayElement,
+} from '@/components/customer/runwayElement';
+import '@/components/customer/runway.css';
 
-const LandingRail = lazy(() => import('@/components/customer/LandingRail'));
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'runway-section': React.DetailedHTMLProps<
+        React.HTMLAttributes<HTMLElement>,
+        HTMLElement
+      > & {
+        id?: string;
+        'data-feel'?: string;
+        'data-blur'?: string;
+        'data-mblur'?: string;
+        'data-style'?: string;
+        'data-mstyle'?: string;
+        'data-fit'?: string;
+        'data-height-mode'?: string;
+        'data-height-vh'?: string;
+        'data-mheight-mode'?: string;
+        'data-mheight-vh'?: string;
+        'data-reflect'?: string;
+        'data-autoplay'?: string;
+        'data-speed'?: string;
+        'data-after-add'?: string;
+        'data-bundle-code'?: string;
+        'data-msg-choose'?: string;
+        'data-msg-error'?: string;
+        'data-msg-soldout'?: string;
+      };
+    }
+  }
+}
+
+const SECTION_ID = 'template--28035983671601__the_runway_wdM8BG';
+
+const SECTION_STYLE = {
+  '--rw-c-stage': '#f9f7f8',
+  '--rw-c-panel': '#f9f7f8',
+  '--rw-c-text': 'var(--color-ink)',
+  '--rw-c-muted': 'var(--color-muted)',
+  '--rw-c-accent': 'var(--color-brand-highlight)',
+  '--rw-c-on-accent': 'var(--color-surface-default)',
+  '--rw-c-line': 'var(--color-border)',
+  '--rw-card': 'var(--color-surface-subtle)',
+  '--rw-hf': 'var(--font-heading--family, inherit)',
+  '--rw-hw': '400',
+  '--rw-h-d': '46px',
+  '--rw-h-m': '24px',
+  '--rw-sub-d': '12px',
+  '--rw-sub-m': '12px',
+  '--rw-eyebrow-d': '11px',
+  '--rw-eyebrow-m': '10px',
+  '--rw-label-d': '10px',
+  '--rw-label-m': '9px',
+  '--rw-chip-d': '17px',
+  '--rw-chip-m': '18px',
+  '--rw-ph-d': '18px',
+  '--rw-ph-m': '16px',
+  '--rw-pt-size-d': '13px',
+  '--rw-pt-size-m': '12px',
+  '--rw-price-d': '12px',
+  '--rw-price-m': '12px',
+  '--rw-opt-d': '11px',
+  '--rw-opt-m': '11px',
+  '--rw-total-d': '16px',
+  '--rw-total-m': '16px',
+  '--rw-thumb-d': '92px',
+  '--rw-thumb-m': '62px',
+  '--rw-tag-top': '18px',
+  '--rw-tag-left': '0px',
+  '--rw-thumb-radius': '0px',
+  '--rw-morph': '900ms',
+  '--rw-bar-r': '20px',
+  '--rw-panel-w': '380px',
+  '--rw-panel-pad-d': '32px',
+  '--rw-radius': '0px',
+  '--rw-max': 'none',
+  '--rw-speed': '5s',
+  '--rw-ax': '40%',
+  '--rw-btn-radius': '0px',
+  '--rw-pill-radius': '30px',
+  '--rw-add-radius': '20px',
+} as React.CSSProperties;
 
 export function HomePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const selectedProductId = searchParams.get('product');
-
-  const [featuredProducts, setFeaturedProducts] = useState<PublicProduct[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  function handleSelectProduct(product: PublicProduct) {
-    const next = new URLSearchParams(searchParams);
-    next.set('product', product.id);
-    setSearchParams(next, { replace: true });
-  }
-
-  function handleCloseDetail() {
-    const next = new URLSearchParams(searchParams);
-    next.delete('product');
-    setSearchParams(next, { replace: true });
-  }
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    const controller = new AbortController();
-    setIsLoading(true);
-    setError(null);
+    registerRunwayElement();
+    const cleanupBag = initRunwayBag();
 
-    getPublicProducts({ page: 1, pageSize: 6, sort: 'newest' }, controller.signal)
-      .then((res) => {
-        // Ưu tiên hiển thị các sản phẩm có ảnh bìa đầy đủ trên trang chủ
-        const withCover = res.items.filter((p) => Boolean(p.coverImageUrl));
-        const withoutCover = res.items.filter((p) => !p.coverImageUrl);
-        setFeaturedProducts([...withCover, ...withoutCover].slice(0, 3));
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setError('Không thể tải danh sách sản phẩm nổi bật.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
+    const prevTitle = document.title;
+    const prevLang = document.documentElement.lang;
+    document.title = 'Try the Look — Runway';
+    document.documentElement.lang = 'en';
 
-    return () => controller.abort();
+    const metaDesc = document.createElement('meta');
+    metaDesc.name = 'description';
+    metaDesc.content =
+      'Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.';
+    document.head.appendChild(metaDesc);
+
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.href = `${RUNWAY_ASSET_BASE}/model-1-640.webp`;
+    preload.setAttribute('fetchpriority', 'high');
+    document.head.appendChild(preload);
+
+    initializedRef.current = true;
+
+    return () => {
+      cleanupBag();
+      document.title = prevTitle;
+      document.documentElement.lang = prevLang;
+      metaDesc.remove();
+      preload.remove();
+    };
   }, []);
 
   return (
-    <div className={`
-      landing bg-[#f9f7f8] font-sans text-[#28252e] [&_a]:no-underline [&_a:focus-visible]:outline-2
-      [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-[#bd6b8a]
-      [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4
-      [&_button:focus-visible]:outline-[#bd6b8a] [&_h2]:mt-3 [&_h2]:text-[clamp(1.7rem,2.8vw,2.55rem)]
-      [&_h2]:leading-[1.16] [&_h2]:font-bold [&_h2]:tracking-[-.045em] motion-reduce:[&_*]:!duration-[0.01ms]
-    `}>
+    <>
       <Navbar />
+      <div className="runway-page">
+        <main>
+          <runway-section
+            id={`Runway-${SECTION_ID}`}
+            className="rw rw--add-icon rw--popup rw--list has-dividers has-border"
+            style={SECTION_STYLE}
+            data-feel="balanced"
+            data-blur="true"
+            data-mblur="true"
+            data-style="ring"
+            data-mstyle="classic"
+            data-fit="true"
+            data-height-mode="original"
+            data-height-vh="100"
+            data-mheight-mode="custom"
+            data-mheight-vh="109"
+            data-reflect="false"
+            data-autoplay="true"
+            data-speed="5000"
+            data-after-add="stay"
+            data-bundle-code=""
+            data-msg-choose="Pick a size for: [items]"
+            data-msg-error="Couldn’t add to bag. Please try again."
+            data-msg-soldout="Sold out"
+          >
+            <div className="rw__sticky">
+              <div className="rw__grid">
+                <div className="rw__left">
+                  <div className="rw__head">
+                    <div className="rw__intro">
+                      <h2 className="rw__title">Try the Look.</h2>
+                      <p className="rw__sub">
+                        Six looks, styled head to toe. Tap a pin to see the piece.
+                      </p>
+                    </div>
+                    <span
+                      className="rw__sr"
+                      aria-live="polite"
+                      aria-atomic="true"
+                      data-rw-live=""
+                    />
+                  </div>
 
-      <main>
-        <section className={`
-          landing-hero grid min-h-[570px] grid-cols-[.82fr_1fr] items-stretch gap-[5%] pt-[30px]
-          max-[850px]:min-h-0 max-[850px]:grid-cols-2 max-[850px]:gap-6 max-[600px]:flex max-[600px]:flex-col
-          max-[600px]:pt-0 [&_h1]:mt-[1.7rem] [&_h1]:mb-[1.2rem] [&_h1]:text-[clamp(3.4rem,6.1vw,6.5rem)]
-          [&_h1]:leading-[.98] [&_h1]:font-extrabold [&_h1]:tracking-[-.07em]
-          max-[600px]:[&_h1]:text-[clamp(3.4rem,14vw,5rem)] [&_h1_span]:text-[#df9db5] landing-container mx-auto
-          w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `}>
-          <div className={`
-            landing-hero__copy flex flex-col items-start justify-center py-16 pl-[5%] max-[850px]:pl-0
-            max-[600px]:pt-[3.75rem] max-[600px]:pb-4 [&>p]:max-w-[345px] [&>p]:text-[.95rem] [&>p]:leading-[1.8]
-            [&>p]:text-[#746d76]
-          `}>
-            <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><span /> SECONDHAND, FIRST CHOICE</span>
-            <h1>Đồ đẹp.<br />Chuyện mới<span>.</span></h1>
-            <p>Món đồ bạn từng yêu thích có thể bắt đầu một hành trình mới, cùng một người mới.</p>
-            <div className="landing-hero__actions mt-8 flex flex-wrap items-center gap-[1.6rem]">
-              <Link to="/catalog" className={`
-                landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-                py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-                hover:-translate-y-px hover:bg-button-pastel-hover
-              `}>Khám phá sản phẩm <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link to="/consign" className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]">Tìm hiểu ký gửi <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                  <div
+                    className="rw__stage"
+                    data-rw-stage=""
+                    tabIndex={0}
+                    role="region"
+                    aria-roledescription="carousel"
+                    aria-label="Try the Look. — use arrow keys or swipe to change look"
+                  >
+                    <div className="rw__actors" data-rw-actors="">
+                      {RUNWAY_LOOKS.map((look) => (
+                        <div
+                          key={look.key}
+                          className="rw__model"
+                          data-rw-model=""
+                          data-index={look.index}
+                          aria-hidden="true"
+                        >
+                          <span className="rw__shadow" />
+                          <div
+                            className="rw__figure"
+                            style={{ '--rw-ar': '0.5625' } as React.CSSProperties}
+                          >
+                            <div className="rw__art">
+                              <img
+                                src={look.image640}
+                                srcSet={`${look.image640} 640w, ${look.image1080} 1080w`}
+                                sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px"
+                                loading="eager"
+                                decoding="async"
+                                width={1100}
+                                height={1956}
+                                draggable={false}
+                                data-model-image=""
+                                alt={look.name}
+                              />
+                              <button
+                                type="button"
+                                className="rw__hit"
+                                data-rw-go={look.index}
+                                aria-label={`Look ${look.index + 1}: ${look.name}`}
+                                tabIndex={-1}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rw__heroes" data-rw-heroes="">
+                      {RUNWAY_LOOKS.map((look) => (
+                        <div
+                          key={look.key}
+                          className={`rw__hero${look.index === 0 ? ' is-on' : ''}`}
+                          data-rw-hero=""
+                          data-index={look.index}
+                          data-name={look.name}
+                          data-label={`Look ${look.index + 1}: ${look.name}`}
+                          data-probe={look.image640}
+                          aria-hidden={look.index === 0 ? 'false' : 'true'}
+                        >
+                          <div className="rw__morph">
+                            <span className="rw__shadow" />
+                            <div
+                              className="rw__figure"
+                              style={{ '--rw-ar': '0.5625' } as React.CSSProperties}
+                            >
+                              <div className="rw__art">
+                                <img
+                                  src={look.image640}
+                                  srcSet={`${look.image640} 640w, ${look.image1080} 1080w`}
+                                  sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px"
+                                  loading="eager"
+                                  decoding="async"
+                                  width={1100}
+                                  height={1956}
+                                  draggable={false}
+                                  data-model-image=""
+                                  alt={look.name}
+                                />
+                                <button
+                                  type="button"
+                                  className="rw__zoom"
+                                  data-rw-zoom=""
+                                  aria-label={`View look: ${look.name}`}
+                                  tabIndex={look.index === 0 ? 0 : -1}
+                                />
+                                <div className="rw__pins">
+                                  {look.pins.map((pin) => {
+                                    const product = RUNWAY_ITEMS_BY_ID[pin.productId];
+                                    return (
+                                      <button
+                                        key={pin.n}
+                                        type="button"
+                                        className="rw__pin"
+                                        data-rw-pin={pin.n}
+                                        data-tip={product.name}
+                                        style={
+                                          {
+                                            left: `${pin.left}%`,
+                                            top: `${pin.top}%`,
+                                            '--pi': pin.n,
+                                          } as React.CSSProperties
+                                        }
+                                        aria-label={`${pin.n}: ${product.name}`}
+                                        tabIndex={-1}
+                                      >
+                                        <span className="rw__pin-dot">{pin.n}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <span className="rw__sweep" />
+
+                    <span className="rw__cursor" data-rw-cursor="">
+                      <span className="rw__cursor-in">
+                        <span className="rw__cursor-label rw__cursor-drag">Drag</span>
+                        <span className="rw__cursor-label rw__cursor-view">View</span>
+                      </span>
+                    </span>
+
+                    <span className="rw__walk">
+                      <span className="rw__walk-line" />
+                    </span>
+                  </div>
+
+                  <div className="rw__controls">
+                    <button
+                      type="button"
+                      className="rw__icon"
+                      data-rw-prev=""
+                      aria-label="Previous look"
+                    >
+                      <svg
+                        width={26}
+                        height={14}
+                        viewBox="0 0 26 14"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M25 7H1M7 1L1 7l6 6" />
+                      </svg>
+                    </button>
+
+                    <div className="rw__ticks">
+                      {RUNWAY_LOOKS.map((look) => (
+                        <button
+                          key={look.key}
+                          type="button"
+                          className="rw__tick"
+                          data-rw-tick={look.index}
+                          aria-current={look.index === 0 ? 'true' : 'false'}
+                          aria-label={`Look ${look.index + 1}: ${look.name}`}
+                        >
+                          <span className="rw__tick-bar" />
+                          <span className="rw__tick-label">
+                            {String(look.index + 1).padStart(2, '0')}
+                            <span className="rw__tick-name">
+                              {'\u00A0\u00A0'}
+                              {look.name}
+                            </span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="rw__icon rw__auto"
+                      data-rw-auto=""
+                      aria-pressed="false"
+                      aria-label="Autoplay"
+                    >
+                      <svg
+                        className="rw__play"
+                        width={14}
+                        height={14}
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M7 4.5v15l12.5-7.5z" />
+                      </svg>
+                      <svg
+                        className="rw__pause"
+                        width={14}
+                        height={14}
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z" />
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="rw__icon"
+                      data-rw-next=""
+                      aria-label="Next look"
+                    >
+                      <svg
+                        width={26}
+                        height={14}
+                        viewBox="0 0 26 14"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 7h24M19 1l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div
+                    className="rw__lb"
+                    data-rw-lb=""
+                    data-word="Look"
+                    role="region"
+                    aria-label="View look"
+                    aria-hidden="true"
+                  >
+                    <div className="rw__lb-stage" data-rw-lb-stage="" />
+                    <div className="rw__lb-top">
+                      <p className="rw__lb-cap">
+                        <span className="rw__lb-kicker" data-rw-lb-kicker="" />
+                        <span className="rw__lb-name" data-rw-lb-name="" />
+                      </p>
+                      <button
+                        type="button"
+                        className="rw__lb-close"
+                        data-rw-zoom-close=""
+                        aria-label="Close"
+                      >
+                        <svg
+                          width={16}
+                          height={16}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        >
+                          <path d="M5 5l14 14M19 5L5 19" />
+                        </svg>
+                      </button>
+                    </div>
+                    <p className="rw__lb-hint">Tap a dot to shop the piece</p>
+                  </div>
+                </div>
+
+                <div className="rw__panel has-rule">
+                  <div className="rw__panel-inner">
+                    <div className="rw__panel-head">
+                      <h3 className="rw__panel-title">In this look</h3>
+                      <span className="rw__label" data-rw-pieces="">
+                        3 pieces
+                      </span>
+                    </div>
+
+                    {RUNWAY_LOOKS.map((look) => (
+                      <div
+                        key={look.key}
+                        className={`rw__look-panel${look.index === 0 ? ' is-in' : ''}`}
+                        data-rw-panel={look.index}
+                        hidden={look.index !== 0}
+                      >
+                        <div className="rw__mhead">
+                          <span className="rw__mhead-title">{look.name}</span>
+                          <span className="rw__label">3 pieces</span>
+                        </div>
+
+                        <ul className="rw__items" role="list">
+                          {look.products.map((productId, pIdx) => {
+                            const item = RUNWAY_ITEMS_BY_ID[productId];
+                            const n = pIdx + 1;
+                            const hasTag = look.tagOnIndex === pIdx && look.tagText;
+
+                            return (
+                              <li
+                                key={`${look.key}-${productId}-${n}`}
+                                className="rw__item"
+                                data-rw-card={n}
+                                style={{ '--i': n } as React.CSSProperties}
+                                data-title={item.name}
+                              >
+                                {hasTag && (
+                                  <span className="rw__tag">
+                                    <span className="rw__tag-text">{look.tagText}</span>
+                                  </span>
+                                )}
+
+                                <a
+                                  className="rw__media"
+                                  href={item.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={item.name}
+                                >
+                                  <img
+                                    src={item.image}
+                                    width={item.thumbWidth}
+                                    height={item.thumbHeight}
+                                    loading="lazy"
+                                    decoding="async"
+                                    alt={item.name}
+                                  />
+                                  <span className="rw__num">{n}</span>
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+
+                        <template
+                          data-rw-pieces-text=""
+                          dangerouslySetInnerHTML={{ __html: '3 pieces' }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-            <span className="landing-hero__note mt-16 inline-flex items-center gap-[.55rem] text-[.68rem] text-[#665B62] max-[600px]:mt-8"><Recycle size={15} aria-hidden="true" /> Mặc theo cách của bạn, thêm một vòng đời mới.</span>
+          </runway-section>
+        </main>
+
+        <dialog id="bag-dialog">
+          <div className="bag-heading">
+            <h2>Your styling bag</h2>
+            <button type="button" id="close-bag" aria-label="Close styling bag">
+              ×
+            </button>
           </div>
-          <div className={`
-            landing-hero__visual relative min-h-[520px] overflow-hidden rounded-[125px_10px_10px_10px] bg-[#ead4d6]
-            max-[850px]:min-h-[440px] max-[850px]:rounded-[80px_8px_8px_8px] max-[600px]:min-h-[380px]
-            [&_img]:absolute [&_img]:inset-0 [&_img]:size-full [&_img]:object-cover [&_img]:object-top
-          `}>
-            <img src={fashionHero} alt="Thời trang thường ngày trong tông màu nhẹ nhàng" />
-            <div className="landing-hero__visual-label absolute bottom-5 left-5 flex items-center gap-8 rounded bg-white/86 px-4 py-[.85rem] text-[.62rem] font-bold tracking-[.1em] text-[#4d4147]"><span>THE OCS EDIT</span><ArrowDownRight size={18} aria-hidden="true" /></div>
-          </div>
-        </section>
+          <p className="bag-note">
+            A local outfit shortlist. No payment or order is collected here. Open a piece on
+            the original demo to continue.
+          </p>
+          <div id="bag-items" />
+          <p id="bag-total" />
+          <button type="button" id="export-bag">
+            Download outfit shortlist
+          </button>
+        </dialog>
 
-        <section className="landing-discover py-[90px] max-[600px]:py-16 landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]" id="kham-pha">
-          <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start"><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">EXPLORE OCS</span><h2>Mặc đẹp theo cách riêng.</h2></div><Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem danh mục <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
-          <div className="landing-discover__grid grid grid-cols-2 gap-4 max-[600px]:grid-cols-1">
-            <Link className={`
-              landing-discover__card relative flex min-h-[220px] flex-col items-start justify-between gap-6
-              rounded-[10px] p-6 text-[#504249] transition-transform duration-200 hover:-translate-y-[3px]
-              max-[600px]:min-h-[190px] [&_h3]:m-0 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_p]:mt-[.45rem]
-              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#5E545B] landing-discover__card--one bg-[#f0e4e7]
-            `} to="/catalog"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#7A465B]">01 / KHÁM PHÁ</span><Shirt size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Tìm món đồ hợp bạn</h3><p>Những lựa chọn cho phong cách mỗi ngày.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
-            <Link className={`
-              landing-discover__card relative flex min-h-[220px] flex-col items-start justify-between gap-6
-              rounded-[10px] p-6 text-[#504249] transition-transform duration-200 hover:-translate-y-[3px]
-              max-[600px]:min-h-[190px] [&_h3]:m-0 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_p]:mt-[.45rem]
-              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#5E545B] landing-discover__card--two bg-[#e9e7e6]
-            `} to="/consign"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#7A465B]">02 / KÝ GỬI</span><Recycle size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Trao đồ thêm hành trình</h3><p>Để những món đồ cũ tiếp tục được yêu thích.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
-          </div>
-        </section>
-
-        <Suspense fallback={<SkeletonLoading variant="rail" label="Đang tải bộ sưu tập..." className={`
-          landing-rail mb-20 overflow-hidden rounded-xl bg-paper landing-rail--loading min-h-[32rem]
-          landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
-          max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `} />}>
-          <LandingRail />
-        </Suspense>
-
-        <section className={`
-          landing-featured pb-20 [&_.landing-section-heading]:mb-[.7rem] [&_.landing-section-heading_p]:mt-[.7rem]
-          [&_.landing-section-heading_p]:text-[.8rem] [&_.landing-section-heading_p]:leading-[1.6]
-          [&_.landing-section-heading_p]:text-[#5E545B] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
-          max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `} aria-labelledby="landing-featured-title">
-          <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start">
-            <div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span><h2 id="landing-featured-title">Một chút cảm hứng cho bạn.</h2><p>Những món đồ nhỏ, thêm nhiều cách thể hiện chính mình.</p></div>
-            <Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem tất cả <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          </div>
-          {isLoading ? (
-            <SkeletonLoading variant="products" label="Đang tải sản phẩm nổi bật..." />
-          ) : error ? (
-            <div className={`
-              catalog-error-state my-6 rounded-xl border border-[#f5d0d8] bg-[#fff8f9] px-6 py-12 text-center
-              text-[#8e536a] [&_h3]:my-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#7a2e46] [&_p]:mb-4
-              [&_p]:text-[.82rem] [&_p]:text-[#6a575f] [&_button]:cursor-pointer [&_button]:rounded-md
-              [&_button]:border-0 [&_button]:bg-[#8e536a] [&_button]:px-[1.2rem] [&_button]:py-2
-              [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#733c51]
-            `}>
-              <p>{error}</p>
-              <Link to="/catalog" className={`
-                landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-                py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-                hover:-translate-y-px hover:bg-button-pastel-hover
-              `}>Khám phá danh mục</Link>
-            </div>
-          ) : (
-            <div className="catalog-grid grid grid-cols-3 gap-[1.15rem] max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">
-              {featuredProducts.map((product) => (
-                <CatalogProductCard
-                  key={product.id}
-                  product={product}
-                  onSelect={handleSelectProduct}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <LandingProcess />
-
-        <section className={`
-          landing-banner flex min-h-[245px] items-center justify-between gap-8 rounded-[10px] bg-[#f0e1e5] px-16
-          py-12 max-[600px]:flex-col max-[600px]:items-start max-[600px]:p-8 [&_p]:mt-3 [&_p]:text-[.82rem]
-          [&_p]:text-[#5E545B] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
-          max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><Sparkles size={14} aria-hidden="true" /> MỘT VÒNG ĐỜI MỚI</span><h2>Một lựa chọn nhỏ.<br />Thêm nhiều điều thú vị.</h2><p>Khám phá thời trang secondhand cùng OCS.</p></div><Link to="/catalog" className={`
-          landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-          py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-          hover:-translate-y-px hover:bg-button-pastel-hover
-        `}>Khám phá ngay <ArrowUpRight size={16} aria-hidden="true" /></Link></section>
-      </main>
-      <Footer />
-
-      <ProductDetailModal
-        productId={selectedProductId}
-        onClose={handleCloseDetail}
-      />
-    </div>
+        <div id="bag-status" role="status" aria-live="polite" />
+      </div>
+    </>
   );
 }
