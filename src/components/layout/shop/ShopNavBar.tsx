@@ -1,4 +1,18 @@
-import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type MouseEvent, type ReactElement } from "react";
+/* Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 */
+
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+} from "react";
 import {
   Banknote,
   BarChart3,
@@ -6,8 +20,6 @@ import {
   Boxes,
   CalendarClock,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   CircleUserRound,
   ContactRound,
   FileText,
@@ -23,6 +35,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { screenPaths, type ShopNavId } from "@/auth/permissions";
+import "./ShopNavBar.css";
 
 export type { ShopNavId } from "@/auth/permissions";
 
@@ -100,6 +113,9 @@ const navigationIcons: Record<ShopNavId, LucideIcon> = {
   accounts: ContactRound,
 };
 
+let lastPersistedPillY: number | null = null;
+let lastPersistedCollapsed = false;
+
 export default function ShopNavBar({
   activeItem,
   initialActive = "pos",
@@ -119,25 +135,79 @@ export default function ShopNavBar({
   className = "",
 }: ShopNavBarProps) {
   const [selected, setSelected] = useState<ShopNavId>(initialActive);
+  const [collapsed, setCollapsed] = useState(lastPersistedCollapsed);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => {
-    try { return typeof window !== 'undefined' && window.sessionStorage.getItem('ocs:shop-nav-collapsed') === 'true'; } catch { return false; }
-  });
-  useEffect(() => {
-    try { window.sessionStorage.setItem('ocs:shop-nav-collapsed', String(collapsed)); } catch { /* Storage may be unavailable. */ }
-  }, [collapsed]);
-  const navigationRef = useRef<HTMLElement>(null);
+
+  const sidebarId = useId();
+  const accountMenuId = useId();
+  const navRef = useRef<HTMLUListElement>(null);
+  const pillRef = useRef<HTMLLIElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
-  const accountMenuId = useId();
+  const hasMountedRef = useRef(false);
+
+  const currentActive = activeItem !== undefined ? activeItem : selected;
+
+  const visibleItems = navigation.filter(
+    (item) =>
+      (item.id !== "accounts" || showAccounts) &&
+      (!allowedItems || allowedItems.includes(item.id)),
+  );
+
+  const syncPill = useCallback((isFirstMount = false) => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+
+    const activeLink = nav.querySelector<HTMLElement>('.u417-it[aria-current="page"]');
+    const row = activeLink?.parentElement;
+
+    if (!row) {
+      pill.style.setProperty("--po", "0");
+      return;
+    }
+
+    const nextY = row.offsetTop;
+
+    if (isFirstMount) {
+      pill.style.transition = "none";
+      if (lastPersistedPillY !== null && lastPersistedPillY !== nextY) {
+        pill.style.setProperty("--py", `${lastPersistedPillY}px`);
+        pill.style.setProperty("--po", "1");
+        void pill.offsetWidth;
+        pill.style.transition = "";
+        pill.style.setProperty("--py", `${nextY}px`);
+      } else {
+        pill.style.setProperty("--py", `${nextY}px`);
+        pill.style.setProperty("--po", "1");
+        void pill.offsetWidth;
+        pill.style.transition = "";
+      }
+    } else {
+      pill.style.setProperty("--py", `${nextY}px`);
+      pill.style.setProperty("--po", "1");
+    }
+
+    lastPersistedPillY = nextY;
+  }, []);
+
+  useLayoutEffect(() => {
+    lastPersistedCollapsed = collapsed;
+  }, [collapsed]);
+
+  useLayoutEffect(() => {
+    syncPill(!hasMountedRef.current);
+    hasMountedRef.current = true;
+  }, [currentActive, contractsActive, collapsed, visibleItems.length, showContractManagement, syncPill]);
 
   useEffect(() => {
     if (!accountOpen) return;
     const handleOutside = (event: PointerEvent) => {
-      if (!accountRef.current?.contains(event.target as Node))
+      if (!accountRef.current?.contains(event.target as Node)) {
         setAccountOpen(false);
+      }
     };
-    const handleEscape = (event: KeyboardEvent) => {
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         setAccountOpen(false);
         accountButtonRef.current?.focus();
@@ -151,239 +221,219 @@ export default function ShopNavBar({
     };
   }, [accountOpen]);
 
-  const currentActive = activeItem === undefined ? selected : activeItem;
-
-  useEffect(() => {
-    const navigationElement = navigationRef.current;
-    const activeLink = navigationElement?.querySelector<HTMLElement>(
-      'a[aria-current="page"]',
-    );
-    if (!navigationElement || !activeLink) return;
-    const container = navigationElement.getBoundingClientRect();
-    const active = activeLink.getBoundingClientRect();
-    if (active.top < container.top)
-      navigationElement.scrollTop += active.top - container.top;
-    else if (active.bottom > container.bottom)
-      navigationElement.scrollTop += active.bottom - container.bottom;
-  }, [currentActive, showAccounts, contractsActive, allowedItems?.join("|")]);
-
-  const handleSelect = (
-    event: MouseEvent<HTMLAnchorElement>,
-    item: ShopNavItem,
-  ): void => {
+  const handleSelect = (event: MouseEvent<HTMLAnchorElement>, item: ShopNavItem) => {
     const isDisabled = item.disabled || disabledItems.includes(item.id);
-
     if (isDisabled) {
       event.preventDefault();
       return;
     }
-
     if (onNavigate) {
       event.preventDefault();
       onNavigate(item);
     }
-
     if (activeItem === undefined) {
       setSelected(item.id);
     }
+  };
+
+  const handleNavKeyDown = (event: KeyboardEvent<HTMLAnchorElement>, idx: number) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const nav = navRef.current;
+    if (!nav) return;
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('.u417-it:not([aria-disabled="true"])'));
+    const currentIdx = links.indexOf(event.currentTarget);
+    if (currentIdx < 0) return;
+    const nextIdx = event.key === "ArrowDown" ? currentIdx + 1 : currentIdx - 1;
+    const target = links[nextIdx];
+    if (target) {
+      event.preventDefault();
+      target.focus();
+    }
+    void idx;
   };
 
   return (
     <>
       <div
         aria-hidden="true"
-        className={`hidden lg:block lg:shrink-0 transition-[width] duration-200 print:hidden ${
+        className={`hidden lg:block lg:shrink-0 transition-[width] duration-[600ms] ease-[cubic-bezier(.3,1.3,.45,1)] motion-reduce:transition-none print:hidden ${
           collapsed ? "lg:w-16" : "lg:w-64"
         }`}
       />
-      <header
-        className={`
-        relative z-[100] w-full rounded-card border border-brand-pink-light bg-surface-default font-sans shadow-sm
-        transition-[width] duration-200 lg:fixed lg:left-3 lg:top-3 lg:h-[calc(100vh-24px)] print:hidden
-        ${collapsed ? "lg:w-16" : "lg:w-64"} ${className} [&_a:focus-visible]:outline-2
-        [&_a:focus-visible]:outline-offset-[-2px] [&_a:focus-visible]:outline-brand-pink-focus
-        [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2
-        [&_button:focus-visible]:outline-brand-pink-focus
-      `}
-      >
-      <button
-        type="button"
-        className="absolute -right-3 top-14 z-10 hidden size-7 cursor-pointer items-center justify-center rounded-full border border-brand-pink-light bg-surface-default text-text-secondary shadow-sm transition-colors hover:bg-brand-pink-surface hover:text-brand-highlight lg:flex"
-        aria-label={
-          collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"
-        }
-        aria-expanded={!collapsed}
-        onClick={() => setCollapsed((value) => !value)}
-      >
-        {collapsed ? (
-          <ChevronRight size={16} aria-hidden="true" />
-        ) : (
-          <ChevronLeft size={16} aria-hidden="true" />
-        )}
-      </button>
-
-      <div
-        className={`flex min-h-[68px] flex-col gap-4 p-4 transition-[padding] lg:h-full lg:gap-5 ${collapsed ? "lg:items-center lg:px-2" : ""}`}
-      >
-        <div
-          className={`flex shrink-0 items-center gap-3 whitespace-nowrap text-brand-ink ${collapsed ? "lg:justify-center" : ""}`}
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-pink-light text-brand-highlight">
-            <Store size={20} aria-hidden="true" />
-          </span>
-          <strong
-            className={`text-lg leading-none font-bold ${collapsed ? "lg:hidden" : ""}`}
-          >
-            OCS
-          </strong>
-        </div>
-
-        <nav
-          ref={navigationRef}
-          className={`
-          flex min-w-0 flex-col items-stretch gap-1 overflow-y-auto py-1 [scrollbar-width:thin]
-          ${collapsed ? "lg:w-full" : ""}
-        `}
+      <div className={`u417 print:hidden ${collapsed ? "is-rail" : ""} ${className}`}>
+        <aside
+          id={sidebarId}
           aria-label="Điều hướng cửa hàng"
+          className="u417-sb z-[100] font-sans"
         >
-          {navigation
-            .filter(
-              (item) =>
-                (item.id !== "accounts" || showAccounts) &&
-                (!allowedItems || allowedItems.includes(item.id)),
-            )
-            .map((item) => {
-              const isActive = !contractsActive && currentActive === item.id;
-              const isDisabled =
-                item.disabled || disabledItems.includes(item.id);
-              const Icon = navigationIcons[item.id];
+          <button
+            type="button"
+            className="u417-tg"
+            aria-controls={sidebarId}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M7.5 2.5 4 6l3.5 3.5" />
+            </svg>
+          </button>
 
-              return (
-                <a
-                  key={item.id}
-                  href={isDisabled ? undefined : item.href}
-                  title={collapsed ? item.label : undefined}
-                  className={[
-                    "flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-start gap-3 rounded-control px-3 text-left text-sm leading-5 font-medium text-text-secondary no-underline transition-colors duration-200",
-                    collapsed ? "lg:justify-center lg:px-0" : "",
-                    isActive
-                      ? "bg-brand-pink-light !font-semibold !text-brand-highlight"
-                      : "",
-                    isDisabled
-                      ? "pointer-events-none cursor-not-allowed opacity-40"
-                      : "hover:bg-brand-pink-surface hover:text-brand-highlight",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-current={isActive ? "page" : undefined}
-                  aria-disabled={isDisabled || undefined}
-                  tabIndex={isDisabled ? -1 : undefined}
-                  onClick={(event) => handleSelect(event, item)}
-                >
-                  <Icon size={18} className="shrink-0" aria-hidden="true" />
-                  <span className={collapsed ? "lg:hidden" : ""}>
-                    {item.label}
-                  </span>
-                </a>
-              );
-            })}
-          {showContractManagement && <a href="/shop/contracts" title={collapsed ? 'Hợp đồng' : undefined}
-            aria-current={contractsActive ? 'page' : undefined} onClick={event => { if (onContracts) { event.preventDefault(); onContracts(); } }}
-            className={`flex min-h-10 w-full shrink-0 items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-text-secondary no-underline transition-colors hover:bg-brand-pink-surface hover:text-brand-highlight ${collapsed ? 'lg:justify-center lg:px-0' : ''} ${contractsActive ? 'bg-brand-pink-light !font-semibold !text-brand-highlight' : ''}`}>
-            <FileText size={18} className="shrink-0" aria-hidden="true" /><span className={collapsed ? 'lg:hidden' : ''}>Hợp đồng</span>
-          </a>}
-        </nav>
+          <div
+            className={`flex min-h-[68px] flex-col gap-4 p-3.5 transition-[padding] lg:h-full lg:gap-4 ${
+              collapsed ? "lg:items-center lg:px-2" : ""
+            }`}
+          >
+            <div className={`u417-hd ${collapsed ? "lg:justify-center lg:pl-0" : ""}`}>
+              <span className="u417-mk" aria-hidden="true">
+                <Store size={20} />
+              </span>
+              <b className="u417-lb">OCS</b>
+            </div>
 
-        <div
-          className={`mt-auto flex shrink-0 flex-col items-stretch gap-2.5 ${collapsed ? "lg:w-full" : ""}`}
-        >
-          {actions && (isValidElement(actions) ? cloneElement(actions as ReactElement<{ collapsed?: boolean }>, { collapsed }) : actions)}
-          <div className="border-t border-brand-pink-light pt-3">
-            <div
-              className="relative"
-              ref={accountRef}
-              onBlur={(event) => {
-                if (
-                  !event.currentTarget.contains(
-                    event.relatedTarget as Node | null,
-                  )
-                )
-                  setAccountOpen(false);
-              }}
+            <nav
+              aria-label="Điều hướng cửa hàng"
+              className="min-w-0 flex-1 overflow-y-auto py-0.5 [scrollbar-width:thin]"
             >
-              <button
-                ref={accountButtonRef}
-                type="button"
-                className={`
-              inline-flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-control border border-brand-pink-light bg-white
-              px-3 py-2 text-left text-text-secondary transition-colors hover:border-brand-pink-focus hover:bg-brand-pink-surface
-              aria-expanded:border-brand-pink-focus aria-expanded:bg-brand-pink-surface
-              ${collapsed ? "lg:justify-center lg:px-0" : ""}
-            `}
-                aria-label={`Tài khoản ${profileName}`}
-                aria-expanded={accountOpen}
-                aria-controls={accountMenuId}
-                onClick={() => setAccountOpen((open) => !open)}
-              >
-                <CircleUserRound size={19} aria-hidden="true" />
-                <span
-                  className={`ml-[3px] max-w-[130px] truncate text-[.85rem] leading-[1.2] font-semibold max-xs:max-w-[92px] ${collapsed ? "lg:hidden" : ""}`}
-                >
-                  {profileName}
-                </span>
-                <ChevronDown
-                  size={15}
-                  aria-hidden="true"
-                  className={`ml-auto transition-transform duration-200 ${accountOpen ? "rotate-180" : ""} ${collapsed ? "lg:hidden" : ""}`}
-                />
-              </button>
-              {accountOpen && (
+              <ul ref={navRef} className="u417-nav">
+                <li ref={pillRef} className="u417-pl" aria-hidden="true" />
+                {visibleItems.map((item, idx) => {
+                  const isActive = !contractsActive && currentActive === item.id;
+                  const isDisabled = item.disabled || disabledItems.includes(item.id);
+                  const Icon = navigationIcons[item.id];
+
+                  return (
+                    <li key={item.id}>
+                      <a
+                        href={isDisabled ? undefined : item.href}
+                        title={item.label}
+                        className="u417-it"
+                        aria-current={isActive ? "page" : undefined}
+                        aria-disabled={isDisabled || undefined}
+                        tabIndex={isDisabled ? -1 : undefined}
+                        onClick={(event) => handleSelect(event, item)}
+                        onKeyDown={(event) => handleNavKeyDown(event, idx)}
+                      >
+                        <Icon size={18} aria-hidden="true" />
+                        <span className="u417-lb">{item.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+                {showContractManagement && (
+                  <li>
+                    <a
+                      href="/shop/contracts"
+                      title="Hợp đồng"
+                      className="u417-it"
+                      aria-current={contractsActive ? "page" : undefined}
+                      onClick={(event) => {
+                        if (onContracts) {
+                          event.preventDefault();
+                          onContracts();
+                        }
+                      }}
+                      onKeyDown={(event) => handleNavKeyDown(event, visibleItems.length)}
+                    >
+                      <FileText size={18} aria-hidden="true" />
+                      <span className="u417-lb">Hợp đồng</span>
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </nav>
+
+            <div className={`mt-auto flex shrink-0 flex-col items-stretch gap-2.5 ${collapsed ? "lg:w-full" : ""}`}>
+              {actions &&
+                (isValidElement(actions)
+                  ? cloneElement(actions as ReactElement<{ collapsed?: boolean }>, { collapsed })
+                  : actions)}
+              <div className="border-t border-brand-pink-light pt-3">
                 <div
-                  id={accountMenuId}
-                  className={`
-              absolute bottom-0 left-[calc(100%+.5rem)] right-auto top-auto z-[110] w-[210px] rounded-xl border border-[#eee6e9] bg-white
-              p-[.4rem] shadow-[0_12px_32px_rgba(56,37,48,.13)] [&_button]:flex [&_button]:w-full
-              [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-[.7rem] [&_button]:rounded-lg
-              [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[.8rem] [&_button]:text-left
-              [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-[#514b54] [&_button:hover]:bg-[#fbf3f6]
-              [&_button:hover]:text-[#ae6580] [&_button:disabled]:cursor-wait [&_button:disabled]:opacity-60
-            `}
+                  className="relative"
+                  ref={accountRef}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setAccountOpen(false);
+                    }
+                  }}
                 >
                   <button
+                    ref={accountButtonRef}
                     type="button"
-                    onClick={() => {
-                      setAccountOpen(false);
-                      onProfileClick?.();
-                    }}
+                    className={`
+                      inline-flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-control border border-brand-pink-light bg-white
+                      px-3 py-2 text-left text-text-secondary transition-colors hover:border-brand-pink-focus hover:bg-brand-pink-surface
+                      aria-expanded:border-brand-pink-focus aria-expanded:bg-brand-pink-surface
+                      ${collapsed ? "lg:justify-center lg:px-0" : ""}
+                    `}
+                    aria-label={`Tài khoản ${profileName}`}
+                    aria-expanded={accountOpen}
+                    aria-controls={accountMenuId}
+                    onClick={() => setAccountOpen((open) => !open)}
                   >
-                    <CircleUserRound size={17} aria-hidden="true" /> Hồ sơ cá
-                    nhân
+                    <CircleUserRound size={19} aria-hidden="true" />
+                    <span
+                      className={`ml-[3px] max-w-[130px] truncate text-[.85rem] leading-[1.2] font-semibold max-xs:max-w-[92px] ${
+                        collapsed ? "lg:hidden" : ""
+                      }`}
+                    >
+                      {profileName}
+                    </span>
+                    <ChevronDown
+                      size={15}
+                      aria-hidden="true"
+                      className={`ml-auto transition-transform duration-200 ${accountOpen ? "rotate-180" : ""} ${
+                        collapsed ? "lg:hidden" : ""
+                      }`}
+                    />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAccountOpen(false);
-                      onHome?.();
-                    }}
-                  >
-                    <Home size={17} aria-hidden="true" /> Về trang chủ
-                  </button>
-                  <button
-                    type="button"
-                    className="!rounded-t-none !border-t !border-[#f0eaed]"
-                    onClick={onLogout}
-                    disabled={loggingOut}
-                  >
-                    <LogOut size={17} aria-hidden="true" />{" "}
-                    {loggingOut ? "Đang thoát..." : "Đăng xuất"}
-                  </button>
+                  {accountOpen && (
+                    <div
+                      id={accountMenuId}
+                      className={`
+                        absolute bottom-0 left-[calc(100%+.5rem)] right-auto top-auto z-[110] w-[210px] rounded-xl border border-[#eee6e9] bg-white
+                        p-[.4rem] shadow-[0_12px_32px_rgba(56,37,48,.13)] [&_button]:flex [&_button]:w-full
+                        [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-[.7rem] [&_button]:rounded-lg
+                        [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[.8rem] [&_button]:text-left
+                        [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-[#514b54] [&_button:hover]:bg-[#fbf3f6]
+                        [&_button:hover]:text-[#ae6580] [&_button:disabled]:cursor-wait [&_button:disabled]:opacity-60
+                      `}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          onProfileClick?.();
+                        }}
+                      >
+                        <CircleUserRound size={17} aria-hidden="true" /> Hồ sơ cá nhân
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          onHome?.();
+                        }}
+                      >
+                        <Home size={17} aria-hidden="true" /> Về trang chủ
+                      </button>
+                      <button
+                        type="button"
+                        className="!rounded-t-none !border-t !border-[#f0eaed]"
+                        onClick={onLogout}
+                        disabled={loggingOut}
+                      >
+                        <LogOut size={17} aria-hidden="true" /> {loggingOut ? "Đang thoát..." : "Đăng xuất"}
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
-    </header>
     </>
   );
 }

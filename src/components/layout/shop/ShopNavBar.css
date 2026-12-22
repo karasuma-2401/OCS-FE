@@ -1,0 +1,282 @@
+/* Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 */
+
+.u417 {
+  --ux-page: var(--color-surface, #F3F0E9);
+  --ux-surface: var(--color-surface-default, #FFFFFF);
+  --ux-surface-2: var(--color-brand-pink-light, #F9E9EE);
+  --ux-surface-3: var(--color-brand-pink-surface, #FBF3F6);
+  --ux-ink: var(--color-brand-ink, #382F3E);
+  --ux-ink-2: var(--color-text-secondary, #524347);
+  --ux-ink-3: var(--color-text-secondary, #524347);
+  --ux-line: var(--color-brand-pink-light, #F9E9EE);
+  --ux-line-2: var(--color-brand-pink-light, #F9E9EE);
+  --ux-accent: var(--color-brand-highlight, #8D536C);
+  --ux-accent-ink: var(--color-surface-default, #FFFFFF);
+  --ux-shadow: color-mix(in srgb, var(--color-brand-ink, #382F3E) 10%, transparent);
+  --ux-shadow-strong: color-mix(in srgb, var(--color-brand-ink, #382F3E) 18%, transparent);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+
+  color: var(--ux-ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .u417 {
+    --ux-page: #07080D;
+    --ux-surface: #13141C;
+    --ux-surface-2: #241921;
+    --ux-surface-3: #2E202A;
+    --ux-ink: #F4F0E8;
+    --ux-ink-2: rgba(244, 240, 232, .72);
+    --ux-ink-3: rgba(244, 240, 232, .56);
+    --ux-line: rgba(255, 255, 255, .08);
+    --ux-line-2: rgba(255, 255, 255, .16);
+    --ux-accent: var(--color-brand-pink, #FA9BBF);
+    --ux-accent-ink: #0B0C12;
+    --ux-shadow: rgba(0, 0, 0, .45);
+    --ux-shadow-strong: rgba(0, 0, 0, .72);
+  }
+}
+
+:root[data-theme="dark"] .u417 {
+  --ux-page: #07080D;
+  --ux-surface: #13141C;
+  --ux-surface-2: #241921;
+  --ux-surface-3: #2E202A;
+  --ux-ink: #F4F0E8;
+  --ux-ink-2: rgba(244, 240, 232, .72);
+  --ux-ink-3: rgba(244, 240, 232, .56);
+  --ux-line: rgba(255, 255, 255, .08);
+  --ux-line-2: rgba(255, 255, 255, .16);
+  --ux-accent: var(--color-brand-pink, #FA9BBF);
+  --ux-accent-ink: #0B0C12;
+  --ux-shadow: rgba(0, 0, 0, .45);
+  --ux-shadow-strong: rgba(0, 0, 0, .72);
+}
+
+.u417 *,
+.u417 *::before,
+.u417 *::after {
+  box-sizing: border-box;
+}
+
+.u417-sb {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 1px 2px var(--ux-shadow), 0 20px 40px -24px var(--ux-shadow-strong);
+  transition: width .6s cubic-bezier(.3, 1.3, .45, 1);
+}
+
+@media (min-width: 1024px) {
+  .u417-sb {
+    position: fixed;
+    left: 12px;
+    top: 12px;
+    height: calc(100vh - 24px);
+    width: 256px;
+    border-radius: 20px;
+  }
+
+  .u417.is-rail .u417-sb {
+    width: 64px;
+  }
+}
+
+.u417-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding-left: 4px;
+  margin-bottom: 6px;
+}
+
+.u417-mk {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--color-brand-pink-light, #F9E9EE);
+  color: var(--ux-accent);
+}
+
+.u417-lb {
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity .3s var(--ux-ease) .12s, transform .45s var(--ux-ease) .1s;
+}
+
+@media (min-width: 1024px) {
+  .u417.is-rail .u417-lb {
+    opacity: 0;
+    width: 0;
+    transform: translateX(-8px);
+    transition: opacity .15s, transform .25s;
+  }
+}
+
+.u417-hd b {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--ux-ink);
+}
+
+.u417-nav {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.u417-pl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+  transform: translateY(var(--py, 0px));
+  opacity: var(--po, 0);
+  pointer-events: none;
+  transition: transform .55s cubic-bezier(.3, 1.45, .5, 1), opacity .2s;
+}
+
+.u417-it {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 10px 0 13px;
+  border-radius: 11px;
+  color: var(--ux-ink-3);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color .2s, background-color .2s;
+}
+
+@media (min-width: 1024px) {
+  .u417.is-rail .u417-it {
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+.u417-it:hover {
+  color: var(--ux-accent);
+  background: color-mix(in srgb, var(--ux-surface-3) 65%, transparent);
+}
+
+.u417-it[aria-current="page"] {
+  color: var(--ux-accent);
+  font-weight: 600;
+}
+
+.u417-it[aria-current="page"]:hover {
+  background: transparent;
+}
+
+.u417-it[aria-disabled="true"] {
+  pointer-events: none;
+  cursor: not-allowed;
+  opacity: .4;
+}
+
+.u417-it svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  transition: transform .45s var(--ux-spring), color .2s;
+}
+
+.u417-it[aria-current="page"] svg {
+  color: var(--ux-accent);
+}
+
+.u417-it:active svg {
+  transform: scale(.85);
+}
+
+.u417-it .u417-lb {
+  flex: 1;
+}
+
+.u417-it:focus-visible {
+  outline: 2px solid var(--color-brand-pink-focus, #EF91B6);
+  outline-offset: -2px;
+}
+
+.u417-tg {
+  position: absolute;
+  right: -12px;
+  top: 24px;
+  z-index: 10;
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 2px 6px -2px var(--ux-shadow-strong);
+  color: var(--ux-ink-2);
+  cursor: pointer;
+  transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), color .2s, background-color .2s;
+}
+
+@media (min-width: 1024px) {
+  .u417-tg {
+    display: grid;
+  }
+}
+
+.u417-tg:hover {
+  color: var(--ux-accent);
+  background: var(--ux-surface-3);
+  transform: scale(1.12);
+}
+
+.u417-tg svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .55s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.u417.is-rail .u417-tg svg {
+  transform: rotate(180deg);
+}
+
+.u417-tg:focus-visible {
+  outline: 2px solid var(--color-brand-pink-focus, #EF91B6);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u417-sb,
+  .u417-pl,
+  .u417-lb,
+  .u417-it,
+  .u417-it svg,
+  .u417-tg,
+  .u417-tg svg {
+    transition: none !important;
+  }
+}

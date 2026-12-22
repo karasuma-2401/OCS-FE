@@ -38,7 +38,11 @@ export function ContractPageLayout({
   const isNotificationsRoute = location.pathname === '/shop/notifications' || location.pathname === '/admin/notifications';
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
-  const canOpen = (id: ShopNavId) => id === 'dashboard' || (hasPermission(screenPermissions[id]) && (!screenRequirements[id] || hasPermission(screenRequirements[id])));
+  const canOpen = (id: ShopNavId) => {
+    if (id === 'dashboard') return true;
+    if (id === 'expiry' && hasRole('Admin')) return true;
+    return hasPermission(screenPermissions[id]) && (!screenRequirements[id] || hasPermission(screenRequirements[id]));
+  };
   return (
     <div className={`${SHOP_FRAME_CLASS} print:m-0 print:min-h-0 print:block print:bg-white print:p-0`}>
       <ShopNavBar
