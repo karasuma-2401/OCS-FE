@@ -185,7 +185,7 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
 
   const content = (
     <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-5 bg-ink/50 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-2xl flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/80 overflow-hidden text-text-primary">
+      <div className="animate-inv-modal-in relative w-full max-w-2xl flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/80 overflow-hidden text-text-primary">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border/70 bg-surface-dashboard/70">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-pink-light text-brand-highlight">

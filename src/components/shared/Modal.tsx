@@ -122,7 +122,7 @@ export function Modal({
 
   return createPortal(
     <div
-      className={joinClasses("fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-ink/50 p-2 sm:p-4", appearance === "default" && "backdrop-blur-sm")}
+      className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-ink/45 p-2 sm:p-4"
       onMouseDown={(event) => {
         if (
           closeOnBackdrop &&
