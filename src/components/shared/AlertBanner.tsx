@@ -3,7 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Info,
-  Sparkles,
+  Megaphone,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -88,7 +88,7 @@ const bannerVariants: Record<
     bodyClass: "text-text-secondary",
     actionClass:
       "border-[#DFBCCB] bg-white text-brand-highlight hover:bg-brand-pink-surface",
-    icon: <Sparkles size={17} strokeWidth={2} aria-hidden="true" />,
+    icon: <Megaphone size={17} strokeWidth={1.75} aria-hidden="true" />,
   },
 };
 

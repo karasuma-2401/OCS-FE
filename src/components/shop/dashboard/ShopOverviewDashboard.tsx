@@ -24,7 +24,7 @@ const periods: { id: DashboardPeriod; label: string }[] = [
   { id: 'month', label: 'Tháng này' },
 ];
 
-const sheetClass = 'overflow-hidden rounded-2xl border border-[#E9E2E6] bg-white shadow-[0_1px_2px_rgba(40,37,46,0.03)]';
+const sheetClass = 'overflow-hidden rounded-card border border-border/70 bg-paper shadow-[0_1px_2px_rgba(56,47,62,0.03)]';
 const linkClass = 'inline-flex items-center gap-1 text-xs font-semibold text-brand-highlight transition-colors hover:text-[#28252E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
 
 function paymentDotClass(method: string): string {
@@ -844,8 +844,8 @@ export function ShopOverviewDashboard() {
                             ? 'Đã tiếp nhận xong lịch hẹn hôm nay'
                             : 'Hôm nay chưa có lịch hẹn chờ'}
                         </p>
-                        <p className="mt-1 text-xs text-[#756A72]">
-                          Quầy tiếp nhận đang rảnh — bạn có thể xem các lịch sắp tới ở mục Tiếp nhận ký gửi.
+                        <p className="mt-1 text-xs text-text-muted">
+                          Quầy tiếp nhận đang rảnh, bạn có thể xem các lịch sắp tới ở mục Tiếp nhận ký gửi.
                         </p>
                       </div>
                     )}

@@ -9,16 +9,16 @@ export default function LandingRail() {
       <ClothingRailHero
         items={railProducts}
         hanger="wood"
-        eyebrow="THE OCS EDIT"
+        eyebrow="Tuyển chọn OCS"
         heading="Mỗi món đồ, một câu chuyện mới."
         caption="Chạm hoặc di chuyển qua từng món đồ để khám phá."
         labels={{ front: 'Mặt trước', back: 'Mặt sau', close: 'Đóng', show: 'Xem' }}
         autoplay
         action={<Link to="/catalog" className={`
-          landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-          py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-          hover:-translate-y-px hover:bg-button-pastel-hover
-        `}>Khám phá danh mục <ArrowRight size={17} aria-hidden="true" /></Link>}
+          landing-button inline-flex min-h-12 items-center justify-center gap-3 rounded-control bg-button-pastel px-5
+          py-3 text-sm font-semibold text-brand-ink transition-colors duration-150
+          hover:bg-button-pastel-hover
+        `}>Khám phá danh mục <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></Link>}
       />
     </div>
   );

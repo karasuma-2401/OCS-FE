@@ -344,16 +344,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-1.5 rounded-2xl border border-white/80 bg-white/95 px-3.5 py-2 text-xs font-bold text-gray-800 shadow-sm transition hover:bg-white hover:border-gray-200 active:scale-95"
+            className="flex items-center gap-1.5 rounded-control border border-border/80 bg-paper px-3.5 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-pink-surface active:scale-95"
           >
-            <ArrowLeft size={16} /> Quay lại lịch hẹn
+            <ArrowLeft size={16} strokeWidth={1.5} /> Quay lại lịch hẹn
           </button>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
-              Tiếp Nhận & Kiểm Định Sản Phẩm
-              <span className="rounded-full bg-pink-100 px-2.5 py-0.5 text-xs font-bold text-[#E53E8A]">
-                UC-02
-              </span>
+            <h1 className="text-xl sm:text-2xl font-semibold text-brand-ink tracking-tight">
+              Tiếp nhận và kiểm định sản phẩm
             </h1>
             <p className="text-xs text-gray-500">
               {isFromAppointment

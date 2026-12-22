@@ -123,7 +123,7 @@ export const PayoutCountdownTimer: React.FC<PayoutCountdownTimerProps> = ({
           isUrgent ? 'text-state-warning-strong' : 'text-brand-ink'
         } ${className}`}
       >
-        <Clock size={13} className={isUrgent ? 'text-state-warning-icon animate-pulse' : 'text-brand-pink-focus'} />
+        <Clock size={14} strokeWidth={1.5} className={isUrgent ? 'text-state-warning-icon' : 'text-brand-pink-focus'} />
         <span>{remaining.formattedText}</span>
       </span>
     );
@@ -139,9 +139,9 @@ export const PayoutCountdownTimer: React.FC<PayoutCountdownTimerProps> = ({
       role="status"
     >
       {isUrgent ? (
-        <AlertTriangle size={18} className="mt-0.5 shrink-0 text-state-warning-icon animate-bounce" />
+        <AlertTriangle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-state-warning-icon" />
       ) : (
-        <Clock size={18} className="mt-0.5 shrink-0 text-brand-pink-focus" />
+        <Clock size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-brand-pink-focus" />
       )}
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">

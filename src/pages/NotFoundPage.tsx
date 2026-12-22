@@ -2,14 +2,19 @@ import { ArrowLeft, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
-  return <div className={`
-    customer-state grid min-h-[65vh] place-items-center py-16 [&_h1]:my-3
-    [&_h1]:text-[clamp(2rem,4vw,2.7rem)] [&_h1]:font-bold [&_h1]:tracking-[-.05em] [&_h1]:text-[#302a32]
-    [&_p]:text-[.85rem] [&_p]:leading-[1.7] [&_p]:text-[#8a8087] [&_.landing-button]:mt-7 landing-container
-    mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-  `}><div className="customer-state__card w-[min(100%,480px)] rounded-[14px] border border-[#efe7eb] bg-white px-10 py-14 text-center"><div className="customer-state__icon mx-auto mb-6 grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-[#f9edf1] text-[#b8738d]"><Compass size={27} aria-hidden="true" /></div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">404 / KHÔNG TÌM THẤY</span><h1>Trang này đi đâu rồi?</h1><p>Đường dẫn bạn tìm không tồn tại hoặc đã được chuyển sang địa chỉ khác.</p><Link to="/" className={`
-    landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-    py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-    hover:-translate-y-px hover:bg-button-pastel-hover
-  `}><ArrowLeft size={16} aria-hidden="true" /> Về trang chủ</Link></div></div>;
+  return (
+    <div className="customer-state mx-auto grid min-h-[65vh] w-full max-w-[1320px] place-items-center px-4 py-16 sm:px-6 lg:px-8">
+      <div className="customer-state__card w-[min(100%,480px)] rounded-card border border-border/70 bg-paper px-8 py-12 text-center shadow-[var(--shadow-card)]">
+        <div className="customer-state__icon mx-auto mb-6 grid size-14 shrink-0 place-items-center rounded-card bg-brand-pink-light text-brand-highlight">
+          <Compass size={26} strokeWidth={1.5} aria-hidden="true" />
+        </div>
+        <span className="landing-eyebrow inline-flex items-center gap-2 text-xs font-semibold text-brand-highlight">404 · Không tìm thấy</span>
+        <h1 className="my-3 text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">Trang này đi đâu rồi?</h1>
+        <p className="text-sm leading-relaxed text-text-muted">Đường dẫn bạn tìm không tồn tại hoặc đã được chuyển sang địa chỉ khác.</p>
+        <Link to="/" className="landing-button mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-button-pastel px-5 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-button-pastel-hover">
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" /> Về trang chủ
+        </Link>
+      </div>
+    </div>
+  );
 }

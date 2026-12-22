@@ -77,7 +77,7 @@ export function CustomerManagement() {
         <ListFilterChips filters={chips} onReset={() => { setSearch(''); setFilter({ query: '', status: '', page: 1, activeContract: false }); }} />
       </div>
       {loading ? <SkeletonLoading variant="table" columns={6} count={5} className="p-5 sm:p-6" label="Đang tải danh sách khách hàng…" /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setAttempt(v => v + 1)} /> : <>
-        <Table columns={columns} data={result?.customers.items || []} rowKey="id" selectedRowKey={selected} selectionAppearance="accent" onRowClick={row => setSelected(row.id)} className="!rounded-none !border-0 !bg-white" emptyTitle="Không tìm thấy khách hàng" emptyMessage="Thử thay đổi từ khóa hoặc trạng thái." />
+        <Table columns={columns} data={result?.customers.items || []} rowKey="id" selectedRowKey={selected} selectionAppearance="accent" onRowClick={row => setSelected(row.id)} onRowDoubleClick={row => { setSelected(row.id); setDetailId(row.id); }} className="!rounded-none !border-0 !bg-white" emptyTitle="Không tìm thấy khách hàng" emptyMessage="Thử thay đổi từ khóa hoặc trạng thái." />
       </>}
       {result && !error && result.customers.totalCount > 0 && <div className="border-t border-border p-4"><Pagination page={filter.page} totalPages={Math.ceil(result.customers.totalCount / result.customers.pageSize)} loading={loading} onPageChange={page => setFilter(v => ({ ...v, page }))} /></div>}
     </DataTableCard>

@@ -689,6 +689,7 @@ export function AuditLogsPanel() {
             rowKey="id"
             loading={loading}
             onRowClick={row => setSelected(row)}
+            onRowDoubleClick={row => setSelected(row)}
             selectedRowKey={selected?.id ?? null}
             emptyTitle="Chưa có bản ghi nhật ký phù hợp"
             emptyMessage="Thử đổi mốc thời gian hoặc xóa bớt điều kiện lọc để xem thêm."

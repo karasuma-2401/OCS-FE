@@ -694,27 +694,18 @@ export function ContractListPage() {
               />
             ) : (
               <div className={`transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`}>
-                <div
-                  onDoubleClick={e => {
-                    const rowEl = (e.target as HTMLElement).closest('tr');
-                    if (!rowEl) return;
-                    const rowIndex = Array.from(rowEl.parentElement?.children ?? []).indexOf(rowEl);
-                    const target = items[rowIndex];
-                    if (target) selectContract(target.id);
-                  }}
-                >
-                  <Table
-                    className={`!rounded-t-none ${totalPages > 1 ? '!rounded-b-none' : '!rounded-b-2xl'} !border-0 !bg-white`}
-                    columns={columns}
-                    data={items}
-                    rowKey="id"
-                    selectedRowKey={highlightedId ?? selectedId}
-                    selectionAppearance="accent"
-                    onRowClick={item => setHighlightedId(item.id)}
-                    emptyTitle="Không tìm thấy hợp đồng"
-                    emptyMessage="Thử thay đổi từ khóa hoặc bộ lọc."
-                  />
-                </div>
+                <Table
+                  className={`!rounded-t-none ${totalPages > 1 ? '!rounded-b-none' : '!rounded-b-card'} !border-0 !bg-white`}
+                  columns={columns}
+                  data={items}
+                  rowKey="id"
+                  selectedRowKey={highlightedId ?? selectedId}
+                  selectionAppearance="accent"
+                  onRowClick={item => setHighlightedId(item.id)}
+                  onRowDoubleClick={item => selectContract(item.id)}
+                  emptyTitle="Không tìm thấy hợp đồng"
+                  emptyMessage="Thử thay đổi từ khóa hoặc bộ lọc."
+                />
 
                 {totalPages > 1 && (
                   <div className="border-t border-border px-4 py-4 sm:px-6">

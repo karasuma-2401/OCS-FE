@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, RotateCcw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
 import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
-import { Combobox, SearchAutocomplete, SkeletonLoading, type SearchSuggestion } from '@/components/shared';
+import { Button, Combobox, EmptyState, ErrorState, SearchAutocomplete, SkeletonLoading, type SearchSuggestion } from '@/components/shared';
 import {
   CATEGORY_NAMES,
   CATEGORY_SEED_MAP,
@@ -277,34 +277,36 @@ export function CatalogPage() {
       w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
     `}>
       <section className="catalog-section pt-2 pb-[4.5rem]" aria-labelledby="catalog-title" ref={catalogTopRef}>
-        <div className={`
-          customer-section-heading mb-[1.7rem] flex items-end justify-between gap-4 max-[600px]:flex-col
-          max-[600px]:items-start [&_h2]:!mt-[.65rem] [&_h2]:!text-[clamp(1.45rem,2.3vw,2rem)]
-          [&_h2]:!tracking-[-.045em] [&_h2]:text-[#302a32] [&_p]:mt-[.55rem] [&_p]:text-[.8rem]
-          [&_p]:text-[#665B62]
-        `}>
+        <div className="customer-section-heading mb-6 flex items-end justify-between gap-4 max-[600px]:flex-col max-[600px]:items-start">
           <div>
-            <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span>
-            <h2 id="catalog-title">Một chút cảm hứng cho bạn.</h2>
-            <p>Chọn một danh mục hoặc tìm kiếm món đồ yêu thích.</p>
+            <span className="landing-eyebrow inline-flex items-center gap-2 text-xs font-semibold text-brand-highlight [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-brand-pink">Tuyển chọn OCS</span>
+            <h2 id="catalog-title" className="mt-2 text-2xl font-semibold tracking-tight text-brand-ink sm:text-[1.75rem]">Một chút cảm hứng cho bạn.</h2>
+            <p className="mt-1.5 text-sm text-text-muted">Chọn một danh mục hoặc tìm kiếm món đồ yêu thích.</p>
           </div>
         </div>
 
-        <div className="catalog-categories mt-[1.8rem] mb-5 flex flex-wrap gap-[.55rem] max-[600px]:flex-nowrap max-[600px]:overflow-x-auto max-[600px]:pb-[.3rem]" role="group" aria-label="Danh mục sản phẩm">
-          {CATEGORY_NAMES.map((item) => (
-            <button
-              type="button"
-              key={item}
-              aria-pressed={resolvedCategory.name === item}
-              className={resolvedCategory.name === item ? 'catalog-category min-h-[38px] cursor-pointer rounded-full border border-[#e8dfe3] bg-transparent px-[1.05rem] py-2 text-xs font-semibold text-[#756a72] transition-[background,color,border-color] duration-200 hover:border-[#d4a4b6] hover:text-[#8e536a] max-[600px]:shrink-0 motion-reduce:transition-none [&.is-active]:border-[#3c3139] [&.is-active]:bg-[#3c3139] [&.is-active]:text-white is-active' : 'catalog-category min-h-[38px] cursor-pointer rounded-full border border-[#e8dfe3] bg-transparent px-[1.05rem] py-2 text-xs font-semibold text-[#756a72] transition-[background,color,border-color] duration-200 hover:border-[#d4a4b6] hover:text-[#8e536a] max-[600px]:shrink-0 motion-reduce:transition-none [&.is-active]:border-[#3c3139] [&.is-active]:bg-[#3c3139] [&.is-active]:text-white'}
-              onClick={() => handleCategoryChange(item)}
-            >
-              {item}
-            </button>
-          ))}
+        <div className="catalog-categories mt-6 mb-5 flex flex-wrap gap-2 max-[600px]:flex-nowrap max-[600px]:overflow-x-auto max-[600px]:pb-1" role="group" aria-label="Danh mục sản phẩm">
+          {CATEGORY_NAMES.map((item) => {
+            const isActive = resolvedCategory.name === item;
+            return (
+              <button
+                type="button"
+                key={item}
+                aria-pressed={isActive}
+                className={`catalog-category min-h-9 cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-150 max-[600px]:shrink-0 ${
+                  isActive
+                    ? 'border-brand-ink bg-brand-ink text-white is-active'
+                    : 'border-border bg-paper text-text-secondary hover:border-brand-pink hover:text-brand-highlight'
+                }`}
+                onClick={() => handleCategoryChange(item)}
+              >
+                {item}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="catalog-toolbar flex items-stretch justify-between gap-4 rounded-xl border border-[#eee6e9] bg-white p-[.85rem] max-[850px]:flex-col">
+        <div className="catalog-toolbar flex items-stretch justify-between gap-4 rounded-card border border-border/70 bg-paper p-3 max-[850px]:flex-col">
           <SearchAutocomplete
             value={searchInput}
             onChange={setSearchInput}
@@ -352,17 +354,13 @@ export function CatalogPage() {
           </div>
         </div>
 
-        <div className={`
-          catalog-results flex min-h-[3.8rem] items-center justify-between gap-4 text-[.72rem] text-[#665B62]
-          [&_button]:inline-flex [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-[.3rem]
-          [&_button]:font-semibold [&_button]:text-[#a65f7a]
-        `}>
+        <div className="catalog-results flex min-h-14 items-center justify-between gap-4 text-xs text-text-muted [&_button]:inline-flex [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-1.5 [&_button]:font-semibold [&_button]:text-brand-highlight">
           <p aria-live="polite">
             {isLoading ? 'Đang tải sản phẩm...' : `${data.totalCount} sản phẩm`}
           </p>
           {hasFilters && (
             <button type="button" onClick={resetFilters}>
-              <X size={14} aria-hidden="true" /> Xóa bộ lọc
+              <X size={14} strokeWidth={1.5} aria-hidden="true" /> Xóa bộ lọc
             </button>
           )}
         </div>
@@ -370,22 +368,15 @@ export function CatalogPage() {
         {isLoading ? (
           <SkeletonLoading variant="products" count={9} label="Đang tải danh sách sản phẩm..." />
         ) : error ? (
-          <div className={`
-            catalog-error-state my-6 rounded-xl border border-[#f5d0d8] bg-[#fff8f9] px-6 py-12 text-center
-            text-[#8e536a] [&_h3]:my-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#7a2e46] [&_p]:mb-4
-            [&_p]:text-[.82rem] [&_p]:text-[#6a575f] [&_button]:cursor-pointer [&_button]:rounded-md
-            [&_button]:border-0 [&_button]:bg-[#8e536a] [&_button]:px-[1.2rem] [&_button]:py-2
-            [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#733c51]
-          `}>
-            <h3>Đã có lỗi xảy ra</h3>
-            <p>{error}</p>
-            <button type="button" onClick={() => setReloadCounter((c) => c + 1)}>
-              <RefreshCw size={14} aria-hidden="true" style={{ marginRight: 6 }} /> Thử lại
-            </button>
-          </div>
+          <ErrorState
+            className="my-4"
+            title="Đã có lỗi xảy ra"
+            description={error}
+            onRetry={() => setReloadCounter((c) => c + 1)}
+          />
         ) : data.items.length > 0 ? (
           <>
-            <div className="catalog-grid grid grid-cols-5 gap-4 max-[1100px]:grid-cols-3 max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">
+            <div className="catalog-grid grid grid-cols-5 gap-4 max-[1100px]:grid-cols-3 max-[850px]:grid-cols-2 max-[600px]:gap-3">
               {data.items.map((product) => (
                 <CatalogProductCard
                   key={product.id}
@@ -400,56 +391,37 @@ export function CatalogPage() {
               <nav className="catalog-pagination mt-10 flex items-center justify-center gap-3 py-4" aria-label="Phân trang sản phẩm">
                 <button
                   type="button"
-                  className={`
-                    catalog-pagination__button inline-flex cursor-pointer items-center gap-[.4rem] rounded-lg border
-                    border-[#e8dfe3] bg-white px-4 py-[.55rem] text-[.8rem] font-semibold text-[#453943] transition-all
-                    duration-200 enabled:hover:border-[#bd6b8a] enabled:hover:bg-[#fdf8f9] enabled:hover:text-[#8e536a]
-                    disabled:cursor-not-allowed disabled:border-[#eee] disabled:opacity-45
-                  `}
+                  className="catalog-pagination__button inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-border bg-paper px-4 py-2 text-sm font-semibold text-brand-ink transition-colors duration-150 enabled:hover:border-brand-pink enabled:hover:bg-brand-pink-surface enabled:hover:text-brand-highlight disabled:cursor-not-allowed disabled:opacity-45"
                   disabled={data.page <= 1}
                   onClick={() => handlePageChange(data.page - 1)}
                   aria-label="Chuyển đến trang trước"
                 >
-                  <ChevronLeft size={16} aria-hidden="true" /> Trước
+                  <ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true" /> Trước
                 </button>
 
-                <span className="catalog-pagination__info px-2 text-[.82rem] font-medium text-[#756a72]" aria-current="page">
+                <span className="catalog-pagination__info px-2 text-sm font-medium tabular-nums text-text-muted" aria-current="page">
                   Trang {data.page} / {data.totalPages}
                 </span>
 
                 <button
                   type="button"
-                  className={`
-                    catalog-pagination__button inline-flex cursor-pointer items-center gap-[.4rem] rounded-lg border
-                    border-[#e8dfe3] bg-white px-4 py-[.55rem] text-[.8rem] font-semibold text-[#453943] transition-all
-                    duration-200 enabled:hover:border-[#bd6b8a] enabled:hover:bg-[#fdf8f9] enabled:hover:text-[#8e536a]
-                    disabled:cursor-not-allowed disabled:border-[#eee] disabled:opacity-45
-                  `}
+                  className="catalog-pagination__button inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-border bg-paper px-4 py-2 text-sm font-semibold text-brand-ink transition-colors duration-150 enabled:hover:border-brand-pink enabled:hover:bg-brand-pink-surface enabled:hover:text-brand-highlight disabled:cursor-not-allowed disabled:opacity-45"
                   disabled={data.page >= data.totalPages}
                   onClick={() => handlePageChange(data.page + 1)}
                   aria-label="Chuyển đến trang tiếp theo"
                 >
-                  Sau <ChevronRight size={16} aria-hidden="true" />
+                  Sau <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </nav>
             )}
           </>
         ) : (
-          <div className={`
-            catalog-empty rounded-xl border border-dashed border-[#e6d9df] px-6 py-16 text-center text-[#a37b8a]
-            [&_svg]:mx-auto [&_svg]:mb-4 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_h3]:text-[#453943] [&_p]:mt-2
-            [&_p]:mb-4 [&_p]:text-[.8rem] [&_p]:text-[#8d8088] [&_button]:cursor-pointer [&_button]:text-[.8rem]
-            [&_button]:font-bold [&_button]:text-[#a65f7a]
-          `}>
-            <Search size={25} aria-hidden="true" />
-            <h3>Chưa tìm thấy món đồ phù hợp</h3>
-            <p>Thử từ khóa hoặc bộ lọc khác nhé.</p>
-            {hasFilters && (
-              <button type="button" onClick={resetFilters}>
-                <RotateCcw size={14} aria-hidden="true" style={{ marginRight: 6 }} /> Xóa bộ lọc
-              </button>
-            )}
-          </div>
+          <EmptyState
+            icon={<Search size={24} strokeWidth={1.5} aria-hidden="true" />}
+            title="Chưa tìm thấy món đồ phù hợp"
+            description="Thử từ khóa hoặc bộ lọc khác nhé."
+            action={hasFilters ? <Button variant="outline" size="sm" onClick={resetFilters}>Xóa bộ lọc</Button> : undefined}
+          />
         )}
       </section>
 

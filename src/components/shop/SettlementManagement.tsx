@@ -889,13 +889,14 @@ export function SettlementManagement() {
                   </div>
                 )}
                 <Table
-                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${contractTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-2xl sm:-mb-6'}`}
+                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${contractTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}
                   columns={contractColumns}
                   data={pagedContracts}
                   rowKey="contractId"
                   selectedRowKey={selectedContractRowId}
                   selectionAppearance="accent"
                   onRowClick={contract => setSelectedContractRowId(contract.contractId)}
+                  onRowDoubleClick={contract => void openPreview(contract.contractId)}
                   emptyTitle="Không có hợp đồng phù hợp"
                   emptyMessage="Thử chọn bộ lọc khác hoặc xóa từ khóa tìm kiếm."
                 />
@@ -935,13 +936,14 @@ export function SettlementManagement() {
                   </div>
                 )}
                 <Table
-                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${payoutTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-2xl sm:-mb-6'}`}
+                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${payoutTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}
                   columns={payoutColumns}
                   data={pagedPayouts}
                   rowKey="id"
                   selectedRowKey={selectedPayoutRowId}
                   selectionAppearance="accent"
                   onRowClick={payout => setSelectedPayoutRowId(payout.id)}
+                  onRowDoubleClick={payout => void openPayout(payout.id)}
                   emptyTitle="Chưa có lệnh chi phù hợp"
                   emptyMessage="Lệnh chi sẽ xuất hiện tại đây sau khi duyệt bồi thường sự cố hoặc lập quyết toán hợp đồng."
                 />

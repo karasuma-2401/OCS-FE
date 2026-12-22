@@ -147,16 +147,8 @@ export function Modal({
           className,
         ))}
       >
-        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 overflow-hidden rounded-t-[15px] border-b bg-white px-4 py-3 sm:px-6 sm:py-4", appearance === "default" ? "border-brand-lavender/30" : "border-border")}>
-          {appearance === "default" && <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-1"
-            style={{
-              background:
-                "linear-gradient(90deg, var(--color-brand-pink-gradient), var(--color-brand-lavender-gradient) 52%, var(--color-brand-blue-gradient))",
-            }}
-          />}
-          <div className="flex flex-col gap-2">
+        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 rounded-t-2xl border-b bg-paper px-4 py-3 sm:px-6 sm:py-4", appearance === "default" ? "border-brand-lavender/40" : "border-border")}>
+          <div className="flex flex-col gap-1">
             <h2 id={titleId} className="text-lg font-semibold leading-[1.33] text-ink">
               {title}
             </h2>

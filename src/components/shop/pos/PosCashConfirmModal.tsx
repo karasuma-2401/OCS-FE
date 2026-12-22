@@ -170,7 +170,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
             </div>
 
             {changeAmount > 0 ? (
-              <span className="font-mono text-xl font-black tabular-nums text-emerald-700 shrink-0 tracking-tight">
+              <span className="font-mono text-xl font-semibold tabular-nums text-state-success shrink-0 tracking-tight">
                 {formatVndCurrency(changeAmount)}
               </span>
             ) : (

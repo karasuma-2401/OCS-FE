@@ -1385,7 +1385,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               {p.name}
                             </h4>
 
-                            <p className="mt-1 text-[13px] font-black text-brand-ink">
+                            <p className="mt-1 text-sm font-semibold tabular-nums text-brand-ink">
                               {formatVndCurrency(priceNum)}
                             </p>
                           </div>
@@ -1399,7 +1399,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               void handleSelectProductFromCatalog(p, `pos-product-thumb-${p.id}`);
                             }}
                             onDoubleClick={(e) => e.stopPropagation()}
-                            className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-1.5 px-3 text-xs font-bold transition-all shadow-2xs ${isAddedInCurrent
+                            className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-control py-1.5 px-3 text-xs font-semibold transition-colors ${isAddedInCurrent
                               ? 'bg-emerald-100 text-emerald-800 cursor-not-allowed'
                               : heldInOtherOrder
                                 ? 'bg-amber-100 text-amber-900 cursor-not-allowed'
@@ -1453,7 +1453,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
         <div className="lg:col-span-5 h-[520px] sm:h-[600px] lg:h-full min-h-0 flex flex-col overflow-hidden">
           <Card
             id="pos-cart-till"
-            className="!bg-white !p-3.5 sm:!p-4 flex flex-col h-full min-h-0 relative transition-all border-brand-lavender/40 overflow-hidden"
+            className="!bg-paper !p-3.5 sm:!p-4 flex flex-col h-full min-h-0 relative border-border/70 !shadow-none overflow-hidden"
           >
             {/* Target anchor for flying animation */}
             <div
@@ -1626,7 +1626,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
 
                         {/* Right-aligned Price & Quick Actions */}
                         <div className="flex items-center gap-1 shrink-0">
-                          <span className="text-xs sm:text-[13px] font-black text-brand-ink whitespace-nowrap mr-0.5">
+                          <span className="text-xs sm:text-[13px] font-semibold tabular-nums text-brand-ink whitespace-nowrap mr-0.5">
                             {formatVndCurrency(item.listedPrice)}
                           </span>
 

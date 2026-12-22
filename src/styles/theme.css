@@ -98,8 +98,12 @@
 
   --radius-control: 8px;
   --radius-card: 12px;
+  --radius-panel: 16px;
   --radius-pill: 9999px;
 
+  --shadow-control: 0 1px 2px rgba(56, 47, 62, 0.05);
+  --shadow-card: 0 1px 2px rgba(56, 47, 62, 0.04);
+  --shadow-panel: 0 8px 24px rgba(56, 47, 62, 0.1);
   --shadow-navbar: 0 2px 12px rgba(200, 185, 226, 0.2);
   --animate-rail-caption-in: rail-caption-in 300ms ease-out;
   --animate-auth-view-enter: auth-view-enter .35s cubic-bezier(.2, .7, .2, 1) both;

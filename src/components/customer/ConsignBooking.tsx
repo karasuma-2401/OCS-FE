@@ -1,7 +1,7 @@
 import { useState, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
+  ClipboardCheck,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -406,15 +406,15 @@ export function ConsignBooking({
             <button
               type="submit"
               disabled={submitting || !selectedSlotId}
-              className="w-full rounded-full bg-button-pastel hover:bg-button-pastel-hover text-brand-ink py-3.5 text-center text-sm font-extrabold shadow-sm transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-control bg-button-pastel hover:bg-button-pastel-hover text-brand-ink py-3 text-center text-sm font-semibold transition-colors active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? 'Đang đặt lịch...' : 'Xác nhận đặt lịch'}
             </button>
 
             {/* Checklist Before Bringing Clothes */}
             <div className="pt-4 border-t border-border/60 space-y-3">
-              <p className="flex items-center gap-1.5 text-xs font-bold text-brand-ink">
-                <Sparkles size={14} className="text-brand-highlight" />
+              <p className="flex items-center gap-2 text-xs font-semibold text-brand-ink">
+                <ClipboardCheck size={16} strokeWidth={1.5} className="text-brand-highlight" aria-hidden="true" />
                 Chuẩn bị trước khi mang đồ đến
               </p>
 

@@ -95,7 +95,7 @@ export function AuthLayout() {
             </div>
             {slides.map((slide, index) => (
               <div key={slide.label} className={`pointer-events-none absolute inset-x-8 bottom-[2.3rem] z-[1] text-white transition-[opacity,transform] duration-[450ms] ease-in-out max-[700px]:inset-x-[1.1rem] max-[700px]:bottom-4 [@media(max-width:700px)_and_(max-height:520px)]:hidden ${index === activeSlide ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`} aria-hidden={index !== activeSlide}>
-                <p className="my-4 text-[clamp(1.45rem,2.1vw,2rem)] leading-[1.2] font-[650] tracking-[-.04em] max-[700px]:my-[.45rem] max-[700px]:text-[1.2rem]">{slide.title[0]}<br />{slide.title[1]}</p><small className="text-[.62rem] font-bold tracking-[.13em] opacity-80 max-[700px]:hidden">{slide.caption}</small>
+                <p className="my-4 text-[clamp(1.45rem,2.1vw,2rem)] leading-[1.2] font-semibold tracking-[-.02em] max-[700px]:my-2 max-[700px]:text-xl">{slide.title[0]}<br />{slide.title[1]}</p><small className="text-xs font-medium opacity-85 max-[700px]:hidden">{slide.caption}</small>
               </div>
             ))}
           </section>
@@ -106,7 +106,7 @@ export function AuthLayout() {
             [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-[3px]
             [&_a:focus-visible]:outline-[#b35a80]
           `} aria-label="Biểu mẫu tài khoản">
-            <div className="mb-[2.2rem] flex flex-none items-center justify-between max-[700px]:mb-8 [@media(max-height:520px)]:mb-4"><Link className="text-[1.7rem] leading-none font-extrabold tracking-[-.09em] text-[#29252c] no-underline" to="/">ocs<span className="text-[#d988a5]">.</span></Link><Link to="/" className="grid size-8 place-items-center rounded-full border border-[#eee8eb] text-[#756a70] hover:bg-[#f9f2f4] hover:text-[#3d3139]" aria-label="Đóng và về trang chủ"><X size={19} /></Link></div>
+            <div className="mb-8 flex flex-none items-center justify-between max-[700px]:mb-6 [@media(max-height:520px)]:mb-4"><Link className="text-[1.7rem] leading-none font-extrabold tracking-[-.09em] text-[#29252c] no-underline" to="/">ocs<span className="text-[#d988a5]">.</span></Link><Link to="/" className="grid size-8 place-items-center rounded-full border border-[#eee8eb] text-[#756a70] hover:bg-[#f9f2f4] hover:text-[#3d3139]" aria-label="Đóng và về trang chủ"><X size={19} /></Link></div>
             <div key={location.pathname} ref={viewRef} className={`-mr-2 flex min-h-0 min-w-0 flex-[1_1_auto] flex-col overflow-y-auto overscroll-contain pr-2 outline-none [scrollbar-width:thin] [scrollbar-color:#d6b4c0_transparent] forced-colors:[scrollbar-color:auto] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d6b4c0] [&::-webkit-scrollbar-thumb:hover]:bg-[#bd899c] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-button]:hidden ${location.pathname === '/register' ? '[--auth-view-offset:12px]' : ''}`} tabIndex={-1}>
               <div className="my-auto animate-auth-view-enter"><Outlet /></div>
             </div>

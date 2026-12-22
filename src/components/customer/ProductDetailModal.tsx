@@ -73,12 +73,12 @@ export function ProductDetailModal({ productId, onClose }: ProductDetailModalPro
         <SkeletonLoading variant="detail" label="Đang tải chi tiết sản phẩm..." />
       ) : detailError ? (
         <div className={`
-          catalog-error-state my-6 rounded-xl border border-[#f5d0d8] bg-[#fff8f9] px-6 py-12 text-center
-          text-[#8e536a] [&_h3]:my-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#7a2e46] [&_p]:mb-4
-          [&_p]:text-[.82rem] [&_p]:text-[#6a575f] [&_button]:cursor-pointer [&_button]:rounded-md
-          [&_button]:border-0 [&_button]:bg-[#8e536a] [&_button]:px-[1.2rem] [&_button]:py-2
-          [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#733c51]
-        `} style={{ margin: '1rem 0' }}>
+          catalog-error-state my-4 rounded-card border border-state-danger-border bg-state-danger-soft px-6 py-12 text-center
+          text-brand-highlight [&_h3]:my-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-state-danger [&_p]:mb-4
+          [&_p]:text-sm [&_p]:text-text-secondary [&_button]:cursor-pointer [&_button]:rounded-control
+          [&_button]:border-0 [&_button]:bg-brand-highlight [&_button]:px-5 [&_button]:py-2
+          [&_button]:text-sm [&_button]:font-semibold [&_button]:text-white [&_button:hover]:opacity-90
+        `}>
           <h3>Không thể hiển thị sản phẩm</h3>
           <p>{detailError}</p>
           <button type="button" onClick={onClose}>
@@ -87,11 +87,11 @@ export function ProductDetailModal({ productId, onClose }: ProductDetailModalPro
         </div>
       ) : detailProduct ? (
         <div className={`
-          catalog-detail grid gap-5 [&_p]:mt-[.6rem] [&_p]:text-[.8rem] [&_p]:leading-[1.65] [&_p]:text-[#756b72]
-          [&_dl]:my-4 [&_dl]:border-t [&_dl]:border-[#eee6e9] [&_dl_div]:flex [&_dl_div]:justify-between
-          [&_dl_div]:gap-4 [&_dl_div]:border-b [&_dl_div]:border-[#eee6e9] [&_dl_div]:py-[.55rem]
-          [&_dl_div]:text-xs [&_dt]:text-[#91838c] [&_dd]:font-semibold [&_dd]:text-[#453a43]
-          [&_strong]:text-[1.1rem] [&_strong]:text-[#a95676]
+          catalog-detail grid gap-5 [&_p]:mt-2 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-text-secondary
+          [&_dl]:my-4 [&_dl]:border-t [&_dl]:border-border/60 [&_dl_div]:flex [&_dl_div]:justify-between
+          [&_dl_div]:gap-4 [&_dl_div]:border-b [&_dl_div]:border-border/60 [&_dl_div]:py-2
+          [&_dl_div]:text-xs [&_dt]:text-text-muted [&_dd]:font-semibold [&_dd]:text-brand-ink
+          [&_strong]:text-lg [&_strong]:font-semibold [&_strong]:tabular-nums [&_strong]:text-brand-highlight
         `}>
           <ProductImageGallery
             key={detailProduct.id}

@@ -367,7 +367,7 @@ export function AccountManagement() {
       <ListFilterChips filters={filterChips} onReset={() => { setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1); setSelectedRowId(null); }} />
       </div>
       {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={8} className="-mx-4 px-4 sm:-mx-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
-        <Table className={`-mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-2xl sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} />
+        <Table className={`-mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} onRowDoubleClick={account => void view(account)} />
         {data.totalPages > 1 && <div className="mt-5"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
       </>}
       </div>

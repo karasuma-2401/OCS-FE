@@ -226,7 +226,7 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b-2 border-ink pb-4">
           {/* Cột trái: Đơn vị ban hành & Số hiệu văn bản */}
           <div className="text-center sm:text-left space-y-1">
-            <h1 className="text-xs sm:text-sm font-black uppercase tracking-tight text-ink">
+            <h1 className="text-xs sm:text-sm font-semibold uppercase tracking-tight text-ink">
               {organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)'}
             </h1>
             {headerText ? (

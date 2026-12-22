@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import {
   Calendar,
+  CalendarPlus,
   Clock,
   Package,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 import { appointmentApi } from '@/api/appointmentApi';
 import { useAuth } from '@/context/AuthContext';
@@ -141,7 +141,7 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
           Làm mới
         </Button>
         {onNewBookingClick && (
-          <Button size="sm" onClick={onNewBookingClick} startIcon={<Sparkles size={14} />}>
+          <Button size="sm" onClick={onNewBookingClick} startIcon={<CalendarPlus size={14} strokeWidth={1.5} />}>
             Đặt lịch mới
           </Button>
         )}

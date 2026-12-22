@@ -159,11 +159,9 @@
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  font-size: .65rem;
-  font-weight: 700;
-  letter-spacing: .13em;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--ux-eyebrow);
-  text-transform: uppercase;
 }
 
 .u425-eyebrow::before {
@@ -205,45 +203,18 @@
   border-radius: 7px;
   background: var(--ux-btn-bg);
   color: var(--ux-btn-ink);
-  font-size: .8rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 8px 20px -12px var(--ux-shadow), inset 0 -2px 0 rgba(51, 40, 50, .06);
-  overflow: hidden;
-  transition: transform .5s cubic-bezier(.3, 1.8, .5, 1), background .2s, box-shadow .3s;
-}
-
-.u425-go::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 50%;
-  background: linear-gradient(100deg, transparent, var(--ux-shine), transparent);
-  transform: skewX(-20deg);
-  animation: u425-shine 3.4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes u425-shine {
-  0%, 62% {
-    left: -60%;
-  }
-  100% {
-    left: 130%;
-  }
+  transition: background-color .15s ease, transform .12s ease;
 }
 
 .u425-go:hover {
   background: var(--ux-btn-hover);
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 14px 26px -14px var(--ux-shadow);
 }
 
 .u425-go:active {
-  transform: scale(.92);
-  transition-duration: .12s;
+  transform: scale(.98);
 }
 
 .u425-go svg {

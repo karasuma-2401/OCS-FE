@@ -102,8 +102,8 @@ export function HomePage() {
 
     const prevTitle = document.title;
     const prevLang = document.documentElement.lang;
-    document.title = 'Try the Look — Runway';
-    document.documentElement.lang = 'en';
+    document.title = 'OCS - Old Clothes Store | Thử phong cách Runway';
+    document.documentElement.lang = 'vi';
 
     const metaDesc = document.createElement('meta');
     metaDesc.name = 'description';

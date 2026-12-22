@@ -29,7 +29,7 @@ export function Card({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "flex flex-col gap-4 rounded-2xl border border-brand-lavender/80 bg-paper p-4 shadow-sm sm:p-6",
+        "flex flex-col gap-4 rounded-card border border-brand-lavender/60 bg-paper p-4 shadow-[var(--shadow-card)] sm:p-6",
         disabled && "pointer-events-none opacity-60",
         className,
       )}

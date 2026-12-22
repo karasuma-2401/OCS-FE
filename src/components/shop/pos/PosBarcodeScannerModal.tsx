@@ -234,10 +234,9 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
                 <span className="absolute -bottom-1 -left-1 size-4 border-b-3 border-l-3 border-amber-400 rounded-bl" />
                 <span className="absolute -bottom-1 -right-1 size-4 border-b-3 border-r-3 border-amber-400 rounded-br" />
 
-                {/* Animated Horizontal Laser Scanner Line */}
+                {/* Static Horizontal Laser Scanner Line */}
                 <div
-                  className="absolute left-1 right-1 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_8px_#f59e0b] animate-bounce"
-                  style={{ animationDuration: '2s' }}
+                  className="absolute inset-y-1/2 left-1 right-1 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent"
                 />
               </div>
 

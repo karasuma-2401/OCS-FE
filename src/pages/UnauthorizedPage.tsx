@@ -4,14 +4,20 @@ import { useAuth } from '@/context/AuthContext';
 
 export function UnauthorizedPage() {
   const { user } = useAuth();
-  return <div className={`
-    customer-state grid min-h-[65vh] place-items-center py-16 [&_h1]:my-3
-    [&_h1]:text-[clamp(2rem,4vw,2.7rem)] [&_h1]:font-bold [&_h1]:tracking-[-.05em] [&_h1]:text-[#302a32]
-    [&_p]:text-[.85rem] [&_p]:leading-[1.7] [&_p]:text-[#8a8087] [&_.landing-button]:mt-7 landing-container
-    mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-  `}><div className="customer-state__card w-[min(100%,480px)] rounded-[14px] border border-[#efe7eb] bg-white px-10 py-14 text-center"><div className="customer-state__icon mx-auto mb-6 grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-[#f9edf1] text-[#b8738d]"><ShieldAlert size={27} aria-hidden="true" /></div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#9b7281] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">403 / TRUY CẬP</span><h1>Chưa thể truy cập.</h1><p>Tài khoản {user?.email || 'của bạn'} không có quyền truy cập vào trang này.</p><p className="customer-state__detail !mt-2 !text-xs">Vai trò hiện tại: {user?.roles?.join(', ') || 'Chưa phân quyền'}</p><Link to="/" className={`
-    landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-    py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-    hover:-translate-y-px hover:bg-button-pastel-hover
-  `}><ArrowLeft size={16} aria-hidden="true" /> Về trang chủ</Link></div></div>;
+  return (
+    <div className="customer-state mx-auto grid min-h-[65vh] w-full max-w-[1320px] place-items-center px-4 py-16 sm:px-6 lg:px-8">
+      <div className="customer-state__card w-[min(100%,480px)] rounded-card border border-border/70 bg-paper px-8 py-12 text-center shadow-[var(--shadow-card)]">
+        <div className="customer-state__icon mx-auto mb-6 grid size-14 shrink-0 place-items-center rounded-card bg-brand-pink-light text-brand-highlight">
+          <ShieldAlert size={26} strokeWidth={1.5} aria-hidden="true" />
+        </div>
+        <span className="landing-eyebrow inline-flex items-center gap-2 text-xs font-semibold text-brand-highlight">403 · Không đủ quyền</span>
+        <h1 className="my-3 text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">Chưa thể truy cập.</h1>
+        <p className="text-sm leading-relaxed text-text-muted">Tài khoản {user?.email || 'của bạn'} không có quyền truy cập vào trang này.</p>
+        <p className="customer-state__detail mt-2 text-xs text-text-muted">Vai trò hiện tại: {user?.roles?.join(', ') || 'Chưa phân quyền'}</p>
+        <Link to="/" className="landing-button mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-button-pastel px-5 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-button-pastel-hover">
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" /> Về trang chủ
+        </Link>
+      </div>
+    </div>
+  );
 }
