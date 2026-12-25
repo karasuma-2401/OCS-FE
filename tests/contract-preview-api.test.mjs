@@ -8,10 +8,10 @@ const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../src/api/contracts.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText;
 let handler;
-const apiClient = { get: (...args) => handler('get', ...args), put: (...args) => handler('put', ...args), post: (...args) => handler(...args) };
+const apiClient = { get: (...args) => handler('get', ...args), put: (...args) => handler('put', ...args), post: (...args) => handler(...args), delete: (...args) => handler('delete', ...args) };
 const moduleObject = { exports: {} };
 new Function('require', 'module', 'exports', compiled)((name) => name === './client' ? { apiClient } : require(name), moduleObject, moduleObject.exports);
-const { previewContract, previewContractWeb, getIntakeTemplate, getManagedTemplate, saveManagedTemplate, previewManagedTemplate } = moduleObject.exports;
+const { previewContract, previewContractWeb, getIntakeTemplate, getManagedTemplate, saveManagedTemplate, previewManagedTemplate, listContractTemplates, getStandardTemplate, createContractTemplate, updateContractTemplate, applyContractTemplate, deleteContractTemplate, getContractDetail } = moduleObject.exports;
 
 test('web preview returns the terms validated for the current contract', async () => {
   const request = { requestId: 'request-1', termsRequestId: 'approved-1' };
@@ -56,4 +56,25 @@ test('preview makes validation errors readable when the server returns JSON in a
     assert.deepEqual(actual.response.data, problem);
     return true;
   });
+});
+
+test('saved templates are managed by id and applying sends the version being viewed', async () => {
+  const template = { id: 3, name: 'Mẫu Tết', version: 'version-3' };
+  const calls = [];
+  handler = async (...args) => { calls.push(args); return { data: template }; };
+  await listContractTemplates();
+  await getStandardTemplate();
+  await createContractTemplate(template);
+  await updateContractTemplate(template);
+  await applyContractTemplate(template);
+  await deleteContractTemplate(3);
+  assert.deepEqual(calls, [['get', '/contract-template/all'], ['get', '/contract-template/standard'], ['/contract-template', template],
+    ['put', '/contract-template/3', template], ['/contract-template/3/apply', { version: 'version-3' }], ['delete', '/contract-template/3']]);
+});
+
+test('contract detail keeps the layout saved with the contract', async () => {
+  handler = async () => ({ data: { id: 'c1', layout: { fontSize: 14 } } });
+  assert.deepEqual((await getContractDetail('c1')).layout, { fontSize: 14 });
+  handler = async () => ({ data: { id: 'c1' } });
+  assert.equal((await getContractDetail('c1')).layout, null);
 });

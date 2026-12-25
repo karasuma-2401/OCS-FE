@@ -1,7 +1,7 @@
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   --font-mono: "Space Mono", "SF Mono", "Courier New", Courier, monospace, ui-monospace;
-  /* Exception: used solely for simulated electronic signature text in UnifiedContractSheet */
+  /* Exception: used solely for the storefront hero heading in HomePage */
   --font-serif: Georgia, "Times New Roman", Times, serif;
 
   --color-ink: #18211D;
