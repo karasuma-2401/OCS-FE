@@ -168,7 +168,7 @@ export function CatalogManagement() {
           </div>
           <ListFilterChips filters={filterChips} onReset={() => { changeQuery(''); changeStatus('all'); }} />
           {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title={`Không thể tải danh sách ${noun}`} description={loadError} onRetry={() => setRefresh(count => count + 1)} />
-            : !items ? <SkeletonLoading variant="table" columns={columns.length} count={6} label={`Đang tải danh sách ${noun}…`} />
+            : !items ? <SkeletonLoading variant="table" columns={columns.length} count={6} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label={`Đang tải danh sách ${noun}…`} />
             : <>
               <Table
                 className={`-mx-4 !rounded-t-none !border-x-0 !border-b-0 !bg-surface-default sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed ${totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}

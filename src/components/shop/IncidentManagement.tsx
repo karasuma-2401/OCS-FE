@@ -464,7 +464,7 @@ export function IncidentManagement() {
       </form>
       <ListFilterChips filters={filterChips} onReset={resetFilters} />
     </div>
-      {loading ? <SkeletonLoading variant="table" columns={5} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
+      {loading ? <SkeletonLoading variant="table" columns={5} count={4} label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
         <Table
           className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
           rowKey="id"

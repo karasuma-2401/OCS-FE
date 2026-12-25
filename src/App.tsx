@@ -5,6 +5,7 @@ import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { SkeletonLoading } from './components/shared';
+import { ShopRouteSkeleton } from './components/shop/ShopPageSkeleton';
 
 const AuthLayout = React.lazy(() => import('./components/layout/AuthLayout').then((m) => ({ default: m.AuthLayout })));
 
@@ -54,7 +55,7 @@ const CustomerLayout: React.FC = () => {
 };
 
 const ShopRouteSuspense: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Suspense fallback={<SkeletonLoading variant="shop-shell" label="Đang tải không gian làm việc..." />}>
+  <Suspense fallback={<ShopRouteSkeleton />}>
     {children}
   </Suspense>
 );

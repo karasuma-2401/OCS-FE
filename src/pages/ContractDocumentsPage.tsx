@@ -676,7 +676,6 @@ export function ContractListPage() {
                 variant="table"
                 columns={7}
                 count={5}
-                className="p-5 sm:p-6"
                 label="Đang tải danh sách hợp đồng..."
               />
             ) : error && !hasLoadedOnce ? (
