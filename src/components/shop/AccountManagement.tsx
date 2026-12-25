@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import type { RoleCode } from '@/types';
 import { validateEmail, validateFullName, validatePasswordPolicy, validatePhoneNumber } from '@/utils/validation';
-import { Badge, Button, Card, Combobox, DATA_TABLE_CELL, DATA_TABLE_HEADER_CELL, DatePicker, EmptyState, ErrorState, Input, PageHeaderCard, PasswordInput, Skeleton, SkeletonLoading, Modal, Pagination, Table, TableDetailButton, type TableColumn } from '@/components/shared';
+import { Badge, Button, Card, Combobox, DATA_TABLE_CELL, DATA_TABLE_HEADER_CELL, DatePicker, EmptyState, ErrorState, FolderTabs, Input, PageHeaderCard, PasswordInput, Skeleton, SkeletonLoading, Modal, Pagination, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 
 type InternalRole = 'Admin' | 'Manager' | 'Staff';
@@ -42,6 +42,11 @@ function errorMessage(error: unknown) {
   return problem.title || 'Thao tác không thành công. Vui lòng thử lại.';
 }
 
+const PAGE_SIZE = 10;
+const accountTabs: { id: 'customer' | 'internal'; label: string }[] = [
+  { id: 'customer', label: 'Khách hàng' }, { id: 'internal', label: 'Nội bộ cửa hàng' },
+];
+
 export function AccountManagement() {
   const { user, retryBootstrap, revalidateSession, hasPermission } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +57,6 @@ export function AccountManagement() {
   const [status, setStatus] = useState('');
   const [roleFilter, setRoleFilter] = useState<RoleCode | ''>('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [data, setData] = useState<PagedAccounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -109,12 +113,12 @@ export function AccountManagement() {
     const quiet = quietRefreshRef.current;
     quietRefreshRef.current = false;
     if (!quiet) { setLoading(true); setLoadError(null); }
-    accountsApi.list({ page, pageSize, search: search || undefined, accountType: isAdmin ? (activeTab === 'customer' ? 0 : 1) : undefined, status: status ? Number(status) : undefined, role: roleFilter || undefined })
+    accountsApi.list({ page, pageSize: PAGE_SIZE, search: search || undefined, accountType: isAdmin ? (activeTab === 'customer' ? 0 : 1) : undefined, status: status ? Number(status) : undefined, role: roleFilter || undefined })
       .then(result => { if (alive) { setData(result); setLoadError(null); } })
       .catch(error => { if (alive) { const message = handleError(error); if (quiet) toast.error(`Không thể đồng bộ danh sách: ${message}`); else setLoadError(message); } })
       .finally(() => { if (alive && !quiet) setLoading(false); });
     return () => { alive = false; };
-  }, [page, pageSize, search, activeTab, status, roleFilter, isAdmin, refreshKey, handleError]);
+  }, [page, search, activeTab, status, roleFilter, isAdmin, refreshKey, handleError]);
 
   useEffect(() => {
     if (!historyOpen || !isAdmin) return;
@@ -316,13 +320,15 @@ export function AccountManagement() {
   const canEditRoles = !!selected && isAdmin && hasPermission('accounts.roles') && selected.accountType === 'Internal' && !selected.isProtected;
   const date = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short' }).format(new Date(value));
   const columns: TableColumn<AccountSummary>[] = [
-    { key: 'index', header: 'STT', headerClassName: 'text-center', cellClassName: 'text-center', render: (_account, index) => (page - 1) * pageSize + index + 1 },
-    { key: 'name', header: 'Họ tên', render: account => <span className="font-semibold text-ink">{account.fullName}{account.isProtected && <span className="ml-2 text-xs font-normal text-brand-highlight">ADMIN</span>}</span> },
-    { key: 'email', header: 'Email', render: account => account.email || '—' },
-    { key: 'phone', header: 'Số điện thoại', render: account => account.phoneNumber },
+    { key: 'index', header: 'STT', headerClassName: 'text-center', cellClassName: 'text-center', render: (_account, index) => (page - 1) * PAGE_SIZE + index + 1 },
+    { key: 'name', header: 'Tài khoản', render: account => <div className="max-w-64">
+      <p className="truncate font-semibold text-ink" title={account.fullName}>{account.fullName}{account.isProtected && <span className="ml-2 text-xs font-normal text-brand-highlight">ADMIN</span>}</p>
+      {account.email && <p className="mt-0.5 truncate text-xs text-text-secondary" title={account.email}>{account.email}</p>}
+    </div> },
+    { key: 'phone', header: 'Số điện thoại', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => account.phoneNumber },
     { key: 'roles', header: 'Vai trò', render: account => account.roles.join(', ') },
-    { key: 'status', header: 'Trạng thái', render: account => <Badge variant={statusVariants[account.status]}>{statusNames[account.status]}</Badge> },
-    { key: 'created', header: 'Ngày tạo', render: account => date(account.createdAt) },
+    { key: 'status', header: 'Trạng thái', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => <Badge variant={statusVariants[account.status]}>{statusNames[account.status]}</Badge> },
+    { key: 'created', header: 'Ngày tạo', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => date(account.createdAt) },
     { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: account => <TableDetailButton onClick={() => void view(account)} /> },
   ];
   const filterChips: ListFilterChip[] = [
@@ -336,42 +342,38 @@ export function AccountManagement() {
       icon={<Users size={24} />}
       title="Quản lý tài khoản"
       description={isAdmin ? 'Quản lý khách hàng và nhân sự nội bộ.' : 'Quản lý tài khoản nhân viên Staff.'}
-      actions={
-        <>
-          {isAdmin && hasPermission('accounts.history') && <Button variant="outline" onClick={() => openHistory()} startIcon={<Clock3 size={16} />}>Lịch sử thao tác</Button>}
-          {hasPermission('accounts.create') && (!isAdmin || activeTab === 'internal') && <Button onClick={openCreate} startIcon={<Plus size={16} />}>{isAdmin ? 'Tạo tài khoản nội bộ' : 'Tạo nhân viên'}</Button>}
-        </>
-      }
+      actions={isAdmin && hasPermission('accounts.history') && <Button variant="outline" onClick={() => openHistory()} startIcon={<Clock3 size={16} aria-hidden="true" />}>Lịch sử thao tác</Button>}
     />
-    <Card className="!bg-white">
-      {isAdmin && <div className="mb-5 flex gap-1 border-b border-border" role="tablist" aria-label="Loại tài khoản">
-        <button id="accounts-customer-tab" type="button" role="tab" aria-selected={activeTab === 'customer'} aria-controls="accounts-panel" onClick={() => changeTab('customer')} className={`border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${activeTab === 'customer' ? 'border-brand-pink text-brand-ink' : 'border-transparent text-muted hover:text-brand-highlight'}`}>Khách hàng</button>
-        <button id="accounts-internal-tab" type="button" role="tab" aria-selected={activeTab === 'internal'} aria-controls="accounts-panel" onClick={() => changeTab('internal')} className={`border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${activeTab === 'internal' ? 'border-brand-pink text-brand-ink' : 'border-transparent text-muted hover:text-brand-highlight'}`}>Nội bộ cửa hàng</button>
-      </div>}
-      <div id="accounts-panel" role={isAdmin ? 'tabpanel' : undefined} aria-labelledby={isAdmin ? `accounts-${activeTab}-tab` : undefined}>
+    <div>
+    {isAdmin && <FolderTabs tabs={accountTabs} value={activeTab} onChange={changeTab} ariaLabel="Loại tài khoản" />}
+    <Card className={`!bg-surface-default ${isAdmin ? '!rounded-tl-none' : ''}`}>
+      <div role={isAdmin ? 'tabpanel' : undefined} aria-label={isAdmin ? accountTabs.find(tab => tab.id === activeTab)?.label : undefined}>
       <div className="-mx-4 border-b border-border px-4 pb-5 sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-brand-ink">Danh sách tài khoản</h2>
+          <h2 className="text-base font-bold text-brand-ink">{!isAdmin ? 'Danh sách tài khoản' : activeTab === 'customer' ? 'Danh sách khách hàng' : 'Danh sách tài khoản nội bộ'}</h2>
           {loading ? <Skeleton className="mt-1 h-3 w-28" /> : !loadError && data && <p className="mt-0.5 text-xs text-text-secondary">{data.totalCount.toLocaleString('vi-VN')} tài khoản</p>}
         </div>
-        <Button variant="outline" size="sm" aria-label="Làm mới danh sách tài khoản" disabled={loading} onClick={() => refresh()} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" aria-label="Làm mới danh sách tài khoản" disabled={loading} onClick={() => refresh()} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
+          {hasPermission('accounts.create') && (!isAdmin || activeTab === 'internal') && <Button size="sm" onClick={openCreate} startIcon={<Plus size={14} aria-hidden="true" />}>{isAdmin ? 'Thêm tài khoản nội bộ' : 'Thêm nhân viên'}</Button>}
+        </div>
       </div>
       <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setSearch(searchInput.trim()); setPage(1); setSelectedRowId(null); }}>
         <div className="min-w-56 flex-1"><Input variant="filter" label="Tìm kiếm" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Tên, email, số điện thoại, username" startAdornment={<Search size={16} />} /></div>
         <Combobox className="w-44" label="Trạng thái" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} />
         {isAdmin && activeTab === 'internal' && <Combobox className="w-44" label="Vai trò" value={roleFilter} onChange={value => { setRoleFilter(value as RoleCode | ''); setPage(1); }} options={[{ value: '', label: 'Mọi vai trò' }, ...roleOptions.map(role => ({ value: role, label: role }))]} />}
-        <Combobox className="w-32" label="Mỗi trang" value={String(pageSize)} onChange={value => { setPageSize(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(size => ({ value: String(size), label: String(size) }))} />
         <Button type="submit">Tìm kiếm</Button>
       </form>
       <ListFilterChips filters={filterChips} onReset={() => { setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1); setSelectedRowId(null); }} />
       </div>
-      {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={8} className="-mx-4 px-4 sm:-mx-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
+      {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={7} className="-mx-4 px-4 sm:-mx-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
         <Table className={`-mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} onRowDoubleClick={account => void view(account)} />
-        {data.totalPages > 1 && <div className="mt-5"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
+        {data.totalPages > 1 && <div className="-mx-4 -mb-4 border-t border-border p-4 sm:-mx-6 sm:-mb-6"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
       </>}
       </div>
     </Card>
+    </div>
 
     <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Tạo tài khoản nội bộ" description="Người được cấp tài khoản sẽ kích hoạt qua OTP ở lần đăng nhập đầu." loading={submitting} footer={<><Button variant="outline" onClick={() => setCreateOpen(false)} disabled={submitting}>Hủy</Button><Button type="submit" form="account-create-form" loading={submitting}>Tạo tài khoản</Button></>}>
       <form id="account-create-form" onSubmit={e => void create(e)} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
