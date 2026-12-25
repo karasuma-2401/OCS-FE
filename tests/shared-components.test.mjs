@@ -90,8 +90,9 @@ test('shared button preserves button type, loading and disabled behavior', () =>
   assert.match(html, /ocs-button--primary/);
   assert.match(html, /Đang lưu/);
   const excelHtml = renderToStaticMarkup(React.createElement(Button, { variant: 'excel' }, 'Xuất Excel'));
-  assert.match(excelHtml, /bg-excel/);
-  assert.match(excelHtml, /text-white/);
+  assert.match(excelHtml, /border-2/);
+  assert.match(excelHtml, /border-excel/);
+  assert.match(excelHtml, /text-excel/);
 });
 
 test('table renders rows and empty state; legacy ui exports the same components', () => {

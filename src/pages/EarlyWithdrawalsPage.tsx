@@ -98,7 +98,6 @@ export function CustomerEarlyWithdrawalsPage() {
     { key: 'fee', header: 'Phí rút dự kiến', render: p => <div className="whitespace-nowrap"><p className="font-bold text-brand-highlight">{withdrawalMoney(p.penaltyAmount)}</p><p className="mt-1 text-xs text-muted">{p.penaltyRate === 0 ? 'Miễn phí theo hợp đồng' : `${p.penaltyRate}% theo hợp đồng`}</p></div> },
   ];
   return <div className="landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] space-y-5 py-8 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)] sm:py-12 [&_h2]:!mt-0 [&_h2]:!text-lg [&_h2]:!tracking-normal">
-    <h1 className="sr-only">Rút hàng sớm</h1>
     <PageHeaderCard icon={<PackageMinus size={24} />} title="Rút hàng sớm" description="Phí rút mỗi món bằng giá niêm yết nhân với tỷ lệ phí rút sớm áp dụng trên hợp đồng." />
     {notice && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} />}
     <div role="tablist" aria-label="Rút hàng và theo dõi yêu cầu" className="grid grid-cols-2 gap-2 rounded-2xl border border-brand-lavender/40 bg-white p-2 shadow-sm">

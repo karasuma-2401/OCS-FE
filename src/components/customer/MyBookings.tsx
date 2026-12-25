@@ -118,11 +118,7 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
       case 'Cancelled':
         return <Badge variant="danger">Đã hủy</Badge>;
       case 'NoShow':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-800">
-            Không đến
-          </span>
-        );
+        return <Badge variant="neutral">Không đến</Badge>;
       default:
         return <Badge>{status}</Badge>;
     }
