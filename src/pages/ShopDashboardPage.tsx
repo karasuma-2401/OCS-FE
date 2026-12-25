@@ -41,7 +41,7 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
   },
   catalogs: {
     title: 'Quản lý danh mục',
-    desc: 'Danh mục, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm.',
+    desc: 'Danh mục sản phẩm, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm.',
   },
   expiry: {
     title: 'Xử Lý Hàng Ký Gửi Hết Hạn',

@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import type { InventoryLocation, StoreItem, StoreOptions } from '@/api/inventory';
 
-const headers = ['Tên sản phẩm', 'Kích thước', 'Thương hiệu', 'Danh mục', 'Độ mới (%)',
+const headers = ['Tên sản phẩm', 'Kích thước', 'Thương hiệu', 'Danh mục sản phẩm', 'Độ mới (%)',
   'Giá vốn', 'Giá bán', 'Số lượng', 'Mã vị trí', 'Màu sắc', 'Chất liệu', 'Mô tả'];
 
 const fold = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi-VN');
@@ -12,7 +12,7 @@ export class MissingCatalogError extends Error {
   brands: string[];
   categories: string[];
   constructor(brands: string[], categories: string[]) {
-    super('Tệp có thương hiệu hoặc danh mục chưa có trong hệ thống.');
+    super('Tệp có thương hiệu hoặc danh mục sản phẩm chưa có trong hệ thống.');
     this.brands = brands;
     this.categories = categories;
   }
@@ -23,7 +23,7 @@ export function downloadTemplate(options: StoreOptions, locations: InventoryLoca
   const sheet = XLSX.utils.aoa_to_sheet([headers]);
   sheet['!cols'] = headers.map(() => ({ wch: 20 }));
   XLSX.utils.book_append_sheet(book, sheet, 'Nhập hàng');
-  const reference = [['Thương hiệu', 'Danh mục', 'Mã vị trí']];
+  const reference = [['Thương hiệu', 'Danh mục sản phẩm', 'Mã vị trí']];
   for (let i = 0; i < Math.max(options.brands.length, options.categories.length, locations.length); i++) {
     reference.push([options.brands[i]?.name ?? '', options.categories[i]?.name ?? '', locations[i]?.code ?? '']);
   }
@@ -39,7 +39,8 @@ export function parseWorkbook(data: ArrayBuffer, options: StoreOptions, location
   const range = XLSX.utils.decode_range(sheet['!fullref'] ?? sheet['!ref']);
   if (range.e.r > 100 || range.e.c >= headers.length) throw new Error('Vui lòng dùng đúng mẫu, tối đa 100 dòng.');
   const [titles, ...rows] = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '', blankrows: true });
-  if (!titles || headers.some((h, i) => titles[i] !== h)) throw new Error('Tiêu đề không khớp mẫu nhập hàng.');
+  // Tệp tạo từ mẫu cũ có tiêu đề cột này là "Danh mục".
+  if (!titles || headers.some((h, i) => titles[i] !== h && !(i === 3 && titles[i] === 'Danh mục'))) throw new Error('Tiêu đề không khớp mẫu nhập hàng.');
   const missingIn = (list: StoreOptions['brands'], column: number) => rows
     .map(row => String(row[column] ?? '').trim())
     .filter((name, index, names) => name && !findByName(list, name) && names.findIndex(other => fold(other) === fold(name)) === index);

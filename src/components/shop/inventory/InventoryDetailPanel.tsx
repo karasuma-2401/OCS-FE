@@ -445,7 +445,7 @@ export function InventoryDetailPanel({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-text-secondary">Danh mục</dt>
+                  <dt className="text-xs text-text-secondary">Danh mục sản phẩm</dt>
                   <dd className="mt-0.5 font-semibold text-brand-ink">
                     {product.category}
                   </dd>
