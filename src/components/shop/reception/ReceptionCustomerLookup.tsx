@@ -28,7 +28,7 @@ export function ReceptionCustomerLookup({ label, value, onChange, onSelect, onCr
   return <div className="space-y-3">
     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
       <Input variant="filter" label={label} value={value} placeholder={placeholder} error={error} disabled={disabled || loading} onChange={event => onChange(event.target.value)} startAdornment={<Search size={16} aria-hidden="true" />} />
-      {showSearch && <div className="sm:pt-[22px]"><Button className="!h-[42px] !min-h-[42px] w-full !py-0 sm:w-auto" loading={loading || searching} disabled={disabled || value.trim().length < 2} onClick={() => setRevision(x => x + 1)}>Tra cứu khách hàng</Button></div>}
+      {showSearch && <div className="sm:pt-[22px]"><Button className="w-full sm:w-auto" loading={loading || searching} disabled={disabled || value.trim().length < 2} onClick={() => setRevision(x => x + 1)}>Tra cứu khách hàng</Button></div>}
     </div>
     {!selected && showSearch && <div aria-live="polite">
       {searching && <p className="text-sm text-muted">Đang tìm khách hàng…</p>}

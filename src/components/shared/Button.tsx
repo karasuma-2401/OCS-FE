@@ -14,7 +14,8 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const sizeClasses: Record<ButtonSize, string> = {
   sm: "min-h-9 px-3 py-2 text-xs leading-[1.33]",
-  md: "min-h-11 px-4 py-3 text-sm leading-normal",
+  // Lề dọc nhỏ để cỡ md cao đúng 44px như Input, Select và Combobox khi đứng cùng hàng.
+  md: "min-h-11 px-4 py-2 text-sm leading-normal",
   lg: "min-h-12 px-6 py-4 text-base leading-normal",
 };
 

@@ -412,7 +412,6 @@ export function BarcodePrintPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
-            size="sm"
             onClick={() => setTemplateOpen(true)}
             startIcon={<FileCog size={15} aria-hidden="true" />}
             className="whitespace-nowrap shrink-0"
@@ -421,7 +420,6 @@ export function BarcodePrintPage() {
           </Button>
 
           <Button
-            size="sm"
             disabled={selectedCount === 0}
             onClick={() => handleOpenPrint()}
             startIcon={<Printer size={15} aria-hidden="true" />}

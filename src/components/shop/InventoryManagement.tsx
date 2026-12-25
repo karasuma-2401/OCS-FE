@@ -45,6 +45,7 @@ import {
   DATA_TABLE_HEADER_CELL,
   DATA_TABLE_CELL,
   EmptyState,
+  ViewToggle,
   ErrorState,
   Input,
   ListCountSkeleton,
@@ -758,44 +759,16 @@ export function InventoryManagement() {
               <div className="flex flex-wrap items-center gap-2">
                 {canManageStore && <Button variant="outline" size="sm" onClick={() => setStoreModal("count")}>Kiểm kê</Button>}
                 <Button variant="outline" size="sm" startIcon={<Printer size={14} aria-hidden="true" />} onClick={() => navigate("/shop/inventory/barcode")}>In barcode</Button>
-                <div
-                  role="group"
-                  aria-label="Chế độ hiển thị"
-                  className="relative grid grid-cols-2 rounded-xl border border-border bg-surface-dashboard p-1"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
-                      viewMode === "grid" ? "translate-x-full" : "translate-x-0"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    aria-pressed={viewMode === "table"}
-                    onClick={() => switchViewMode("table")}
-                    className={`relative z-10 inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors duration-200 ${
-                      viewMode === "table"
-                        ? "text-brand-ink"
-                        : "text-muted hover:text-brand-ink"
-                    }`}
-                  >
-                    <List size={14} aria-hidden="true" />
-                    Bảng
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={viewMode === "grid"}
-                    onClick={() => switchViewMode("grid")}
-                    className={`relative z-10 inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors duration-200 ${
-                      viewMode === "grid"
-                        ? "text-brand-ink"
-                        : "text-muted hover:text-brand-ink"
-                    }`}
-                  >
-                    <LayoutGrid size={14} aria-hidden="true" />
-                    Lưới ảnh
-                  </button>
-                </div>
+                <ViewToggle
+                  size="sm"
+                  ariaLabel="Chế độ hiển thị"
+                  value={viewMode}
+                  onChange={switchViewMode}
+                  options={[
+                    { value: "table", label: "Bảng", icon: <List size={14} aria-hidden="true" /> },
+                    { value: "grid", label: "Lưới ảnh", icon: <LayoutGrid size={14} aria-hidden="true" /> },
+                  ]}
+                />
                 <Button
                   variant="outline"
                   size="sm"
