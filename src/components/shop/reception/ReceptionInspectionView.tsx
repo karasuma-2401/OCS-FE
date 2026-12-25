@@ -630,7 +630,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
                   <div>
                     <label className="block text-[11px] font-bold text-ink mb-1">
-                      Danh mục đồ
+                      Danh mục sản phẩm
                     </label>
                     <select
                       value={item.categoryId}

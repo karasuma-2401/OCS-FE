@@ -10,7 +10,7 @@ import type { BrandTierType } from '@/types';
 
 const PAGE_SIZE = 10;
 const tabs: { id: CatalogType; label: string }[] = [
-  { id: 'categories', label: 'Danh mục' }, { id: 'brands', label: 'Thương hiệu' },
+  { id: 'categories', label: 'Danh mục sản phẩm' }, { id: 'brands', label: 'Thương hiệu' },
   { id: 'sizes', label: 'Kích thước' }, { id: 'materials', label: 'Chất liệu' },
 ];
 const statusOptions = [
@@ -148,7 +148,7 @@ export function CatalogManagement() {
 
   return <section className="space-y-5" aria-labelledby="catalogs-heading">
     <PageHeaderCard icon={<Tags size={24} />} title="Quản lý danh mục" titleId="catalogs-heading"
-      description="Danh mục, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm." />
+      description="Danh mục sản phẩm, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm." />
     <div>
       <FolderTabs tabs={tabs} value={type} onChange={changeType} ariaLabel="Loại danh mục" />
       <Card className="!rounded-tl-none !bg-surface-default">

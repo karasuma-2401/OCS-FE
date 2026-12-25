@@ -128,7 +128,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLo
     if (!excel) {
       const missing = {
         ...(!size && { size: 'Chọn kích thước.' }),
-        ...(!categoryId && { category: 'Chọn danh mục.' }),
+        ...(!categoryId && { category: 'Chọn danh mục sản phẩm.' }),
         ...(!brandId && { brand: 'Chọn thương hiệu.' }),
         ...(purchasePrice === null && { cost: 'Nhập giá vốn.' }),
         ...(!listedPrice && { price: 'Giá bán phải lớn hơn 0.' }),
@@ -187,7 +187,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLo
           <Input label="Tên sản phẩm" name="name" required maxLength={200} />
           <CatalogTextCombobox type="sizes" id={`${formId}-size`} label="Kích thước" value={size} error={fieldErrors.size}
             onChange={name => { setSize(name); clearError('size'); }} />
-          <CatalogCombobox type="categories" id={`${formId}-category`} label="Danh mục" value={categoryId} error={fieldErrors.category}
+          <CatalogCombobox type="categories" id={`${formId}-category`} label="Danh mục sản phẩm" value={categoryId} error={fieldErrors.category}
             items={options.categories} onChange={id => { setCategoryId(id); clearError('category'); }}
             onCreated={item => { setOptions(current => current && { ...current, categories: [...current.categories, item] }); setCategoryId(item.id); clearError('category'); }} />
           <CatalogCombobox type="brands" id={`${formId}-brand`} label="Thương hiệu" value={brandId} error={fieldErrors.brand}
@@ -210,7 +210,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLo
         </fieldset>
         {excel && <section className="space-y-3">
           <Button variant="excel" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
-          <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu mã vị trí ở trang thứ hai; thương hiệu và danh mục chưa có sẽ được hỏi để thêm. Tối đa 100 món.</p>
+          <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu mã vị trí ở trang thứ hai; thương hiệu và danh mục sản phẩm chưa có sẽ được hỏi để thêm. Tối đa 100 món.</p>
           <Input label="Tệp nhập hàng" type="file" accept=".xlsx" disabled={busy}
             onChange={async e => {
               const file = e.target.files?.[0];
@@ -224,7 +224,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLo
           {missingNames && <div role="status" className="space-y-3 rounded-xl border border-state-warning/40 bg-state-warning-soft p-4 text-sm text-ink">
             <p className="font-semibold">Tệp có mục chưa có trong hệ thống:</p>
             {missingNames.brands.length > 0 && <p>Thương hiệu: {missingNames.brands.join(', ')}</p>}
-            {missingNames.categories.length > 0 && <p>Danh mục: {missingNames.categories.join(', ')}</p>}
+            {missingNames.categories.length > 0 && <p>Danh mục sản phẩm: {missingNames.categories.join(', ')}</p>}
             {canCreateCatalog
               ? <Button size="sm" loading={busy} onClick={() => void addMissingNames()}>Thêm các mục này và đọc lại tệp</Button>
               : <p>Hãy sửa tên trong tệp hoặc nhờ người có quyền Quản lý danh mục thêm trước.</p>}
