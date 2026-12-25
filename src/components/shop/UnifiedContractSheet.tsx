@@ -1,13 +1,16 @@
 import type { CSSProperties, FC, ReactNode } from 'react';
 import { ContractTermsView } from '@/components/shop/ContractTermsRichText';
+import { ContractDocumentBody, documentStyle } from '@/components/shop/contract-document/ContractDocumentBody';
 import { contractFontStack, resolveContractLayout, type ContractLayout } from '@/utils/contractLayout';
+import { contractFieldValues, type ContractNode } from '@/utils/contractDocument';
 
 export interface UnifiedContractProduct {
   id?: string;
   name: string;
   barcode?: string;
   size?: string;
-  material?: string;
+  material?: string | null;
+  description?: string | null;
   conditionPercentage?: number;
   listedPrice: number;
   agreedCommissionRate?: number | null;
@@ -25,6 +28,9 @@ export interface UnifiedContractSheetProps {
   footerText?: string | null;
   /** Bỏ trống thì trình bày theo thể thức chuẩn. */
   layout?: ContractLayout | null;
+  /** Tài liệu soạn trên trang mẫu. Bỏ trống (biên bản mua đứt, máy chủ bản cũ) thì dựng từ các ô nội dung phía trên. */
+  content?: ContractNode | null;
+  feeRate?: number | null;
 
   contractNumber?: string | null;
   signedAt?: string | null;
@@ -53,6 +59,9 @@ export interface UnifiedContractSheetProps {
 
   signatureDataUrl?: string | null;
   signatureNode?: ReactNode; // Interactive signature canvas (e.g. ContractSignature)
+  /** Chữ ký nhân viên lập hợp đồng; hợp đồng cũ không có thì để trống. */
+  employeeSignatureDataUrl?: string | null;
+  employeeSignatureNode?: ReactNode;
 
   printableId?: string; // default "contract-printable-sheet"
   className?: string;
@@ -88,6 +97,8 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
   headerText,
   footerText,
   layout: savedLayout,
+  content,
+  feeRate,
   contractNumber,
   signedAt,
   endsAt,
@@ -108,6 +119,8 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
   batchNote,
   signatureDataUrl,
   signatureNode,
+  employeeSignatureDataUrl,
+  employeeSignatureNode,
   printableId = 'contract-printable-sheet',
   className = '',
   isDraftPreview = false,
@@ -192,24 +205,27 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
   ];
   sections.splice(layout.productsPosition === 'afterTerms' ? 2 : 0, 0, ['DANH MỤC HÀNG HÓA KÝ GỬI', productSection]);
 
-  const storeSignature = <div key="store">
+  const signatureOf = (node: ReactNode, dataUrl: string | null | undefined, alt: string) =>
+    node ? <div className="min-h-[80pt] w-full px-2 py-1 font-sans text-sm leading-normal">{node}</div>
+      : dataUrl ? <img src={dataUrl} alt={alt} className="max-h-[72pt] max-w-[85%] object-contain" /> : null;
+  const employeeSignatureArea = signatureOf(employeeSignatureNode, employeeSignatureDataUrl, 'Chữ ký nhân viên lập hợp đồng');
+  const customerSignatureArea = signatureOf(signatureNode, signatureDataUrl, 'Chữ ký khách hàng');
+
+  const storeSignature = <div key="store" className="min-w-0">
     <p className="font-bold">ĐẠI DIỆN BÊN A</p>
     <p className="italic" style={{ fontSize: `${fontSize - 1}pt` }}>(Ký, ghi rõ họ tên)</p>
-    <div className="h-[80pt]" />
+    <div className="flex min-h-[80pt] items-center justify-center">{employeeSignatureArea}</div>
     <p className="font-bold">{employeeName || 'Nhân viên cửa hàng'}</p>
   </div>;
   const customerSignature = <div key="customer" className="min-w-0">
     <p className="font-bold">ĐẠI DIỆN BÊN B</p>
     <p className="italic" style={{ fontSize: `${fontSize - 1}pt` }}>(Ký, ghi rõ họ tên)</p>
-    {signatureNode ? <div className="min-h-[80pt] px-2 py-1 font-sans text-sm leading-normal">{signatureNode}</div>
-      : <div className="flex h-[80pt] items-center justify-center">
-        {signatureDataUrl && <img src={signatureDataUrl} alt="Chữ ký khách hàng" className="max-h-[72pt] max-w-[85%] object-contain" />}
-      </div>}
+    <div className="flex min-h-[80pt] items-center justify-center">{customerSignatureArea}</div>
     <p className="font-bold">{customerName || 'Khách hàng'}</p>
   </div>;
 
   return (
-    <div className={`unified-contract-sheet-wrapper @container ${className}`}>
+    <div className={`unified-contract-sheet-wrapper @container/contract-sheet ${className}`}>
       {/* Dùng khi in bằng phím tắt của trình duyệt; nút In dùng printContractSheet để có thêm số trang. */}
       <style>{`
         @media print {
@@ -265,7 +281,22 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
         }
       `}</style>
 
-      <div
+      {content ? <div
+        id={printableId}
+        data-page-margin={pageMargin}
+        data-page-font={font}
+        data-page-number={layout.showPageNumbers ? `${fontSize}pt` : undefined}
+        className="relative mx-auto w-[210mm] max-w-full select-text border border-border bg-white shadow-card"
+        style={{ ...documentStyle(layout), padding: `${inset(layout.marginTop)} ${inset(layout.marginRight)} ${inset(layout.marginBottom)} ${inset(layout.marginLeft)}` }}
+      >
+        {isDraftPreview && <p className="absolute right-[7%] top-[5mm] text-[9pt] italic text-muted">(Bản xem trước, chưa lưu hợp đồng)</p>}
+        <ContractDocumentBody content={content} products={products ?? []} employeeSignature={employeeSignatureArea} customerSignature={customerSignatureArea} values={contractFieldValues({
+          contractNumber: contractNumber || (isDraftPreview ? '(cấp khi lưu)' : ''),
+          signedAt: signedAt || new Date().toISOString(), endsAt, expiryHandling, feeRate, note: batchNote,
+          customerName, customerPhone, customerEmail, customerIdentity, customerAddress, bankCode, bankAccountNumber, bankAccountHolderName,
+          employeeName, employeeTitle, employeePhone, products,
+        })} />
+      </div> : <div
         id={printableId}
         data-page-margin={pageMargin}
         data-page-font={font}
@@ -326,7 +357,7 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
             {layout.signatureOrder === 'storeFirst' ? [storeSignature, customerSignature] : [customerSignature, storeSignature]}
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

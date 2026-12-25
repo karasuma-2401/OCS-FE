@@ -19,7 +19,7 @@ import {
 import { barcodeApi, type BarcodeLabelProduct } from '@/api/barcode';
 import { BarcodePrintDialog } from '@/components/shop/BarcodeLabels';
 import { getContractDetail, listContracts, type ContractListItem, type ContractDetail } from '@/api/contracts';
-import { ContractTermsRequestsPanel } from '@/components/shop/ContractTermsRequestsPanel';
+import { ContractDefaultsPanel } from '@/components/shop/ContractDefaultsPanel';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { useAuth } from '@/context/AuthContext';
@@ -36,6 +36,7 @@ import {
   Modal,
   EmptyState,
   ErrorState,
+  FolderTabs,
   Input,
   ListCountSkeleton,
   Pagination,
@@ -48,6 +49,7 @@ import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
 import { printContractSheet } from '@/components/shop/printContractSheet';
 
+const TABS = [{ id: 'list', label: 'Danh sách hợp đồng' }, { id: 'defaults', label: 'Dữ liệu mặc định' }] as const;
 const PAGE_SIZE = 10;
 const API_PAGE_SIZE = 20;
 const MAX_SUMMARY_PAGES = 10000;
@@ -99,6 +101,7 @@ export function ContractListPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const linkedContractId = params.get('contractId');
+  const tab = params.get('tab') === 'defaults' ? 'defaults' : 'list';
   const { hasRole, hasPermission } = useAuth();
   const permitted = hasRole('Admin') || hasRole('Manager');
   const canReceive =
@@ -531,7 +534,13 @@ export function ContractListPage() {
           />
         )}
 
-          <DataTableCard className="min-w-0 !bg-white !p-0">
+        <div>
+          <FolderTabs tabs={TABS} value={tab} ariaLabel="Nội dung quản lý hợp đồng" onChange={next => setParams(current => {
+            const search = new URLSearchParams(current);
+            if (next === 'list') search.delete('tab'); else search.set('tab', next);
+            return search;
+          }, { replace: true })} />
+          {tab === 'defaults' ? <ContractDefaultsPanel /> : <DataTableCard className="min-w-0 !rounded-tl-none !bg-surface-default !p-0">
             {/* Header & Bộ lọc theo chuẩn InventoryManagement */}
             <div className="border-b border-border px-4 py-5 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -722,7 +731,8 @@ export function ContractListPage() {
                 )}
               </div>
             )}
-          </DataTableCard>
+          </DataTableCard>}
+        </div>
 
           {selectedId && (
             <Modal
@@ -894,7 +904,6 @@ export function ContractListPage() {
             </Modal>
           )}
 
-        <ContractTermsRequestsPanel />
       </div>
 
       <BarcodePrintDialog
@@ -1049,6 +1058,8 @@ export function ContractPdfPage() {
             headerText={contract.headerText}
             footerText={contract.footerText}
             layout={contract.layout}
+            content={contract.content}
+            feeRate={contract.earlyWithdrawalFeeRate}
             signedAt={contract.signedAt}
             endsAt={contract.endsAt}
             expiryHandling={contract.expiryHandling}
@@ -1066,6 +1077,7 @@ export function ContractPdfPage() {
             products={contract.products}
             terms={contract.terms}
             signatureDataUrl={contract.customerSignatureDataUrl}
+            employeeSignatureDataUrl={contract.employeeSignatureDataUrl}
             printableId="contract-printable-sheet"
           />
 
