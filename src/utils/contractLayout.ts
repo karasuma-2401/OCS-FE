@@ -85,15 +85,19 @@ export function layoutMeasureErrors(layout: ContractLayout): Partial<Record<Layo
     .map(key => [key, `Nhập từ ${range(LAYOUT_MEASURES[key].allowed, LAYOUT_MEASURES[key].unit)}.`]));
 }
 
+/** Các mục người soạn chỉnh được trên trang soạn. */
+const EDITABLE = ['fontFamily', 'fontSize', 'lineSpacing', 'paragraphSpacing', 'firstLineIndent', 'textAlign', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'showPageNumbers'] as const satisfies readonly (keyof ContractLayout)[];
+
+/** Giá trị đúng thể thức của các mục chỉnh được. */
+export const standardLayout = (): Partial<ContractLayout> => Object.fromEntries(EDITABLE.map(key => [key, DEFAULT_CONTRACT_LAYOUT[key]]));
+
 /** Những điểm khác thể thức Nghị định 30/2020/NĐ-CP, để quản lý biết trước khi lưu. */
 export function layoutStandardNotes(layout: ContractLayout): string[] {
-  const notes = measures.filter(key => !inside(layout[key], LAYOUT_MEASURES[key].standard))
-    .map(key => `${LAYOUT_MEASURES[key].label}: ${range(LAYOUT_MEASURES[key].standard, LAYOUT_MEASURES[key].unit)}`);
-  if (layout.fontFamily !== 'Times New Roman') notes.unshift('Phông chữ: Times New Roman');
-  if (layout.textAlign !== 'justify') notes.push('Canh chữ: đều hai lề');
-  if (layout.nationalHeader !== 'right') notes.push('Quốc hiệu: bên phải, ngang tên cửa hàng');
-  if (layout.numberPosition !== 'header') notes.push('Số hợp đồng: dưới tên cửa hàng');
-  if (layout.datePosition !== 'header') notes.push('Địa danh, ngày tháng: dưới Quốc hiệu');
-  if (!layout.showPageNumbers) notes.push('Số trang: giữa lề trên, từ trang 2');
-  return notes;
+  return EDITABLE.flatMap(key => {
+    if (key === 'fontFamily') return layout.fontFamily === 'Times New Roman' ? [] : ['Phông chữ: Times New Roman'];
+    if (key === 'textAlign') return layout.textAlign === 'justify' ? [] : ['Canh chữ: đều hai lề'];
+    if (key === 'showPageNumbers') return layout.showPageNumbers ? [] : ['Số trang: giữa lề trên, từ trang 2'];
+    const measure = LAYOUT_MEASURES[key];
+    return inside(layout[key], measure.standard) ? [] : [`${measure.label}: ${range(measure.standard, measure.unit)}`];
+  });
 }

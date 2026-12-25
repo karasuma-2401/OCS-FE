@@ -147,6 +147,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   const [verifiedPhone, setVerifiedPhone] = useState('');
   const [guestExtra, setGuestExtra] = useState<CustomerExtra>(emptyExtra);
   const [signature, setSignature] = useState<ContractImage | null>(null);
+  const [employeeSignature, setEmployeeSignature] = useState<ContractImage | null>(null);
+  const clearSignatures = () => { setSignature(null); setEmployeeSignature(null); };
+  const unsigned = [!employeeSignature && 'nhân viên (Bên A)', !signature && 'khách hàng (Bên B)'].filter(Boolean).join(' và ');
   const [readingSignature, setReadingSignature] = useState(false);
   const [receptionTemplate, setReceptionTemplate] = useState<ReceptionTemplate | null>(null);
   const [tierRates, setTierRates] = useState<CommissionTierRates | undefined>(undefined);
@@ -400,13 +403,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           setBrands(fetchedBrands);
           setTermDays(sysConfig.consignmentDurationDays);
           setTermDaysInput(String(sysConfig.consignmentDurationDays));
+          setExpiryHandling(sysConfig.expiryHandling ?? 'Return');
           setTierRates(sysConfig.commissionTierRates);
-          if (fetchedTemplate) {
-            setReceptionTemplate(fetchedTemplate);
-            if (fetchedTemplate.defaultExpiryHandling === 'Donate' || fetchedTemplate.defaultExpiryHandling === 'Return') {
-              setExpiryHandling(fetchedTemplate.defaultExpiryHandling);
-            }
-          }
+          if (fetchedTemplate) setReceptionTemplate(fetchedTemplate);
         }
         if (!cancelled && (!fetchedCats.length || !fetchedBrands.length)) showReceptionError('Chưa có danh mục sản phẩm hoặc thương hiệu đang hoạt động. Vui lòng cập nhật danh mục trước khi tiếp nhận.');
       } catch {
@@ -861,7 +860,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
         ? await consignmentApi.getReceptionTemplate()
         : null;
       setReceptionTemplate(template || DEFAULT_RECEPTION_TEMPLATE);
-      setSignature(null);
+      clearSignatures();
       setPreviewOpen(true);
       setReceptionStep(2);
     } catch {
@@ -876,8 +875,8 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   }, [intakeType]);
 
   const handleSubmitReception = async () => {
-    if (!previewOpen || !signature || readingSignature || submitting) {
-      showReceptionError('Khách hàng cần xem lại và ký xác nhận trước khi lưu.');
+    if (!previewOpen || unsigned || readingSignature || submitting) {
+      showReceptionError('Nhân viên và khách hàng cần xem lại, ký xác nhận trước khi lưu.');
       return;
     }
     const cleanName = customerName.trim() || initialAppointment?.customerName || '';
@@ -923,7 +922,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setPreviewOpen(false);
-      setSignature(null);
+      clearSignatures();
       setReceptionStep(['customerPhone', 'customerName', 'bankCode', 'bankAccountNumber', 'bankAccountHolderName'].some(key => errors[key]) ? 0 : 1);
       showReceptionError('Vui lòng kiểm tra và sửa các thông tin chưa hợp lệ.');
       return;
@@ -935,6 +934,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
         appointmentId: initialAppointment?.id,
         intakeType: intakeType === 'buyout' ? ('Buyout' as const) : ('Consignment' as const),
         signature: signature!,
+        employeeSignature: employeeSignature!,
         templateVersion: receptionTemplate?.version,
         earlyWithdrawalFeeRate: intakeType === 'consignment' ? receptionTemplate?.earlyWithdrawalFeeRate : undefined,
         customerInfo: {
@@ -1859,6 +1859,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           items={items}
           commissionShop={commissionShop}
           signature={signature}
+          employeeSignature={employeeSignature}
           terms={receptionTemplate?.effectiveTerms || receptionTemplate?.defaultTerms}
           note={batchNote}
           template={receptionTemplate}
@@ -1867,13 +1868,15 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
         />
       )}
 
-      {receptionStep === 2 && previewOpen && <Card className="!bg-white" title="Xem lại hợp đồng và ký tên" description="Kiểm tra thông tin và điều khoản, sau đó ký xác nhận tại phần Bên B.">
+      {receptionStep === 2 && previewOpen && <Card className="!bg-white" title="Xem lại hợp đồng và ký tên" description="Kiểm tra thông tin và điều khoản, sau đó nhân viên ký ở Bên A, khách hàng ký ở Bên B.">
         <UnifiedContractSheet
           title={receptionTemplate?.title || (intakeType === 'buyout' ? 'BIÊN BẢN THU MUA ĐỨT HÀNG HÓA' : 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG')}
           organizationName={receptionTemplate?.organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)'}
           headerText={receptionTemplate?.headerText}
           footerText={receptionTemplate?.footerText}
           layout={receptionTemplate?.layout}
+          content={intakeType === 'buyout' ? null : receptionTemplate?.content}
+          feeRate={receptionTemplate?.earlyWithdrawalFeeRate}
           signedAt={signedDateObj.toISOString()}
           endsAt={endDate.toISOString()}
           expiryHandling={expiryHandling}
@@ -1904,6 +1907,16 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           terms={intakeType === 'buyout' ? BUYOUT_RECEPTION_TERMS : (receptionTemplate?.effectiveTerms || receptionTemplate?.defaultTerms)}
           batchNote={batchNote || null}
           isDraftPreview={true}
+          employeeSignatureNode={
+            <ContractSignature
+              signer="employee"
+              value={employeeSignature}
+              onChange={setEmployeeSignature}
+              disabled={submitting || readingSignature}
+              onReadingChange={setReadingSignature}
+              compact={true}
+            />
+          }
           signatureNode={
             <ContractSignature
               value={signature}
@@ -1916,10 +1929,10 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <Button variant="outline" disabled={submitting || readingSignature} onClick={() => { setSignature(null); setPreviewOpen(false); setReceptionStep(1); }}>Quay lại sản phẩm</Button>
+          <Button variant="outline" disabled={submitting || readingSignature} onClick={() => { clearSignatures(); setPreviewOpen(false); setReceptionStep(1); }}>Quay lại sản phẩm</Button>
           <div className="flex flex-wrap items-center gap-3">
-            {!signature && <span className="text-xs font-medium text-state-warning-strong" role="status">Vui lòng ký tên vào ô Bên B trên hợp đồng.</span>}
-            <Button onClick={handleSubmitReception} loading={submitting} disabled={!signature || readingSignature} startIcon={<CheckCircle2 size={16} aria-hidden="true" />}>Xác nhận và lưu phiếu tiếp nhận</Button>
+            {unsigned && <span className="text-xs font-medium text-state-warning-strong" role="status">Còn thiếu chữ ký của {unsigned}.</span>}
+            <Button onClick={handleSubmitReception} loading={submitting} disabled={Boolean(unsigned) || readingSignature} startIcon={<CheckCircle2 size={16} aria-hidden="true" />}>Xác nhận và lưu phiếu tiếp nhận</Button>
           </div>
         </div>
       </Card>}
