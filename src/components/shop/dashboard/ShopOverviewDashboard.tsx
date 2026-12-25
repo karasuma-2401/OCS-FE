@@ -372,6 +372,7 @@ export function ShopOverviewDashboard() {
 
       {loadError && (
         <ErrorState
+          className="rounded-card border border-brand-lavender/60 bg-white"
           title="Không thể tải tổng quan"
           description="Vui lòng thử tải lại dữ liệu cửa hàng."
           onRetry={reload}

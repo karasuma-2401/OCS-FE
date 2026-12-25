@@ -49,7 +49,7 @@ export function Card({
         <ErrorState
           title="Không thể tải nội dung"
           description={error}
-          className="border-0 px-4 py-6 shadow-none"
+          className="px-4 py-6"
         />
       ) : loading ? (
         <SkeletonLoading variant="list" count={2} />

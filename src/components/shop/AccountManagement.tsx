@@ -9,6 +9,7 @@ import type { RoleCode } from '@/types';
 import { validateEmail, validateFullName, validatePasswordPolicy, validatePhoneNumber } from '@/utils/validation';
 import { Badge, Button, Card, Combobox, DATA_TABLE_CELL, DATA_TABLE_HEADER_CELL, DatePicker, EmptyState, ErrorState, FolderTabs, Input, PageHeaderCard, PasswordInput, Skeleton, SkeletonLoading, Modal, Pagination, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 type InternalRole = 'Admin' | 'Manager' | 'Staff';
 type Action = { account: AccountSummary; label: string; run: () => Promise<AccountSummary>; impact: string };
@@ -103,10 +104,8 @@ export function AccountManagement() {
     return errorMessage(error);
   }, [navigate]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => { setPage(1); setSearch(searchInput.trim()); }, 350);
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  const applySearch = (query: string) => { setSearch(query); setPage(1); setSelectedRowId(null); };
+  useAutoSearch(searchInput, search, applySearch);
 
   useEffect(() => {
     let alive = true;
@@ -138,7 +137,7 @@ export function AccountManagement() {
   };
   const changeTab = (tab: 'customer' | 'internal') => {
     if (tab === activeTab) return;
-    setActiveTab(tab);
+    setActiveTab(tab); setData(null);
     setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1);
     setSelected(null); setSelectedRowId(null);
   };
@@ -359,16 +358,15 @@ export function AccountManagement() {
           {hasPermission('accounts.create') && (!isAdmin || activeTab === 'internal') && <Button size="sm" onClick={openCreate} startIcon={<Plus size={14} aria-hidden="true" />}>{isAdmin ? 'Thêm tài khoản nội bộ' : 'Thêm nhân viên'}</Button>}
         </div>
       </div>
-      <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setSearch(searchInput.trim()); setPage(1); setSelectedRowId(null); }}>
+      <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applySearch(searchInput.trim()); }}>
         <div className="min-w-56 flex-1"><Input variant="filter" label="Tìm kiếm" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Tên, email, số điện thoại, username" startAdornment={<Search size={16} />} /></div>
         <Combobox className="w-44" label="Trạng thái" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} />
         {isAdmin && activeTab === 'internal' && <Combobox className="w-44" label="Vai trò" value={roleFilter} onChange={value => { setRoleFilter(value as RoleCode | ''); setPage(1); }} options={[{ value: '', label: 'Mọi vai trò' }, ...roleOptions.map(role => ({ value: role, label: role }))]} />}
-        <Button type="submit">Tìm kiếm</Button>
       </form>
       <ListFilterChips filters={filterChips} onReset={() => { setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1); setSelectedRowId(null); }} />
       </div>
-      {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={7} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
-        <Table className={`-mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} onRowDoubleClick={account => void view(account)} />
+      {loadError ? <ErrorState title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading && !data ? <SkeletonLoading variant="table" columns={7} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
+        <Table className={`transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'} -mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} onRowDoubleClick={account => void view(account)} />
         {data.totalPages > 1 && <div className="-mx-4 -mb-4 border-t border-border p-4 sm:-mx-6 sm:-mb-6"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
       </>}
       </div>

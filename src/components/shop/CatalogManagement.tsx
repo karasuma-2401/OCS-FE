@@ -6,6 +6,7 @@ import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, FolderTabs, Inp
 import { brandTierLabels, catalogNameLimits, catalogNouns, compareSizes, isNumberSize } from '@/components/shop/catalog/catalogHelpers';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { useToast } from '@/context/ToastContext';
+import { useSearchQuery } from '@/hooks/useAutoSearch';
 import type { BrandTierType } from '@/types';
 
 const PAGE_SIZE = 10;
@@ -96,11 +97,12 @@ export function CatalogManagement() {
     return () => controller.abort();
   }, [type, refresh]);
 
+  const appliedQuery = useSearchQuery(query);
   const filtered = useMemo(() => {
-    const matches = (items ?? []).filter(item => fold(item.name).includes(fold(query))
+    const matches = (items ?? []).filter(item => fold(item.name).includes(fold(appliedQuery))
       && (status === 'all' || item.isActive === (status === 'active')));
     return type === 'sizes' ? matches.sort((a, b) => compareSizes(a.name, b.name)) : matches;
-  }, [items, query, status, type]);
+  }, [items, appliedQuery, status, type]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
 
@@ -108,7 +110,7 @@ export function CatalogManagement() {
   const changeStatus = (value: string) => { setStatus(value || 'all'); setPage(1); };
   const changeType = (next: CatalogType) => { setType(next); setLoadError(''); setQuery(''); setStatus('all'); setPage(1); };
   const filterChips: ListFilterChip[] = [
-    ...(query.trim() ? [{ id: 'query', label: `Tìm: ${query.trim()}`, onRemove: () => changeQuery('') }] : []),
+    ...(appliedQuery ? [{ id: 'query', label: `Tìm: ${appliedQuery}`, onRemove: () => changeQuery('') }] : []),
     ...(status !== 'all' ? [{ id: 'status', label: `Trạng thái: ${statusOptions.find(option => option.value === status)?.label}`, onRemove: () => changeStatus('all') }] : []),
   ];
 
@@ -167,7 +169,7 @@ export function CatalogManagement() {
             <div className="w-full sm:w-52"><Combobox label="Trạng thái" value={status} onChange={changeStatus} options={statusOptions} /></div>
           </div>
           <ListFilterChips filters={filterChips} onReset={() => { changeQuery(''); changeStatus('all'); }} />
-          {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title={`Không thể tải danh sách ${noun}`} description={loadError} onRetry={() => setRefresh(count => count + 1)} />
+          {loadError ? <ErrorState title={`Không thể tải danh sách ${noun}`} description={loadError} onRetry={() => setRefresh(count => count + 1)} />
             : !items ? <SkeletonLoading variant="table" columns={columns.length} count={6} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label={`Đang tải danh sách ${noun}…`} />
             : <>
               <Table

@@ -34,6 +34,7 @@ test('expiry row selection keeps the accent and opens a popup only through Detai
     if (name === '@/components/shop/customers/useLinkedRecord') return { useLinkedRecord: () => ({ record: null, error: '', retry() {} }) };
     if (name === '@/api/expiry') return { expiryApi: {} };
     if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
+    if (name === '@/hooks/useAutoSearch') return { useAutoSearch: () => {}, useSearchQuery: text => text.trim() };
     return require(name);
   }, module, module.exports);
   const render = () => { cursor = 0; modal = null; renderToStaticMarkup(React.createElement(module.exports.ExpiryProcessingPage)); };

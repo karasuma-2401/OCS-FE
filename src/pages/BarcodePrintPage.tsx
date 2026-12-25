@@ -50,6 +50,7 @@ import {
 } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 const ALL_APPROVAL_OPTIONS = [...approvalStatuses, 'Rejected'] as const;
 
@@ -373,10 +374,15 @@ export function BarcodePrintPage() {
     }
   };
 
+  const applyQuery = (next: string) => {
+    setQuery(next);
+    setPage(1);
+  };
+  useAutoSearch(searchInput, query, applyQuery);
+
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setQuery(searchInput.trim());
-    setPage(1);
+    applyQuery(searchInput.trim());
   };
 
   const handleScanSuccess = (scannedBarcode: string) => {
@@ -455,7 +461,7 @@ export function BarcodePrintPage() {
           </div>
 
           <form onSubmit={handleSearchSubmit} className="mt-3 grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:items-center">
-            <div className="flex items-center gap-2 lg:col-span-5">
+            <div className="flex items-center gap-2 lg:col-span-6">
               <div className="flex-1">
                 <Input
                   type="text"
@@ -533,15 +539,6 @@ export function BarcodePrintPage() {
               />
             </div>
 
-            <div className="lg:col-span-1">
-              <Button
-                type="submit"
-                variant="outline"
-                className="w-full whitespace-nowrap"
-              >
-                Tìm
-              </Button>
-            </div>
           </form>
 
           {/* Chip hiển thị bộ lọc đang bật */}
@@ -643,27 +640,23 @@ export function BarcodePrintPage() {
               <SkeletonLoading variant="list" count={5} />
             </div>
           ) : error && !data ? (
-            <div className="p-6">
-              <ErrorState
-                description={error}
-                onRetry={() => setReloadKey(prev => prev + 1)}
-              />
-            </div>
+            <ErrorState
+              description={error}
+              onRetry={() => setReloadKey(prev => prev + 1)}
+            />
           ) : !data || data.items.length === 0 ? (
-            <div className="p-6">
-              <EmptyState
-                icon={<Tag size={22} aria-hidden="true" />}
-                title="Không có sản phẩm nào phù hợp"
-                description="Hãy thử thay đổi từ khóa, trạng thái hoặc vị trí kho để tìm sản phẩm cần in tem."
-                action={
-                  hasActiveFilters ? (
-                    <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                      Đặt lại bộ lọc
-                    </Button>
-                  ) : undefined
-                }
-              />
-            </div>
+            <EmptyState
+              icon={<Tag size={22} aria-hidden="true" />}
+              title="Không có sản phẩm nào phù hợp"
+              description="Hãy thử thay đổi từ khóa, trạng thái hoặc vị trí kho để tìm sản phẩm cần in tem."
+              action={
+                hasActiveFilters ? (
+                  <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                    Đặt lại bộ lọc
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <div className={loading ? 'opacity-60 transition-opacity duration-150' : 'transition-opacity duration-150'}>
               {error && (

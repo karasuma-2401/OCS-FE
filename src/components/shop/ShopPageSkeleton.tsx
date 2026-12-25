@@ -41,23 +41,23 @@ interface ListLayout {
   tail?: number;
 }
 
-const SEARCH = 'minmax(0, 1fr) 96px';
-const SEARCH_STATUS = 'minmax(0, 1fr) 208px 96px';
+const SEARCH = 'minmax(0, 1fr)';
+const SEARCH_STATUS = 'minmax(0, 1fr) 208px';
 const QUARTERS = 'repeat(4, minmax(0, 1fr))';
 const FOUR_CARDS = 'grid-cols-2 sm:grid-cols-4';
 const FIVE_CARDS = 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5';
 
 const listLayouts: Record<Exclude<ShopSkeletonPage, 'dashboard' | 'pos' | 'reports' | 'settings'>, ListLayout> = {
-  inventory: { cards: 5, cardGrid: FIVE_CARDS, actions: [72, 112, 200, 98], filters: [{ columns: 'minmax(0, 1fr) 118px 96px' }, { columns: QUARTERS, label: true }], columns: 6, media: true },
+  inventory: { cards: 5, cardGrid: FIVE_CARDS, actions: [72, 112, 200, 98], filters: [{ columns: 'minmax(0, 1fr) 118px' }, { columns: QUARTERS, label: true }], columns: 6, media: true },
   catalogs: { tabs: [197, 142, 132, 119], actions: [98, 202], filters: [{ columns: 'minmax(0, 1fr) 208px', label: true }], columns: 4, tail: 12 },
-  expiry: { cards: 4, cardGrid: FOUR_CARDS, actions: [98], filters: [{ columns: 'minmax(0, 1fr) minmax(0, 1fr) 96px' }, { columns: QUARTERS, label: true }], columns: 9, tail: 42 },
+  expiry: { cards: 4, cardGrid: FOUR_CARDS, actions: [98], filters: [{ columns: 'minmax(0, 1fr) minmax(0, 1fr)' }, { columns: QUARTERS, label: true }], columns: 9, tail: 42 },
   withdrawals: { cards: 5, cardGrid: FIVE_CARDS, actions: [98], filters: [{ columns: SEARCH }, { columns: 'repeat(3, minmax(0, 1fr)) minmax(0, 1fr)', label: true }], columns: 6 },
   buyout: { cards: 4, cardGrid: FOUR_CARDS, actions: [98], filters: [{ columns: SEARCH_STATUS, label: true }], columns: 7 },
-  consignment: { actions: [98], filters: [{ columns: 'minmax(0, 1fr) 208px 208px 96px', label: true }], columns: 6 },
+  consignment: { actions: [98], filters: [{ columns: 'minmax(0, 1fr) 208px 208px', label: true }], columns: 6 },
   customers: { cards: 3, cardGrid: 'grid-cols-1 sm:grid-cols-3', actions: [98], filters: [{ columns: SEARCH_STATUS, label: true }], columns: 8, tail: 12 },
   incidents: { cards: 5, cardGrid: FIVE_CARDS, actions: [98], filters: [{ columns: SEARCH_STATUS, label: true }], columns: 5 },
   settlement: { cards: 4, cardGrid: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4', tabs: [251, 188], actions: [98], filters: [{ columns: SEARCH_STATUS, label: true }], columns: 9, totals: 5 },
-  accounts: { tabs: [140, 170], actions: [98, 180], filters: [{ columns: 'minmax(0, 1fr) 176px 176px 96px', label: true }], columns: 7 },
+  accounts: { tabs: [140, 170], actions: [98, 180], filters: [{ columns: 'minmax(0, 1fr) 176px 176px', label: true }], columns: 7 },
   contracts: { cards: 4, cardGrid: FOUR_CARDS, tabs: [200, 171], actions: [98], filters: [{ columns: SEARCH }, { columns: 'repeat(3, minmax(0, 1fr))', label: true }], columns: 7 },
 };
 
@@ -80,7 +80,7 @@ function FilterRow({ columns, label }: ListLayout['filters'][number]) {
   const count = columns.startsWith('repeat(4') ? 4 : columns.startsWith('repeat(3') ? 3 : columns.replace(/minmax\([^)]*\)/g, 'x').split(' ').length;
   return <div className="mt-4 grid items-end gap-3 sm:[grid-template-columns:var(--columns)]" style={{ '--columns': columns } as CSSProperties}>
     {Array.from({ length: count }, (_, i) => <div key={i}>
-      {label && !(i === count - 1 && columns.endsWith('96px')) && <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-20" /></div>}
+      {label && <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-20" /></div>}
       <Skeleton className="h-11 w-full rounded-control" />
     </div>)}
   </div>;

@@ -53,6 +53,7 @@ import { PosProductDetailModal } from './PosProductDetailModal';
 import { formatVndInWords } from '@/utils/currencyWords';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { animateFlyToCart } from './flyToCart';
 import {
   MAX_HELD_ORDERS,
@@ -263,18 +264,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
     }
   }, [isActive]);
 
-  // Debounce catalog search so typing product names doesn't spam the API
-  useEffect(() => {
-    const trimmed = catalogSearch.trim();
-    if (!trimmed) {
-      setDebouncedCatalogSearch('');
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setDebouncedCatalogSearch(trimmed);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [catalogSearch]);
+  useAutoSearch(catalogSearch, debouncedCatalogSearch, setDebouncedCatalogSearch);
 
   // Fetch real products from API
   const loadAvailableProducts = useCallback(async (

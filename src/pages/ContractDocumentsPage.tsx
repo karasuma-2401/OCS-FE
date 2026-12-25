@@ -24,6 +24,7 @@ import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilt
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { formatVndPrice } from '@/components/shop/UnifiedContractSheet';
 import {
   AlertBanner,
@@ -138,16 +139,11 @@ export function ContractListPage() {
   const [panelLabels, setPanelLabels] = useState<BarcodeLabelProduct[] | null>(null);
   const [hasNextPage, setHasNextPage] = useState(false);
 
-  // Debounce live search 300ms giống InventoryManagement
-  useEffect(() => {
-    const trimmed = search.trim();
-    if (trimmed === query) return;
-    const timer = window.setTimeout(() => {
-      setPage(1);
-      setQuery(trimmed);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, query]);
+  const applyQuery = (next: string) => {
+    setPage(1);
+    setQuery(next);
+  };
+  useAutoSearch(search, query, applyQuery);
 
   const hasFilter = Boolean(query || status || fromDate || toDate);
 
@@ -186,8 +182,7 @@ export function ContractListPage() {
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
-    setPage(1);
-    setQuery(search.trim());
+    applyQuery(search.trim());
   };
 
   const selectContract = useCallback((contractId: string) => {
@@ -615,9 +610,6 @@ export function ContractListPage() {
                     autoComplete="off"
                   />
                 </div>
-                <Button type="submit" size="md">
-                  Tìm kiếm
-                </Button>
               </form>
 
               {/* Bộ lọc 3 cột */}
@@ -679,14 +671,14 @@ export function ContractListPage() {
                 label="Đang tải danh sách hợp đồng..."
               />
             ) : error && !hasLoadedOnce ? (
-              <ErrorState className="!rounded-none !border-0 !bg-white"
+              <ErrorState 
                   title="Không thể tải danh sách hợp đồng"
                   description={error}
                   onRetry={() => setRetry(value => value + 1)}
                 />
             ) : items.length === 0 ? (
               <EmptyState
-                className="rounded-none border-0 !bg-white shadow-none"
+                
                 icon={<FileText size={24} aria-hidden="true" />}
                 title={hasFilter ? 'Không tìm thấy hợp đồng phù hợp' : 'Chưa có hợp đồng nào'}
                 description={
@@ -997,7 +989,7 @@ export function ContractPdfPage() {
           title="Không thể tải hợp đồng"
           description={error}
           onRetry={() => setRetry(val => val + 1)}
-          className="!bg-white"
+          className="rounded-card border border-brand-lavender/60 bg-white"
         />
       ) : !contract ? (
         <Card className="!bg-white">
@@ -1005,7 +997,6 @@ export function ContractPdfPage() {
             icon={<FileText size={36} className="text-brand-highlight" aria-hidden="true" />}
             title="Không tìm thấy hợp đồng"
             description="Không tìm thấy thông tin hợp đồng theo mã yêu cầu."
-            className="border-0 !bg-white shadow-none"
           />
         </Card>
       ) : (

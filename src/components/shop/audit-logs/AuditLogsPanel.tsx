@@ -31,6 +31,7 @@ import {
   Toast,
   type TableColumn,
 } from '@/components/shared';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { AuditLogDetailDrawer } from './AuditLogDetailDrawer';
@@ -91,14 +92,7 @@ export function AuditLogsPanel() {
   const [selected, setSelected] = useState<AuditLogItem | null>(null);
   const requestIdRef = useRef(0);
 
-  // Debounce free-text search by 300ms to avoid firing a query on every keystroke.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-      setPage(1);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  useAutoSearch(searchInput, debouncedSearch, query => { setDebouncedSearch(query); setPage(1); });
 
   const load = useCallback(async () => {
     const reqId = ++requestIdRef.current;
@@ -672,14 +666,14 @@ export function AuditLogsPanel() {
           <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
 
-        {error ? <ErrorState className="!rounded-none !border-0 !bg-white" description={error} onRetry={() => void load()} /> : (
+        {error ? <ErrorState description={error} onRetry={() => void load()} /> : (
           <>
             <Table
-              className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
+              className={`!rounded-t-none !rounded-b-card !border-0 !bg-white transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`}
               columns={columns}
               data={data?.items ?? []}
               rowKey="id"
-              loading={loading}
+              loading={loading && !data}
               onRowClick={row => setSelectedRowId(row.id)}
               onRowDoubleClick={row => {
                 setSelectedRowId(row.id);
