@@ -1108,7 +1108,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   type="button"
                   onClick={() => setHideInCart((prev) => !prev)}
                   aria-pressed={hideInCart}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-all cursor-pointer ${
                     hideInCart
                       ? 'border-brand-pink bg-brand-pink-light text-brand-highlight'
                       : 'border-border/80 bg-white text-muted hover:text-ink hover:bg-surface-dashboard'
@@ -1158,7 +1158,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                     }}
                     placeholder="Quét mã vạch (Enter) hoặc tìm Barcode / tên món..."
                     disabled={isLookingUp}
-                    className="w-full rounded-xl border border-border bg-white py-2 pl-9 pr-16 text-xs font-medium text-ink placeholder:text-muted/70 focus:border-brand-highlight focus:outline-none focus:ring-1 focus:ring-brand-highlight/30 transition-all disabled:opacity-60 shadow-2xs"
+                    className="h-9 w-full rounded-control border border-border bg-white pl-9 pr-16 text-xs font-medium text-ink placeholder:text-muted/70 focus:border-brand-highlight focus:outline-none focus:ring-1 focus:ring-brand-highlight/30 transition-all disabled:opacity-60 shadow-2xs"
                   />
                   <div className="absolute inset-y-0 right-2 flex items-center gap-1">
                     {barcodeInput ? (

@@ -49,7 +49,8 @@ function TabShape({ active, first }: { active: boolean; first: boolean }) {
 export function FolderTabs<T extends string>({ tabs, value, onChange, ariaLabel }: FolderTabsProps<T>) {
   // Nhiều tab thì thu gọn lề để vừa màn hình hẹp hơn.
   const crowded = tabs.length > 2;
-  return <div className="relative z-10 -mb-px flex items-end overflow-x-auto overflow-y-hidden pr-8 [scrollbar-width:none]" role="tablist" aria-label={ariaLabel}>
+  // Giữ chiều cao của tab đang chọn; nếu không, lúc hai tab đổi chiều cao thì Card bên dưới bị nhích theo.
+  return <div className="relative z-10 -mb-px flex min-h-12 items-end overflow-x-auto overflow-y-hidden pr-8 [scrollbar-width:none]" role="tablist" aria-label={ariaLabel}>
     {tabs.map((tab, index) => {
       const active = tab.id === value;
       const first = index === 0;

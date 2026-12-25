@@ -20,6 +20,8 @@ export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { FolderTabs } from "./FolderTabs";
 export type { FolderTab, FolderTabsProps } from "./FolderTabs";
+export { ViewToggle } from "./ViewToggle";
+export type { ViewToggleOption, ViewToggleProps } from "./ViewToggle";
 export { Form } from "./Form";
 export type { FormProps } from "./Form";
 export { ImageLightboxModal } from "./ImageLightboxModal";

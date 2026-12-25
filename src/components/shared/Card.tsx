@@ -62,5 +62,6 @@ export function Card({
 
 /** Data table panels meet their header at 0px; table rows may grow with their content. */
 export function DataTableCard({ className, ...props }: CardProps) {
-  return <Card {...props} className={joinClasses("!gap-0 !p-0", className)} />;
+  // Phần cuối (bảng, khung trống, báo lỗi) có nền riêng nên phải bo theo góc dưới của Card; thanh ghim thì giữ vuông.
+  return <Card {...props} className={joinClasses("!gap-0 !p-0 [&>:last-child:not(.sticky)]:!rounded-b-card", className)} />;
 }
