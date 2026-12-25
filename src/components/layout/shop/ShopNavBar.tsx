@@ -88,7 +88,7 @@ const navigation: ShopNavItem[] = [
     label: "Khách Hàng",
     href: screenPaths.customers,
   },
-  { id: "incidents", label: "Sự cố & bồi thường", href: screenPaths.incidents },
+  { id: "incidents", label: "Sự cố và bồi thường", href: screenPaths.incidents },
   {
     id: "settlement",
     label: "Quyết Toán",

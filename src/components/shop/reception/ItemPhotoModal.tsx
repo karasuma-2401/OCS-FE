@@ -330,7 +330,7 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
                         </>
                       ) : (
                         <>
-                          <Camera size={16} /> Chụp & Lưu ngay
+                          <Camera size={16} /> Chụp và Lưu ngay
                         </>
                       )}
                     </button>

@@ -81,7 +81,7 @@ export function BuyoutManagement() {
   const resetFilters = () => { setSearch(''); setQuery(''); setStatus('all'); setPage(1); setSelectedId(null); };
   const summaryCards: ShopSummaryCard[] = [
     { id: 'all', label: 'Tổng phiếu', value: items.length, hint: 'Tất cả phiếu thu mua', icon: FileText, tone: 'bg-brand-pink-light text-brand-highlight' },
-    { id: 'Pending', label: 'Chờ duyệt', value: items.filter(item => item.status === 'Pending').length, hint: 'Cần kiểm tra & xét duyệt', icon: Clock3, tone: 'bg-state-warning-soft text-state-warning' },
+    { id: 'Pending', label: 'Chờ duyệt', value: items.filter(item => item.status === 'Pending').length, hint: 'Cần kiểm tra và xét duyệt', icon: Clock3, tone: 'bg-state-warning-soft text-state-warning' },
     { id: 'Approved', label: 'Chờ chi tiền', value: items.filter(item => item.status === 'Approved').length, hint: 'Đã duyệt phiếu thu mua', icon: Banknote, tone: 'bg-state-info-soft text-state-info' },
     { id: 'Paid', label: 'Đã chi tiền', value: items.filter(item => item.status === 'Paid').length, hint: 'Đã tạo sản phẩm trong kho', icon: CheckCircle2, tone: 'bg-state-success-soft text-state-success' },
   ].map(card => ({ ...card, value: loading || loadError ? undefined : card.value }));

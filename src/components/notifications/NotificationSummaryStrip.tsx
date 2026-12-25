@@ -131,7 +131,7 @@ export function NotificationSummaryStrip({
     },
     {
       key: 'ops',
-      label: 'Lịch hẹn & Ký gửi',
+      label: 'Lịch hẹn và Ký gửi',
       caption: 'Slot hẹn và hợp đồng tiếp nhận',
       value: opsCount,
       icon: CalendarClock,
@@ -139,7 +139,7 @@ export function NotificationSummaryStrip({
     },
     {
       key: 'finance',
-      label: 'Thu mua & Thanh toán',
+      label: 'Thu mua và Thanh toán',
       caption: 'Phiếu thu mua và quyết toán',
       value: financeCount,
       icon: CreditCard,

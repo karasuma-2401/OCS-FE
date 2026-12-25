@@ -52,7 +52,7 @@ const showReceptionError = (message: string) => dispatchGlobalToast({ variant: '
 const DEFAULT_RECEPTION_TEMPLATE: ReceptionTemplate = {
   title: 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG',
   organizationName: 'Cửa hàng Old Clothes Store (OCS)',
-  headerText: 'Chuỗi Cửa Hàng & Ký Gửi Thời Trang Tuyển Chọn',
+  headerText: 'Chuỗi Cửa Hàng và Ký Gửi Thời Trang Tuyển Chọn',
   footerText: 'Hợp đồng này được lập thành 02 bản có giá trị pháp lý như nhau.',
   defaultTerms: '1. Bên A nhận giữ và bán hộ hàng hóa theo giá niêm yết đã thỏa thuận.\n2. Phí dịch vụ (hoa hồng) được trừ trực tiếp khi sản phẩm bán thành công.\n3. Khi hết hạn hợp đồng, sản phẩm chưa bán sẽ được xử lý theo thỏa thuận đã cam kết.',
   version: '00000000-0000-0000-0000-000000000000',
@@ -1180,7 +1180,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
                   className="rounded-xl border border-state-danger-border bg-state-danger-soft/80 px-3 py-1.5 font-semibold text-xs text-state-danger hover:bg-state-danger-soft transition"
                   title="Xóa bản nháp này khỏi máy chủ để không hỏi lại"
                 >
-                  Bỏ qua & Xóa nháp
+                  Bỏ qua và Xóa nháp
                 </button>
                 <button
                   type="button"
