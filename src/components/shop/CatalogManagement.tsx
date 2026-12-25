@@ -17,6 +17,11 @@ const statusOptions = [
   { value: 'all', label: 'Tất cả trạng thái' }, { value: 'active', label: 'Đang dùng' }, { value: 'inactive', label: 'Ngưng dùng' },
 ];
 const tierOptions = Object.entries(brandTierLabels).map(([value, label]) => ({ value, label }));
+const actionColors = {
+  edit: 'border-state-info-border bg-state-info-soft text-state-info enabled:hover:border-state-info-icon enabled:hover:bg-state-info-muted',
+  stop: 'border-state-danger-border bg-state-danger-soft text-state-danger enabled:hover:border-state-danger-icon enabled:hover:bg-state-danger-border/50',
+  reuse: 'border-state-success-border bg-state-success-soft text-state-success enabled:hover:border-state-success-icon enabled:hover:bg-state-success-muted',
+};
 const fold = (text: string) => text.trim().toLocaleLowerCase('vi-VN');
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('vi-VN') + text.slice(1);
 const errorText = (error: unknown) => {
@@ -134,8 +139,8 @@ export function CatalogManagement() {
     {
       key: 'action', header: 'Thao tác', headerClassName: 'text-left xl:w-[19%]',
       render: item => <div className="flex gap-2">
-        <Button size="sm" variant="outline" aria-label={`Sửa ${item.name}`} onClick={() => setEditing(item)}>Sửa</Button>
-        <Button size="sm" variant="outline" loading={busyId === item.id && !stopping} disabled={Boolean(busyId)} aria-label={`${item.isActive ? 'Ngưng dùng' : 'Dùng lại'} ${item.name}`}
+        <Button size="sm" variant="outline" className={actionColors.edit} aria-label={`Sửa ${item.name}`} onClick={() => setEditing(item)}>Sửa</Button>
+        <Button size="sm" variant="outline" className={item.isActive ? actionColors.stop : actionColors.reuse} loading={busyId === item.id && !stopping} disabled={Boolean(busyId)} aria-label={`${item.isActive ? 'Ngưng dùng' : 'Dùng lại'} ${item.name}`}
           onClick={() => { if (item.isActive) { setStopError(''); setStopping(item); } else void setActive(item, true); }}>{item.isActive ? 'Ngưng dùng' : 'Dùng lại'}</Button>
       </div>,
     },
@@ -183,7 +188,7 @@ export function CatalogManagement() {
       }} />}
     {stopping && <Modal open title={`Ngưng dùng ${noun}?`} onClose={() => setStopping(null)} disabled={Boolean(busyId)} error={stopError || undefined} className="max-w-lg"
       footer={<><Button variant="outline" disabled={Boolean(busyId)} onClick={() => setStopping(null)}>Quay lại</Button>
-        <Button loading={Boolean(busyId)} onClick={() => void setActive(stopping, false)}>Ngưng dùng</Button></>}>
+        <Button variant="danger" loading={Boolean(busyId)} onClick={() => void setActive(stopping, false)}>Ngưng dùng</Button></>}>
       <div className="space-y-3 text-sm text-ink">
         <p>{capitalize(noun)} <strong>{stopping.name}</strong> sẽ không còn trong danh sách chọn khi nhập sản phẩm. Bạn có thể dùng lại bất cứ lúc nào.</p>
         {type === 'categories' || type === 'brands'
