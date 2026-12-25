@@ -17,8 +17,11 @@ const sheetModule = { exports: {} };
 const termsSource = readFileSync(new URL('../src/components/shop/ContractTermsRichText.tsx', import.meta.url), 'utf8');
 const termsCompiled = ts.transpileModule(termsSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
 const termsModule = { exports: {} };
+const layoutSource = readFileSync(new URL('../src/utils/contractLayout.ts', import.meta.url), 'utf8');
+const layoutModule = { exports: {} };
+new Function('module', 'exports', ts.transpileModule(layoutSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(layoutModule, layoutModule.exports);
 new Function('require', 'module', 'exports', termsCompiled)(name => name === 'lucide-react' ? icons : require(name), termsModule, termsModule.exports);
-new Function('require', 'module', 'exports', sheetCompiled)(name => name === 'lucide-react' ? icons : name === '@/components/shop/ContractTermsRichText' ? termsModule.exports : require(name), sheetModule, sheetModule.exports);
+new Function('require', 'module', 'exports', sheetCompiled)(name => name === 'lucide-react' ? icons : name === '@/components/shop/ContractTermsRichText' ? termsModule.exports : name === '@/utils/contractLayout' ? layoutModule.exports : require(name), sheetModule, sheetModule.exports);
 
 new Function('require', 'module', 'exports', compiled)(name => {
   if (name === 'lucide-react') return icons;
@@ -28,10 +31,13 @@ new Function('require', 'module', 'exports', compiled)(name => {
     Card: ({ title, description, children }) => React.createElement('section', null, React.createElement('h2', null, title), description, children),
   };
   if (name === '@/context/ToastContext') return { dispatchGlobalToast: () => {} };
+  if (name === '@/components/shop/printContractSheet') return { printContractSheet: async () => {} };
   if (name === '@/components/shop/UnifiedContractSheet' || name === '../UnifiedContractSheet') return sheetModule.exports;
   return require(name);
 }, module, module.exports);
 const { ReceptionPrintModal } = module.exports;
+const { UnifiedContractSheet } = sheetModule.exports;
+const { DEFAULT_CONTRACT_LAYOUT, layoutMeasureErrors, layoutStandardNotes } = layoutModule.exports;
 
 const contract = {
   contractId: 'id', contractNumber: 'HD-01', signedAt: '2026-01-01T00:00:00Z', endsAt: '2026-02-01T00:00:00Z',
@@ -73,4 +79,38 @@ test('saved reception prints the same employee details and default organization 
     assert.ok(html.includes(value), value);
   }
   assert.doesNotMatch(html, /Nhân viên tiếp nhận/);
+});
+
+const order = (html, ...parts) => {
+  const positions = parts.map(part => html.indexOf(part));
+  positions.forEach((position, index) => assert.ok(position >= 0, parts[index]));
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+};
+const sheet = layout => renderToStaticMarkup(React.createElement(UnifiedContractSheet, {
+  title: 'HỢP ĐỒNG MẪU', organizationName: 'CỬA HÀNG A', headerText: 'Lời dẫn', footerText: 'Đoạn kết', contractNumber: 'HD-09', signedAt: '2026-03-05T05:00:00Z',
+  employeeName: 'Người bán', customerName: 'Người gửi', terms: 'Điều khoản riêng', products: [{ name: 'Áo', listedPrice: 100000, agreedCommissionRate: 20 }], layout,
+}));
+
+test('a contract without a saved layout follows the legal document format', () => {
+  const html = sheet(null);
+  order(html, 'CỬA HÀNG A', 'Số: HD-09', 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', 'Độc lập - Tự do - Hạnh phúc', 'TP. Hồ Chí Minh, ngày 05 tháng 03 năm 2026', 'HỢP ĐỒNG MẪU',
+    'Căn cứ Bộ luật Dân sự', 'BÊN A (BÊN NHẬN KÝ GỬI)', 'BÊN B (BÊN KÝ GỬI)', 'Lời dẫn', 'I. DANH MỤC HÀNG HÓA KÝ GỬI', 'II. THỜI HẠN VÀ XỬ LÝ KHI HẾT HẠN', 'III. ĐIỀU KHOẢN THỎA THUẬN', 'Điều khoản riêng', 'Đoạn kết', 'ĐẠI DIỆN BÊN A', 'ĐẠI DIỆN BÊN B');
+  assert.match(html, /data-page-margin="20mm 15mm 20mm 30mm"/);
+  assert.match(html, /font-size:13pt/);
+  assert.match(html, /80\.000/);
+  assert.deepEqual(layoutStandardNotes(DEFAULT_CONTRACT_LAYOUT), []);
+});
+
+test('the sheet places each part where the template says', () => {
+  const html = sheet({ ...DEFAULT_CONTRACT_LAYOUT, fontFamily: 'Arial', fontSize: 14, marginLeft: 25, nationalHeader: 'center', numberPosition: 'title', datePosition: 'signature', productsPosition: 'afterTerms', signatureOrder: 'customerFirst', showPageNumbers: false, place: 'Cần Thơ' });
+  order(html, 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', 'HỢP ĐỒNG MẪU', 'Số: HD-09', 'I. THỜI HẠN', 'II. ĐIỀU KHOẢN', 'III. DANH MỤC HÀNG HÓA', 'Cần Thơ, ngày 05 tháng 03 năm 2026', 'ĐẠI DIỆN BÊN B', 'ĐẠI DIỆN BÊN A');
+  assert.match(html, /data-page-margin="20mm 15mm 20mm 25mm"/);
+  assert.match(html, /font-family:Arial/);
+  assert.doesNotMatch(html, /data-page-number/);
+});
+
+test('layout checks separate invalid values from values outside the legal format', () => {
+  assert.deepEqual(Object.keys(layoutMeasureErrors({ ...DEFAULT_CONTRACT_LAYOUT, marginLeft: 90, firstLineIndent: NaN })), ['firstLineIndent', 'marginLeft']);
+  assert.deepEqual(layoutMeasureErrors({ ...DEFAULT_CONTRACT_LAYOUT, marginLeft: 20 }), {});
+  assert.deepEqual(layoutStandardNotes({ ...DEFAULT_CONTRACT_LAYOUT, marginLeft: 20, fontFamily: 'Arial' }), ['Phông chữ: Times New Roman', 'Lề trái: 30–35 mm']);
 });

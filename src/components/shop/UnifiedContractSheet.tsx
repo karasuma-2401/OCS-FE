@@ -1,5 +1,6 @@
-import React from 'react';
+import type { CSSProperties, FC, ReactNode } from 'react';
 import { ContractTermsView } from '@/components/shop/ContractTermsRichText';
+import { contractFontStack, resolveContractLayout, type ContractLayout } from '@/utils/contractLayout';
 
 export interface UnifiedContractProduct {
   id?: string;
@@ -16,20 +17,21 @@ export interface UnifiedContractProduct {
 }
 
 export interface UnifiedContractSheetProps {
-  // Document metadata
+  // Nội dung và cách trình bày của mẫu
   title?: string | null;
   organizationName?: string | null;
+  /** Lời dẫn sau phần thông tin hai bên. */
   headerText?: string | null;
   footerText?: string | null;
+  /** Bỏ trống thì trình bày theo thể thức chuẩn. */
+  layout?: ContractLayout | null;
+
   contractNumber?: string | null;
   signedAt?: string | null;
   endsAt?: string | null;
   expiryHandling?: 'Return' | 'Donate' | string | null;
 
   // Bên A (Cửa hàng / Bên nhận ký gửi)
-  storeAddress?: string | null;
-  storeHotline?: string | null;
-  storeWebsite?: string | null;
   employeeName?: string | null;
   employeeTitle?: string | null;
   employeePhone?: string | null;
@@ -44,18 +46,14 @@ export interface UnifiedContractSheetProps {
   bankAccountNumber?: string | null;
   bankAccountHolderName?: string | null;
 
-  // Products
   products?: UnifiedContractProduct[];
 
-  // Terms & Notes
   terms?: string | null;
   batchNote?: string | null;
 
-  // Signature
   signatureDataUrl?: string | null;
-  signatureNode?: React.ReactNode; // Interactive signature canvas (e.g. ContractSignature)
+  signatureNode?: ReactNode; // Interactive signature canvas (e.g. ContractSignature)
 
-  // Styling & Print target
   printableId?: string; // default "contract-printable-sheet"
   className?: string;
   isDraftPreview?: boolean;
@@ -66,65 +64,34 @@ export const formatVndPrice = (value: number | null | undefined): string => {
   return new Intl.NumberFormat('vi-VN').format(Math.round(value)) + ' đ';
 };
 
-export const formatContractDate = (isoString?: string | null): string => {
-  if (!isoString) return '—';
-  try {
-    const d = new Date(isoString);
-    if (Number.isNaN(d.getTime())) return isoString;
-    return d.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return isoString;
-  }
+const amount = (value: number) => new Intl.NumberFormat('vi-VN').format(Math.round(value));
+
+const dateParts = (isoString?: string | null) => {
+  const parsed = isoString ? new Date(isoString) : new Date();
+  const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return { long: `ngày ${day} tháng ${month} năm ${date.getFullYear()}`, short: `${day}/${month}/${date.getFullYear()}` };
 };
 
-export const formatContractDateOnly = (isoString?: string | null): string => {
-  if (!isoString) return '—';
-  try {
-    const d = new Date(isoString);
-    if (Number.isNaN(d.getTime())) return isoString;
-    return d.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  } catch {
-    return isoString;
-  }
-};
+const textLines = (text?: string | null) => (text ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+const joinText = (...values: (string | null | undefined)[]) => values.map(value => value?.trim()).filter(Boolean).join(' - ');
 
-export const formatContractDateParts = (isoString?: string | null) => {
-  const d = isoString ? new Date(isoString) : new Date();
-  const valid = !Number.isNaN(d.getTime());
-  const dateObj = valid ? d : new Date();
-  const day = String(dateObj.getDate()).padStart(2, '0');
-  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-  const year = String(dateObj.getFullYear());
-  return {
-    day,
-    month,
-    year,
-    full: `ngày ${day} tháng ${month} năm ${year}`,
-  };
-};
+const NUMERALS = ['I', 'II', 'III'];
+const COLUMN_WIDTHS = ['7.5%', '35.5%', '10%', '9%', '14.5%', '9%', '14.5%'];
+const CELL = 'border border-black px-1.5 py-1 align-top';
 
-export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
+/** Tờ hợp đồng A4 dựng theo cách trình bày của mẫu; bố cục giữ khớp với ContractPdfDocument ở backend. */
+export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
   title,
   organizationName,
   headerText,
   footerText,
+  layout: savedLayout,
   contractNumber,
   signedAt,
   endsAt,
   expiryHandling = 'Return',
-  storeAddress = '123 Đường Thời Trang, Quận 1, TP. Hồ Chí Minh',
-  storeHotline = '1900 6868',
-  storeWebsite = 'ocs.fashion.vn',
   employeeName,
   employeeTitle,
   employeePhone,
@@ -136,7 +103,7 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
   bankCode,
   bankAccountNumber,
   bankAccountHolderName,
-  products = [],
+  products,
   terms,
   batchNote,
   signatureDataUrl,
@@ -145,34 +112,114 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
   className = '',
   isDraftPreview = false,
 }) => {
-  const safeProducts = Array.isArray(products) ? products : [];
-  const totalQuantity = safeProducts.length;
-  const totalListedPrice = safeProducts.reduce((sum, p) => sum + (p.listedPrice || 0), 0);
-  const totalPayoutEst = safeProducts.reduce((sum, p) => {
-    if (typeof p.customerPayout === 'number') return sum + p.customerPayout;
-    const rate = p.agreedCommissionRate ?? 20;
-    return sum + ((p.listedPrice || 0) * (1 - rate / 100));
-  }, 0);
+  const layout = resolveContractLayout(savedLayout);
+  const { fontSize } = layout;
+  const font = contractFontStack(layout.fontFamily);
+  const pageMargin = `${layout.marginTop}mm ${layout.marginRight}mm ${layout.marginBottom}mm ${layout.marginLeft}mm`;
+  // Màn hình hẹp hơn khổ A4 thì thu lề theo tỷ lệ của tờ giấy.
+  const inset = (mm: number) => `min(${mm}mm, ${((mm / 210) * 100).toFixed(2)}%)`;
 
-  const expiryText = expiryHandling === 'Donate'
-    ? 'Quyên góp từ thiện theo chính sách cửa hàng'
-    : 'Trả lại khách hàng khi hết hạn';
+  const signed = dateParts(signedAt);
+  const ends = dateParts(endsAt || new Date(Date.now() + 60 * 86400000).toISOString());
+  const organization = organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)';
+  const placeAndDate = layout.place ? `${layout.place}, ${signed.long}` : signed.long.replace('ngày', 'Ngày');
+  const number = `Số: ${contractNumber || (isDraftPreview ? '(cấp khi lưu)' : '')}`;
+  // Cỡ chữ Quốc hiệu nhỏ hơn Tiêu ngữ một bậc theo thể thức.
+  const small = Math.min(13, fontSize - 1) - (layout.fontFamily === 'Arial' ? 1 : 0);
 
-  const dateInfo = formatContractDateParts(signedAt);
+  const rows = (Array.isArray(products) ? products : []).map(product => ({
+    ...product,
+    payout: product.customerPayout ?? (product.agreedCommissionRate == null ? null : (product.listedPrice || 0) * (1 - product.agreedCommissionRate / 100)),
+  }));
+
+  const national = <div className="text-center" style={{ lineHeight: 1.2 }}>
+    <p className="font-bold" style={{ fontSize: `${small}pt` }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+    <p className="font-bold" style={{ fontSize: `${small + 1}pt` }}><span className="inline-block border-b border-black pb-0.5">Độc lập - Tự do - Hạnh phúc</span></p>
+  </div>;
+  const store = <div className="text-center" style={{ lineHeight: 1.2 }}>
+    <h1 className="font-bold uppercase" style={{ fontSize: `${small}pt` }}>{organization}</h1>
+    <div className="mx-auto mt-1 w-2/5 max-w-28 border-t border-black" />
+  </div>;
+  const numberLine = <p className="mt-1.5 text-center [overflow-wrap:anywhere]">{number}</p>;
+  const dateLine = <p className="mt-1.5 text-center italic">{placeAndDate}</p>;
+
+  const party = (label: string, name: string, details: [string, string | null | undefined][]) => <div className="contract-party">
+    <p className="break-after-avoid text-left indent-0 font-bold">{label}: {name}</p>
+    {details.map(([detail, value]) => value?.trim() ? <p key={detail} className="mt-0.5 indent-0">{detail}: {value.trim()}</p> : null)}
+  </div>;
+
+  const productSection = rows.length === 0 ? <p>Chưa có sản phẩm nào trong danh mục hợp đồng.</p> : <div className="overflow-x-auto">
+    <table className="w-full table-fixed border-collapse break-words text-left indent-0 @max-[30rem]:min-w-[36rem]" style={{ fontSize: `${fontSize - 2}pt`, lineHeight: 1.25 }}>
+      <colgroup>{COLUMN_WIDTHS.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
+      <thead>
+        <tr className="text-center">
+          {['STT', 'Tên hàng hóa', 'Kích cỡ', 'Độ mới', 'Giá niêm yết (đồng)', 'Hoa hồng', 'Bên B dự kiến nhận (đồng)'].map(heading =>
+            <th key={heading} scope="col" className="border border-black px-1 py-1 text-center align-middle font-bold">{heading}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((item, index) => <tr key={item.id || index}>
+          <td className={`${CELL} text-center`}>{index + 1}</td>
+          <td className={CELL}>
+            <p>{item.name}</p>
+            <p>Mã: {item.barcode || 'chưa cấp'}</p>
+            {joinText(item.categoryName, item.brandName) && <p>{joinText(item.categoryName, item.brandName)}</p>}
+            {item.material && <p>Chất liệu: {item.material}</p>}
+          </td>
+          <td className={`${CELL} text-center`}>{item.size || '—'}</td>
+          <td className={`${CELL} text-center`}>{item.conditionPercentage ? `${item.conditionPercentage}%` : '—'}</td>
+          <td className={`${CELL} text-right`}>{amount(item.listedPrice || 0)}</td>
+          <td className={`${CELL} text-center`}>{item.agreedCommissionRate == null ? '—' : `${item.agreedCommissionRate}%`}</td>
+          <td className={`${CELL} text-right`}>{item.payout == null ? '—' : amount(item.payout)}</td>
+        </tr>)}
+        <tr className="font-bold">
+          <td colSpan={4} className={CELL}>Tổng cộng: {rows.length} sản phẩm</td>
+          <td className={`${CELL} text-right`}>{amount(rows.reduce((sum, item) => sum + (item.listedPrice || 0), 0))}</td>
+          <td className={CELL} />
+          <td className={`${CELL} text-right`}>{rows.some(item => item.payout == null) ? '—' : amount(rows.reduce((sum, item) => sum + (item.payout ?? 0), 0))}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>;
+
+  const sections: [string, ReactNode][] = [
+    ['THỜI HẠN VÀ XỬ LÝ KHI HẾT HẠN', <>
+      <p>Thời hạn hợp đồng: từ ngày {signed.short} đến hết ngày {ends.short}.</p>
+      <p>Sản phẩm chưa bán khi hết hạn: {expiryHandling === 'Donate' ? 'quyên góp từ thiện theo chính sách của Bên A' : 'trả lại cho Bên B'}.</p>
+      {batchNote && <p>Ghi chú: {batchNote}</p>}
+    </>],
+    ['ĐIỀU KHOẢN THỎA THUẬN', terms ? <ContractTermsView value={terms} /> : <p>Chưa có nội dung điều khoản.</p>],
+  ];
+  sections.splice(layout.productsPosition === 'afterTerms' ? 2 : 0, 0, ['DANH MỤC HÀNG HÓA KÝ GỬI', productSection]);
+
+  const storeSignature = <div key="store">
+    <p className="font-bold">ĐẠI DIỆN BÊN A</p>
+    <p className="italic" style={{ fontSize: `${fontSize - 1}pt` }}>(Ký, ghi rõ họ tên)</p>
+    <div className="h-[80pt]" />
+    <p className="font-bold">{employeeName || 'Nhân viên cửa hàng'}</p>
+  </div>;
+  const customerSignature = <div key="customer" className="min-w-0">
+    <p className="font-bold">ĐẠI DIỆN BÊN B</p>
+    <p className="italic" style={{ fontSize: `${fontSize - 1}pt` }}>(Ký, ghi rõ họ tên)</p>
+    {signatureNode ? <div className="min-h-[80pt] px-2 py-1 font-sans text-sm leading-normal">{signatureNode}</div>
+      : <div className="flex h-[80pt] items-center justify-center">
+        {signatureDataUrl && <img src={signatureDataUrl} alt="Chữ ký khách hàng" className="max-h-[72pt] max-w-[85%] object-contain" />}
+      </div>}
+    <p className="font-bold">{customerName || 'Khách hàng'}</p>
+  </div>;
 
   return (
-    <div className={`unified-contract-sheet-wrapper ${className}`}>
-      {/* CSS @media print chuyên dụng cho văn bản hợp đồng chuẩn A4 */}
+    <div className={`unified-contract-sheet-wrapper @container ${className}`}>
+      {/* Dùng khi in bằng phím tắt của trình duyệt; nút In dùng printContractSheet để có thêm số trang. */}
       <style>{`
         @media print {
           @page {
             size: A4 portrait;
-            margin: 8mm 10mm;
+            margin: ${pageMargin};
           }
           body {
             background: white !important;
             color: black !important;
-            font-family: var(--font-sans, "Be Vietnam Pro", system-ui, -apple-system, sans-serif) !important;
           }
           body:not([data-print-mode="barcode"]) * {
             visibility: hidden !important;
@@ -220,298 +267,63 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
 
       <div
         id={printableId}
-        className="rounded-2xl border border-border bg-surface-default p-6 sm:p-10 text-ink shadow-card print:border-none print:p-0 print:shadow-none select-text text-xs leading-normal font-sans"
+        data-page-margin={pageMargin}
+        data-page-font={font}
+        data-page-number={layout.showPageNumbers ? `${fontSize}pt` : undefined}
+        className={`mx-auto w-[210mm] max-w-full select-text border border-border bg-white shadow-card [&_p]:indent-[var(--sheet-indent)] [&_li]:indent-[var(--sheet-indent)] [&_.indent-0]:indent-0 [&_.text-center]:indent-0 [&_.text-center_p]:indent-0 [&_table_p]:indent-0 ${layout.textAlign === 'justify' ? 'text-justify' : 'text-left'}`}
+        style={{
+          '--sheet-indent': `${layout.firstLineIndent}mm`,
+          '--sheet-gap': `${layout.paragraphSpacing}pt`,
+          fontFamily: font,
+          fontSize: `${fontSize}pt`,
+          lineHeight: 1.15 * layout.lineSpacing,
+          color: '#000',
+          padding: `${inset(layout.marginTop)} ${inset(layout.marginRight)} ${inset(layout.marginBottom)} ${inset(layout.marginLeft)}`,
+        } as CSSProperties}
       >
-        {/* Header Hành chính chuẩn Việt Nam (Nghị định 30/2020/NĐ-CP) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b-2 border-ink pb-4">
-          {/* Cột trái: Đơn vị ban hành & Số hiệu văn bản */}
-          <div className="text-center sm:text-left space-y-1">
-            <h1 className="text-xs sm:text-sm font-semibold uppercase tracking-tight text-ink">
-              {organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)'}
-            </h1>
-            {headerText ? (
-              <p className="text-[10.5px] text-muted whitespace-pre-line">
-                {headerText}
-              </p>
-            ) : (
-              <p className="text-[11px] font-semibold text-text-secondary">
-                Chuỗi Ký Gửi và Thời Trang Tuyển Chọn
-              </p>
-            )}
-            <p className="text-xs font-bold text-ink mt-1">
-              Số: <span className="font-mono text-brand-highlight print:!text-black font-black">{contractNumber || (isDraftPreview ? '[TẠO MỚI KHI LƯU]' : 'HĐ-KÝ-GỬI')}</span>
-            </p>
-            {storeAddress && (
-              <p className="text-[10.5px] text-muted">
-                Địa chỉ: {storeAddress}
-              </p>
-            )}
-            {storeHotline && (
-              <p className="text-[10.5px] text-muted">
-                Hotline: {storeHotline} {storeWebsite ? `· Web: ${storeWebsite}` : ''}
-              </p>
-            )}
-          </div>
+        {layout.nationalHeader === 'center' ? <div>
+          {national}
+          <div className="mt-3">{store}</div>
+          {layout.numberPosition === 'header' && numberLine}
+          {layout.datePosition === 'header' && <p className="mt-1.5 text-right indent-0 italic">{placeAndDate}</p>}
+        </div> : <div className="grid grid-cols-[2fr_3fr] gap-x-2 gap-y-4 @max-[30rem]:grid-cols-1">
+          <div>{store}{layout.numberPosition === 'header' && numberLine}</div>
+          <div>{national}{layout.datePosition === 'header' && dateLine}</div>
+        </div>}
 
-          {/* Cột phải: Quốc hiệu, Tiêu ngữ và Địa danh ngày tháng (Trên cùng) */}
-          <div className="text-center sm:text-right space-y-0.5">
-            <p className="font-extrabold uppercase text-ink tracking-wider text-xs sm:text-sm">
-              CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
-            </p>
-            <p className="text-xs sm:text-sm font-bold text-ink">
-              Độc lập - Tự do - Hạnh phúc
-            </p>
-            <div className="mx-auto sm:ml-auto sm:mr-4 my-1 h-[1.5px] w-32 bg-ink" />
-            <p className="text-[11px] text-muted italic pt-1">
-              TP. Hồ Chí Minh, {dateInfo.full}
-            </p>
-            <p className="text-[11px] text-muted">
-              Thời hạn đến: {formatContractDateOnly(endsAt || new Date(Date.now() + 60 * 86400000).toISOString())}
-            </p>
-          </div>
+        <div className="text-center" style={{ marginTop: `${fontSize * 0.9}pt` }}>
+          <h2 className="break-after-avoid font-bold uppercase" style={{ fontSize: `${fontSize + 1}pt` }}>{title || 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG'}</h2>
+          {layout.numberPosition === 'title' && <p>{number}</p>}
+          {isDraftPreview && <p className="italic" style={{ fontSize: `${fontSize - 1}pt` }}>(Bản xem trước, chưa lưu hợp đồng)</p>}
         </div>
 
-        {/* Tiêu đề chính của Hợp đồng */}
-        <div className="my-5 text-center space-y-1">
-          <h2 className="text-base sm:text-xl font-black uppercase tracking-wider text-ink">
-            {title || 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG'}
-          </h2>
-          <p className="text-xs text-muted italic">
-            (Căn cứ theo Bộ luật Dân sự số 91/2015/QH13 và sự thỏa thuận tự nguyện giữa hai bên)
-          </p>
+        <div className="mt-[var(--sheet-gap)] space-y-[var(--sheet-gap)]">
+          {textLines(layout.legalBasis).map((line, index) => <p key={`basis-${index}`} className="italic">{line}</p>)}
+          <p>Hôm nay, {signed.long}{layout.organizationAddress && `, tại ${layout.organizationAddress}`}, chúng tôi gồm:</p>
+
+          {party('BÊN A (BÊN NHẬN KÝ GỬI)', organization, [
+            ['Địa chỉ', layout.organizationAddress], ['Điện thoại', layout.organizationPhone], ['Mã số thuế', layout.organizationTaxCode],
+            ['Đại diện', employeeName || 'Nhân viên cửa hàng'], ['Chức vụ', employeeTitle], ['Điện thoại người đại diện', employeePhone],
+          ])}
+          {party('BÊN B (BÊN KÝ GỬI)', customerName || 'Khách hàng', [
+            ['Số CCCD/giấy tờ', customerIdentity], ['Địa chỉ', customerAddress], ['Điện thoại', customerPhone], ['Email', customerEmail],
+            ['Tài khoản nhận tiền', bankAccountNumber && joinText(`${bankAccountNumber} (${bankCode || 'ngân hàng'})`, bankAccountHolderName || customerName)],
+          ])}
+          {textLines(headerText).map((line, index) => <p key={`intro-${index}`}>{line}</p>)}
+
+          {sections.map(([heading, content], index) => <section key={heading} className="space-y-[var(--sheet-gap)] pt-[calc(var(--sheet-gap)/2)]">
+            <h3 className="break-after-avoid text-left font-bold">{NUMERALS[index]}. {heading}</h3>
+            {content}
+          </section>)}
+
+          {(textLines(footerText).length ? textLines(footerText) : ['Hợp đồng này được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản để thực hiện.'])
+            .map((line, index) => <p key={`closing-${index}`}>{line}</p>)}
         </div>
 
-        {/* Lời mở đầu thể thức hành chính */}
-        <p className="text-xs text-text-primary leading-relaxed mb-3">
-          Hôm nay, {dateInfo.full}, tại Cửa hàng Old Clothes Store ({storeAddress || 'Chi nhánh tiếp nhận'}), chúng tôi gồm các bên dưới đây cùng thống nhất ký kết Hợp đồng dịch vụ ký gửi hàng hóa với các nội dung sau:
-        </p>
-
-        {/* Thông tin Bên A & Bên B */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl border border-border bg-surface-dashboard/70 p-4 text-xs">
-          {/* Bên A: Cửa hàng */}
-          <div className="space-y-1.5">
-            <p className="font-extrabold uppercase text-ink border-b border-border pb-1 flex items-center justify-between">
-              <span>BÊN A (BÊN NHẬN KÝ GỬI):</span>
-              <span className="text-[10px] font-normal text-muted lowercase">(Cửa hàng)</span>
-            </p>
-            <div>
-              <span className="font-bold text-text-secondary">Đơn vị:</span> {organizationName || 'Cửa hàng Old Clothes Store (OCS)'}
-            </div>
-            <div>
-              <span className="font-bold text-text-secondary">Đại diện tiếp nhận:</span> {employeeName || 'Nhân viên cửa hàng'}
-            </div>
-            {employeeTitle && (
-              <div>
-                <span className="font-bold text-text-secondary">Chức vụ:</span> {employeeTitle}
-              </div>
-            )}
-            {employeePhone && (
-              <div>
-                <span className="font-bold text-text-secondary">Điện thoại liên hệ:</span> <span className="font-mono">{employeePhone}</span>
-              </div>
-            )}
-            {storeAddress && (
-              <div>
-                <span className="font-bold text-text-secondary">Địa điểm tiếp nhận:</span> {storeAddress}
-              </div>
-            )}
-          </div>
-
-          {/* Bên B: Khách hàng */}
-          <div className="space-y-1.5">
-            <p className="font-extrabold uppercase text-ink border-b border-border pb-1 flex items-center justify-between">
-              <span>BÊN B (BÊN KÝ GỬI):</span>
-              <span className="text-[10px] font-normal text-muted lowercase">(Khách hàng)</span>
-            </p>
-            <div>
-              <span className="font-bold text-text-secondary">Họ và tên:</span>{' '}
-              <span className="font-extrabold text-ink">{customerName || 'Khách hàng'}</span>
-            </div>
-            <div>
-              <span className="font-bold text-text-secondary">Số điện thoại:</span>{' '}
-              <span className="font-mono font-semibold">{customerPhone || '—'}</span>
-            </div>
-            {customerEmail && (
-              <div>
-                <span className="font-bold text-text-secondary">Email:</span> {customerEmail}
-              </div>
-            )}
-            {customerIdentity && (
-              <div>
-                <span className="font-bold text-text-secondary">Số CCCD / Định danh:</span>{' '}
-                <span className="font-mono">{customerIdentity}</span>
-              </div>
-            )}
-            {customerAddress && (
-              <div>
-                <span className="font-bold text-text-secondary">Địa chỉ:</span> {customerAddress}
-              </div>
-            )}
-            {bankAccountNumber && (
-              <div>
-                <span className="font-bold text-text-secondary">Tài khoản nhận tiền:</span>{' '}
-                <span className="font-mono font-semibold">{bankAccountNumber}</span> ({bankCode || 'Ngân hàng'}) - Chủ TK: {bankAccountHolderName || customerName}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Thông tin thỏa thuận chung */}
-        <div className="mt-4 rounded-xl border border-border bg-surface-default p-3 text-xs flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <span className="font-bold text-text-secondary">Thời hạn hợp đồng:</span>{' '}
-            Từ {formatContractDateOnly(signedAt || new Date().toISOString())} đến {formatContractDateOnly(endsAt || new Date(Date.now() + 60 * 86400000).toISOString())}
-          </div>
-          <div>
-            <span className="font-bold text-text-secondary">Phương thức hoàn trả:</span>{' '}
-            <span className="font-bold text-ink">{expiryText}</span>
-          </div>
-          {batchNote && (
-            <div className="w-full pt-1 border-t border-border/60 text-muted italic">
-              <span className="font-bold text-text-secondary not-italic">Ghi chú đợt:</span> {batchNote}
-            </div>
-          )}
-        </div>
-
-        {/* Bảng danh sách sản phẩm ký gửi - In đúng, đủ, KHÔNG CÓ ẢNH */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wide text-ink">
-              DANH MỤC HÀNG HÓA KÝ GỬI ({totalQuantity} MÓN):
-            </h3>
-            <span className="text-[11px] text-muted italic">
-              (Bản in tiêu chuẩn không kèm ảnh chụp sản phẩm)
-            </span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse border border-border print:!border-gray-500 text-left text-xs">
-              <thead className="bg-surface-dashboard/80 text-text-secondary print:!bg-gray-100 print:!text-black">
-                <tr>
-                  <th className="border border-border print:!border-gray-500 px-2 py-2 text-center font-semibold w-8">STT</th>
-                  <th className="border border-border print:!border-gray-500 px-2.5 py-2 font-semibold">Tên sản phẩm</th>
-                  <th className="border border-border print:!border-gray-500 px-2 py-2 text-center font-semibold w-28">Mã vạch</th>
-                  <th className="border border-border print:!border-gray-500 px-2 py-2 font-semibold">Phân loại và Hiệu</th>
-                  <th className="border border-border print:!border-gray-500 px-1.5 py-2 text-center font-semibold w-14">Size / Vải</th>
-                  <th className="border border-border print:!border-gray-500 px-1.5 py-2 text-center font-semibold w-14">Độ mới</th>
-                  <th className="border border-border print:!border-gray-500 px-2 py-2 text-right font-semibold w-24">Giá niêm yết</th>
-                  <th className="border border-border print:!border-gray-500 px-1.5 py-2 text-center font-semibold w-16">Hoa hồng</th>
-                  <th className="border border-border print:!border-gray-500 px-2 py-2 text-right font-semibold w-28">Dự kiến nhận</th>
-                </tr>
-              </thead>
-              <tbody>
-                {safeProducts.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="border border-border print:!border-gray-500 py-4 text-center text-muted italic">
-                      Chưa có sản phẩm nào trong danh mục hợp đồng.
-                    </td>
-                  </tr>
-                ) : (
-                  safeProducts.map((item, idx) => {
-                    const commRate = item.agreedCommissionRate ?? 20;
-                    const payout = typeof item.customerPayout === 'number'
-                      ? item.customerPayout
-                      : (item.listedPrice || 0) * (1 - commRate / 100);
-                    return (
-                      <tr key={item.id || idx} className="hover:bg-surface-active">
-                        <td className="border border-border print:!border-gray-500 px-2 py-2 text-center font-medium text-muted">
-                          {idx + 1}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-2.5 py-2 font-bold text-ink">
-                          {item.name}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-2 py-2 font-mono text-center text-xs text-brand-highlight print:!text-black">
-                          {item.barcode || 'Chưa cấp'}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-2 py-2 text-text-primary">
-                          {item.categoryName || 'Khác'} {item.brandName ? `· ${item.brandName}` : ''}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-1.5 py-2 text-center font-medium">
-                          {item.size || '—'}{item.material ? ` · ${item.material}` : ''}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-1.5 py-2 text-center tabular-nums">
-                          {item.conditionPercentage ? `${item.conditionPercentage}%` : '—'}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-2 py-2 text-right font-semibold tabular-nums">
-                          {formatVndPrice(item.listedPrice)}
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-1.5 py-2 text-center tabular-nums text-text-secondary">
-                          {commRate}%
-                        </td>
-                        <td className="border border-border print:!border-gray-500 px-2 py-2 text-right font-bold tabular-nums text-brand-ink print:!text-black">
-                          {formatVndPrice(payout)}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-
-                {/* Dòng tổng kết */}
-                <tr className="bg-brand-pink-surface/60 print:!bg-gray-100 font-extrabold text-brand-ink print:!text-black">
-                  <td colSpan={6} className="border border-border print:!border-gray-500 px-2.5 py-2 text-right uppercase">
-                    Tổng cộng ({totalQuantity} sản phẩm):
-                  </td>
-                  <td className="border border-border print:!border-gray-500 px-2 py-2 text-right font-black tabular-nums">
-                    {formatVndPrice(totalListedPrice)}
-                  </td>
-                  <td className="border border-border print:!border-gray-500 px-1.5 py-2 text-center text-muted">—</td>
-                  <td className="border border-border print:!border-gray-500 px-2 py-2 text-right font-black tabular-nums text-brand-highlight print:!text-black">
-                    {formatVndPrice(totalPayoutEst)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Điều khoản hợp đồng */}
-        {terms && (
-          <div className="mt-6">
-            <h3 className="text-xs font-extrabold uppercase tracking-wide text-ink mb-2">
-              ĐIỀU KHOẢN VÀ THỎA THUẬN KÝ GỬI:
-            </h3>
-            <div className="rounded-xl border border-border bg-surface-dashboard/50 p-4 text-xs leading-relaxed text-text-primary">
-              <ContractTermsView value={terms} />
-            </div>
-          </div>
-        )}
-
-        {/* Lưu ý kết thúc */}
-        <p className="mt-4 text-[11px] text-muted italic whitespace-pre-line">
-          {footerText || '* Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản làm căn cứ đối soát và nhận tiền thanh toán khi sản phẩm được bán.'}
-        </p>
-
-        {/* Chữ ký xác nhận */}
-        <div className="signature-block mt-8 grid grid-cols-2 gap-8 text-center text-xs">
-          <div className="space-y-1">
-            <p className="font-extrabold uppercase text-ink">ĐẠI DIỆN BÊN A (OCS)</p>
-            <p className="text-[11px] text-muted italic">(Ký, ghi rõ họ tên)</p>
-            <div className="h-28 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-surface-dashboard/40 p-2">
-              <span className="font-serif italic text-state-success-strong print:!text-black font-semibold text-xs">[Đã xác nhận điện tử]</span>
-              <span className="text-[10px] text-muted mt-1">{organizationName || 'Hệ thống OCS'}</span>
-            </div>
-            <p className="font-bold text-ink mt-1">{employeeName || 'Nhân viên tiếp nhận'}</p>
-            {employeeTitle && <p className="text-[11px] text-muted">{employeeTitle}</p>}
-          </div>
-
-          <div className="space-y-1">
-            <p className="font-extrabold uppercase text-ink">ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</p>
-            <p className="text-[11px] text-muted italic">(Ký, ghi rõ họ tên)</p>
-            <div className="h-28 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-surface-dashboard/40 p-2 overflow-hidden">
-              {signatureNode ? (
-                <div className="w-full h-full flex items-center justify-center">
-                  {signatureNode}
-                </div>
-              ) : signatureDataUrl ? (
-                <img
-                  src={signatureDataUrl}
-                  alt="Chữ ký khách hàng"
-                  className="max-h-24 max-w-[85%] object-contain"
-                />
-              ) : (
-                <span className="font-serif italic text-muted text-xs">[Chữ ký khách hàng]</span>
-              )}
-            </div>
-            <p className="font-bold text-ink mt-1">{customerName || 'Khách hàng'}</p>
+        <div className="signature-block break-inside-avoid" style={{ marginTop: `${fontSize}pt` }}>
+          {layout.datePosition === 'signature' && <p className="ml-auto w-fit min-w-1/2 text-center italic">{placeAndDate}</p>}
+          <div className="grid grid-cols-2 gap-x-4 text-center">
+            {layout.signatureOrder === 'storeFirst' ? [storeSignature, customerSignature] : [customerSignature, storeSignature]}
           </div>
         </div>
       </div>

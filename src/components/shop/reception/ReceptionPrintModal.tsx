@@ -6,24 +6,10 @@ import { dispatchGlobalToast } from '@/context/ToastContext';
 import type { ReceptionContractResult } from '@/types';
 import type { ConsignmentItemRow } from './ConsignmentReceptionModal';
 import { UnifiedContractSheet, type UnifiedContractProduct } from '@/components/shop/UnifiedContractSheet';
+import { printContractSheet } from '@/components/shop/printContractSheet';
+import type { ContractLayout } from '@/utils/contractLayout';
 
 export const BUYOUT_RECEPTION_TERMS = 'Khách hàng xác nhận thông tin sản phẩm và mức giá thu mua được ghi trên phiếu.';
-export interface StoreContactInfo {
-  name: string;
-  slogan: string;
-  address: string;
-  hotline: string;
-  website: string;
-  taxCode?: string;
-}
-
-export const DEFAULT_STORE_CONTACT: StoreContactInfo = {
-  name: 'CỬA HÀNG OLD CLOTHES STORE (OCS)',
-  slogan: 'Chuỗi Cửa Hàng và Ký Gửi Thời Trang Tuyển Chọn',
-  address: '123 Đường Thời Trang, Quận 1, TP. Hồ Chí Minh',
-  hotline: '1900 6868',
-  website: 'ocs.fashion.vn',
-};
 
 interface ReceptionPrintModalProps {
   open: boolean;
@@ -35,7 +21,6 @@ interface ReceptionPrintModalProps {
   signature?: ContractImage | null;
   terms?: string;
   note?: string | null;
-  storeInfo?: StoreContactInfo;
   employee?: {
     name: string;
     title?: string | null;
@@ -57,6 +42,7 @@ interface ReceptionPrintModalProps {
     headerText?: string;
     footerText?: string;
     defaultTerms?: string;
+    layout?: ContractLayout | null;
   } | null;
 }
 
@@ -69,7 +55,6 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
   signature,
   terms,
   note,
-  storeInfo = DEFAULT_STORE_CONTACT,
   employee,
   customerDetails,
   title = 'Phiếu tiếp nhận và Hợp đồng',
@@ -83,116 +68,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
   const handlePrint = async () => {
     setPrinting(true);
     try {
-      const sheet = document.getElementById('reception-printable-sheet');
-      if (!sheet) {
-        window.print();
-        return;
-      }
-
-      // Pre-decode all images
-      const images = Array.from(sheet.querySelectorAll<HTMLImageElement>('img'));
-      await Promise.race([
-        Promise.all(images.map(image => image.decode().catch(() => {}))),
-        new Promise(resolve => setTimeout(resolve, 800)),
-      ]);
-      await Promise.race([
-        document.fonts.ready.catch(() => {}),
-        new Promise(resolve => setTimeout(resolve, 500)),
-      ]);
-
-      // Create an invisible iframe for isolated, clean printing
-      const iframe = document.createElement('iframe');
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      iframe.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(iframe);
-
-      const frameDoc = iframe.contentWindow?.document;
-      if (!frameDoc) {
-        window.print();
-        return;
-      }
-
-      // Collect all stylesheets from current document
-      const styleSheets = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
-        .map(el => el.outerHTML)
-        .join('\n');
-
-      frameDoc.open();
-      frameDoc.write(`
-        <!DOCTYPE html>
-        <html lang="vi">
-          <head>
-            <meta charset="utf-8" />
-            <title>${title} - #${contract.contractNumber}</title>
-            <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-            <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-            ${styleSheets}
-            <style>
-              @page {
-                size: A4 portrait;
-                margin: 8mm 10mm;
-              }
-              *, *::before, *::after {
-                box-sizing: border-box;
-              }
-              html, body {
-                margin: 0 !important;
-                padding: 0 !important;
-                background: var(--color-surface-default, #ffffff) !important;
-                color: #000000 !important;
-                font-family: var(--font-sans, "Be Vietnam Pro", system-ui, -apple-system, sans-serif) !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-              }
-              #reception-printable-sheet {
-                margin: 0 !important;
-                padding: 0 !important;
-                border: none !important;
-                box-shadow: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                position: static !important;
-              }
-              table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-                page-break-inside: auto;
-              }
-              tr {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              .signature-block {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-            </style>
-          </head>
-          <body>
-            ${sheet.outerHTML}
-          </body>
-        </html>
-      `);
-      frameDoc.close();
-
-      iframe.contentWindow?.focus();
-      setTimeout(() => {
-        try {
-          iframe.contentWindow?.print();
-        } finally {
-          setTimeout(() => {
-            if (document.body.contains(iframe)) {
-              document.body.removeChild(iframe);
-            }
-          }, 1500);
-        }
-      }, 300);
+      await printContractSheet('reception-printable-sheet', contract.contractNumber);
     } catch {
       dispatchGlobalToast({ variant: 'error', message: 'Không thể mở hộp thoại in. Vui lòng thử lại.' });
     } finally {
@@ -250,16 +126,14 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
             ? 'BIÊN BẢN THU MUA ĐỨT HÀNG HÓA'
             : template?.title || 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG'
         }
-        organizationName={template?.organizationName || storeInfo.name}
+        organizationName={template?.organizationName}
         headerText={template?.headerText}
         footerText={template?.footerText}
         contractNumber={contract.contractNumber}
         signedAt={contract.signedAt}
         endsAt={contract.endsAt}
         expiryHandling={contract.expiryHandling || 'Return'}
-        storeAddress={storeInfo.address}
-        storeHotline={storeInfo.hotline}
-        storeWebsite={storeInfo.website}
+        layout={template?.layout}
         employeeName={employee?.name || 'Nhân viên tiếp nhận'}
         employeeTitle={employee?.title}
         employeePhone={employee?.phone}
