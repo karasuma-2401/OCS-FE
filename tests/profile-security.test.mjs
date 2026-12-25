@@ -145,7 +145,7 @@ test('profile displays registration fields and restricts customer shortcuts and 
       'react-router-dom': { useNavigate: () => () => {}, Link: ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children) },
       '@/context/AuthContext': { useAuth: () => ({ user: { fullName: 'Profile User', email: 'profile@example.com', phoneNumber: '0912345678', roles: [internal ? 'Admin' : 'Customer'], permissions: [] }, isStaffOrAdmin: internal, logout: async () => {} }) },
       '@/context/NotificationContext': { useNotificationCenter: () => null },
-      '@/auth/permissions': { firstAllowedScreen: () => '/admin' },
+      '@/auth/permissions': { screenPaths: { dashboard: '/shop/dashboard' }, firstAllowedScreen: () => '/admin' },
       '@/components/shared': {
         AlertBanner: () => null,
         Card: ({ title, description, children }) => React.createElement('section', null, title, description, children),

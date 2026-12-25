@@ -3,7 +3,7 @@ import { Bell, CalendarDays, ArrowUpRight, ClipboardList } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useNotificationCenter } from '@/context/NotificationContext';
-import { firstAllowedScreen } from '@/auth/permissions';
+import { screenPaths } from '@/auth/permissions';
 import { AlertBanner, Badge, Button, Card } from '@/components/shared';
 import { ProfileInformation, ProfileSessions, ProfileActivity } from '@/components/customer/profile/ProfileFeatures';
 import { ProfileSkeleton } from '@/components/customer/profile/ProfileSkeleton';
@@ -33,7 +33,7 @@ export function ProfilePage() {
     { to: '/my-consignments', title: 'Hàng ký gửi', icon: ClipboardList },
     { to: '/appointments', title: 'Lịch hẹn', icon: CalendarDays },
   ] : [
-    { to: firstAllowedScreen(user?.permissions ?? []) ?? '/', title: 'Không gian làm việc', icon: ClipboardList },
+    { to: screenPaths.dashboard, title: 'Không gian làm việc', icon: ClipboardList },
   ];
 
   async function togglePush(enable: boolean) {

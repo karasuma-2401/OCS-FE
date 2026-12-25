@@ -15,7 +15,7 @@ const module = { exports: {} };
 const localRequire = name => {
   if (name === '@/context/AuthContext') return { useAuth: () => currentAuth };
   if (name === '@/components/notifications/NotificationBell') return { NotificationBell: () => null };
-  if (name === '@/auth/permissions') return { firstAllowedScreen: permissions => permissions.includes('screens.inventory') ? '/shop/inventory' : null };
+  if (name === '@/auth/permissions') return { screenPaths: { dashboard: '/shop/dashboard' }, firstAllowedScreen: permissions => permissions.includes('screens.inventory') ? '/shop/inventory' : null };
   if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
   return require(name);
 };

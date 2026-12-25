@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, CircleUserRound, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
-import { firstAllowedScreen } from '@/auth/permissions';
+import { screenPaths } from '@/auth/permissions';
 
 const links = [
   { to: '/', label: 'Trang chủ', end: true },
@@ -18,7 +18,7 @@ export function Navbar() {
   const { user, isAuthenticated, hasRole, hasPermission, logout } = useAuth();
   const isCustomer = isAuthenticated && hasRole('Customer');
   const managementPath = isAuthenticated && (hasRole('Admin') || hasRole('Manager') || hasRole('Staff'))
-    ? firstAllowedScreen(user?.permissions ?? []) : null;
+    ? screenPaths.dashboard : null;
   const visibleLinks = links.filter(link => link.to === '/my-consignments' || link.to === '/my-withdrawals' ? isCustomer : link.to !== '/appointments' || (isCustomer
     && (hasPermission('appointments.create') || hasPermission('appointments.own.read'))));
   const navigate = useNavigate();
