@@ -27,6 +27,8 @@ export function ContractTemplatePage() {
   const [loadError, setLoadError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [editorKey, setEditorKey] = useState(0);
+  // Mẫu vừa lưu lần đầu đổi địa chỉ nhưng vẫn dùng tiếp trang soạn đang mở.
+  const [savedFrom, setSavedFrom] = useState<{ id: string; view: string } | null>(null);
   const [confirming, setConfirming] = useState<{ action: 'apply' | 'delete'; template: ContractTemplate } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -44,6 +46,7 @@ export function ContractTemplatePage() {
 
   const selected = params.get('mau');
   const isNew = selected === NEW;
+  const view = savedFrom && savedFrom.id === selected ? savedFrom.view : `${selected}:${params.get('tu') ?? ''}`;
   const open = (id: number | typeof NEW, from?: number) => setParams(from === undefined ? { mau: String(id) } : { mau: String(id), tu: String(from) });
   // Còn thay đổi chưa lưu thì trang soạn tự hỏi trước khi rời.
   const backToList = () => setParams({});
@@ -82,23 +85,23 @@ export function ContractTemplatePage() {
       <p className="text-xs text-muted">{item.title}</p>
     </> },
     { key: 'updatedAt', header: 'Cập nhật', headerClassName: 'text-left xl:w-[16%]', render: item => updatedAt(item.updatedAt) },
-    { key: 'status', header: 'Trạng thái', headerClassName: 'text-left xl:w-[13%]', render: item => <Badge variant={item.isActive ? 'success' : 'neutral'}>{item.isActive ? 'Đang áp dụng' : 'Đã lưu'}</Badge> },
-    { key: 'action', header: 'Thao tác', headerClassName: 'text-left xl:w-[30%]', render: item => <div className="flex flex-wrap gap-2">
-      <Button size="sm" variant="outline" className={actionColors.edit} aria-label={`Sửa ${item.name}`} onClick={() => open(item.id)}>Sửa</Button>
-      <Button size="sm" variant="outline" aria-label={`Nhân bản ${item.name}`} onClick={() => open(NEW, item.id)}>Nhân bản</Button>
-      {!item.isActive && <Button size="sm" variant="outline" className={actionColors.reuse} aria-label={`Áp dụng ${item.name}`} onClick={() => confirm('apply', item)}>Áp dụng</Button>}
-    </div> },
+    { key: 'status', header: 'Trạng thái', headerClassName: 'text-left xl:w-[13%]', render: item => <Badge variant={item.isActive ? 'success' : 'neutral'}>{item.isActive ? 'Đang áp dụng' : 'Chưa áp dụng'}</Badge> },
+    { key: 'action', header: 'Thao tác', headerClassName: 'text-left xl:w-[12%]', render: item => <Button size="sm" variant="outline" className={actionColors.edit} aria-label={`Sửa ${item.name}`} onClick={() => open(item.id)}>Sửa</Button> },
   ];
 
   return <ContractPageLayout title="Quản lý mẫu hợp đồng" description="Hợp đồng mới dùng mẫu đang áp dụng; hợp đồng đã ký không đổi."
     icon={<FileCog size={22} aria-hidden="true" />} backTo={selected ? undefined : '/shop/contracts'} backLabel="Quản lý hợp đồng"
-    headerActions={selected && <Button variant="outline" onClick={backToList} startIcon={<ArrowLeft size={16} aria-hidden="true" />}>Danh sách mẫu</Button>}>
+    headerActions={selected
+      ? <Button variant="outline" onClick={backToList} startIcon={<ArrowLeft size={16} aria-hidden="true" />}>Danh sách mẫu</Button>
+      : <Button disabled={!standard} onClick={() => open(NEW)} startIcon={<Plus size={16} aria-hidden="true" />}>Tạo mẫu mới</Button>}>
     {selected && loading && !templates ? <Card className="!bg-white"><SkeletonLoading variant="detail" label="Đang tải mẫu hợp đồng…" /></Card>
-      : editing ? <ContractTemplateEditor key={editorKey} source={editing} isNew={isNew} isActive={!isNew && editing.isActive}
-        onApply={template => confirm('apply', template)} onDelete={template => confirm('delete', template)} onReload={() => setRefresh(count => count + 1)}
+      : editing ? <ContractTemplateEditor key={`${editorKey}:${view}`} source={editing} isNew={isNew} isActive={!isNew && editing.isActive}
+        onApply={template => confirm('apply', template)} onDelete={template => confirm('delete', template)} onDuplicate={template => open(NEW, template.id)} onReload={() => setRefresh(count => count + 1)}
         onSaved={(saved, leaving) => {
           setTemplates(list => list?.some(item => item.id === saved.id) ? list.map(item => item.id === saved.id ? saved : item) : [...(list ?? []).filter(item => item.id !== 0), saved]);
-          if (!leaving && String(saved.id) !== selected) setParams({ mau: String(saved.id) }, { replace: true, state: LEAVE_WITHOUT_ASKING });
+          if (leaving || String(saved.id) === selected) return;
+          setSavedFrom({ id: String(saved.id), view });
+          setParams({ mau: String(saved.id) }, { replace: true, state: LEAVE_WITHOUT_ASKING });
         }} />
       : <DataTableCard className="min-w-0 !bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-5 sm:px-6">
@@ -106,16 +109,13 @@ export function ContractTemplatePage() {
             <h2 className="text-base font-bold text-brand-ink">Danh sách mẫu</h2>
             {templates ? <p className="mt-0.5 text-xs text-muted">{templates.length.toLocaleString('vi-VN')} mẫu</p> : loading && <ListCountSkeleton />}
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={loading} onClick={() => setRefresh(count => count + 1)}
-              startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
-            <Button size="sm" disabled={!standard} onClick={() => open(NEW)} startIcon={<Plus size={14} aria-hidden="true" />}>Tạo mẫu mới</Button>
-          </div>
+          <Button variant="outline" size="sm" disabled={loading} onClick={() => setRefresh(count => count + 1)}
+            startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
         </div>
         {selected && templates && <div className="px-4 pt-4 sm:px-6"><AlertBanner variant="warning" description="Không tìm thấy mẫu cần mở. Mẫu có thể đã bị xóa." onClose={backToList} /></div>}
         {loadError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải mẫu hợp đồng" description={loadError} onRetry={() => setRefresh(count => count + 1)} />
           : !templates ? <div className="p-4 sm:p-6"><SkeletonLoading variant="table" columns={columns.length} count={3} label="Đang tải danh sách mẫu…" /></div>
-          : <Table className="!rounded-t-none !border-0 !bg-white [&_td:first-child]:sm:!pl-6 [&_th:first-child]:sm:!pl-6 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed" columns={columns} data={templates} rowKey="id" emptyTitle="Chưa có mẫu hợp đồng" emptyMessage="Bấm Tạo mẫu mới để bắt đầu." />}
+          : <Table className="!rounded-t-none !border-0 !bg-white [&_td:first-child]:sm:!pl-6 [&_th:first-child]:sm:!pl-6 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed" columns={columns} data={byActive(templates)} rowKey="id" onRowDoubleClick={item => open(item.id)} emptyTitle="Chưa có mẫu hợp đồng" emptyMessage="Bấm Tạo mẫu mới để bắt đầu." />}
       </DataTableCard>}
 
     {confirming && <Modal open title={confirming.action === 'apply' ? 'Áp dụng mẫu này?' : 'Xóa mẫu này?'} onClose={() => setConfirming(null)} disabled={busy} error={actionError || undefined} className="max-w-lg"
@@ -127,6 +127,9 @@ export function ContractTemplatePage() {
     </Modal>}
   </ContractPageLayout>;
 }
+
+/** Mẫu đang áp dụng lên đầu, các mẫu còn lại giữ thứ tự cũ. */
+const byActive = (templates: ContractTemplate[]) => [...templates].sort((a, b) => Number(b.isActive) - Number(a.isActive));
 
 /** Nội dung khởi đầu của mẫu mới: bản sao của một mẫu, hoặc mẫu chuẩn. */
 function copyOf(source: ContractTemplate | undefined, standard: ContractTemplate | null): ContractTemplate | null {
