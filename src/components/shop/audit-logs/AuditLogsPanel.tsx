@@ -562,7 +562,7 @@ export function AuditLogsPanel() {
         onSelectQuickFilter={handleSelectCategory}
         ariaLabel="Tổng quan nhật ký quản trị theo nhóm"
         loadingLabel="Đang tải thống kê nhật ký quản trị..."
-        gridClassName="grid-cols-2 lg:grid-cols-4"
+        gridClassName="grid-cols-2 sm:grid-cols-4"
       />
 
       {/* Bộ lọc và bảng nhật ký trong cùng một thẻ */}

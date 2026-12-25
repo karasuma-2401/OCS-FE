@@ -366,7 +366,6 @@ export function ContractListPage() {
     {
       key: 'contractNumber',
       header: 'Mã hợp đồng',
-      cellClassName: 'w-52',
       render: item => (
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -379,7 +378,7 @@ export function ContractListPage() {
             aria-label={`Sao chép mã hợp đồng ${item.contractNumber}`}
             className="inline-flex items-center gap-1 rounded bg-surface-dashboard px-2 py-0.5 font-mono text-xs font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
           >
-            <span>{item.contractNumber}</span>
+            <span className="max-w-36 truncate" title={item.contractNumber}>{item.contractNumber}</span>
             {copiedId === item.id ? (
               <Check size={11} className="animate-inv-pop text-state-success" aria-hidden="true" />
             ) : (
@@ -406,8 +405,12 @@ export function ContractListPage() {
     {
       key: 'signedAt',
       header: 'Ngày ký',
-      cellClassName: 'w-44 whitespace-nowrap text-xs tabular-nums text-text-secondary',
-      render: item => new Date(item.signedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+      cellClassName: 'whitespace-nowrap text-xs tabular-nums text-text-secondary',
+      render: item => (
+        <span title={new Date(item.signedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}>
+          {new Date(item.signedAt).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+        </span>
+      ),
     },
     {
       key: 'endsAt',
@@ -488,7 +491,7 @@ export function ContractListPage() {
             <Button
               size="md"
               startIcon={<Plus size={16} aria-hidden="true" />}
-              onClick={() => navigate('/shop/reception/new?direct=1')}
+              onClick={() => navigate('/shop/reception/new?direct=1&from=contracts')}
             >
               Tiếp nhận ký gửi
             </Button>
@@ -517,7 +520,7 @@ export function ContractListPage() {
         <ShopSummaryStrip
           cards={summaryCards}
           loading={summaryLoading}
-          gridClassName="grid-cols-2 xl:grid-cols-4"
+          gridClassName="grid-cols-2 sm:grid-cols-4"
           activeQuickFilter={activeQuickFilter}
           onSelectQuickFilter={handleQuickFilter}
           ariaLabel="Thống kê nhanh hợp đồng"

@@ -15,6 +15,7 @@ export function expiryError(error: unknown) {
   const response = (error as { response?: { status?: number; data?: { title?: string } } }).response;
   if (response?.status === 401) return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
   if (response?.status === 403) return 'Bạn không có quyền thực hiện thao tác này.';
+  if (response?.status && response.status >= 500) return 'Máy chủ đang gặp lỗi. Vui lòng thử lại sau.';
   return response?.data?.title || 'Không thể hoàn tất thao tác. Vui lòng thử lại.';
 }
 type Mode = 'details' | 'handover' | 'unclaimed' | 'receipts' | 'print';

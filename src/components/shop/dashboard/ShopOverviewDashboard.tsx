@@ -319,7 +319,7 @@ export function ShopOverviewDashboard() {
               <div
                 role="group"
                 aria-label="Khoảng thời gian báo cáo"
-                className="inline-flex items-center rounded-xl border border-brand-border-soft bg-surface-default p-0.5"
+                className="inline-flex h-9.5 items-stretch rounded-control border border-brand-border-soft bg-surface-default p-0.5"
               >
                 {periods.map(item => {
                   const active = period === item.id;
@@ -331,7 +331,7 @@ export function ShopOverviewDashboard() {
                       onClick={() => {
                         if (period !== item.id) setPeriod(item.id);
                       }}
-                      className={`min-h-8.5 cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
+                      className={`cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                         active
                           ? 'bg-brand-ink-deep text-surface-default'
                           : 'text-brand-muted hover:text-brand-ink-deep'

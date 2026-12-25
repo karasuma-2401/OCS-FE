@@ -63,6 +63,7 @@ interface Props {
   onSaved: (saved: ContractTemplate, leaving: boolean) => void;
   onApply: (template: ContractTemplate) => void;
   onDelete: (template: ContractTemplate) => void;
+  onDuplicate: (template: ContractTemplate) => void;
   /** Lấy bản mới nhất từ máy chủ, bỏ phần đang sửa. */
   onReload: () => void;
 }
@@ -75,7 +76,7 @@ export function ContractTemplateEditor(props: Props) {
   return <DocumentEditor {...props} content={props.source.content} />;
 }
 
-function DocumentEditor({ source, content: initialContent, isNew, isActive, onSaved, onApply, onDelete, onReload }: Props & { content: ContractNode }) {
+function DocumentEditor({ source, content: initialContent, isNew, isActive, onSaved, onApply, onDelete, onDuplicate, onReload }: Props & { content: ContractNode }) {
   const toast = useToast();
   const [initial] = useState<ContractTemplate>(() => ({ ...source, layout: resolveContractLayout(source.layout) }));
   const [saved, setSaved] = useState(initial);
@@ -251,8 +252,10 @@ function DocumentEditor({ source, content: initialContent, isNew, isActive, onSa
         <div className="flex flex-wrap gap-2">
           {!isNew && !isActive && <Button variant="outline" size="sm" className={actionColors.stop} disabled={disabled} onClick={() => onDelete(saved)}>Xóa mẫu</Button>}
           <Button variant="outline" size="sm" disabled={disabled} loading={saving === 'pdf'} onClick={() => void showPdf()} startIcon={<FileText size={14} aria-hidden="true" />}>Xem bản PDF</Button>
-          {!isNew && dirty && <Button variant="outline" size="sm" disabled={disabled} loading={saving === 'copy'} onClick={() => void save('copy')}>Lưu thành mẫu mới</Button>}
-          {!isNew && !isActive && !dirty && <Button variant="outline" size="sm" className={actionColors.reuse} disabled={missing.length > 0} title={missing.length ? 'Mẫu còn thiếu phần bắt buộc' : undefined} onClick={() => onApply(saved)}>Áp dụng</Button>}
+          {!isNew && (dirty
+            ? <Button variant="outline" size="sm" disabled={disabled} loading={saving === 'copy'} onClick={() => void save('copy')}>Lưu thành mẫu mới</Button>
+            : <Button variant="outline" size="sm" disabled={disabled} onClick={() => onDuplicate(saved)}>Nhân bản</Button>)}
+          {!isNew && !isActive && <Button variant="outline" size="sm" className={actionColors.reuse} disabled={disabled || dirty || missing.length > 0} title={dirty ? 'Lưu mẫu trước khi áp dụng' : missing.length ? 'Mẫu còn thiếu phần bắt buộc' : undefined} onClick={() => onApply(saved)}>Áp dụng</Button>}
           <Button size="sm" loading={saving === 'save'} disabled={disabled || (!isNew && !dirty)} onClick={() => void save('save')}>Lưu mẫu</Button>
         </div>
       </div>
