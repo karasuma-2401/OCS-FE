@@ -510,8 +510,7 @@ export function ShopOverviewDashboard() {
                   <div className="p-5 sm:p-6">
                     {reportLoading && !overview ? (
                       <SkeletonLoading
-                        variant="detail"
-                        className="min-h-56"
+                        variant="chart"
                         label="Đang tải biểu đồ doanh thu…"
                       />
                     ) : data?.overview.error && !overview ? (
@@ -652,7 +651,7 @@ export function ShopOverviewDashboard() {
                     </div>
 
                     {opsLoading && !hasTaskData ? (
-                      <SkeletonLoading variant="list" count={2} label="Đang kiểm tra công việc…" />
+                      <SkeletonLoading variant="rows" count={3} label="Đang kiểm tra công việc…" />
                     ) : (
                       <>
                         {!access.inventory &&
@@ -743,7 +742,11 @@ export function ShopOverviewDashboard() {
                     </div>
 
                     {/* Compact 3-column inline summary separated by hairlines */}
-                    {!opsLoading && !data?.appointments.error && (
+                    {opsLoading && !appointments ? (
+                      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-hidden="true">
+                        {[0, 1, 2].map(i => <div key={i} className="h-10 space-y-2"><Skeleton className="h-3 w-3/4" /><Skeleton className="h-5 w-8" /></div>)}
+                      </div>
+                    ) : !data?.appointments.error && (
                       <div className="mt-3.5 grid grid-cols-1 divide-y divide-brand-border-soft text-left sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                         <div className="pb-2 sm:pr-3 sm:pb-0">
                           <span className="block text-[11px] text-brand-muted">Tổng lịch</span>
@@ -781,7 +784,7 @@ export function ShopOverviewDashboard() {
 
                   <div className="p-5">
                     {opsLoading && !appointments ? (
-                      <SkeletonLoading variant="list" count={3} label="Đang tải lịch hẹn hôm nay…" />
+                      <SkeletonLoading variant="rows" count={3} label="Đang tải lịch hẹn hôm nay…" />
                     ) : data?.appointments.error ? (
                       <ErrorState
                         title="Chưa tải được lịch hẹn"
@@ -868,7 +871,7 @@ export function ShopOverviewDashboard() {
 
                     {reportLoading && !payments ? (
                       <div className="mt-4">
-                        <SkeletonLoading variant="list" count={3} label="Đang tải cơ cấu thanh toán…" />
+                        <SkeletonLoading variant="breakdown" count={3} label="Đang tải cơ cấu thanh toán…" />
                       </div>
                     ) : data?.payments.error && !payments ? (
                       <div className="mt-3">

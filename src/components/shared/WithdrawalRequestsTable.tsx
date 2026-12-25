@@ -115,7 +115,7 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
       </div>
       <ListFilterChips filters={chips} onReset={() => resetFilters()} />
     </div>
-    {loading ? <SkeletonLoading variant="table" columns={columns.length} count={4} className="p-5" label="Đang tải yêu cầu rút hàng..." />
+    {loading ? <SkeletonLoading variant="table" columns={columns.length} count={4} label="Đang tải yêu cầu rút hàng..." />
       : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải yêu cầu" description={error} onRetry={() => setRetry(x => x + 1)} />
       : !rows.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title={chips.length ? 'Không có yêu cầu phù hợp' : 'Chưa có yêu cầu rút hàng'} description={chips.length ? 'Thử thay đổi hoặc xóa bộ lọc để xem kết quả.' : customer ? 'Yêu cầu và kết quả xử lý của cửa hàng sẽ xuất hiện ở đây.' : 'Các yêu cầu khách gửi sẽ xuất hiện ở đây để duyệt và bàn giao.'} />
       : <>

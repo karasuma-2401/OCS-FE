@@ -1242,8 +1242,8 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
             {/* Product Grid */}
             <div className="mt-2.5 flex-1 min-h-0 flex flex-col overflow-hidden">
               {loadingProducts && availableProducts.length === 0 ? (
-                <div className="flex-1 overflow-y-auto py-2">
-                  <SkeletonLoading variant="list" count={4} />
+                <div className="min-h-0 flex-1 overflow-hidden pr-4">
+                  <SkeletonLoading variant="pos-products" />
                 </div>
               ) : productsError ? (
                 <div className="my-auto rounded-xl border border-state-danger-border bg-state-danger-soft p-4 text-center">

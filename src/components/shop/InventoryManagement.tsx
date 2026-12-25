@@ -995,8 +995,9 @@ export function InventoryManagement() {
               variant={viewMode === "grid" ? "products" : "table"}
               count={5}
               columns={6}
+              media
               label="Đang tải sản phẩm trong kho"
-              className="p-5 sm:p-6"
+              className={viewMode === "grid" ? "p-5 sm:p-6" : ""}
             />
           ) : loadError && !data ? (
             <ErrorState className="!rounded-none !border-0 !bg-white"
