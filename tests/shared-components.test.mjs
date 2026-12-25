@@ -65,7 +65,20 @@ test('modal honors wider layouts and keeps its content scrollable within the vie
     assert.match(html, /max-h-\[calc\(100dvh-1rem\)\]/);
     assert.match(html, /min-h-0 min-w-0 overflow-y-auto/);
     assert.match(html, /<footer/);
+    assert.match(html, /<section[^>]*overflow-hidden rounded-2xl/);
   } finally { globalThis.document = originalDocument; }
+});
+
+test('image picker limits the selection and marks the first image as the cover', () => {
+  const { ImagePicker } = loadComponent('ImagePicker');
+  const render = value => renderToStaticMarkup(React.createElement(ImagePicker, { label: 'Ảnh sản phẩm', value, onChange() {}, maxFiles: 2 }));
+  const files = ['a.png', 'b.png'].map(name => new File(['x'], name, { type: 'image/png' }));
+  assert.match(render([]), /0\/2 ảnh/);
+  assert.match(render([]), /accept="image\/jpeg,image\/png"/);
+  const full = render(files);
+  assert.match(full, /<button[^>]*disabled=""[^>]*>.*?Chọn ảnh/);
+  assert.equal(full.match(/>Ảnh bìa</g).length, 1);
+  assert.match(full, /aria-label="Đặt ảnh 2 làm ảnh bìa"/);
 });
 
 test('shared button preserves button type, loading and disabled behavior', () => {
@@ -194,4 +207,26 @@ test('image lightbox modal renders close button, image and download link', () =>
   } finally {
     globalThis.document = originalDocument;
   }
+});
+
+test('combobox stays a select-only button unless typing is enabled', () => {
+  const { Combobox } = loadComponent('Combobox');
+  const props = { label: 'Kích thước', value: 'M', onChange() {}, options: [{ value: 'M', label: 'M' }], name: 'size' };
+  assert.match(renderToStaticMarkup(React.createElement(Combobox, props)), /<button[^>]*role="combobox"/);
+  const html = renderToStaticMarkup(React.createElement(Combobox, { ...props, onCreate() {}, maxLength: 30 }));
+  assert.match(html, /<input[^>]*role="combobox"[^>]*>/);
+  assert.match(html, /aria-autocomplete="list"/);
+  assert.match(html, /maxLength="30"/);
+  assert.match(html, /<input[^>]*value="M"/);
+});
+
+test('folder tabs mark only the current tab as selected', () => {
+  const { FolderTabs } = loadComponent('FolderTabs');
+  const html = renderToStaticMarkup(React.createElement(FolderTabs, {
+    ariaLabel: 'Loại danh mục', value: 'b', onChange() {}, tabs: [{ id: 'a', label: 'Danh mục' }, { id: 'b', label: 'Kích thước' }, { id: 'c', label: 'Chất liệu' }],
+  }));
+  assert.match(html, /role="tablist" aria-label="Loại danh mục"/);
+  assert.equal(html.match(/role="tab"/g).length, 3);
+  assert.equal(html.match(/aria-selected="true"/g).length, 1);
+  assert.match(html, /aria-selected="true"(?:(?!<\/button>)[\s\S])*Kích thước/);
 });
