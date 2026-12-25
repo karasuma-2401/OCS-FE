@@ -135,7 +135,17 @@ export default function ShopNavBar({
   className = "",
 }: ShopNavBarProps) {
   const [selected, setSelected] = useState<ShopNavId>(initialActive);
-  const [collapsed, setCollapsed] = useState(lastPersistedCollapsed);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      if (typeof window !== "undefined" && window.sessionStorage?.getItem) {
+        const stored = window.sessionStorage.getItem("ocs:shop-nav-collapsed");
+        if (stored !== null) return stored === "true";
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return lastPersistedCollapsed;
+  });
   const [accountOpen, setAccountOpen] = useState(false);
 
   const sidebarId = useId();
@@ -193,6 +203,13 @@ export default function ShopNavBar({
 
   useLayoutEffect(() => {
     lastPersistedCollapsed = collapsed;
+    try {
+      if (typeof window !== "undefined" && window.sessionStorage?.setItem) {
+        window.sessionStorage.setItem("ocs:shop-nav-collapsed", String(collapsed));
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, [collapsed]);
 
   useLayoutEffect(() => {

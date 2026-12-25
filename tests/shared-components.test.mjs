@@ -49,8 +49,8 @@ test('filter input aligns its bold label and control with a combobox', () => {
   const { Input } = loadComponent('Input');
   const html = renderToStaticMarkup(React.createElement(Input, { id: 'search', label: 'Tìm kiếm', variant: 'filter' }));
   assert.match(html, /gap-1\.5/);
-  assert.match(html, /font-bold leading-4/);
-  assert.match(html, /!py-2\.5 !leading-5/);
+  assert.match(html, /font-semibold leading-4/);
+  assert.match(html, /!py-2 !leading-5/);
   assert.doesNotMatch(html, /variant="filter"/);
 });
 
