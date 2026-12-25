@@ -417,7 +417,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
 
               {/* Category */}
               <div className="rounded-lg border border-border/80 bg-white p-2.5 space-y-1">
-                <span className="text-muted text-[11px] font-medium">Danh mục hàng:</span>
+                <span className="text-muted text-[11px] font-medium">Danh mục sản phẩm:</span>
                 <p className="font-bold text-ink text-xs sm:text-[13px] truncate">
                   {categoryName}
                 </p>

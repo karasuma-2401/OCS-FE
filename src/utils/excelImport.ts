@@ -182,7 +182,7 @@ export async function parseReceptionExcel(
     }
 
     const categoryRaw = String(
-      row['Phân loại'] || row['Danh mục'] || row['Category'] || '',
+      row['Phân loại'] || row['Danh mục sản phẩm'] || row['Danh mục'] || row['Category'] || '',
     ).trim();
 
     let matchedCategory = categories[0];

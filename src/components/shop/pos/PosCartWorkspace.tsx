@@ -1262,7 +1262,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   <EmptyState
                     icon={<Package className="size-7 text-muted" aria-hidden="true" />}
                     title="Không tìm thấy sản phẩm nào"
-                    description="Không có sản phẩm nào đang bán phù hợp với bộ lọc danh mục, size hoặc từ khóa tìm kiếm."
+                    description="Không có sản phẩm nào đang bán phù hợp với bộ lọc danh mục sản phẩm, size hoặc từ khóa tìm kiếm."
                   />
                 </div>
               ) : visibleProducts.length === 0 ? (
@@ -1270,7 +1270,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   <EmptyState
                     icon={<EyeOff className="size-7 text-muted" aria-hidden="true" />}
                     title="Tất cả sản phẩm đang hiển thị đều đã nằm trong giỏ"
-                    description="Tắt bộ lọc “Ẩn đã chọn” hoặc mở rộng danh mục để xem tiếp."
+                    description="Tắt bộ lọc “Ẩn đã chọn” hoặc mở rộng danh mục sản phẩm để xem tiếp."
                     action={
                       <Button
                         type="button"

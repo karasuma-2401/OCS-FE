@@ -261,7 +261,7 @@ export function CatalogPage() {
       list.push({
         id: `cat-${cat}`,
         label: cat,
-        meta: 'Danh mục',
+        meta: 'Danh mục sản phẩm',
         kind: 'category',
       });
     }

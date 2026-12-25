@@ -416,7 +416,7 @@ export function ContractIntakePage() {
           p.agreedCommissionRate === null,
       )
     ) {
-      setError('Vui lòng nhập đầy đủ danh mục, thương hiệu, kích thước, giá bán và hoa hồng cho từng sản phẩm.');
+      setError('Vui lòng nhập đầy đủ danh mục sản phẩm, thương hiệu, kích thước, giá bán và hoa hồng cho từng sản phẩm.');
       return;
     }
 
@@ -794,7 +794,7 @@ export function ContractIntakePage() {
 
                                 <CatalogCombobox
                                   type="categories"
-                                  label="Danh mục *"
+                                  label="Danh mục sản phẩm *"
                                   value={item.categoryId}
                                   items={options.categories}
                                   onChange={val => updateProduct(index, { categoryId: val })}
