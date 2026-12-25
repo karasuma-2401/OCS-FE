@@ -173,7 +173,6 @@ export function ConsignmentTrackingPage() {
     return () => { controller.abort(); window.clearInterval(timer); window.removeEventListener('focus', refreshVisible); document.removeEventListener('visibilitychange', refreshVisible); };
   }, [filters, page, refreshKey]);
   return <div className="landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] py-8 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)] sm:py-12">
-    <h1 className="sr-only">Theo dõi ký gửi</h1>
     <div className="mb-6 [&_h2]:!mt-0 [&_h2]:!text-lg [&_h2]:!leading-normal [&_h2]:!tracking-normal">
       <PageHeaderCard
         icon={<Package size={22} aria-hidden="true" />}

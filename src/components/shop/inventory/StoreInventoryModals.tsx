@@ -180,7 +180,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLo
     <form id={formId} onSubmit={submit} className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant={excel ? 'outline' : 'primary'} disabled={busy} onClick={() => { setExcel(false); setError(''); }}>Nhập trực tiếp</Button>
-        <Button variant={excel ? 'excel' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }} className={!excel ? 'border-excel-border text-excel enabled:hover:border-excel enabled:hover:bg-excel-surface focus-visible:outline-excel' : undefined}>Nhập Excel</Button>
+        <Button variant={excel ? 'excel' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }} className={excel ? 'bg-excel-surface' : 'border-2 border-excel-border text-excel enabled:hover:border-excel enabled:hover:bg-excel-surface focus-visible:outline-excel'}>Nhập Excel</Button>
       </div>
       {!options ? !error && <StoreIntakeSkeleton excel={excel} /> : <>
         <fieldset disabled={excel || busy} className={excel ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>

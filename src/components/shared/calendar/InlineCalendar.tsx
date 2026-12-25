@@ -127,7 +127,7 @@ export function InlineCalendar({
                 : "Khoảng năm"
           }
           disabled={view === "years"}
-          className="min-w-0 flex-1 rounded-lg px-1.5 py-1 text-left text-xs font-bold text-gray-900 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 disabled:hover:bg-transparent transition"
+          className="min-w-0 flex-1 rounded-lg px-1.5 py-1 text-left text-xs font-bold text-brand-ink hover:bg-surface-dashboard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink-focus disabled:hover:bg-transparent transition"
           onClick={() =>
             changeView(view === "days" ? "months" : "years")
           }

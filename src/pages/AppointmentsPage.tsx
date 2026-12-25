@@ -17,7 +17,6 @@ export function AppointmentsPage() {
 
   return (
     <div className="landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)] py-8 sm:py-12">
-      <h1 className="sr-only">Lịch hẹn ký gửi</h1>
       <div className="mb-6 [&_h2]:!mt-0 [&_h2]:!text-lg [&_h2]:!leading-normal [&_h2]:!tracking-normal">
         <PageHeaderCard
           icon={<CalendarDays size={22} aria-hidden="true" />}

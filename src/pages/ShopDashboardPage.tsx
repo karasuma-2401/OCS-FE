@@ -145,8 +145,6 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
       />
 
       <main className={SHOP_MAIN_CLASS}>
-        {activeTab !== 'consignment' && <h1 className="sr-only">{currentTabInfo.title}</h1>}
-
         {logoutError && <p role="alert" className="mb-4 text-sm text-state-danger">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
         <Suspense
