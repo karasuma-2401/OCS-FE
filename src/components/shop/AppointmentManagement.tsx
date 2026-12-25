@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLinkedRecord } from './customers/useLinkedRecord';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 import { appointmentApi } from '@/api/appointmentApi';
-import { AlertBanner, Badge, Button, DataTableCard, Combobox, DatePicker, ErrorState, DetailPanel, DetailSplitLayout, Input, Modal, PageHeaderCard, Table, DetailIconButton, Toast, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, DataTableCard, Combobox, DatePicker, ErrorState, DetailPanel, DetailSplitLayout, Input, Modal, PageHeaderCard, Table, TableDetailButton, Toast, type TableColumn } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import type { Appointment, AppointmentStatus } from '@/types';
 
@@ -103,7 +103,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
     { key: 'customer', header: 'Khách hàng', render: item => <><strong>{item.customerName}</strong><br /><span className="text-xs text-muted">{item.customerPhone}</span></> },
     { key: 'count', header: 'Số món', accessor: 'estimatedItemCount' },
     { key: 'status', header: 'Trạng thái', render: item => <Badge variant={item.status === 'Completed' ? 'success' : item.status === 'Scheduled' ? 'info' : item.status === 'CheckedIn' ? 'brand' : item.status === 'Cancelled' || item.status === 'NoShow' ? 'danger' : 'neutral'}>{labels[item.status]}</Badge> },
-    { key: 'action', header: <span className="sr-only">Thao tác</span>, render: item => <DetailIconButton label={`Xem chi tiết lịch ${item.trackingNumber}`} onClick={() => selectAppointment(item)} /> },
+    { key: 'action', header: 'Thao tác', render: item => <TableDetailButton onClick={() => selectAppointment(item)} /> },
   ];
 
   return <section className="space-y-5" aria-labelledby="appointments-title">
@@ -123,7 +123,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
         </form>
         <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} onRowDoubleClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
+        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush className="!bg-white" columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} onRowDoubleClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
       </DataTableCard>
       {selected && <DetailPanel panelRef={detailRef} title="Chi tiết lịch hẹn" description="Thông tin và thao tác theo quyền của bạn" disabled={busy} onClose={() => { setSelectedId(null); document.getElementById('appointment-search')?.focus(); }}>
         <div className="p-5">

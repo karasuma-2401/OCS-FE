@@ -45,6 +45,8 @@ export { Skeleton, SkeletonLoading, ListCountSkeleton } from "./Skeleton";
 export type { SkeletonLoadingProps } from "./Skeleton";
 export { Table, SelectedRowAccent, TableDetailButton, DetailIconButton, DATA_TABLE_HEADER_CELL, DATA_TABLE_CELL } from "./Table";
 export type { TableColumn, TableProps } from "./Table";
+export { TimePicker } from "./TimePicker";
+export type { TimePickerProps } from "./TimePicker";
 export { Toast } from "./Toast";
 export type { ToastAction, ToastProps, ToastVariant } from "./Toast";
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Clock3, Plus } from 'lucide-react';
 import { appointmentApi, type ManagedTimeSlot } from '@/api/appointmentApi';
 import { parseProblemDetails } from '@/api/auth';
-import { AlertBanner, Badge, Button, DataTableCard, Combobox, ErrorState, Input, ListCountSkeleton, Modal, SkeletonLoading, Table } from '@/components/shared';
+import { Badge, Button, DataTableCard, Combobox, ErrorState, Input, ListCountSkeleton, Modal, SkeletonLoading, Table, TimePicker, Toast } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 
 type FormState = { startTime: string; endTime: string; maxCustomers: string; isActive: boolean };
@@ -57,7 +57,7 @@ export function AppointmentSlotsPage() {
 
   return <ContractPageLayout title="Quản lý khung giờ hẹn" description="Thiết lập giờ tiếp nhận và số khách tối đa cho mỗi khung giờ trong một ngày." icon={<Clock3 size={22} aria-hidden="true" />} headerActions={<Button startIcon={<Plus size={16} aria-hidden="true" />} onClick={() => openEditor(null)}>Thêm khung giờ</Button>} backTo="/shop/consignment" backLabel="Lịch hẹn và tiếp nhận">
     <div className="space-y-5">
-      {notice && <AlertBanner variant="success" message={notice} onClose={() => setNotice('')} />}
+      {notice && <Toast variant="success" title="Thành công" message={notice} onClose={() => setNotice('')} />}
       <DataTableCard className="!overflow-hidden !bg-white !p-0">
         <div className="border-b border-border px-4 py-5 sm:px-6">
           <h2 className="text-base font-bold text-brand-ink">Khung giờ tiếp nhận</h2>
@@ -81,10 +81,10 @@ export function AppointmentSlotsPage() {
     </div>
     <Modal open={open} onClose={() => { if (!saving) setOpen(false); }} title={editing ? 'Chỉnh sửa khung giờ' : 'Thêm khung giờ'} description="Số khách tối đa áp dụng riêng cho từng ngày." disabled={saving} error={formError || undefined} className="!overflow-hidden !rounded-card !bg-white [&>header]:!rounded-t-card" contentClassName="!bg-white" footer={<><Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button><Button type="submit" form="slot-form" loading={saving}>Lưu khung giờ</Button></>}>
       <form id="slot-form" onSubmit={event => void submit(event)} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2"><Input type="time" label="Giờ bắt đầu" required disabled={editing?.hasAppointments} value={form.startTime} onChange={event => setForm({ ...form, startTime: event.target.value })} /><Input type="time" label="Giờ kết thúc" required disabled={editing?.hasAppointments} value={form.endTime} onChange={event => setForm({ ...form, endTime: event.target.value })} /></div>
+        <div className="grid gap-4 sm:grid-cols-2"><TimePicker label="Giờ bắt đầu" required disabled={editing?.hasAppointments} value={form.startTime} onChange={startTime => setForm(current => ({ ...current, startTime }))} /><TimePicker label="Giờ kết thúc" required disabled={editing?.hasAppointments} value={form.endTime} onChange={endTime => setForm(current => ({ ...current, endTime }))} /></div>
         {editing?.hasAppointments && <p className="text-xs leading-5 text-muted">Không thể đổi giờ vì đã có lịch hẹn sử dụng khung giờ này.</p>}
         <Input label="Số khách tối đa mỗi ngày" type="number" min={1} max={200} step={1} required value={form.maxCustomers} onChange={event => setForm({ ...form, maxCustomers: event.target.value })} />
-        <Combobox label="Trạng thái" value={form.isActive ? 'active' : 'inactive'} options={STATUS_OPTIONS} onChange={value => setForm(current => ({ ...current, isActive: value === 'active' }))} />
+        {editing && <Combobox label={<span className="font-medium normal-case tracking-normal">Trạng thái</span>} surfaceClassName="bg-paper !rounded-control" value={form.isActive ? 'active' : 'inactive'} options={STATUS_OPTIONS} onChange={value => setForm(current => ({ ...current, isActive: value === 'active' }))} />}
       </form>
     </Modal>
   </ContractPageLayout>;
