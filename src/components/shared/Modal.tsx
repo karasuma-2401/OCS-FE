@@ -163,7 +163,7 @@ export function Modal({
             onClick={onClose}
             disabled={closeDisabled}
             aria-label="Đóng hộp thoại"
-            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-brand-pink-light hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-pink-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-2 text-brand-highlight transition hover:bg-brand-pink-light focus-visible:outline-2 focus-visible:outline-brand-pink-focus disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={18} aria-hidden="true" />
           </button>
