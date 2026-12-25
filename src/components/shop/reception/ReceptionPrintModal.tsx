@@ -8,6 +8,7 @@ import type { ConsignmentItemRow } from './ConsignmentReceptionModal';
 import { UnifiedContractSheet, type UnifiedContractProduct } from '@/components/shop/UnifiedContractSheet';
 import { printContractSheet } from '@/components/shop/printContractSheet';
 import type { ContractLayout } from '@/utils/contractLayout';
+import type { ContractNode } from '@/utils/contractDocument';
 
 export const BUYOUT_RECEPTION_TERMS = 'Khách hàng xác nhận thông tin sản phẩm và mức giá thu mua được ghi trên phiếu.';
 
@@ -19,6 +20,7 @@ interface ReceptionPrintModalProps {
   items?: ConsignmentItemRow[];
   commissionShop?: number;
   signature?: ContractImage | null;
+  employeeSignature?: ContractImage | null;
   terms?: string;
   note?: string | null;
   employee?: {
@@ -43,6 +45,8 @@ interface ReceptionPrintModalProps {
     footerText?: string;
     defaultTerms?: string;
     layout?: ContractLayout | null;
+    content?: ContractNode | null;
+    earlyWithdrawalFeeRate?: number;
   } | null;
 }
 
@@ -53,6 +57,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
   contract,
   items = [],
   signature,
+  employeeSignature,
   terms,
   note,
   employee,
@@ -108,9 +113,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
           customerPayout: it.customerPayout,
         }));
 
-  const signatureDataUrl = signature
-    ? `data:${signature.contentType};base64,${signature.data}`
-    : null;
+  const dataUrl = (image?: ContractImage | null) => image ? `data:${image.contentType};base64,${image.data}` : null;
 
   const printButton = <Button onClick={() => void handlePrint()} loading={printing} loadingText="Đang chuẩn bị..." disabled={Boolean(referenceNotice)} startIcon={<Printer size={16} aria-hidden="true" />}>In / lưu PDF</Button>;
   const content = <>
@@ -134,6 +137,8 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
         endsAt={contract.endsAt}
         expiryHandling={contract.expiryHandling || 'Return'}
         layout={template?.layout}
+        content={contract.intakeType === 'Buyout' ? null : template?.content}
+        feeRate={template?.earlyWithdrawalFeeRate}
         employeeName={employee?.name || 'Nhân viên tiếp nhận'}
         employeeTitle={employee?.title}
         employeePhone={employee?.phone}
@@ -148,7 +153,8 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
         products={sheetProducts}
         terms={terms || template?.defaultTerms || (contract.intakeType === 'Buyout' ? BUYOUT_RECEPTION_TERMS : undefined)}
         batchNote={note || null}
-        signatureDataUrl={signatureDataUrl}
+        signatureDataUrl={dataUrl(signature)}
+        employeeSignatureDataUrl={dataUrl(employeeSignature)}
         printableId="reception-printable-sheet"
       />
 

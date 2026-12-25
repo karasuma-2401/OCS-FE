@@ -1,6 +1,7 @@
 import { apiClient } from './client';
 import axios from 'axios';
 import type { ContractLayout } from '@/utils/contractLayout';
+import type { ContractField, ContractNode } from '@/utils/contractDocument';
 
 export interface CreateContractRequest {
   appointmentId?: string;
@@ -17,8 +18,9 @@ export interface CreateContractRequest {
   earlyWithdrawalFeeRate?: number | null;
   terms?: string;
   templateVersion?: string;
-  termsRequestId?: string;
   signature?: ContractImage;
+  /** Chữ ký nhân viên lập hợp đồng. */
+  employeeSignature?: ContractImage;
 }
 
 export interface ContractResponse {
@@ -33,13 +35,16 @@ export interface ContractResponse {
   status: string;
 }
 
-export interface GuestCustomer { fullName: string; phoneNumber: string; email: string; identityNumber: string; address: string; bankCode: string; bankAccountNumber: string; bankAccountHolderName: string }
+export interface GuestCustomer { fullName: string; phoneNumber: string; email?: string; identityNumber: string; address: string; bankCode: string; bankAccountNumber: string; bankAccountHolderName: string }
 export interface ContractCustomer extends GuestCustomer { id: string; version: number; profileVersion: number }
 export interface ContractEmployee { fullName: string; phoneNumber: string; jobTitle: string }
 export interface ContractImage { contentType: string; data: string }
 export interface ContractProduct { name: string; barcode: string; size: string; material: string; description: string; conditionPercentage: number; listedPrice: number | null; agreedCommissionRate: number | null; brandId: string; categoryId: string; storageLocationId: string | null; images: ContractImage[] }
 export interface ContractOption { id: string; name: string; commissionRate: number | null }
-export interface ContractOptions { brands: ContractOption[]; categories: ContractOption[]; locations: ContractOption[]; defaultTermDays?: number; defaultEarlyWithdrawalFeeRate?: number }
+export interface ContractOptions { brands: ContractOption[]; categories: ContractOption[]; locations: ContractOption[]; defaultTermDays?: number; defaultExpiryHandling?: ExpiryHandling; defaultEarlyWithdrawalFeeRate?: number }
+export type ExpiryHandling = 'Return' | 'Donate';
+/** Điền sẵn khi lập hợp đồng ký gửi, dùng chung cho mọi mẫu. */
+export interface ContractDefaults { consignmentDurationDays: number; expiryHandling: ExpiryHandling; version: string }
 export interface ContractListItem { id: string; contractNumber: string; customerName: string | null; signedAt: string; hasPdf: boolean; status?: string; endsAt?: string | null; productCount?: number | null }
 export interface ContractDetailProduct {
   id: string;
@@ -51,6 +56,8 @@ export interface ContractDetailProduct {
   agreedCommissionRate: number | null;
   brandName: string;
   categoryName: string;
+  material?: string | null;
+  description?: string | null;
 }
 export interface ContractDetail {
   id: string;
@@ -72,6 +79,8 @@ export interface ContractDetail {
   employeePhone: string | null;
   terms: string | null;
   customerSignatureDataUrl: string | null;
+  /** Hợp đồng lập trước khi có chữ ký nhân viên thì để trống. */
+  employeeSignatureDataUrl: string | null;
   products: ContractDetailProduct[];
   title?: string | null;
   organizationName?: string | null;
@@ -79,6 +88,8 @@ export interface ContractDetail {
   footerText?: string | null;
   /** Hợp đồng tạo trước khi có cách trình bày thì để trống. */
   layout?: ContractLayout | null;
+  content?: ContractNode | null;
+  earlyWithdrawalFeeRate?: number | null;
 }
 export interface ContractPdfFieldMapping { field: string; page: number; x: number; y: number; width: number; height: number }
 export interface ContractTemplate {
@@ -87,6 +98,8 @@ export interface ContractTemplate {
   name: string;
   isActive: boolean;
   layout?: ContractLayout | null;
+  /** Tài liệu soạn trên trang mẫu; các ô nội dung bên dưới do máy chủ rút ra từ tài liệu. */
+  content?: ContractNode | null;
   title: string;
   organizationName: string;
   headerText: string;
@@ -96,10 +109,14 @@ export interface ContractTemplate {
   updatedAt: string | null;
   pdfBase64: string | null;
   fieldMappings: ContractPdfFieldMapping[];
-  defaultTermDays?: number;
-  defaultExpiryHandling?: 'Return' | 'Donate';
 }
 
+export async function getContractDefaults(): Promise<ContractDefaults> {
+  return (await apiClient.get<ContractDefaults>('/contract-defaults')).data;
+}
+export async function saveContractDefaults(defaults: ContractDefaults): Promise<ContractDefaults> {
+  return (await apiClient.put<ContractDefaults>('/contract-defaults', defaults)).data;
+}
 export async function getIntakeTemplate(): Promise<ContractTemplate> {
   return (await apiClient.get<ContractTemplate>('/contracts/template')).data;
 }
@@ -123,6 +140,21 @@ export async function applyContractTemplate({ id, version }: Pick<ContractTempla
 }
 export async function deleteContractTemplate(id: number): Promise<void> {
   await apiClient.delete(`/contract-template/${id}`);
+}
+export async function listContractFields(): Promise<ContractField[]> {
+  return (await apiClient.get<ContractField[]>('/contract-template/fields')).data;
+}
+/** Thêm trường của cửa hàng, hoặc sửa khi đã có mã. */
+export async function saveContractField({ id, label, value, version }: Pick<ContractField, 'id' | 'label' | 'value' | 'version'>): Promise<ContractField> {
+  const body = { label, value, version: version ?? undefined };
+  return (id ? await apiClient.put<ContractField>(`/contract-template/fields/${id}`, body) : await apiClient.post<ContractField>('/contract-template/fields', body)).data;
+}
+/** Lưu dữ liệu mẫu của các trường tự động; trả về danh sách trường mới. */
+export async function saveContractSampleValues(values: Record<string, string>): Promise<ContractField[]> {
+  return (await apiClient.put<ContractField[]>('/contract-template/sample-values', { values })).data;
+}
+export async function deleteContractField(id: number): Promise<void> {
+  await apiClient.delete(`/contract-template/fields/${id}`);
 }
 export async function getSampleContractBackground(): Promise<Blob> {
   return (await apiClient.get<Blob>('/contract-template/sample-background', { responseType: 'blob' })).data;
@@ -168,11 +200,15 @@ export async function getContractDetail(id: string): Promise<ContractDetail> {
       employeePhone: raw.employeePhone || raw.EmployeePhone || raw.employeePhoneSnapshot || raw.EmployeePhoneSnapshot || null,
       terms: raw.terms || raw.Terms || raw.termsSnapshot || raw.TermsSnapshot || raw.template?.defaultTerms || raw.Template?.DefaultTerms || null,
       customerSignatureDataUrl: sigDataUrl,
+      employeeSignatureDataUrl: raw.employeeSignatureDataUrl
+        || (raw.employeeSignature?.data ? `data:${raw.employeeSignature.contentType || 'image/png'};base64,${raw.employeeSignature.data}` : null),
       title: raw.title || raw.Title || raw.templateTitleSnapshot || raw.TemplateTitleSnapshot || raw.template?.title || raw.Template?.Title || null,
       organizationName: raw.organizationName || raw.OrganizationName || raw.organizationNameSnapshot || raw.OrganizationNameSnapshot || raw.template?.organizationName || raw.Template?.OrganizationName || null,
       headerText: raw.headerText || raw.HeaderText || raw.headerTextSnapshot || raw.HeaderTextSnapshot || raw.template?.headerText || raw.Template?.HeaderText || null,
       footerText: raw.footerText || raw.FooterText || raw.footerTextSnapshot || raw.FooterTextSnapshot || raw.template?.footerText || raw.Template?.FooterText || null,
       layout: raw.layout || raw.Layout || null,
+      content: raw.content || null,
+      earlyWithdrawalFeeRate: raw.earlyWithdrawalFeeRate ?? null,
       products: Array.isArray(productsRaw) ? productsRaw.map((p: any) => ({
         id: p.id || p.Id || '',
         name: p.name || p.Name || '',
@@ -183,6 +219,8 @@ export async function getContractDetail(id: string): Promise<ContractDetail> {
         agreedCommissionRate: p.agreedCommissionRate ?? p.AgreedCommissionRate ?? p.commissionRate ?? p.CommissionRate ?? null,
         brandName: p.brandName || p.BrandName || p.brand || p.Brand || '',
         categoryName: p.categoryName || p.CategoryName || p.category || p.Category || '',
+        material: p.material ?? null,
+        description: p.description ?? null,
       })) : [],
     };
   };
@@ -246,7 +284,7 @@ export async function getContractEmployee(): Promise<ContractEmployee> {
 
 export async function updateContractCustomer(customer: ContractCustomer): Promise<ContractCustomer> {
   const { email, identityNumber, address, bankCode, bankAccountNumber, bankAccountHolderName, version, profileVersion } = customer;
-  const response = await apiClient.put<ContractCustomer>(`/contracts/customers/${encodeURIComponent(customer.id)}`, { email, identityNumber, address, bankCode, bankAccountNumber, bankAccountHolderName, version, profileVersion });
+  const response = await apiClient.put<ContractCustomer>(`/contracts/customers/${encodeURIComponent(customer.id)}`, { email: email || null, identityNumber, address, bankCode, bankAccountNumber, bankAccountHolderName, version, profileVersion });
   return response.data;
 }
 

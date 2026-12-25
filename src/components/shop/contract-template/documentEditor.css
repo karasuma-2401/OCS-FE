@@ -1,0 +1,51 @@
+/* Phần chỉ có trên trang soạn; cách hiện chữ của hợp đồng nằm ở contractDocument.css. */
+.contract-doc-editor { outline: none; caret-color: #000; }
+
+.contract-doc-editor .doc-field {
+  border-radius: 3px;
+  background: var(--color-brand-pink-light);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-lavender) 70%, transparent);
+  cursor: pointer;
+  text-indent: 0;
+}
+.contract-doc-editor .doc-field::before { content: attr(data-text); }
+.contract-doc-editor .doc-field[data-upper]::before { text-transform: uppercase; }
+.contract-doc-editor .doc-field[data-manual] { background: var(--color-state-warning-muted); box-shadow: 0 0 0 1px var(--color-state-warning-border); }
+.contract-doc-editor .doc-field[data-missing] { background: var(--color-state-danger-soft); color: var(--color-state-danger); }
+.contract-doc-editor .doc-field.ProseMirror-selectednode { box-shadow: 0 0 0 2px var(--color-brand-highlight); }
+
+/* Khối của hợp đồng: bảng sản phẩm, chữ ký, điều khoản */
+.contract-doc-editor .doc-block { cursor: grab; border-radius: 2px; }
+.contract-doc-editor .doc-block:hover { outline: 1px dashed var(--color-brand-lavender); outline-offset: 3px; }
+.contract-doc-editor .doc-block.is-selected { outline: 2px solid var(--color-brand-highlight); outline-offset: 3px; }
+.contract-doc-editor .doc-hint { color: var(--color-muted); font-size: 9pt; font-style: italic; }
+.contract-doc-editor .doc-terms { position: relative; }
+.contract-doc-editor .doc-terms::before { content: ''; position: absolute; top: 0; bottom: var(--doc-gap); left: -5mm; border-left: 2px solid var(--color-brand-lavender); }
+
+/* Bảng tự chèn */
+.contract-doc-editor .doc-table-frame { position: relative; }
+.contract-doc-editor .doc-table[data-border='false'] :is(td, th) { outline: 1px dashed color-mix(in srgb, var(--color-brand-lavender) 70%, transparent); outline-offset: -1px; }
+.contract-doc-editor .selectedCell { background: var(--color-brand-pink-light); }
+.contract-doc-editor .doc-column-handle { position: absolute; top: 0; bottom: var(--doc-gap); width: 9px; margin-left: -4px; cursor: col-resize; touch-action: none; }
+.contract-doc-editor .doc-column-handle:hover { background: color-mix(in srgb, var(--color-brand-highlight) 35%, transparent); }
+
+/* Ngắt trang do người soạn đặt */
+.contract-doc-editor .doc-break-mark { position: relative; height: 14pt; margin-bottom: var(--doc-gap); cursor: pointer; }
+.contract-doc-editor .doc-break-mark::before { content: ''; position: absolute; top: 50%; right: 0; left: 0; border-top: 1px dashed var(--color-brand-highlight); }
+.contract-doc-editor .doc-break-mark::after { content: 'Ngắt trang'; position: absolute; top: 50%; left: 50%; padding: 0 6px; transform: translate(-50%, -50%); background: #fff; color: var(--color-brand-highlight); font: 11px/1.4 var(--font-sans, sans-serif); }
+.contract-doc-editor .doc-break-mark.ProseMirror-selectednode { background: var(--color-brand-pink-light); }
+
+/* Khoảng hở giữa hai tờ giấy */
+.contract-doc-editor .doc-page-gap { position: relative; padding: 0; user-select: none; pointer-events: none; }
+.contract-doc-editor li.doc-page-gap { display: block; counter-increment: list-item 0; }
+.contract-doc-editor .doc-table .doc-page-gap td { position: relative; padding: 0; border-inline: 0; outline: 0; }
+.contract-doc-editor .doc-page-band {
+  position: absolute;
+  width: calc(210mm + 4px);
+  border-block: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+}
+.contract-doc-editor .doc-page-number { position: absolute; right: 0; left: 0; line-height: 1; text-align: center; text-indent: 0; }
+
+.contract-doc-editor .ProseMirror-gapcursor { position: relative; }
+.contract-doc-editor .ProseMirror-gapcursor::after { content: ''; position: absolute; top: -2px; width: 24px; border-top: 1px solid #000; }

@@ -21,7 +21,15 @@ const layoutSource = readFileSync(new URL('../src/utils/contractLayout.ts', impo
 const layoutModule = { exports: {} };
 new Function('module', 'exports', ts.transpileModule(layoutSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(layoutModule, layoutModule.exports);
 new Function('require', 'module', 'exports', termsCompiled)(name => name === 'lucide-react' ? icons : require(name), termsModule, termsModule.exports);
-new Function('require', 'module', 'exports', sheetCompiled)(name => name === 'lucide-react' ? icons : name === '@/components/shop/ContractTermsRichText' ? termsModule.exports : name === '@/utils/contractLayout' ? layoutModule.exports : require(name), sheetModule, sheetModule.exports);
+const loadDocumentModule = (path, mocks) => {
+  const loaded = { exports: {} };
+  const code = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  new Function('require', 'module', 'exports', code)(name => name.endsWith('.css') ? {} : mocks[name] ?? require(name), loaded, loaded.exports);
+  return loaded.exports;
+};
+const contractDocument = loadDocumentModule('../src/utils/contractDocument.ts', {});
+const documentBody = loadDocumentModule('../src/components/shop/contract-document/ContractDocumentBody.tsx', { '@/utils/contractDocument': contractDocument, '@/utils/contractLayout': layoutModule.exports });
+new Function('require', 'module', 'exports', sheetCompiled)(name => name === '@/utils/contractDocument' ? contractDocument : name === '@/components/shop/contract-document/ContractDocumentBody' ? documentBody : name === 'lucide-react' ? icons : name === '@/components/shop/ContractTermsRichText' ? termsModule.exports : name === '@/utils/contractLayout' ? layoutModule.exports : require(name), sheetModule, sheetModule.exports);
 
 new Function('require', 'module', 'exports', compiled)(name => {
   if (name === 'lucide-react') return icons;
@@ -113,4 +121,57 @@ test('layout checks separate invalid values from values outside the legal format
   assert.deepEqual(Object.keys(layoutMeasureErrors({ ...DEFAULT_CONTRACT_LAYOUT, marginLeft: 90, firstLineIndent: NaN })), ['firstLineIndent', 'marginLeft']);
   assert.deepEqual(layoutMeasureErrors({ ...DEFAULT_CONTRACT_LAYOUT, marginLeft: 20 }), {});
   assert.deepEqual(layoutStandardNotes({ ...DEFAULT_CONTRACT_LAYOUT, marginLeft: 20, fontFamily: 'Arial' }), ['Phông chữ: Times New Roman', 'Lề trái: 30–35 mm']);
+});
+
+const field = (key, extra) => ({ type: 'field', attrs: { key, ...extra } });
+const line = (label, node) => ({ type: 'paragraph', attrs: { hideEmpty: true }, content: [{ type: 'text', text: label }, node] });
+const authored = {
+  type: 'doc', content: [
+    { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'HỢP ĐỒNG SOẠN TAY' }] },
+    { type: 'paragraph', content: [{ type: 'text', text: 'Số ' }, field('contractNumber'), { type: 'text', text: ' ngày ' }, field('signDate'), { type: 'text', text: ' đến ' }, field('endDate')] },
+    line('Bên A: ', field('store.name', { value: 'Cửa hàng đã chốt' })),
+    line('Bên B: ', field('customerName')),
+    line('Email: ', field('customerEmail')),
+    line('Khi hết hạn: ', field('expiryHandling')),
+    { type: 'productTable', attrs: { columns: ['name', 'price'] } },
+    { type: 'termsSection', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Phí rút sớm ' }, field('feeRate'), { type: 'text', text: '% giá niêm yết.', marks: [{ type: 'bold' }] }] }] },
+    { type: 'signatureBlock', attrs: { storeTitle: 'BÊN NHẬN', customerTitle: 'BÊN GỬI' } },
+  ],
+};
+const authoredSheet = props => renderToStaticMarkup(React.createElement(UnifiedContractSheet, {
+  content: authored, contractNumber: 'HD-10', signedAt: '2026-03-05T05:00:00Z', endsAt: '2026-04-04T05:00:00Z', expiryHandling: 'Return', feeRate: 12.5,
+  customerName: 'Người gửi', products: [{ name: 'Áo len', listedPrice: 100000, agreedCommissionRate: 20 }], ...props,
+}));
+
+test('a contract written in the editor shows its own text with the saved values', () => {
+  const html = authoredSheet();
+  order(html, 'HỢP ĐỒNG SOẠN TAY', 'HD-10', '05/03/2026', '04/04/2026', 'Cửa hàng đã chốt', 'Người gửi', 'Áo len', 'Phí rút sớm', '12.5', 'BÊN NHẬN', 'BÊN GỬI');
+  assert.doesNotMatch(html, /Email:/);
+  assert.doesNotMatch(html, /CỘNG HÒA XÃ HỘI/);
+});
+
+test('the editor lists the parts still missing before a template can be applied', () => {
+  assert.deepEqual(contractDocument.missingContractParts(authored), []);
+  const without = type => ({ ...authored, content: authored.content.filter(node => node.type !== type) });
+  assert.deepEqual(contractDocument.missingContractParts(without('signatureBlock')), ['phần chữ ký']);
+  assert.deepEqual(contractDocument.missingContractParts(without('termsSection')), ['điều khoản phí rút hàng sớm có trường Tỷ lệ phí rút sớm']);
+});
+
+test('sample values come from the shared sample data', () => {
+  const values = contractDocument.sampleFieldValues([{ key: 'customerName', sample: 'Lê Văn Khách' }, { key: 'contractNumber', sample: 'HD-MAU' }], 30, 'Return');
+  assert.equal(values.customerName, 'Lê Văn Khách');
+  assert.equal(values.contractNumber, 'HD-MAU');
+  assert.equal(values.termDays, '30');
+});
+
+test('both signatures are shown and old contracts leave the employee side blank', () => {
+  const both = { signatureDataUrl: 'data:image/png;base64,KHACH', employeeSignatureDataUrl: 'data:image/png;base64,NHANVIEN' };
+  for (const render of [authoredSheet, props => renderToStaticMarkup(React.createElement(UnifiedContractSheet, { products: [], ...props }))]) {
+    order(render(both), 'base64,NHANVIEN', 'base64,KHACH');
+    const old = render({ ...both, employeeSignatureDataUrl: null });
+    assert.match(old, /base64,KHACH/);
+    assert.doesNotMatch(old, /Chữ ký nhân viên/);
+  }
+  const printed = renderToStaticMarkup(React.createElement(ReceptionPrintModal, { open: true, onClose() {}, contract, items, signature: { contentType: 'image/png', data: 'KHACH' }, employeeSignature: { contentType: 'image/png', data: 'NHANVIEN' } }));
+  order(printed, 'base64,NHANVIEN', 'base64,KHACH');
 });

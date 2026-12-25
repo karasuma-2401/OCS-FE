@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileCog, Plus, RefreshCw } from 'lucide-react';
+import { ArrowLeft, FileCog, Plus, RefreshCw } from 'lucide-react';
 import { AlertBanner, Badge, Button, Card, DataTableCard, ErrorState, ListCountSkeleton, Modal, SkeletonLoading, Table, type TableColumn } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
-import { ContractTemplateEditor } from '@/components/shop/contract-template/ContractTemplateEditor';
+import { ContractTemplateEditor, LEAVE_WITHOUT_ASKING } from '@/components/shop/contract-template/ContractTemplateEditor';
 import { actionColors } from '@/components/shop/CatalogManagement';
 import { applyContractTemplate, deleteContractTemplate, getStandardTemplate, listContractTemplates, type ContractTemplate } from '@/api/contracts';
 import { contractLoadError } from '@/api/contractErrors';
@@ -45,6 +45,7 @@ export function ContractTemplatePage() {
   const selected = params.get('mau');
   const isNew = selected === NEW;
   const open = (id: number | typeof NEW, from?: number) => setParams(from === undefined ? { mau: String(id) } : { mau: String(id), tu: String(from) });
+  // Còn thay đổi chưa lưu thì trang soạn tự hỏi trước khi rời.
   const backToList = () => setParams({});
   const editing = !templates || !selected ? null
     : !isNew ? templates.find(item => String(item.id) === selected) ?? null
@@ -64,7 +65,7 @@ export function ContractTemplatePage() {
       } else {
         await deleteContractTemplate(template.id);
         setTemplates(list => list?.filter(item => item.id !== template.id) ?? list);
-        backToList();
+        setParams({}, { state: LEAVE_WITHOUT_ASKING });
         toast.success(`Đã xóa mẫu "${template.name}".`);
       }
       setConfirming(null);
@@ -90,13 +91,14 @@ export function ContractTemplatePage() {
   ];
 
   return <ContractPageLayout title="Quản lý mẫu hợp đồng" description="Hợp đồng mới dùng mẫu đang áp dụng; hợp đồng đã ký không đổi."
-    icon={<FileCog size={22} aria-hidden="true" />} backTo={selected ? undefined : '/shop/contracts'} backLabel="Quản lý hợp đồng">
+    icon={<FileCog size={22} aria-hidden="true" />} backTo={selected ? undefined : '/shop/contracts'} backLabel="Quản lý hợp đồng"
+    headerActions={selected && <Button variant="outline" onClick={backToList} startIcon={<ArrowLeft size={16} aria-hidden="true" />}>Danh sách mẫu</Button>}>
     {selected && loading && !templates ? <Card className="!bg-white"><SkeletonLoading variant="detail" label="Đang tải mẫu hợp đồng…" /></Card>
       : editing ? <ContractTemplateEditor key={editorKey} source={editing} isNew={isNew} isActive={!isNew && editing.isActive}
-        onBack={backToList} onApply={template => confirm('apply', template)} onDelete={template => confirm('delete', template)} onReload={() => setRefresh(count => count + 1)}
-        onSaved={saved => {
+        onApply={template => confirm('apply', template)} onDelete={template => confirm('delete', template)} onReload={() => setRefresh(count => count + 1)}
+        onSaved={(saved, leaving) => {
           setTemplates(list => list?.some(item => item.id === saved.id) ? list.map(item => item.id === saved.id ? saved : item) : [...(list ?? []).filter(item => item.id !== 0), saved]);
-          if (String(saved.id) !== selected) setParams({ mau: String(saved.id) }, { replace: true });
+          if (!leaving && String(saved.id) !== selected) setParams({ mau: String(saved.id) }, { replace: true, state: LEAVE_WITHOUT_ASKING });
         }} />
       : <DataTableCard className="min-w-0 !bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-5 sm:px-6">
