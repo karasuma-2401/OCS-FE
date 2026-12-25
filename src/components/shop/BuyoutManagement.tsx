@@ -160,7 +160,7 @@ export function BuyoutManagement() {
   return <div className="space-y-5">
     <PageHeaderCard icon={<Banknote size={23} />} title="Thu mua đứt" description="Lập phiếu, xét duyệt và theo dõi việc chi tiền thu mua." actions={canCreate && <Button onClick={() => navigate('/shop/reception/buyout/new?direct=1&from=buyouts')} startIcon={<Plus size={18} />}>Lập phiếu</Button>} />
     {notice && typeof document !== 'undefined' && createPortal(<div className="fixed right-4 top-4 z-[3000] w-[calc(100%-2rem)] max-w-md animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none"><Toast variant="success" title="Thành công" message={notice} onClose={() => setNotice('')} /></div>, document.body)}
-    <ShopSummaryStrip cards={summaryCards} loading={loading} activeQuickFilter={query ? null : status} onSelectQuickFilter={value => { setSearch(''); setQuery(''); selectStatus(value); }} gridClassName="grid-cols-2 xl:grid-cols-4" ariaLabel="Thống kê nhanh thu mua đứt" loadingLabel="Đang tải thống kê thu mua…" />
+    <ShopSummaryStrip cards={summaryCards} loading={loading} activeQuickFilter={query ? null : status} onSelectQuickFilter={value => { setSearch(''); setQuery(''); selectStatus(value); }} gridClassName="grid-cols-2 sm:grid-cols-4" ariaLabel="Thống kê nhanh thu mua đứt" loadingLabel="Đang tải thống kê thu mua…" />
     <DataTableCard className="min-w-0 !bg-white !p-0">
       <div className="border-b border-border px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
