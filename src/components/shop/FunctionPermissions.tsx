@@ -198,7 +198,7 @@ export function FunctionPermissions() {
               {groups.length === 0 ? <EmptyState title={availablePermissions.length === 0 ? 'Chưa có chức năng' : 'Không tìm thấy chức năng'} description={availablePermissions.length === 0 ? 'Vai trò này chưa có chức năng để gán.' : 'Thử từ khóa khác.'} /> : groups.map(([name, items]) => {
                 const selectedCount = items.filter(item => selectedCodes.has(item.code)).length;
                 return <section key={name} className="overflow-hidden rounded-xl border border-border">
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-brand-pink-surface px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-paper px-4 py-3">
                     <div><h3 className="font-semibold text-ink">{name}</h3><p className="text-xs text-muted">Đã chọn {selectedCount}/{items.length} chức năng</p></div>
                     {items.some(item => !protectedCodes.has(item.code)) && <Button size="sm" variant="ghost" onClick={() => toggleGroup(items)}>{selectedCount === items.length ? 'Bỏ chọn nhóm' : 'Chọn cả nhóm'}</Button>}
                   </div>
