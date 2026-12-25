@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BellRing, CalendarClock, Clock, CreditCard } from 'lucide-react';
-import { Card } from '@/components/shared';
+import { Card, Skeleton } from '@/components/shared';
 
 export type NotificationSummaryFilter = 'today_unread' | 'unread' | 'ops' | 'finance';
 
@@ -9,6 +9,7 @@ interface NotificationSummaryStripProps {
   unreadCount: number;
   opsCount: number;
   financeCount: number;
+  loading?: boolean;
   activeFilter: NotificationSummaryFilter | null;
   onSelectFilter: (filter: NotificationSummaryFilter) => void;
 }
@@ -65,6 +66,7 @@ export function NotificationSummaryStrip({
   unreadCount,
   opsCount,
   financeCount,
+  loading = false,
   activeFilter,
   onSelectFilter,
 }: NotificationSummaryStripProps) {
@@ -150,9 +152,9 @@ export function NotificationSummaryStrip({
       {indicator.visible && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-10 rounded-card border-[1.5px] border-brand-highlight transition-all duration-250 ease-out motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0 left-0 z-10 rounded-card border-[1.5px] border-brand-highlight/75 shadow-xs transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
           style={{
-            transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+            transform: `translate3d(${indicator.x}px, ${indicator.y}px, 0)`,
             width: `${indicator.width}px`,
             height: `${indicator.height}px`,
           }}
@@ -172,27 +174,42 @@ export function NotificationSummaryStrip({
             type="button"
             aria-pressed={selected}
             onClick={() => onSelectFilter(item.key)}
-            className="group relative flex h-full w-full cursor-pointer select-none flex-col rounded-2xl text-left focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight"
+            className="group relative flex h-full w-full cursor-pointer select-none flex-col rounded-2xl text-left transition-transform duration-150 active:scale-[0.98] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight motion-reduce:transition-none"
           >
             <Card
-              className={`flex h-full w-full flex-col justify-between !p-4 transition-colors duration-200 ${
+              className={`flex h-full w-full flex-col justify-between !p-4 transition-all duration-200 ${
                 selected
-                  ? 'bg-brand-pink-surface/70'
-                  : 'hover:bg-brand-pink-surface/35'
+                  ? '!border-transparent !bg-brand-pink-surface/45 shadow-xs'
+                  : '!border-border !bg-white hover:!border-brand-pink-focus hover:-translate-y-0.5 hover:shadow-sm'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs font-semibold text-text-secondary">
-                  {item.label}
-                </span>
-                <span
-                  className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ${item.iconClass}`}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                </span>
-              </div>
-              <AnimatedMetricValue value={item.value} />
-              <p className="mt-1 truncate text-[11px] leading-4 text-muted">{item.caption || '\u00A0'}</p>
+              {loading ? (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <Skeleton className="h-4 w-24 max-w-full" />
+                    <Skeleton className="size-7 shrink-0 rounded-lg" />
+                  </div>
+                  <div className="mt-1.5 flex h-8 items-center">
+                    <Skeleton className="h-6 w-12 rounded-md" />
+                  </div>
+                  <Skeleton className="mt-1 h-4 w-28 max-w-full" />
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold text-text-secondary">
+                      {item.label}
+                    </span>
+                    <span
+                      className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none ${item.iconClass}`}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <AnimatedMetricValue value={item.value} />
+                  <p className="mt-1 truncate text-[11px] leading-4 text-muted">{item.caption || '\u00A0'}</p>
+                </>
+              )}
             </Card>
           </button>
         );

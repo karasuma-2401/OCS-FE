@@ -371,7 +371,7 @@ export const ReportsDashboard: React.FC = () => {
         description="Theo dõi doanh thu POS, lợi nhuận thu được, cơ cấu thanh toán và chi tiết hóa đơn theo thời gian."
         actions={
           <Button
-            variant="outline"
+            variant="excel"
             onClick={() => void handleExportExcel()}
             loading={exporting}
             disabled={loading}

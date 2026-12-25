@@ -80,7 +80,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
     <form onSubmit={submit} className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant={excel ? 'outline' : 'primary'} disabled={busy} onClick={() => { setExcel(false); setError(''); }}>Nhập trực tiếp</Button>
-        <Button variant={excel ? 'primary' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }}>Nhập Excel</Button>
+        <Button variant={excel ? 'excel' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }} className={!excel ? 'border-excel-border text-excel enabled:hover:border-excel enabled:hover:bg-excel-surface focus-visible:outline-excel' : undefined}>Nhập Excel</Button>
       </div>
       {!options ? !error && <SkeletonLoading variant="cards" count={2} label="Đang tải danh mục sản phẩm…" /> : <>
         <fieldset disabled={excel || busy} className={excel ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>
@@ -111,7 +111,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
           </label>
         </fieldset>
         {excel && <section className="space-y-3">
-          <Button variant="outline" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
+          <Button variant="excel" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
           <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu tên thương hiệu, danh mục và mã vị trí ở trang thứ hai. Tối đa 100 món.</p>
           <input aria-label="Chọn tệp nhập hàng" type="file" accept=".xlsx" className={selectStyle} disabled={busy}
             onChange={async e => {
@@ -154,7 +154,7 @@ export function StockCountModal({ onClose }: { onClose: () => void }) {
   const extra = [...seen].filter(code => !items?.some(item => item.barcode === code));
   return <Modal open title="Kiểm kê hàng cửa hàng" onClose={onClose} error={error}
     description="Đối chiếu với kho tại lúc mở cửa sổ. Xuất kết quả trước khi đóng. Kiểm kê không tự thay đổi tồn kho."
-    footer={items && <Button onClick={() => downloadCount([
+    footer={items && <Button variant="excel" onClick={() => downloadCount([
       ...items.map(x => [x.barcode, x.name, x.location ?? '', seen.has(x.barcode) ? 'Đã khớp' : 'Chưa quét']),
       ...extra.map(code => [code, '', '', 'Ngoài danh sách']),
     ])}>Xuất kết quả Excel</Button>}>
@@ -175,7 +175,7 @@ export function StockCountModal({ onClose }: { onClose: () => void }) {
       <p role="status">{notice}</p>
       <strong>Đã khớp {items.length - missing.length}/{items.length} · Ngoài danh sách {extra.length}</strong>
       <div className="max-h-60 overflow-auto text-sm">
-        {extra.map(code => <p key={code} className="text-red-700">Ngoài danh sách · {code}</p>)}
+        {extra.map(code => <p key={code} className="text-state-danger">Ngoài danh sách · {code}</p>)}
         {missing.map(item => <p key={item.id}>Chưa quét · {item.location ?? 'Chưa xếp'} · {item.name} · {item.barcode}</p>)}
       </div>
     </div>}

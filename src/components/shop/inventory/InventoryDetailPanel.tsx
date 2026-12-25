@@ -219,14 +219,15 @@ export function InventoryDetailPanel({
                     <button
                       type="button"
                       onClick={() => handleCopyBarcode(product.barcode)}
-                      title="Sao chép mã barcode"
-                      className="inline-flex items-center gap-1 rounded-md bg-surface-dashboard px-2 py-0.5 font-mono text-xs font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
+                      title={`Sao chép mã barcode: ${product.barcode}`}
+                      aria-label={`Sao chép mã barcode ${product.barcode}`}
+                      className="inline-flex max-w-full items-center gap-1 rounded-md bg-surface-dashboard px-1.5 py-0.5 text-left font-mono text-[11px] font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
                     >
-                      <span>{product.barcode}</span>
+                      <span className="min-w-0 break-all">{product.barcode}</span>
                       {copied ? (
-                        <Check size={12} className="text-state-success" aria-hidden="true" />
+                        <Check size={12} className="shrink-0 text-state-success" aria-hidden="true" />
                       ) : (
-                        <Copy size={11} className="text-muted" aria-hidden="true" />
+                        <Copy size={11} className="shrink-0 text-muted" aria-hidden="true" />
                       )}
                     </button>
                     <span className="text-xs text-text-secondary">

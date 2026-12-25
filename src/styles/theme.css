@@ -82,6 +82,10 @@
   --color-overlay-backdrop: rgba(38, 33, 39, 0.4);
   --color-button-pastel: #F2B8CA;
   --color-button-pastel-hover: #EAA4BB;
+  --color-excel: #217346;
+  --color-excel-hover: #185C37;
+  --color-excel-surface: #EAF5EE;
+  --color-excel-border: #A9D5BC;
 
   --color-text-primary: #111C2D;
   --color-text-secondary: #524347;

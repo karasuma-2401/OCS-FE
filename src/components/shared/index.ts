@@ -20,6 +20,8 @@ export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { Form } from "./Form";
 export type { FormProps } from "./Form";
+export { ImageLightboxModal } from "./ImageLightboxModal";
+export type { ImageLightboxModalProps } from "./ImageLightboxModal";
 export { InlineError } from "./InlineError";
 export { Input } from "./Input";
 export type { InputProps } from "./Input";
@@ -45,6 +47,8 @@ export { Skeleton, SkeletonLoading, ListCountSkeleton } from "./Skeleton";
 export type { SkeletonLoadingProps } from "./Skeleton";
 export { Table, SelectedRowAccent, TableDetailButton, DetailIconButton, DATA_TABLE_HEADER_CELL, DATA_TABLE_CELL } from "./Table";
 export type { TableColumn, TableProps } from "./Table";
+export { TimePicker } from "./TimePicker";
+export type { TimePickerProps } from "./TimePicker";
 export { Toast } from "./Toast";
 export type { ToastAction, ToastProps, ToastVariant } from "./Toast";
 

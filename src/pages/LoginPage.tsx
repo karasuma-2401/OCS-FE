@@ -6,7 +6,7 @@ import { parseProblemDetails, extractFieldError } from '@/api/auth';
 import { validateEmail } from '@/utils/validation';
 import { Form, Input, PasswordInput, Button, AlertBanner } from '@/components/shared';
 import { ArrowRight } from 'lucide-react';
-import { firstAllowedScreen } from '@/auth/permissions';
+import { getPostLoginPath } from '@/auth/permissions';
 import type { User } from '@/types';
 
 interface FieldErrors {
@@ -41,7 +41,7 @@ export const LoginPage: React.FC = () => {
       return candidate;
     }
 
-    return firstAllowedScreen(account.permissions ?? []) ?? '/';
+    return getPostLoginPath(account.roles ?? [], account.permissions ?? []);
   };
 
   // If already authenticated, redirect
