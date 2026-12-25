@@ -789,7 +789,7 @@ export function SettlementManagement() {
               </span>
             </div>}
 
-            {loading ? <SkeletonLoading variant="table" columns={9} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="w-full !rounded-none !border-0 !bg-surface-default" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={9} count={4} totals={5} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="w-full !rounded-none !border-0 !bg-surface-default" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredContracts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
@@ -835,7 +835,7 @@ export function SettlementManagement() {
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
             </div>}
-            {loading ? <SkeletonLoading variant="table" columns={8} count={4} label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={8} count={4} totals={6} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredPayouts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">

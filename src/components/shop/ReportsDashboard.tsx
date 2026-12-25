@@ -30,6 +30,7 @@ import {
   Modal,
   PageHeaderCard,
   Pagination,
+  SkeletonLoading,
   Table,
   TableDetailButton,
   type ComboboxOption,
@@ -539,6 +540,8 @@ export const ReportsDashboard: React.FC = () => {
           chartsSectionRef={chartsSectionRef}
           transactionsSectionRef={transactionsSectionRef}
         />
+      ) : loading ? (
+        <SkeletonLoading variant="report" columns={posColumns.length} label="Đang tải báo cáo…" />
       ) : null}
 
       {/* Detail Modal */}

@@ -133,16 +133,19 @@ export function FunctionPermissions() {
     }
   }
 
-  if (loading) return <SkeletonLoading variant="permissions" label="Đang tải phân quyền..." />;
+  const header = (
+    <PageHeaderCard
+      icon={<ShieldCheck size={24} aria-hidden="true" />}
+      title="Phân quyền theo chức năng"
+      description="Chọn vai trò, sau đó chọn các chức năng vai trò đó được phép sử dụng."
+    />
+  );
+  if (loading) return <div className="space-y-5">{header}<SkeletonLoading variant="permissions" label="Đang tải phân quyền..." /></div>;
   if (error && roles.length === 0) return <Card className="!bg-surface-default"><ErrorState title="Không thể tải phân quyền" description={error} onRetry={() => void load()} /></Card>;
 
   return (
     <div className="space-y-5">
-      <PageHeaderCard
-        icon={<ShieldCheck size={24} aria-hidden="true" />}
-        title="Phân quyền theo chức năng"
-        description="Chọn vai trò, sau đó chọn các chức năng vai trò đó được phép sử dụng."
-      />
+      {header}
 
       {error && (
         <AlertBanner

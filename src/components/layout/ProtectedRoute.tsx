@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import type { RoleCode } from '@/types';
 import { SkeletonLoading, ErrorState } from '@/components/shared';
+import { ShopRouteSkeleton } from '@/components/shop/ShopPageSkeleton';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -14,6 +15,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
   const location = useLocation();
 
   if (isChecking) {
+    if (/^\/(shop|admin)(\/|$)/.test(location.pathname)) return <ShopRouteSkeleton />;
     return (
       <SkeletonLoading variant="page" label="Đang xác thực phiên làm việc..." className="min-h-[60vh] p-6" />
     );
