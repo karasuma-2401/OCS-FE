@@ -13,15 +13,36 @@ const RIGHT_EDGE = 'M 0,0.5 C 12,0.5 16,14 20,26 C 24,38 25,47.5 28,47.5';
 const LEFT_SHAPE = 'M 24,0 C 14,0 10,14 6,26 C 2,38 1,48 0,48 L 24,48 Z';
 const LEFT_EDGE = 'M 0,47.5 C 1,47.5 2,38 6,26 C 10,14 14,0.5 24,0.5';
 
-function Wing({ side, active }: { side: 'left' | 'right'; active: boolean }) {
+function Wing({ side, edge = false }: { side: 'left' | 'right'; edge?: boolean }) {
   const right = side === 'right';
-  return <div className={`pointer-events-none absolute top-0 h-full ${right ? 'right-[-27px] w-7' : 'left-[-23px] w-6'} ${active ? 'z-30' : ''}`}>
-    <svg className="h-full w-full overflow-visible" viewBox={right ? '0 0 28 48' : '0 0 24 48'} preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <path d={right ? RIGHT_SHAPE : LEFT_SHAPE} fill={active ? 'var(--color-surface-default)' : 'var(--color-brand-pink-light)'}
-        className={active ? undefined : 'transition-colors group-hover:fill-brand-pink-hover-soft'} />
-      {active && <path d={right ? RIGHT_EDGE : LEFT_EDGE} stroke="var(--color-brand-lavender)" strokeOpacity="0.4" strokeWidth="1" strokeLinecap="round" />}
-    </svg>
-  </div>;
+  return <svg className={`absolute top-0 h-full overflow-visible ${right ? 'right-[-27px] w-7' : 'left-[-23px] w-6'}`}
+    viewBox={right ? '0 0 28 48' : '0 0 24 48'} preserveAspectRatio="none" fill="none">
+    <path d={right ? RIGHT_SHAPE : LEFT_SHAPE} fill="currentColor" />
+    {edge && <path d={right ? RIGHT_EDGE : LEFT_EDGE} stroke="var(--color-brand-lavender)" strokeOpacity="0.4" strokeWidth="1" strokeLinecap="round" />}
+  </svg>;
+}
+
+/**
+ * Hình tab đang chọn là một khối trọn vẹn (thân và cạnh cong) trượt lên từ Card, che tab thường
+ * bên dưới; không đổi màu từng phần nên không lộ các mảnh ghép khi chuyển.
+ */
+function TabShape({ active, first }: { active: boolean; first: boolean }) {
+  return <>
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-0 text-brand-pink-light group-hover:text-brand-pink-hover-soft ${active
+      ? 'opacity-0 transition-opacity delay-200 duration-0' : 'transition-colors duration-200'}`}>
+      <span className="absolute inset-0 rounded-tl-2xl bg-current" />
+      <Wing side="right" />
+    </span>
+    <span aria-hidden="true" className="pointer-events-none absolute -inset-x-7 -bottom-[2px] top-0 overflow-hidden">
+      <span className={`absolute inset-x-7 bottom-[2px] top-0 text-surface-default transition-transform duration-200 ease-out motion-reduce:transition-none ${active ? '' : 'translate-y-[calc(100%+4px)]'}`}>
+        <span className={`absolute inset-0 border-t border-brand-lavender/40 bg-current ${first ? 'rounded-tl-2xl border-l' : ''}`} />
+        {/* Che đường viền giữa tab đang chọn và Card bên dưới */}
+        <span className={`absolute -bottom-[2px] right-[-27px] h-[3px] bg-current ${first ? 'left-px' : 'left-[-23px]'}`} />
+        {!first && <Wing side="left" edge />}
+        <Wing side="right" edge />
+      </span>
+    </span>
+  </>;
 }
 
 /** Tab dạng bìa hồ sơ, đặt ngay trên một Card có `!rounded-tl-none !bg-surface-default`. */
@@ -39,19 +60,13 @@ export function FolderTabs<T extends string>({ tabs, value, onChange, ariaLabel 
           role="tab"
           aria-selected={active}
           onClick={() => onChange(tab.id)}
-          className={`group relative inline-flex shrink-0 cursor-pointer select-none items-center gap-2 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${crowded ? 'px-4 xl:px-7' : 'px-5 sm:px-7'} ${active
+          className={`group relative inline-flex shrink-0 cursor-pointer select-none items-center transition-[height,color] duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${crowded ? 'px-4 xl:px-7' : 'px-5 sm:px-7'} ${active
             ? 'z-20 h-12 font-bold text-brand-ink'
             : 'z-10 h-11 font-medium text-brand-highlight hover:text-brand-ink'}`}
         >
-          <div className={`absolute inset-0 transition-colors ${active
-            ? `border-t border-brand-lavender/40 bg-surface-default drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)] ${first ? 'rounded-tl-2xl border-l' : ''}`
-            : 'rounded-tl-2xl bg-brand-pink-light group-hover:bg-brand-pink-hover-soft'}`}>
-            {active && !first && <Wing side="left" active />}
-            <Wing side="right" active={active} />
-            {/* Che đường viền giữa tab đang chọn và Card bên dưới */}
-            {active && <div className={`pointer-events-none absolute -bottom-[2px] right-[-27px] z-20 h-[3px] bg-surface-default ${first ? 'left-[1px]' : 'left-[-23px]'}`} />}
-          </div>
-          <span className="relative z-30 whitespace-nowrap text-xs sm:text-sm">{tab.label}</span>
+          <TabShape active={active} first={first} />
+          {/* Phần ẩn giữ sẵn bề rộng chữ đậm để các tab không xê dịch khi chuyển */}
+          <span data-label={tab.label} className="relative whitespace-nowrap text-center text-xs after:invisible after:block after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)] sm:text-sm">{tab.label}</span>
         </button>
       </Fragment>;
     })}

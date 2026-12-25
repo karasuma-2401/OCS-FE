@@ -90,7 +90,7 @@ const sampleReports = [
   },
 ];
 
-function renderIncidentList({ loading = false } = {}) {
+function renderIncidentList({ loading = false, pathname = '/shop/incidents' } = {}) {
   let cursor = 0;
   const slots = [
     { items: sampleReports, totalCount: 3, page: 1, pageSize: 20, totalPages: 1 },
@@ -109,10 +109,6 @@ function renderIncidentList({ loading = false } = {}) {
     '',
     'all',
     1,
-    '',
-    null,
-    'Damaged',
-    '',
     [],
     '',
     '',
@@ -130,14 +126,14 @@ function renderIncidentList({ loading = false } = {}) {
       useEffect() {},
       useCallback: fn => fn,
       useRef: initial => ({ current: initial }),
-      useState: () => {
+      useState: initial => {
         const idx = cursor++;
-        return [slots[idx], () => {}];
+        return [idx < slots.length ? slots[idx] : initial, () => {}];
       },
     },
     'react-router-dom': {
       Navigate: () => null,
-      useLocation: () => ({ pathname: '/shop/incidents' }),
+      useLocation: () => ({ pathname }),
       useNavigate: () => () => {},
       useSearchParams: () => [new URLSearchParams(), () => {}],
     },
@@ -170,7 +166,7 @@ function renderIncidentList({ loading = false } = {}) {
       ErrorState: () => null,
       Input: () => null,
       ListCountSkeleton: () => null,
-      Modal: () => null,
+      Modal: ({ open, title }) => open ? React.createElement('div', { role: 'dialog' }, title) : null,
       PageHeaderCard: () => null,
       Pagination: () => null,
       SkeletonLoading: props => {
@@ -236,4 +232,13 @@ test('incident list table displays the 5 requested columns and removes product s
 test('incident list skeleton matches the 5 table columns', () => {
   const { capturedSkeletonProps } = renderIncidentList({ loading: true });
   assert.equal(capturedSkeletonProps.columns, 5);
+});
+
+test('creating a report opens a popup over the list instead of a separate page', () => {
+  const closed = renderIncidentList();
+  assert.doesNotMatch(closed.html, /role="dialog"/);
+
+  const open = renderIncidentList({ pathname: '/shop/incidents/new' });
+  assert.match(open.html, /role="dialog"[^>]*>Lập biên bản sự cố</);
+  assert.equal(open.capturedTableProps.data.length, 3);
 });
