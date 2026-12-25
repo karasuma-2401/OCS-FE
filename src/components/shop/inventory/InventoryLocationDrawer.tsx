@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { MapPin, MapPinOff, Plus, Search, Warehouse, X } from "lucide-react";
 import { inventoryApi, type InventoryLocation } from "@/api/inventory";
 import { Button, Input, Modal } from "@/components/shared";
@@ -10,7 +10,12 @@ import {
 interface InventoryLocationDrawerProps {
   open: boolean;
   locations: InventoryLocation[];
-  unassignedCount: number;
+  /** Bỏ trống khi đang chọn kệ cho sản phẩm trong biểu mẫu nhập. */
+  unassignedCount?: number;
+  /** Mở sẵn form thêm vị trí với mã này. */
+  newCode?: string;
+  /** Ẩn lựa chọn không xếp kệ khi bắt buộc chọn vị trí. */
+  hideUnassigned?: boolean;
   selectedLocationId: string;
   canManageLocations: boolean;
   onClose: () => void;
@@ -22,6 +27,8 @@ export function InventoryLocationDrawer({
   open,
   locations,
   unassignedCount,
+  newCode,
+  hideUnassigned = false,
   selectedLocationId,
   canManageLocations,
   onClose,
@@ -29,11 +36,16 @@ export function InventoryLocationDrawer({
   onLocationCreated,
 }: InventoryLocationDrawerProps) {
   const [filter, setFilter] = useState("");
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [code, setCode] = useState("");
+  const [showCreateForm, setShowCreateForm] = useState(newCode !== undefined);
+  const [code, setCode] = useState(newCode ?? "");
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (open && showCreateForm)
+      document.getElementById(newCode ? "drawer-location-name" : "drawer-location-code")?.focus();
+  }, [open, showCreateForm, newCode]);
 
   const filteredLocations = useMemo(() => {
     const q = filter.trim().toLocaleLowerCase("vi-VN");
@@ -60,6 +72,8 @@ export function InventoryLocationDrawer({
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
+    // Popup có thể mở từ trong một biểu mẫu khác; không để biểu mẫu đó bị gửi theo.
+    event.stopPropagation();
     if (saving || !code.trim() || !name.trim()) return;
     setSaving(true);
     setError("");
@@ -128,6 +142,7 @@ export function InventoryLocationDrawer({
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
+                id="drawer-location-code"
                 label="Mã vị trí"
                 name="drawerLocationCode"
                 value={code}
@@ -137,6 +152,7 @@ export function InventoryLocationDrawer({
                 placeholder="Ví dụ: A-01"
               />
               <Input
+                id="drawer-location-name"
                 label="Tên vị trí"
                 name="drawerLocationName"
                 value={name}
@@ -168,7 +184,7 @@ export function InventoryLocationDrawer({
         />
 
         <div className="grid gap-2.5 sm:grid-cols-2">
-          <button
+          {!hideUnassigned && <button
             type="button"
             aria-pressed={selectedLocationId === UNASSIGNED_LOCATION_VALUE}
             onClick={() => {
@@ -188,14 +204,14 @@ export function InventoryLocationDrawer({
               <div className="min-w-0">
                 <p className="font-semibold text-brand-ink">Chưa xếp vị trí</p>
                 <p className="mt-0.5 text-[13px] leading-5 text-text-secondary">
-                  Bấm để lọc các món cần xếp kệ
+                  {unassignedCount === undefined ? "Để sau, chưa xếp kệ cho món này" : "Bấm để lọc các món cần xếp kệ"}
                 </p>
               </div>
             </div>
-            <span className="shrink-0 rounded-full bg-state-warning-muted px-2.5 py-1 text-sm font-semibold tabular-nums text-state-warning-strong">
+            {unassignedCount !== undefined && <span className="shrink-0 rounded-full bg-state-warning-muted px-2.5 py-1 text-sm font-semibold tabular-nums text-state-warning-strong">
               {unassignedCount.toLocaleString("vi-VN")} món
-            </span>
-          </button>
+            </span>}
+          </button>}
 
           {filteredLocations.map((loc) => {
             const active = selectedLocationId === loc.id;

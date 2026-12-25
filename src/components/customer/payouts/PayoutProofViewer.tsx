@@ -90,41 +90,43 @@ export const PayoutProofViewer: React.FC<PayoutProofViewerProps> = ({
         </div>
       ) : (
         <div className="relative group overflow-hidden rounded-xl border border-border bg-paper shadow-xs">
-          <div className="relative max-h-60 w-full overflow-hidden bg-black/5 flex items-center justify-center p-2">
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            aria-label={`Phóng to chứng từ chuyển khoản ${payoutNumber}`}
+            className="relative flex max-h-60 w-full cursor-pointer items-center justify-center overflow-hidden bg-ink/5 p-2 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-highlight"
+          >
             <img
               src={imageUrl}
               alt={`Chứng từ chuyển khoản ${payoutNumber}`}
               className="max-h-56 max-w-full rounded object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="bg-white/95 text-xs shadow-xs hover:bg-white"
-                startIcon={<Maximize2 size={14} />}
-                onClick={() => setLightboxOpen(true)}
-              >
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-ink/40 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white/95 px-3 py-1.5 text-xs font-semibold text-brand-ink shadow-xs">
+                <Maximize2 size={14} aria-hidden="true" />
                 Phóng to
-              </Button>
+              </span>
+            </span>
+          </button>
+          <div className="flex items-center justify-between border-t border-border bg-white px-3 py-2 text-xs text-muted">
+            <span>Bấm vào ảnh để xem chi tiết cỡ lớn</span>
+            <div className="flex items-center gap-3">
               <a
                 href={imageUrl}
                 download={`chung-tu-${payoutNumber}.png`}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-button-pastel px-3 py-1.5 text-xs font-bold text-brand-ink shadow-xs hover:bg-button-pastel-hover transition"
+                className="inline-flex items-center gap-1 font-semibold text-text-secondary hover:text-brand-highlight hover:underline"
               >
-                <Download size={14} />
-                <span>Tải ảnh</span>
+                <Download size={12} aria-hidden="true" />
+                Tải ảnh
               </a>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 font-semibold text-brand-highlight hover:underline"
+                onClick={() => setLightboxOpen(true)}
+              >
+                Xem chi tiết <ExternalLink size={12} aria-hidden="true" />
+              </button>
             </div>
-          </div>
-          <div className="flex items-center justify-between border-t border-border bg-white px-3 py-2 text-xs text-muted">
-            <span>Bấm vào ảnh để xem chi tiết cỡ lớn</span>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 font-semibold text-brand-highlight hover:underline"
-              onClick={() => setLightboxOpen(true)}
-            >
-              Xem chi tiết <ExternalLink size={12} />
-            </button>
           </div>
         </div>
       )}
@@ -162,7 +164,7 @@ export const PayoutProofViewer: React.FC<PayoutProofViewerProps> = ({
             </div>
           }
         >
-          <div className="flex items-center justify-center overflow-auto rounded-xl bg-slate-900/90 p-3 min-h-[400px] max-h-[75vh]">
+          <div className="flex items-center justify-center overflow-auto rounded-xl bg-ink/90 p-3 min-h-[400px] max-h-[75vh]">
             <img
               src={imageUrl}
               alt={`Chứng từ chuyển khoản ${payoutNumber}`}

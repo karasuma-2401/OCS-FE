@@ -5,7 +5,7 @@ import { settlementsApi, type Payout, type PayoutHistory, type SettlementContrac
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, ImageLightboxModal, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, FolderTabs, ImageLightboxModal, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
@@ -758,129 +758,9 @@ export function SettlementManagement() {
 
       {/* File Folder Tab Navigation (White & Pink Style) */}
       <div>
-        <div className="relative z-10 -mb-px flex items-end overflow-x-auto overflow-y-hidden pr-8 [scrollbar-width:none]" role="tablist" aria-label="Chức năng quyết toán">
-          {/* Tab 1: Hợp đồng & lập quyết toán */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'contracts'}
-            onClick={() => setView('contracts')}
-            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight select-none shrink-0 cursor-pointer transition-all ${
-              view === 'contracts'
-                ? 'h-12 z-20 text-brand-ink font-bold'
-                : 'h-11 z-10 text-brand-highlight font-medium hover:text-brand-ink'
-            }`}
-          >
-            {/* Background Shape */}
-            <div
-              className={`absolute inset-0 rounded-tl-2xl transition-colors ${
-                view === 'contracts'
-                  ? 'bg-surface-default border-t border-l border-brand-lavender/40 drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]'
-                  : 'bg-brand-pink-light group-hover:bg-brand-pink-hover-soft'
-              }`}
-            >
-              {/* Right S-curve Wing */}
-              <div className="absolute top-0 right-[-27px] h-full w-7 pointer-events-none z-30">
-                <svg className="w-full h-full overflow-visible" viewBox="0 0 28 48" preserveAspectRatio="none" fill="none">
-                  <path
-                    d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z"
-                    fill={view === 'contracts' ? 'var(--color-surface-default)' : 'var(--color-brand-pink-light)'}
-                    className={view === 'contracts' ? '' : 'group-hover:fill-brand-pink-hover-soft transition-colors'}
-                  />
-                  {view === 'contracts' && (
-                    <path
-                      d="M 0,0.5 C 12,0.5 16,14 20,26 C 24,38 25,47.5 28,47.5"
-                      stroke="var(--color-brand-lavender)"
-                      strokeOpacity="0.4"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  )}
-                </svg>
-              </div>
-              {/* Active Bottom Bridge to Card */}
-              {view === 'contracts' && (
-                <div className="absolute -bottom-[2px] left-[1px] right-[-27px] h-[3px] bg-surface-default z-20 pointer-events-none" />
-              )}
-            </div>
-
-            {/* Label */}
-            <span className="relative z-30 flex items-center text-xs sm:text-sm">
-              <span>Hợp đồng và lập quyết toán</span>
-            </span>
-          </button>
-
-          {/* Gap between base buttons */}
-          <div className="w-7 sm:w-8 shrink-0" />
-
-          {/* Tab 2: Danh sách lệnh chi */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'payouts'}
-            onClick={() => setView('payouts')}
-            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight select-none shrink-0 cursor-pointer transition-all ${
-              view === 'payouts'
-                ? 'h-12 z-20 text-brand-ink font-bold'
-                : 'h-11 z-10 text-brand-highlight font-medium hover:text-brand-ink'
-            }`}
-          >
-            {/* Background Shape */}
-            {view === 'payouts' ? (
-              <div className="absolute inset-0 border-t border-brand-lavender/40 bg-surface-default drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]">
-                {/* Left Concave Wing */}
-                <div className="absolute top-0 left-[-23px] h-full w-6 pointer-events-none z-30">
-                  <svg className="w-full h-full overflow-visible" viewBox="0 0 24 48" preserveAspectRatio="none" fill="none">
-                    <path d="M 24,0 C 14,0 10,14 6,26 C 2,38 1,48 0,48 L 24,48 Z" fill="var(--color-surface-default)" />
-                    <path
-                      d="M 0,47.5 C 1,47.5 2,38 6,26 C 10,14 14,0.5 24,0.5"
-                      stroke="var(--color-brand-lavender)"
-                      strokeOpacity="0.4"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </svg>
-                </div>
-                {/* Right S-curve Wing */}
-                <div className="absolute top-0 right-[-27px] h-full w-7 pointer-events-none z-30">
-                  <svg className="w-full h-full overflow-visible" viewBox="0 0 28 48" preserveAspectRatio="none" fill="none">
-                    <path d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z" fill="var(--color-surface-default)" />
-                    <path
-                      d="M 0,0.5 C 12,0.5 16,14 20,26 C 24,38 25,47.5 28,47.5"
-                      stroke="var(--color-brand-lavender)"
-                      strokeOpacity="0.4"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </svg>
-                </div>
-                {/* Active Bottom Bridge to Card */}
-                <div className="absolute -bottom-[2px] left-[-23px] right-[-27px] h-[3px] bg-surface-default z-20 pointer-events-none" />
-              </div>
-            ) : (
-              <div className="absolute inset-0 rounded-tl-2xl bg-brand-pink-light group-hover:bg-brand-pink-hover-soft transition-colors">
-                {/* Right S-curve Wing */}
-                <div className="absolute top-0 right-[-27px] h-full w-7 pointer-events-none">
-                  <svg className="w-full h-full" viewBox="0 0 28 48" preserveAspectRatio="none" fill="none">
-                    <path
-                      d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z"
-                      fill="var(--color-brand-pink-light)"
-                      className="group-hover:fill-brand-pink-hover-soft transition-colors"
-                    />
-                  </svg>
-                </div>
-              </div>
-            )}
-
-            {/* Label */}
-            <span className="relative z-30 flex items-center text-xs sm:text-sm">
-              <span>Danh sách lệnh chi</span>
-            </span>
-          </button>
-        </div>
+        <FolderTabs ariaLabel="Chức năng quyết toán" value={view} onChange={setView} tabs={[
+          { id: 'contracts', label: 'Hợp đồng và lập quyết toán' }, { id: 'payouts', label: 'Danh sách lệnh chi' },
+        ]} />
 
         <Card className="!rounded-tl-none !bg-surface-default">
 

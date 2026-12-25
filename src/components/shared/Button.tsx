@@ -21,10 +21,10 @@ const sizeClasses: Record<ButtonSize, string> = {
 const variantClasses: Record<ButtonVariant, string> = {
   primary: "ocs-button--primary bg-button-pastel text-brand-ink border-brand-pink/40 enabled:hover:bg-button-pastel-hover",
   secondary: "bg-brand-pink text-brand-ink enabled:hover:bg-brand-pink-hover",
-  outline: "border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-paper text-brand-ink enabled:hover:border-brand-pink enabled:hover:bg-brand-pink-surface",
+  outline: "ocs-button--outline border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-paper text-brand-ink enabled:hover:border-brand-pink enabled:hover:bg-brand-pink-surface",
   ghost: "bg-transparent text-brand-highlight enabled:hover:bg-brand-pink-light",
   danger: "bg-danger text-white enabled:hover:bg-state-danger-strong",
-  excel: "bg-excel text-white shadow-[0_2px_8px_color-mix(in_srgb,var(--color-excel)_28%,transparent)] enabled:hover:bg-excel-hover enabled:hover:shadow-[0_3px_10px_color-mix(in_srgb,var(--color-excel)_35%,transparent)] focus-visible:outline-excel",
+  excel: "border-2 border-excel bg-paper text-excel enabled:hover:border-excel-hover enabled:hover:bg-excel-surface enabled:hover:text-excel-hover focus-visible:outline-excel",
 };
 
 export interface ButtonProps

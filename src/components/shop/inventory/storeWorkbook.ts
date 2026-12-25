@@ -4,6 +4,20 @@ import type { InventoryLocation, StoreItem, StoreOptions } from '@/api/inventory
 const headers = ['Tên sản phẩm', 'Kích thước', 'Thương hiệu', 'Danh mục', 'Độ mới (%)',
   'Giá vốn', 'Giá bán', 'Số lượng', 'Mã vị trí', 'Màu sắc', 'Chất liệu', 'Mô tả'];
 
+const fold = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi-VN');
+const findByName = (list: StoreOptions['brands'], name: string) => list.find(item => fold(item.name) === fold(name));
+
+/** Tệp hợp lệ về cấu trúc nhưng có thương hiệu hoặc danh mục chưa có trong hệ thống. */
+export class MissingCatalogError extends Error {
+  brands: string[];
+  categories: string[];
+  constructor(brands: string[], categories: string[]) {
+    super('Tệp có thương hiệu hoặc danh mục chưa có trong hệ thống.');
+    this.brands = brands;
+    this.categories = categories;
+  }
+}
+
 export function downloadTemplate(options: StoreOptions, locations: InventoryLocation[]) {
   const book = XLSX.utils.book_new();
   const sheet = XLSX.utils.aoa_to_sheet([headers]);
@@ -26,13 +40,19 @@ export function parseWorkbook(data: ArrayBuffer, options: StoreOptions, location
   if (range.e.r > 100 || range.e.c >= headers.length) throw new Error('Vui lòng dùng đúng mẫu, tối đa 100 dòng.');
   const [titles, ...rows] = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '', blankrows: true });
   if (!titles || headers.some((h, i) => titles[i] !== h)) throw new Error('Tiêu đề không khớp mẫu nhập hàng.');
+  const missingIn = (list: StoreOptions['brands'], column: number) => rows
+    .map(row => String(row[column] ?? '').trim())
+    .filter((name, index, names) => name && !findByName(list, name) && names.findIndex(other => fold(other) === fold(name)) === index);
+  const missingBrands = missingIn(options.brands, 2);
+  const missingCategories = missingIn(options.categories, 3);
+  if (missingBrands.length || missingCategories.length) throw new MissingCatalogError(missingBrands, missingCategories);
   const items: StoreItem[] = [];
   rows.forEach((row, index) => {
     const cells = row.map(value => String(value).trim());
     if (cells.every(value => !value)) return;
     const [name, size, brand, category, condition, cost, price, count, code, color, material, description] = cells;
-    const brandId = options.brands.find(b => b.name === brand)?.id;
-    const categoryId = options.categories.find(c => c.name === category)?.id;
+    const brandId = findByName(options.brands, brand)?.id;
+    const categoryId = findByName(options.categories, category)?.id;
     const locationId = locations.find(l => l.code === code)?.id ?? null;
     if (!name || !size || !brandId || !categoryId || (code && !locationId) ||
         ![condition, cost, price, count].every(v => /^\d+$/.test(v) && Number.isSafeInteger(Number(v))) ||

@@ -144,9 +144,9 @@ export function DatePicker({ value, onChange, label, ariaLabel, id, name, requir
   const today = toDateValue(new Date());
 
   return <div ref={rootRef} className={`min-w-0 ${className}`} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }} onKeyDown={(event) => { if (open && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); triggerRef.current?.focus(); } }}>
-    {label && <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium text-brand-ink">{label}</label>}
+    {label && <label htmlFor={inputId} className="mb-1.5 block text-xs font-semibold leading-4 text-ink">{label}</label>}
     <div className="relative">
-      <div className={`flex items-center rounded-control border bg-paper transition-colors focus-within:ring-2 focus-within:ring-brand-pink/25 ${error ? 'border-state-danger' : 'border-border focus-within:border-brand-pink-focus'}`}>
+      <div className={`flex h-11 items-center rounded-control border bg-paper transition-colors focus-within:ring-2 focus-within:ring-brand-pink/25 ${error ? 'border-state-danger' : 'border-border focus-within:border-brand-pink-focus'}`}>
         <input ref={inputRef} id={inputId} type="text" inputMode="numeric" placeholder="dd/mm/yyyy" value={draft} required={required} disabled={disabled} aria-label={ariaLabel} aria-invalid={Boolean(error) || undefined} aria-describedby={error || helperText ? descriptionId : undefined} onChange={(event) => {
           const nextDraft = event.target.value;
           const next = parseDisplayDate(nextDraft);
