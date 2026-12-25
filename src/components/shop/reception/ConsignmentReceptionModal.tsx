@@ -129,6 +129,8 @@ interface ConsignmentReceptionModalProps {
   onSuccess: (result: ReceptionContractResult) => void;
   embedded?: boolean;
   onBusyChange?: (busy: boolean) => void;
+  /** Dòng chữ chuyển sang loại tiếp nhận khác, hiện ở bước 1. */
+  switchAction?: React.ReactNode;
 }
 
 export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps> = ({
@@ -138,6 +140,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   onSuccess,
   embedded = false,
   onBusyChange,
+  switchAction,
 }) => {
   const { user, hasPermission, hasRole } = useAuth();
   const canUpdateCustomer = hasRole('Admin') || hasPermission('customers.update');
@@ -1235,7 +1238,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             />}
           </Card>
 
-          <Card className="!bg-surface-default !border-border" title="Thông tin đợt ký gửi">
+          <Card className="!bg-surface-default !border-border" title="Thông tin đợt ký gửi" actions={switchAction}>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <DatePicker label="Ngày ký tiếp nhận" value={signedAtDate} onChange={setSignedAtDate} />
               <Input

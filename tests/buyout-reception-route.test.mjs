@@ -22,7 +22,9 @@ function loadPage(path) {
     if (name === '@/components/shop/ContractPageLayout') return { ContractPageLayout: props => { layout = props; return React.createElement('div', null, props.children); } };
     if (name === '@/components/shared') return { SkeletonLoading: props => React.createElement('div', { role: 'status' }, props.label), Badge: props => React.createElement('span', null, props.children), Button: props => React.createElement('button', props, props.children) };
     if (name === '@/components/shop/buyout/BuyoutReception') return { BuyoutReception: props => { reception = props; return React.createElement('div', null, 'Buyout reception'); } };
+    if (name === '@/components/shop/reception/ReceptionSwitchLink') return { ReceptionSwitchLink: () => null };
     if (name === '@/components/shop/reception') return { ConsignmentReceptionModal: props => { reception = props; return React.createElement('div', null, 'Consignment reception'); } };
+    if (name === '@/utils/receptionOrigin') return loadPage('../src/utils/receptionOrigin.ts');
     if (name === 'lucide-react') return { ShoppingBag: () => null };
     if (name.startsWith('@/api/')) return {};
     return require(name);
@@ -47,7 +49,7 @@ test('loaded appointment is passed to consignment and opens a separate direct bu
   try {
     assert.match(render(ReceptionPage), /Consignment reception/);
     assert.equal(reception.initialAppointment.id, 'appointment-1');
-    layout.headerActions.props.onClick();
+    reception.switchAction.props.onClick();
     assert.equal(route, '/shop/reception/buyout/new?direct=1');
   } finally { appointmentFixture = null; }
 });
@@ -64,15 +66,33 @@ test('buyout page links to direct consignment and returns to originating page', 
   assert.equal(reception.canInspect, true);
   assert.equal(layout.activeItem, 'buyout');
   assert.equal(layout.backTo, '/shop/buyouts');
-  layout.headerActions.props.onClick();
+  assert.equal(layout.headerActions, undefined);
+  reception.switchAction.props.onClick();
   assert.equal(route, '/shop/reception/new?direct=1&from=buyouts');
+});
+
+test('reception opened from contracts returns there, also after switching type', () => {
+  query = 'direct=1&from=contracts';
+  permissions = ['products.read', 'products.create', 'appointments.staff.reception', 'customers.read'];
+  render(ReceptionPage);
+  assert.equal(layout.backTo, '/shop/contracts');
+  assert.equal(layout.backLabel, 'Quản lý hợp đồng');
+  assert.equal(layout.headerActions, undefined);
+  reception.onClose(); assert.equal(route, '/shop/contracts');
+  reception.onSuccess(); assert.equal(route, '/shop/contracts');
+  reception.switchAction.props.onClick();
+  assert.equal(route, '/shop/reception/buyout/new?direct=1&from=contracts');
+  render(BuyoutReceptionPage);
+  assert.equal(layout.backTo, '/shop/contracts');
+  reception.switchAction.props.onClick();
+  assert.equal(route, '/shop/reception/new?direct=1&from=contracts');
 });
 
 test('direct consignment page links to separate buyout page', () => {
   query = 'direct=1';
   permissions = ['products.read', 'products.create', 'appointments.staff.reception', 'customers.read'];
   assert.match(render(ReceptionPage), /Consignment reception/);
-  layout.headerActions.props.onClick();
+  reception.switchAction.props.onClick();
   assert.equal(route, '/shop/reception/buyout/new?direct=1');
   reception.onClose(); assert.equal(route, '/shop/consignment');
   reception.onSuccess(); assert.equal(route, '/shop/consignment');
@@ -84,5 +104,5 @@ test('buyout page enforces product permissions independently of inspection', () 
   permissions.push('products.create');
   assert.match(render(BuyoutReceptionPage), /Buyout reception/);
   assert.equal(reception.canInspect, false);
-  assert.equal(layout.headerActions, false);
+  assert.equal(reception.switchAction, false);
 });
