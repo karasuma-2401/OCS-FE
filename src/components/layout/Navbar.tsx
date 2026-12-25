@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, CircleUserRound, LogOut, Menu, X } from 'luc
 import { useAuth } from '@/context/AuthContext';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { screenPaths } from '@/auth/permissions';
+import mascotLogo from '@/assets/images/mascot-logo.png';
 
 const links = [
   { to: '/', label: 'Trang chủ', end: true },
@@ -61,7 +62,10 @@ export function Navbar() {
         landing-header__inner mx-auto flex min-h-16 w-full max-w-[1320px] items-center
         justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8 max-[600px]:gap-2
       `}>
-        <Link className="landing-logo text-[2rem] leading-none font-extrabold tracking-[-.09em] text-brand-ink [&_span]:text-brand-pink" to="/" aria-label="OCS - Trang chủ" onClick={() => setMenuOpen(false)}>ocs<span>.</span></Link>
+        <Link className="landing-logo inline-flex items-center gap-2.5 text-[2rem] leading-none font-extrabold tracking-[-.09em] text-brand-ink" to="/" aria-label="OCS - Trang chủ" onClick={() => setMenuOpen(false)}>
+          <img src={mascotLogo} alt="" aria-hidden="true" className="size-8 shrink-0 rounded-full object-contain" />
+          <span>ocs<span className="text-brand-pink">.</span></span>
+        </Link>
         <nav className={`
           landing-nav flex items-center gap-6 max-[1100px]:hidden [&_a]:whitespace-nowrap [&_a]:text-sm
           [&_a]:font-medium [&_a]:text-text-secondary [&_a:hover]:text-brand-highlight

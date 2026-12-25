@@ -31,13 +31,13 @@ import {
   Settings,
   ShoppingBag,
   ShoppingCart,
-  Store,
   Tags,
   UsersRound,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { screenPaths, type ShopNavId } from "@/auth/permissions";
+import mascotLogo from "@/assets/images/mascot-logo.png";
 import "./ShopNavBar.css";
 
 export type { ShopNavId } from "@/auth/permissions";
@@ -316,7 +316,7 @@ export default function ShopNavBar({
           >
             <div className={`u417-hd ${collapsed ? "lg:justify-center lg:pl-0" : ""}`}>
               <span className="u417-mk" aria-hidden="true">
-                <Store size={20} />
+                <img src={mascotLogo} alt="" className="size-full rounded-[inherit] object-cover" />
               </span>
               <b className="u417-lb">OCS</b>
               <button

@@ -71,6 +71,7 @@
   width: 36px;
   height: 36px;
   flex: none;
+  overflow: hidden;
   border-radius: 12px;
   background: var(--color-brand-pink-light, #F9E9EE);
   color: var(--ux-accent);
