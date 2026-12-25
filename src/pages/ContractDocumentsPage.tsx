@@ -477,7 +477,6 @@ export function ContractListPage() {
             variant="outline"
             size="md"
             startIcon={<FileCog size={16} aria-hidden="true" />}
-            className="border-brand-lavender bg-white enabled:hover:border-brand-highlight"
             onClick={() => navigate('/shop/contracts/template')}
           >
             Mẫu hợp đồng
