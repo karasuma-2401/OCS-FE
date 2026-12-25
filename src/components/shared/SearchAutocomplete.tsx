@@ -131,11 +131,13 @@ export function SearchAutocomplete({
 
   useEffect(() => {
     const onGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
-        e.preventDefault();
-        inputRef.current?.focus({ preventScroll: true });
-        inputRef.current?.select();
-      }
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'f') return;
+      const input = inputRef.current;
+      // A second press, or a press inside a dialog, falls through to the browser's own find bar.
+      if (!input || document.activeElement === input || document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      input.focus();
+      input.select();
     };
     document.addEventListener('keydown', onGlobalKeyDown);
     return () => document.removeEventListener('keydown', onGlobalKeyDown);
@@ -254,7 +256,7 @@ export function SearchAutocomplete({
             spellCheck={false}
           />
           <kbd className="u429-kb" aria-hidden="true">
-            {isMac ? '⌘K' : 'Ctrl K'}
+            {isMac ? '⌘F' : 'Ctrl F'}
           </kbd>
         </label>
 

@@ -172,7 +172,7 @@ test('product detail navigates to the matching withdrawal product and exposes it
   const route = new URL(routes[0], 'http://localhost');
   assert.equal(route.pathname, '/my-withdrawals'); assert.equal(route.searchParams.get('productId'), 'p1'); assert.equal(route.searchParams.get('contractId'), 'c1'); assert.equal(closed, true);
   product.canWithdrawEarly = false; product.withdrawal = { id: 'r1', status: 'Approved', paymentStatus: 'Paid' };
-  html = render(); assert.match(html, /đã thu phí, chờ bàn giao/);
+  html = render(); assert.match(html, />Chờ bàn giao</);
   assert.equal(capture.buttons.some(b => b.children === 'Rút hàng sớm'), false);
   capture.buttons.find(b => b.children === 'Theo dõi yêu cầu').onClick();
   assert.equal(new URL(routes[1], 'http://localhost').searchParams.get('requestId'), 'r1');
@@ -189,5 +189,5 @@ test('tracking status displays rejection reasons and every product lifecycle sta
     assert.ok(status.consignmentProductStatuses[value]);
   }
   const html = renderToStaticMarkup(React.createElement(status.ConsignmentProductStatus, { product: { status: 'OnSale', withdrawal: { status: 'Rejected', decisionNote: 'Cần đối chiếu người nhận' } } }));
-  assert.match(html, /Đang bán/); assert.match(html, /bị từ chối/); assert.match(html, /Cần đối chiếu người nhận/);
+  assert.match(html, /Đang bán/); assert.match(html, />Từ chối rút</); assert.match(html, /Cần đối chiếu người nhận/);
 });

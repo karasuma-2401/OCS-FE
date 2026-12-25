@@ -36,8 +36,8 @@ export function ProfileInformation() {
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Họ và tên" value={editing ? name : user?.fullName || ''} onChange={e => setName(e.target.value)} readOnly={!editing} required maxLength={150} autoComplete="name" className="min-h-12 font-medium" />
         <Input label="Số điện thoại" value={editing ? phone : user?.phoneNumber || ''} onChange={e => setPhone(e.target.value)} readOnly={!editing} required type="tel" maxLength={10} autoComplete="tel" className="min-h-12 font-medium" />
-        <Input label="Email" value={user?.email || ''} readOnly endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Email đăng nhập · Không thể chỉnh sửa" className="min-h-12 !bg-surface-subtle !text-text-secondary" />
-        {user?.username && <Input label="Tên đăng nhập" value={user.username} readOnly endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Không thể chỉnh sửa" className="min-h-12 !bg-surface-subtle !text-text-secondary" />}
+        <Input label="Email" value={user?.email || ''} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Email đăng nhập · Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-subtle !text-text-secondary" />
+        {user?.username && <Input label="Tên đăng nhập" value={user.username} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-subtle !text-text-secondary" />}
       </div>
       {editing && <div className="flex justify-end gap-2"><Button variant="outline" disabled={busy} onClick={() => { setEditing(false); setError(''); }}>Hủy</Button><Button type="submit" loading={busy}>Lưu thông tin</Button></div>}
       {success && <AlertBanner variant="success" message="Đã cập nhật thông tin cá nhân." />}

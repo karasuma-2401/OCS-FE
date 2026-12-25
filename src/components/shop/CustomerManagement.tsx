@@ -52,9 +52,11 @@ export function CustomerManagement() {
     return () => controller.abort();
   }, [filter, attempt, permitted]);
   const columns: TableColumn<CustomerRow>[] = [
-    { key: 'name', header: 'Khách hàng', render: row => <div><p className="font-bold text-ink">{row.fullName}</p><p className="mt-1 text-xs text-muted">{row.phoneNumber}</p>{row.email && <p className="mt-1 text-xs text-muted">{row.email}</p>}</div> },
+    { key: 'name', header: 'Khách hàng', render: row => <span className="font-bold text-ink">{row.fullName}</span> },
+    { key: 'phone', header: 'SĐT', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap tabular-nums text-ink', render: row => row.phoneNumber || '—' },
     { key: 'status', header: 'Trạng thái', render: row => <Badge variant={statusTone(row.status)}>{accountStatuses[row.status] || row.status}</Badge> },
-    { key: 'contracts', header: 'Ký gửi', render: row => <div><p className="font-semibold">{row.contractCount} hợp đồng</p><p className="mt-1 text-xs text-muted">{row.onSaleCount} hàng ký gửi đang bán</p><p className="mt-1 text-xs text-muted">{row.productCount} sản phẩm tiếp nhận</p></div> },
+    { key: 'contracts', header: 'Ký gửi', cellClassName: 'whitespace-nowrap', render: row => <span className="font-semibold">{row.contractCount} hợp đồng</span> },
+    { key: 'products', header: 'Số sản phẩm', headerClassName: 'text-center whitespace-nowrap', cellClassName: 'text-center font-semibold tabular-nums text-ink whitespace-nowrap', render: row => row.productCount.toLocaleString('vi-VN') },
     { key: 'paid', header: 'Giải ngân đã chuyển', render: row => <span className="font-bold tabular-nums text-brand-highlight">{money(row.paidOut)}</span> },
     { key: 'created', header: 'Ngày tạo', render: row => date(row.createdAt) },
     { key: 'actions', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: row => <TableDetailButton onClick={() => { setSelected(row.id); setDetailId(row.id); }} /> },
@@ -76,7 +78,7 @@ export function CustomerManagement() {
         </form>
         <ListFilterChips filters={chips} onReset={() => { setSearch(''); setFilter({ query: '', status: '', page: 1, activeContract: false }); }} />
       </div>
-      {loading ? <SkeletonLoading variant="table" columns={6} count={5} className="p-5 sm:p-6" label="Đang tải danh sách khách hàng…" /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setAttempt(v => v + 1)} /> : <>
+      {loading ? <SkeletonLoading variant="table" columns={8} count={5} className="p-5 sm:p-6" label="Đang tải danh sách khách hàng…" /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setAttempt(v => v + 1)} /> : <>
         <Table columns={columns} data={result?.customers.items || []} rowKey="id" selectedRowKey={selected} selectionAppearance="accent" onRowClick={row => setSelected(row.id)} onRowDoubleClick={row => { setSelected(row.id); setDetailId(row.id); }} className="!rounded-none !border-0 !bg-white" emptyTitle="Không tìm thấy khách hàng" emptyMessage="Thử thay đổi từ khóa hoặc trạng thái." />
       </>}
       {result && !error && result.customers.totalCount > 0 && <div className="border-t border-border p-4"><Pagination page={filter.page} totalPages={Math.ceil(result.customers.totalCount / result.customers.pageSize)} loading={loading} onPageChange={page => setFilter(v => ({ ...v, page }))} /></div>}
