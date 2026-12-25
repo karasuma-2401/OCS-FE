@@ -387,7 +387,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                     )}
                   </div>
                   {searchError && (
-                    <p className="mt-1 text-[11px] font-medium text-red-700">{searchError}</p>
+                    <p className="mt-1 text-[11px] font-medium text-state-danger">{searchError}</p>
                   )}
                 </form>
               </header>
@@ -398,11 +398,11 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-xl border border-emerald-300 bg-emerald-50/90 p-3 text-xs space-y-2"
+                    className="rounded-xl border border-state-payment-border bg-state-payment-soft/90 p-3 text-xs space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 text-emerald-900">
-                        <CheckCircle2 className="size-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-state-payment">
+                        <CheckCircle2 className="size-4 text-state-success-icon shrink-0" aria-hidden="true" />
                         <span className="font-extrabold">
                           Đã nhận thanh toán {newlyPaidAlert.invoiceNumber}
                         </span>
@@ -410,14 +410,14 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                       <button
                         type="button"
                         onClick={() => setNewlyPaidAlert(null)}
-                        className="text-emerald-700 hover:text-emerald-950 cursor-pointer"
+                        className="text-state-payment hover:text-state-success-deep cursor-pointer"
                         aria-label="Ẩn thông báo thanh toán"
                       >
                         <X className="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-emerald-800">
+                      <span className="font-mono font-bold text-state-payment">
                         {formatVndCurrency(newlyPaidAlert.totalAmount)} • {newlyPaidAlert.paidAt}
                       </span>
                       <Button
@@ -427,7 +427,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                         loading={loadingReceiptNumber === newlyPaidAlert.invoiceNumber}
                         startIcon={<Printer className="size-3.5" aria-hidden="true" />}
                         onClick={() => void handleOpenCompletedReceipt(newlyPaidAlert.invoiceNumber)}
-                        className="border-emerald-300 bg-white text-emerald-900 enabled:hover:bg-emerald-100 enabled:hover:border-emerald-400"
+                        className="border-state-payment-border bg-surface-default text-state-payment enabled:hover:bg-state-payment-muted enabled:hover:border-state-payment-border"
                       >
                         In bill
                       </Button>
@@ -436,7 +436,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                 )}
 
                 {receiptError && (
-                  <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                  <p role="alert" className="rounded-lg border border-state-danger-border bg-state-danger-soft px-3 py-2 text-xs text-state-danger">
                     {receiptError}
                   </p>
                 )}
@@ -555,12 +555,12 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                 {/* Recently Paid in Session with Direct Print Bill */}
                 {completedInvoices.length > 0 && (
                   <section className="pt-2 border-t border-border/60 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-emerald-900">
+                    <div className="flex items-center justify-between text-xs font-bold text-state-payment">
                       <span className="inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="size-3.5 text-emerald-600" aria-hidden="true" />
+                        <CheckCircle2 className="size-3.5 text-state-success-icon" aria-hidden="true" />
                         Vừa thanh toán gần đây
                       </span>
-                      <span className="font-mono text-[11px] text-emerald-700">
+                      <span className="font-mono text-[11px] text-state-payment">
                         {completedInvoices.length} đơn
                       </span>
                     </div>
@@ -569,7 +569,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                       {completedInvoices.map((item) => (
                         <div
                           key={item.saleInvoiceId}
-                          className="rounded-xl border border-emerald-200/80 bg-emerald-50/35 px-3 py-2.5 flex items-center justify-between gap-2"
+                          className="rounded-xl border border-state-payment-border/80 bg-state-payment-soft/35 px-3 py-2.5 flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
                             <p className="font-mono text-xs font-bold text-ink truncate">
@@ -577,7 +577,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                             </p>
                             <p className="text-[11px] text-muted">
                               {item.paidAt} •{' '}
-                              <span className="font-mono font-bold text-emerald-700">
+                              <span className="font-mono font-bold text-state-payment">
                                 {formatVndCurrency(item.totalAmount)}
                               </span>
                             </p>
@@ -590,7 +590,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                             loading={loadingReceiptNumber === item.invoiceNumber}
                             startIcon={<Printer className="size-3.5" aria-hidden="true" />}
                             onClick={() => void handleOpenCompletedReceipt(item.invoiceNumber)}
-                            className="shrink-0 border-emerald-300 bg-white text-emerald-900 enabled:hover:bg-emerald-50 enabled:hover:border-emerald-400"
+                            className="shrink-0 border-state-payment-border bg-surface-default text-state-payment enabled:hover:bg-state-payment-soft enabled:hover:border-state-payment-border"
                           >
                             In bill
                           </Button>
@@ -631,23 +631,23 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className="fixed top-5 right-5 z-[3000] flex max-w-sm items-start gap-3.5 rounded-2xl border-2 border-emerald-500 bg-white p-4 shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-4"
+            className="fixed top-5 right-5 z-[3000] flex max-w-sm items-start gap-3.5 rounded-2xl border-2 border-state-success-solid bg-surface-default p-4 shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-4"
           >
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-state-payment text-surface-default shadow-xs">
               <CheckCircle2 className="size-6 animate-pulse" aria-hidden="true" />
             </div>
             <div className="flex-1 pr-1">
               <div className="flex items-center gap-2">
-                <h4 className="text-sm font-black text-emerald-950">
+                <h4 className="text-sm font-black text-state-success-deep">
                   Thanh toán thành công!
                 </h4>
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                <span className="rounded-full bg-state-payment-muted px-2 py-0.5 text-[10px] font-bold text-state-payment">
                   {toastNotification.paidAt}
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink leading-relaxed">
                 Hóa đơn <strong className="font-bold text-ink">{toastNotification.invoiceNumber}</strong> đã nhận đủ{' '}
-                <strong className="font-bold text-emerald-700">
+                <strong className="font-bold text-state-payment">
                   {formatVndCurrency(toastNotification.totalAmount)}
                 </strong>{' '}
                 qua VietQR.

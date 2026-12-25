@@ -44,7 +44,7 @@ export function ProductImageGallery({ productName, images }: ProductImageGallery
 
   return (
     <div className="product-gallery" role="group" aria-label={`Ảnh sản phẩm ${productName}`}>
-      <div className="product-gallery__main relative h-[clamp(190px,36vh,300px)] overflow-hidden rounded-[9px] bg-[#f2e8e9]">
+      <div className="product-gallery__main relative h-[clamp(190px,36vh,300px)] overflow-hidden rounded-[9px] bg-surface-skeleton">
         {!isMainBroken ? (
           <img
             className="absolute inset-0 h-full w-full object-contain"
@@ -53,7 +53,7 @@ export function ProductImageGallery({ productName, images }: ProductImageGallery
             onError={() => markBroken(active.src)}
           />
         ) : (
-          <div className="product-gallery__placeholder flex size-full flex-col items-center justify-center gap-[.4rem] bg-[#f7f1f3] text-[.8rem] text-[#a89aa1]" aria-label="Hình ảnh không khả dụng">
+          <div className="product-gallery__placeholder flex size-full flex-col items-center justify-center gap-[.4rem] bg-brand-surface-soft text-[.8rem] text-brand-subtle" aria-label="Hình ảnh không khả dụng">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
             </svg>
@@ -63,17 +63,17 @@ export function ProductImageGallery({ productName, images }: ProductImageGallery
         {images.length > 1 && <>
           <button type="button" className={`
             product-gallery__nav absolute top-1/2 grid size-[34px] -translate-y-1/2 cursor-pointer place-items-center
-            rounded-full border-0 bg-white/90 text-[#51414b] shadow-[0_2px_8px_rgba(56,37,48,.12)] hover:bg-white
-            hover:text-[#a65f7a] focus-visible:outline-2 focus-visible:outline-offset-2
-            focus-visible:outline-[#bd6b8a] product-gallery__nav--previous left-3
+            rounded-full border-0 bg-surface-default/90 text-brand-ink shadow-card hover:bg-surface-default
+            hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-offset-2
+            focus-visible:outline-brand-highlight product-gallery__nav--previous left-3
           `} onClick={() => goTo(index - 1)} aria-label="Ảnh trước"><ChevronLeft size={18} aria-hidden="true" /></button>
           <button type="button" className={`
             product-gallery__nav absolute top-1/2 grid size-[34px] -translate-y-1/2 cursor-pointer place-items-center
-            rounded-full border-0 bg-white/90 text-[#51414b] shadow-[0_2px_8px_rgba(56,37,48,.12)] hover:bg-white
-            hover:text-[#a65f7a] focus-visible:outline-2 focus-visible:outline-offset-2
-            focus-visible:outline-[#bd6b8a] product-gallery__nav--next right-3
+            rounded-full border-0 bg-surface-default/90 text-brand-ink shadow-card hover:bg-surface-default
+            hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-offset-2
+            focus-visible:outline-brand-highlight product-gallery__nav--next right-3
           `} onClick={() => goTo(index + 1)} aria-label="Ảnh tiếp theo"><ChevronRight size={18} aria-hidden="true" /></button>
-          <span className="product-gallery__count absolute right-3 bottom-[.65rem] rounded-full bg-[rgba(56,37,48,.7)] px-[.55rem] py-1 text-[.68rem] text-white" aria-hidden="true">{index + 1} / {images.length}</span>
+          <span className="product-gallery__count absolute right-3 bottom-[.65rem] rounded-full bg-brand-ink/70 px-[.55rem] py-1 text-[.68rem] text-white" aria-hidden="true">{index + 1} / {images.length}</span>
         </>}
       </div>
       <p className="sr-only" aria-live="polite">{active.label}, ảnh {index + 1} trên {images.length}</p>
@@ -89,8 +89,8 @@ export function ProductImageGallery({ productName, images }: ProductImageGallery
               aria-pressed={index === i}
               className={`
                 product-gallery__thumbnail size-[62px] shrink-0 cursor-pointer overflow-hidden rounded-[9px] border-2
-                border-transparent bg-white p-0.5 hover:border-[#e8bbc9] focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-[#bd6b8a] aria-pressed:border-[#d982a1]
+                border-transparent bg-surface-default p-0.5 hover:border-brand-pink-hover-soft focus-visible:outline-2
+                focus-visible:outline-offset-2 focus-visible:outline-brand-highlight aria-pressed:border-brand-pink
                 [&_img]:size-full [&_img]:rounded-[5px] [&_img]:object-cover
               `}
               onClick={() => goTo(i)}
@@ -103,7 +103,7 @@ export function ProductImageGallery({ productName, images }: ProductImageGallery
                   onError={() => markBroken(image.src)}
                 />
               ) : (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#f5eff1', color: '#a89aa1' }}>
+                <div className="flex h-full items-center justify-center bg-brand-surface-tint text-brand-subtle">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
                   </svg>

@@ -211,8 +211,10 @@ export function NotificationBell({
                   ? 'bg-brand-pink-light font-semibold text-brand-highlight'
                   : 'font-medium text-text-secondary hover:bg-brand-pink-surface hover:text-brand-highlight'
               } ${collapsed ? 'lg:justify-center lg:px-0' : ''}`
-            : `relative flex h-10 w-10 items-center justify-center rounded-xl border bg-paper text-ink transition hover:border-accent hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
-                isOpen || active ? 'border-brand-highlight bg-brand-pink-surface text-brand-highlight' : 'border-border'
+            : `relative flex size-11 cursor-pointer items-center justify-center rounded-control border bg-white text-brand-ink transition-colors duration-150 hover:border-brand-pink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus ${
+                isOpen || active
+                  ? 'border-brand-highlight bg-brand-pink-surface text-brand-highlight'
+                  : 'border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))]'
               }`
         }
         title="Thông báo"

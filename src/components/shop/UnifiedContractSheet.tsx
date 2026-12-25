@@ -172,7 +172,7 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
           body {
             background: white !important;
             color: black !important;
-            font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
+            font-family: var(--font-sans, "Be Vietnam Pro", system-ui, -apple-system, sans-serif) !important;
           }
           body:not([data-print-mode="barcode"]) * {
             visibility: hidden !important;
@@ -220,7 +220,7 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
 
       <div
         id={printableId}
-        className="rounded-2xl border border-border bg-surface-default p-6 sm:p-10 text-ink shadow-sm print:border-none print:p-0 print:shadow-none select-text text-xs leading-normal font-sans"
+        className="rounded-2xl border border-border bg-surface-default p-6 sm:p-10 text-ink shadow-card print:border-none print:p-0 print:shadow-none select-text text-xs leading-normal font-sans"
       >
         {/* Header Hành chính chuẩn Việt Nam (Nghị định 30/2020/NĐ-CP) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b-2 border-ink pb-4">
@@ -242,12 +242,12 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
               Số: <span className="font-mono text-brand-highlight print:!text-black font-black">{contractNumber || (isDraftPreview ? '[TẠO MỚI KHI LƯU]' : 'HĐ-KÝ-GỬI')}</span>
             </p>
             {storeAddress && (
-              <p className="text-[10.5px] text-gray-600">
+              <p className="text-[10.5px] text-muted">
                 Địa chỉ: {storeAddress}
               </p>
             )}
             {storeHotline && (
-              <p className="text-[10.5px] text-gray-600">
+              <p className="text-[10.5px] text-muted">
                 Hotline: {storeHotline} {storeWebsite ? `· Web: ${storeWebsite}` : ''}
               </p>
             )}
@@ -255,17 +255,17 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
 
           {/* Cột phải: Quốc hiệu, Tiêu ngữ và Địa danh ngày tháng (Trên cùng) */}
           <div className="text-center sm:text-right space-y-0.5">
-            <p className="font-extrabold uppercase text-gray-950 tracking-wider text-xs sm:text-sm">
+            <p className="font-extrabold uppercase text-ink tracking-wider text-xs sm:text-sm">
               CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
             </p>
-            <p className="text-xs sm:text-sm font-bold text-gray-900">
+            <p className="text-xs sm:text-sm font-bold text-ink">
               Độc lập - Tự do - Hạnh phúc
             </p>
-            <div className="mx-auto sm:ml-auto sm:mr-4 my-1 h-[1.5px] w-32 bg-gray-800" />
-            <p className="text-[11px] text-gray-600 italic pt-1">
+            <div className="mx-auto sm:ml-auto sm:mr-4 my-1 h-[1.5px] w-32 bg-ink" />
+            <p className="text-[11px] text-muted italic pt-1">
               TP. Hồ Chí Minh, {dateInfo.full}
             </p>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-muted">
               Thời hạn đến: {formatContractDateOnly(endsAt || new Date(Date.now() + 60 * 86400000).toISOString())}
             </p>
           </div>
@@ -273,83 +273,83 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
 
         {/* Tiêu đề chính của Hợp đồng */}
         <div className="my-5 text-center space-y-1">
-          <h2 className="text-base sm:text-xl font-black uppercase tracking-wider text-gray-950">
+          <h2 className="text-base sm:text-xl font-black uppercase tracking-wider text-ink">
             {title || 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG'}
           </h2>
-          <p className="text-xs text-gray-600 italic">
+          <p className="text-xs text-muted italic">
             (Căn cứ theo Bộ luật Dân sự số 91/2015/QH13 và sự thỏa thuận tự nguyện giữa hai bên)
           </p>
         </div>
 
         {/* Lời mở đầu thể thức hành chính */}
-        <p className="text-xs text-gray-800 leading-relaxed mb-3">
+        <p className="text-xs text-text-primary leading-relaxed mb-3">
           Hôm nay, {dateInfo.full}, tại Cửa hàng Old Clothes Store ({storeAddress || 'Chi nhánh tiếp nhận'}), chúng tôi gồm các bên dưới đây cùng thống nhất ký kết Hợp đồng dịch vụ ký gửi hàng hóa với các nội dung sau:
         </p>
 
         {/* Thông tin Bên A & Bên B */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl border border-gray-300 bg-gray-50/70 p-4 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl border border-border bg-surface-dashboard/70 p-4 text-xs">
           {/* Bên A: Cửa hàng */}
           <div className="space-y-1.5">
-            <p className="font-extrabold uppercase text-gray-900 border-b border-gray-300 pb-1 flex items-center justify-between">
+            <p className="font-extrabold uppercase text-ink border-b border-border pb-1 flex items-center justify-between">
               <span>BÊN A (BÊN NHẬN KÝ GỬI):</span>
-              <span className="text-[10px] font-normal text-gray-500 lowercase">(Cửa hàng)</span>
+              <span className="text-[10px] font-normal text-muted lowercase">(Cửa hàng)</span>
             </p>
             <div>
-              <span className="font-bold text-gray-700">Đơn vị:</span> {organizationName || 'Cửa hàng Old Clothes Store (OCS)'}
+              <span className="font-bold text-text-secondary">Đơn vị:</span> {organizationName || 'Cửa hàng Old Clothes Store (OCS)'}
             </div>
             <div>
-              <span className="font-bold text-gray-700">Đại diện tiếp nhận:</span> {employeeName || 'Nhân viên cửa hàng'}
+              <span className="font-bold text-text-secondary">Đại diện tiếp nhận:</span> {employeeName || 'Nhân viên cửa hàng'}
             </div>
             {employeeTitle && (
               <div>
-                <span className="font-bold text-gray-700">Chức vụ:</span> {employeeTitle}
+                <span className="font-bold text-text-secondary">Chức vụ:</span> {employeeTitle}
               </div>
             )}
             {employeePhone && (
               <div>
-                <span className="font-bold text-gray-700">Điện thoại liên hệ:</span> <span className="font-mono">{employeePhone}</span>
+                <span className="font-bold text-text-secondary">Điện thoại liên hệ:</span> <span className="font-mono">{employeePhone}</span>
               </div>
             )}
             {storeAddress && (
               <div>
-                <span className="font-bold text-gray-700">Địa điểm tiếp nhận:</span> {storeAddress}
+                <span className="font-bold text-text-secondary">Địa điểm tiếp nhận:</span> {storeAddress}
               </div>
             )}
           </div>
 
           {/* Bên B: Khách hàng */}
           <div className="space-y-1.5">
-            <p className="font-extrabold uppercase text-gray-900 border-b border-gray-300 pb-1 flex items-center justify-between">
+            <p className="font-extrabold uppercase text-ink border-b border-border pb-1 flex items-center justify-between">
               <span>BÊN B (BÊN KÝ GỬI):</span>
-              <span className="text-[10px] font-normal text-gray-500 lowercase">(Khách hàng)</span>
+              <span className="text-[10px] font-normal text-muted lowercase">(Khách hàng)</span>
             </p>
             <div>
-              <span className="font-bold text-gray-700">Họ và tên:</span>{' '}
-              <span className="font-extrabold text-gray-900">{customerName || 'Khách hàng'}</span>
+              <span className="font-bold text-text-secondary">Họ và tên:</span>{' '}
+              <span className="font-extrabold text-ink">{customerName || 'Khách hàng'}</span>
             </div>
             <div>
-              <span className="font-bold text-gray-700">Số điện thoại:</span>{' '}
+              <span className="font-bold text-text-secondary">Số điện thoại:</span>{' '}
               <span className="font-mono font-semibold">{customerPhone || '—'}</span>
             </div>
             {customerEmail && (
               <div>
-                <span className="font-bold text-gray-700">Email:</span> {customerEmail}
+                <span className="font-bold text-text-secondary">Email:</span> {customerEmail}
               </div>
             )}
             {customerIdentity && (
               <div>
-                <span className="font-bold text-gray-700">Số CCCD / Định danh:</span>{' '}
+                <span className="font-bold text-text-secondary">Số CCCD / Định danh:</span>{' '}
                 <span className="font-mono">{customerIdentity}</span>
               </div>
             )}
             {customerAddress && (
               <div>
-                <span className="font-bold text-gray-700">Địa chỉ:</span> {customerAddress}
+                <span className="font-bold text-text-secondary">Địa chỉ:</span> {customerAddress}
               </div>
             )}
             {bankAccountNumber && (
               <div>
-                <span className="font-bold text-gray-700">Tài khoản nhận tiền:</span>{' '}
+                <span className="font-bold text-text-secondary">Tài khoản nhận tiền:</span>{' '}
                 <span className="font-mono font-semibold">{bankAccountNumber}</span> ({bankCode || 'Ngân hàng'}) - Chủ TK: {bankAccountHolderName || customerName}
               </div>
             )}
@@ -357,18 +357,18 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
         </div>
 
         {/* Thông tin thỏa thuận chung */}
-        <div className="mt-4 rounded-xl border border-gray-200 bg-white p-3 text-xs flex flex-wrap justify-between items-center gap-2">
+        <div className="mt-4 rounded-xl border border-border bg-surface-default p-3 text-xs flex flex-wrap justify-between items-center gap-2">
           <div>
-            <span className="font-bold text-gray-700">Thời hạn hợp đồng:</span>{' '}
+            <span className="font-bold text-text-secondary">Thời hạn hợp đồng:</span>{' '}
             Từ {formatContractDateOnly(signedAt || new Date().toISOString())} đến {formatContractDateOnly(endsAt || new Date(Date.now() + 60 * 86400000).toISOString())}
           </div>
           <div>
-            <span className="font-bold text-gray-700">Phương thức hoàn trả:</span>{' '}
-            <span className="font-bold text-gray-900">{expiryText}</span>
+            <span className="font-bold text-text-secondary">Phương thức hoàn trả:</span>{' '}
+            <span className="font-bold text-ink">{expiryText}</span>
           </div>
           {batchNote && (
-            <div className="w-full pt-1 border-t border-gray-100 text-gray-600 italic">
-              <span className="font-bold text-gray-700 not-italic">Ghi chú đợt:</span> {batchNote}
+            <div className="w-full pt-1 border-t border-border/60 text-muted italic">
+              <span className="font-bold text-text-secondary not-italic">Ghi chú đợt:</span> {batchNote}
             </div>
           )}
         </div>
@@ -376,10 +376,10 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
         {/* Bảng danh sách sản phẩm ký gửi - In đúng, đủ, KHÔNG CÓ ẢNH */}
         <div className="mt-6">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wide text-gray-900">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-ink">
               DANH MỤC HÀNG HÓA KÝ GỬI ({totalQuantity} MÓN):
             </h3>
-            <span className="text-[11px] text-gray-500 italic">
+            <span className="text-[11px] text-muted italic">
               (Bản in tiêu chuẩn không kèm ảnh chụp sản phẩm)
             </span>
           </div>
@@ -466,37 +466,37 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
         {/* Điều khoản hợp đồng */}
         {terms && (
           <div className="mt-6">
-            <h3 className="text-xs font-extrabold uppercase tracking-wide text-gray-900 mb-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-ink mb-2">
               ĐIỀU KHOẢN VÀ THỎA THUẬN KÝ GỬI:
             </h3>
-            <div className="rounded-xl border border-gray-300 bg-gray-50/50 p-4 text-xs leading-relaxed text-gray-800">
+            <div className="rounded-xl border border-border bg-surface-dashboard/50 p-4 text-xs leading-relaxed text-text-primary">
               <ContractTermsView value={terms} />
             </div>
           </div>
         )}
 
         {/* Lưu ý kết thúc */}
-        <p className="mt-4 text-[11px] text-gray-600 italic whitespace-pre-line">
+        <p className="mt-4 text-[11px] text-muted italic whitespace-pre-line">
           {footerText || '* Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản làm căn cứ đối soát và nhận tiền thanh toán khi sản phẩm được bán.'}
         </p>
 
         {/* Chữ ký xác nhận */}
         <div className="signature-block mt-8 grid grid-cols-2 gap-8 text-center text-xs">
           <div className="space-y-1">
-            <p className="font-extrabold uppercase text-gray-900">ĐẠI DIỆN BÊN A (OCS)</p>
-            <p className="text-[11px] text-gray-500 italic">(Ký, ghi rõ họ tên)</p>
+            <p className="font-extrabold uppercase text-ink">ĐẠI DIỆN BÊN A (OCS)</p>
+            <p className="text-[11px] text-muted italic">(Ký, ghi rõ họ tên)</p>
             <div className="h-28 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-surface-dashboard/40 p-2">
               <span className="font-serif italic text-state-success-strong print:!text-black font-semibold text-xs">[Đã xác nhận điện tử]</span>
               <span className="text-[10px] text-muted mt-1">{organizationName || 'Hệ thống OCS'}</span>
             </div>
-            <p className="font-bold text-gray-900 mt-1">{employeeName || 'Nhân viên tiếp nhận'}</p>
-            {employeeTitle && <p className="text-[11px] text-gray-600">{employeeTitle}</p>}
+            <p className="font-bold text-ink mt-1">{employeeName || 'Nhân viên tiếp nhận'}</p>
+            {employeeTitle && <p className="text-[11px] text-muted">{employeeTitle}</p>}
           </div>
 
           <div className="space-y-1">
-            <p className="font-extrabold uppercase text-gray-900">ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</p>
-            <p className="text-[11px] text-gray-500 italic">(Ký, ghi rõ họ tên)</p>
-            <div className="h-28 flex flex-col items-center justify-center border border-dashed border-gray-200 rounded-xl bg-gray-50/40 p-2 overflow-hidden">
+            <p className="font-extrabold uppercase text-ink">ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</p>
+            <p className="text-[11px] text-muted italic">(Ký, ghi rõ họ tên)</p>
+            <div className="h-28 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-surface-dashboard/40 p-2 overflow-hidden">
               {signatureNode ? (
                 <div className="w-full h-full flex items-center justify-center">
                   {signatureNode}
@@ -508,10 +508,10 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
                   className="max-h-24 max-w-[85%] object-contain"
                 />
               ) : (
-                <span className="font-serif italic text-gray-400 text-xs">[Chữ ký khách hàng]</span>
+                <span className="font-serif italic text-muted text-xs">[Chữ ký khách hàng]</span>
               )}
             </div>
-            <p className="font-bold text-gray-900 mt-1">{customerName || 'Khách hàng'}</p>
+            <p className="font-bold text-ink mt-1">{customerName || 'Khách hàng'}</p>
           </div>
         </div>
       </div>

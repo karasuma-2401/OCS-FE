@@ -31,7 +31,7 @@ export function ConsignPage() {
     <div className={`
       customer-page pt-8 pb-20 max-[600px]:pt-6 max-[600px]:pb-12 [&_h1]:mt-5 [&_h1]:mb-4
       [&_h1]:text-[clamp(2.8rem,5vw,5rem)] [&_h1]:leading-[1.05] [&_h1]:font-extrabold [&_h1]:tracking-[-.065em]
-      [&_h1]:text-[#29252d] [&_h1_span]:text-[#8D536C] landing-container mx-auto
+      [&_h1]:text-brand-ink-deep [&_h1_span]:text-brand-highlight landing-container mx-auto
       w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
     `}>
       <div className="u425">
@@ -41,8 +41,8 @@ export function ConsignPage() {
           className={`
             u425-cd consign-hero relative mt-2 !grid min-h-[440px] grid-cols-[1.08fr_.92fr] !items-stretch !gap-0
             overflow-hidden !rounded-2xl border border-brand-pink-light !p-0
-            !bg-gradient-to-br from-[#faf1f4] via-[#f5e3ea] to-[#edd2dc]
-            shadow-[0_20px_50px_-32px_rgba(141,83,108,0.28)] max-[950px]:grid-cols-1
+            !bg-gradient-to-br from-brand-surface-soft via-brand-pink-light to-brand-pink-hover-soft
+            shadow-panel max-[950px]:grid-cols-1
           `}
         >
           <i className="b b1" aria-hidden="true" />
@@ -85,7 +85,7 @@ export function ConsignPage() {
           relative z-10 flex flex-col justify-center px-[clamp(2rem,4.5vw,4.25rem)] py-12
           max-[600px]:px-6 max-[600px]:py-10
           [&_h1]:!mt-4 [&_h1]:!mb-4 [&_h1]:!text-[clamp(2.4rem,4.1vw,4rem)] [&_h1]:!leading-[1.06]
-          [&>p]:max-w-[420px] [&>p]:text-[.9rem] [&>p]:leading-[1.75] [&>p]:text-[#5E545B]
+          [&>p]:max-w-[420px] [&>p]:text-[.9rem] [&>p]:leading-[1.75] [&>p]:text-text-secondary
         `}>
           <h1>
             Ký gửi gọn gàng.
@@ -101,32 +101,32 @@ export function ConsignPage() {
             </a>
           </div>
 
-          <div className="mt-8 grid max-w-[440px] grid-cols-3 divide-x divide-[#e2cbd3] max-[600px]:grid-cols-1 max-[600px]:gap-3 max-[600px]:divide-x-0">
+          <div className="mt-8 grid max-w-[440px] grid-cols-3 divide-x divide-brand-border-soft max-[600px]:grid-cols-1 max-[600px]:gap-3 max-[600px]:divide-x-0">
             <div className="flex items-center gap-2.5 pr-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/75 text-[#8D536C] shadow-xs">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-default/75 text-brand-highlight shadow-xs">
                 <Recycle size={15} aria-hidden="true" />
               </span>
-              <span className="text-[11px] leading-[1.35] font-medium text-[#524347]">
+              <span className="text-[11px] leading-[1.35] font-medium text-text-secondary">
                 Tái sử dụng
                 <br />
                 bền vững
               </span>
             </div>
             <div className="flex items-center gap-2.5 px-3 max-[600px]:px-0">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/75 text-[#8D536C] shadow-xs">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-default/75 text-brand-highlight shadow-xs">
                 <Leaf size={15} aria-hidden="true" />
               </span>
-              <span className="text-[11px] leading-[1.35] font-medium text-[#524347]">
+              <span className="text-[11px] leading-[1.35] font-medium text-text-secondary">
                 Giảm thiểu
                 <br />
                 lãng phí
               </span>
             </div>
             <div className="flex items-center gap-2.5 pl-3 max-[600px]:pl-0">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/75 text-[#8D536C] shadow-xs">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-default/75 text-brand-highlight shadow-xs">
                 <Heart size={15} aria-hidden="true" />
               </span>
-              <span className="text-[11px] leading-[1.35] font-medium text-[#524347]">
+              <span className="text-[11px] leading-[1.35] font-medium text-text-secondary">
                 Lan tỏa
                 <br />
                 giá trị
@@ -143,20 +143,20 @@ export function ConsignPage() {
           {/* Outer dashed orbital ring */}
           <div className="relative flex size-[300px] items-center justify-center rounded-full border border-dashed border-white/80 max-[600px]:size-[240px]">
             {/* Floating orbital icons */}
-            <span className="absolute -top-3 left-10 grid size-11 place-items-center rounded-xl border border-white/80 bg-[#fbf3f6]/90 text-[#8D536C] shadow-sm">
+            <span className="absolute -top-3 left-10 grid size-11 place-items-center rounded-xl border border-white/80 bg-brand-pink-surface/90 text-brand-highlight shadow-sm">
               <Shirt size={19} strokeWidth={1.6} />
             </span>
-            <span className="absolute top-14 -right-4 grid size-11 place-items-center rounded-xl border border-white/80 bg-[#fbf3f6]/90 text-[#8D536C] shadow-sm">
+            <span className="absolute top-14 -right-4 grid size-11 place-items-center rounded-xl border border-white/80 bg-brand-pink-surface/90 text-brand-highlight shadow-sm">
               <Tag size={18} strokeWidth={1.6} />
             </span>
-            <span className="absolute right-8 bottom-6 grid size-11 place-items-center rounded-xl border border-white/80 bg-[#fbf3f6]/90 text-[#8D536C] shadow-sm">
+            <span className="absolute right-8 bottom-6 grid size-11 place-items-center rounded-xl border border-white/80 bg-brand-pink-surface/90 text-brand-highlight shadow-sm">
               <Package size={18} strokeWidth={1.6} />
             </span>
-            <Sparkles size={16} className="absolute top-4 right-8 text-[#8D536C]/70" />
-            <Sparkles size={14} className="absolute bottom-2 left-10 text-[#8D536C]/60" />
+            <Sparkles size={16} className="absolute top-4 right-8 text-brand-highlight/70" />
+            <Sparkles size={14} className="absolute bottom-2 left-10 text-brand-highlight/60" />
 
             {/* Inner glowing circle */}
-            <div className="flex size-[215px] -translate-y-4 flex-col items-center justify-center gap-3 rounded-full border border-white/90 bg-gradient-to-b from-white/70 to-[#f9e9ee]/55 text-center text-[#8D536C] shadow-[0_12px_36px_-12px_rgba(141,83,108,0.22)] backdrop-blur-xs max-[600px]:size-[175px]">
+            <div className="flex size-[215px] -translate-y-4 flex-col items-center justify-center gap-3 rounded-full border border-white/90 bg-gradient-to-b from-white/70 to-brand-pink-light/55 text-center text-brand-highlight shadow-panel backdrop-blur-xs max-[600px]:size-[175px]">
               <Recycle size={44} strokeWidth={1.4} />
               <span className="text-[.66rem] leading-[1.55] font-bold tracking-[.12em]">
                 MORE LIFE
@@ -220,50 +220,50 @@ export function ConsignPage() {
       <section id="cac-buoc" className="consign-steps py-20 max-[600px]:py-14" aria-labelledby="consign-title"><div className={`
         customer-section-heading mb-[1.7rem] flex items-end justify-between gap-4 max-[600px]:flex-col
         max-[600px]:items-start [&_h2]:!mt-[.65rem] [&_h2]:!text-[clamp(1.45rem,2.3vw,2rem)]
-        [&_h2]:!tracking-[-.045em] [&_h2]:text-[#302a32] [&_p]:mt-[.55rem] [&_p]:text-[.8rem]
-        [&_p]:text-[#665B62]
-      `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">BẮT ĐẦU TỪ ĐÂY</span><h2 id="consign-title">Bốn bước thật đơn giản.</h2><p>Cùng xem hành trình của một món đồ tại OCS.</p></div></div><div className="consign-grid grid grid-cols-4 gap-4 max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">{consignmentSteps.map(({ number, title, description, icon: Icon }) => <article className={`
-        consign-step min-h-[210px] rounded-[10px] border border-[#dfd1d7] bg-white p-6 max-[600px]:min-h-[190px]
-        max-[600px]:p-[1.1rem] [&_h3]:text-[.9rem] [&_h3]:font-bold [&_h3]:text-[#3d333c] [&_p]:mt-[.6rem]
-        [&_p]:text-xs [&_p]:leading-[1.7] [&_p]:text-[#665B62]
+        [&_h2]:!tracking-[-.045em] [&_h2]:text-brand-ink [&_p]:mt-[.55rem] [&_p]:text-[.8rem]
+        [&_p]:text-brand-muted
+      `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-brand-highlight-hover [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-brand-pink">BẮT ĐẦU TỪ ĐÂY</span><h2 id="consign-title">Bốn bước thật đơn giản.</h2><p>Cùng xem hành trình của một món đồ tại OCS.</p></div></div><div className="consign-grid grid grid-cols-4 gap-4 max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">{consignmentSteps.map(({ number, title, description, icon: Icon }) => <article className={`
+        consign-step min-h-[210px] rounded-[10px] border border-brand-border-soft bg-surface-default p-6 max-[600px]:min-h-[190px]
+        max-[600px]:p-[1.1rem] [&_h3]:text-[.9rem] [&_h3]:font-bold [&_h3]:text-brand-ink [&_p]:mt-[.6rem]
+        [&_p]:text-xs [&_p]:leading-[1.7] [&_p]:text-brand-muted
       `} key={number}><div className={`
-        consign-step__top mb-10 flex items-center justify-between text-[#7A465B] max-[600px]:mb-6 [&_span]:grid
-        [&_span]:size-[34px] [&_span]:place-items-center [&_span]:rounded-full [&_span]:bg-[#f8ebef]
+        consign-step__top mb-10 flex items-center justify-between text-brand-highlight-hover max-[600px]:mb-6 [&_span]:grid
+        [&_span]:size-[34px] [&_span]:place-items-center [&_span]:rounded-full [&_span]:bg-brand-pink-light
         [&_span]:text-[.68rem] [&_span]:font-bold
       `}><span>{number}</span><Icon size={23} strokeWidth={1.5} aria-hidden="true" /></div><h3>{title}</h3><p>{description}</p></article>)}</div></section>
       <section className={`
-        consign-note mb-[4.5rem] flex items-center gap-6 rounded-xl border border-[#dfd1d7] bg-white px-10
+        consign-note mb-[4.5rem] flex items-center gap-6 rounded-xl border border-brand-border-soft bg-surface-default px-10
         py-[2.2rem] max-[600px]:mb-12 max-[600px]:items-start max-[600px]:gap-4 max-[600px]:p-6
         [&_h2]:!mt-[.65rem] [&_h2]:!text-[clamp(1.45rem,2.3vw,2rem)] [&_h2]:!tracking-[-.045em]
-        [&_h2]:text-[#302a32] [&_p]:mt-2 [&_p]:text-[.8rem] [&_p]:leading-[1.7] [&_p]:text-[#665B62]
-      `}><div className="consign-note__icon grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-[#f9edf1] text-[#8D536C] max-[600px]:size-11"><Shirt size={28} strokeWidth={1.4} aria-hidden="true" /></div><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">CHUẨN BỊ TRƯỚC KHI KÝ GỬI</span><h2>Một chút chăm chút cho món đồ.</h2><p>Hãy chọn những món còn sạch đẹp và nguyên vẹn để sẵn sàng cho hành trình tiếp theo.</p></div></section>
+        [&_h2]:text-brand-ink [&_p]:mt-2 [&_p]:text-[.8rem] [&_p]:leading-[1.7] [&_p]:text-brand-muted
+      `}><div className="consign-note__icon grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-brand-pink-light text-brand-highlight max-[600px]:size-11"><Shirt size={28} strokeWidth={1.4} aria-hidden="true" /></div><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-brand-highlight-hover [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-brand-pink">CHUẨN BỊ TRƯỚC KHI KÝ GỬI</span><h2>Một chút chăm chút cho món đồ.</h2><p>Hãy chọn những món còn sạch đẹp và nguyên vẹn để sẵn sàng cho hành trình tiếp theo.</p></div></section>
       <section className={`
         consign-faq grid grid-cols-[.8fr_1.2fr] gap-[clamp(2rem,6vw,6rem)] pt-4 pb-20 max-[850px]:grid-cols-1
         max-[850px]:gap-8 max-[600px]:pb-12 [&_h2]:!mt-3 [&_h2]:!text-[clamp(1.6rem,2.6vw,2.25rem)]
-        [&_h2]:!tracking-[-.045em] [&_h2]:text-[#302a32]
+        [&_h2]:!tracking-[-.045em] [&_h2]:text-brand-ink
       `} aria-labelledby="consign-faq-title">
-        <div className="consign-faq__intro [&_p]:mt-[.8rem] [&_p]:text-[.8rem] [&_p]:leading-[1.7] [&_p]:text-[#5E545B]"><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">CÙNG BẠN BẮT ĐẦU</span><h2 id="consign-faq-title">Bạn đang thắc mắc?</h2><p>Một vài điều nhỏ để hành trình ký gửi của bạn dễ dàng hơn.</p></div>
+        <div className="consign-faq__intro [&_p]:mt-[.8rem] [&_p]:text-[.8rem] [&_p]:leading-[1.7] [&_p]:text-text-secondary"><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-brand-highlight-hover [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-brand-pink">CÙNG BẠN BẮT ĐẦU</span><h2 id="consign-faq-title">Bạn đang thắc mắc?</h2><p>Một vài điều nhỏ để hành trình ký gửi của bạn dễ dàng hơn.</p></div>
         <div className={`
-          consign-faq__list border-t border-[#e9dfe4] [&_details]:border-b [&_details]:border-[#e9dfe4]
+          consign-faq__list border-t border-brand-border-soft [&_details]:border-b [&_details]:border-brand-border-soft
           [&_summary]:flex [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center
           [&_summary]:justify-between [&_summary]:gap-4 [&_summary]:py-[1.2rem] [&_summary]:text-[.85rem]
-          [&_summary]:font-bold [&_summary]:text-[#40353d] [&_summary:focus-visible]:outline-2
-          [&_summary:focus-visible]:outline-offset-[3px] [&_summary:focus-visible]:outline-[#bd6b8a]
+          [&_summary]:font-bold [&_summary]:text-brand-ink [&_summary:focus-visible]:outline-2
+          [&_summary:focus-visible]:outline-offset-[3px] [&_summary:focus-visible]:outline-brand-highlight
           [&_summary::-webkit-details-marker]:hidden [&_summary_span]:text-xl [&_summary_span]:font-normal
-          [&_summary_span]:text-[#b97891] [&_summary_span]:transition-transform [&_summary_span]:duration-200
+          [&_summary_span]:text-brand-highlight [&_summary_span]:transition-transform [&_summary_span]:duration-200
           motion-reduce:[&_summary_span]:transition-none [&_details[open]_summary_span]:rotate-45
           [&_details_p]:pr-8 [&_details_p]:pb-[1.2rem] [&_details_p]:text-[.78rem] [&_details_p]:leading-[1.75]
-          [&_details_p]:text-[#5E545B]
+          [&_details_p]:text-text-secondary
         `}>{questions.map(({ question, answer }) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
       </section>
       {(canBook || canRegister) && <section className={`
-        consign-booking mb-4 flex items-center justify-between gap-8 rounded-xl border border-[#dfd1d7] bg-white
+        consign-booking mb-4 flex items-center justify-between gap-8 rounded-xl border border-brand-border-soft bg-surface-default
         p-12 max-[600px]:flex-col max-[600px]:items-start max-[600px]:p-8 [&_h2]:!mt-3
-        [&_h2]:!text-[clamp(1.6rem,2.6vw,2.25rem)] [&_h2]:!tracking-[-.045em] [&_h2]:text-[#302a32]
-        [&_p]:mt-[.8rem] [&_p]:text-[.8rem] [&_p]:leading-[1.7] [&_p]:text-[#5E545B] [&_.landing-button]:shrink-0
-      `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">SẴN SÀNG BẮT ĐẦU?</span><h2>Trao món đồ thêm một hành trình.</h2><p>{canBook ? 'Chọn thời gian phù hợp để mang những món đồ bạn yêu thích đến OCS.' : 'Tạo tài khoản khách hàng để bắt đầu đặt lịch ký gửi.'}</p></div><Link to={canBook ? '/appointments' : '/register'} className={`
+        [&_h2]:!text-[clamp(1.6rem,2.6vw,2.25rem)] [&_h2]:!tracking-[-.045em] [&_h2]:text-brand-ink
+        [&_p]:mt-[.8rem] [&_p]:text-[.8rem] [&_p]:leading-[1.7] [&_p]:text-text-secondary [&_.landing-button]:shrink-0
+      `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-brand-highlight-hover [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-brand-pink">SẴN SÀNG BẮT ĐẦU?</span><h2>Trao món đồ thêm một hành trình.</h2><p>{canBook ? 'Chọn thời gian phù hợp để mang những món đồ bạn yêu thích đến OCS.' : 'Tạo tài khoản khách hàng để bắt đầu đặt lịch ký gửi.'}</p></div><Link to={canBook ? '/appointments' : '/register'} className={`
         landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-        py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
+        py-[.8rem] text-[.8rem] font-bold text-brand-ink transition-[background,transform] duration-200
         hover:-translate-y-px hover:bg-button-pastel-hover
       `}>{canBook ? 'Đặt lịch ký gửi' : 'Đăng ký tài khoản'} <ArrowRight size={16} aria-hidden="true" /></Link></section>}
       <CtaCard425

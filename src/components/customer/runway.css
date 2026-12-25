@@ -1,16 +1,8 @@
-@font-face {
-  font-family: Inter;
-  src: url('https://reel-ref-try-the-look.vercel.app/assets/inter-600.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
 .runway-page {
   color-scheme: light;
-  --font-body--family: Helvetica, Arial, sans-serif;
+  --font-body--family: var(--font-sans);
   --font-body--weight: 400;
-  --font-heading--family: Helvetica, Arial, sans-serif;
+  --font-heading--family: var(--font-sans);
   --font-heading--weight: 400;
   --color-primary-button-background: var(--color-brand-highlight);
   --color-primary-button-text: var(--color-surface-default);
@@ -23,7 +15,7 @@
   font-family: var(--font-body--family);
   font-weight: var(--font-body--weight);
   color: var(--color-ink);
-  background: #f9f7f8;
+  background: var(--color-brand-surface-soft);
 }
 
 .runway-page *,
@@ -100,7 +92,7 @@
   gap: 28px;
   font-size: 14px;
   font-weight: 600;
-  font-family: Inter, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .site-header nav a {

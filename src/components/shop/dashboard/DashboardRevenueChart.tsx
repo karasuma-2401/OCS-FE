@@ -137,10 +137,10 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
           aria-live="polite"
           aria-atomic="true"
         >
-          <span className="text-xs font-semibold text-[#756A72]">
+          <span className="text-xs font-semibold text-brand-muted">
             {activePoint?.label}
           </span>
-          <span className="text-base font-bold tracking-tight tabular-nums text-[#28252E]">
+          <span className="text-base font-bold tracking-tight tabular-nums text-brand-ink-deep">
             {formatMoney(activePoint?.posTotalRevenue ?? 0)}
           </span>
           {isPeakActive && (
@@ -149,7 +149,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
             </span>
           )}
           {activePoint && hasMethodBreakdown && (
-            <div className="flex flex-wrap items-center gap-3 pl-1 text-xs text-[#756A72]">
+            <div className="flex flex-wrap items-center gap-3 pl-1 text-xs text-brand-muted">
               {(activePoint.posCashRevenue ?? 0) > 0 && (
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <span className="size-1.5 rounded-full bg-brand-blue" aria-hidden="true" />
@@ -178,8 +178,8 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
               onClick={() => setMode('total')}
               className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                 mode === 'total'
-                  ? 'bg-[#F5EEF2] text-brand-highlight'
-                  : 'text-[#756A72] hover:text-[#28252E]'
+                  ? 'bg-brand-surface-tint text-brand-highlight'
+                  : 'text-brand-muted hover:text-brand-ink-deep'
               }`}
             >
               Tổng thu
@@ -190,8 +190,8 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
               onClick={() => setMode('split')}
               className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                 mode === 'split'
-                  ? 'bg-[#F5EEF2] text-brand-highlight'
-                  : 'text-[#756A72] hover:text-[#28252E]'
+                  ? 'bg-brand-surface-tint text-brand-highlight'
+                  : 'text-brand-muted hover:text-brand-ink-deep'
               }`}
             >
               Tiền mặt / QR
@@ -204,7 +204,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
       <div className="flex gap-3">
         {/* Y-axis labels */}
         <div
-          className="flex shrink-0 flex-col justify-between pb-6 pt-3 text-right text-[11px] font-medium tabular-nums text-[#8A7F87]"
+          className="flex shrink-0 flex-col justify-between pb-6 pt-3 text-right text-[11px] font-medium tabular-nums text-brand-subtle"
           style={{ width: '38px', height: `${chartHeight + 24}px` }}
           aria-hidden="true"
         >
@@ -229,8 +229,8 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
             >
               <defs>
                 <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8D536C" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#8D536C" stopOpacity="0.00" />
+                  <stop offset="0%" stopColor="var(--color-brand-highlight)" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="var(--color-brand-highlight)" stopOpacity="0.00" />
                 </linearGradient>
               </defs>
 
@@ -244,7 +244,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                     x2={vbWidth}
                     y1={gy}
                     y2={gy}
-                    stroke="#E9E2E6"
+                    stroke="var(--color-brand-border-soft)"
                     strokeOpacity={step === 1 ? 1 : 0.75}
                     strokeDasharray={step === 1 ? undefined : '3 4'}
                     strokeWidth={1}
@@ -260,7 +260,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                   x2={activeNode.cx}
                   y1={topPad}
                   y2={baseY}
-                  stroke="#8D536C"
+                  stroke="var(--color-brand-highlight)"
                   strokeOpacity={0.22}
                   strokeDasharray="2 3"
                   strokeWidth={1}
@@ -283,7 +283,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                         width={barWidth}
                         height={node.totalH}
                         rx={Math.min(4, barWidth / 2)}
-                        fill={isActive ? '#8D536C' : '#F3DFE8'}
+                        fill={isActive ? 'var(--color-brand-highlight)' : 'var(--color-brand-pink-light)'}
                         fillOpacity={isActive ? 0.22 : 0.75}
                       />
                     );
@@ -292,7 +292,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                     <path
                       d={linePath}
                       fill="none"
-                      stroke="#8D536C"
+                      stroke="var(--color-brand-highlight)"
                       strokeWidth={2}
                       strokeLinecap="round"
                       vectorEffect="non-scaling-stroke"
@@ -364,8 +364,8 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                       key={`dot-${node.point.bucketKey}`}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-150 motion-reduce:transition-none ${
                         isActive
-                          ? 'size-2.5 border-2 border-white bg-[#28252E] ring-2 ring-[#8D536C]/35'
-                          : 'size-1.5 border border-[#8D536C] bg-white'
+                          ? 'size-2.5 border-2 border-surface-default bg-brand-ink-deep ring-2 ring-brand-highlight/35'
+                          : 'size-1.5 border border-brand-highlight bg-surface-default'
                       }`}
                       style={{ left: `${leftPct}%`, top: `${topPct}%` }}
                     />
@@ -399,8 +399,8 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                     <span
                       className={`mt-auto pt-2 text-[11px] leading-none tabular-nums transition-colors ${
                         isActive
-                          ? 'font-bold text-[#28252E]'
-                          : 'font-medium text-[#8A7F87] group-hover:text-brand-highlight'
+                          ? 'font-bold text-brand-ink-deep'
+                          : 'font-medium text-brand-subtle group-hover:text-brand-highlight'
                       }`}
                       aria-hidden="true"
                     >
@@ -416,7 +416,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
       </div>
 
       {mode === 'split' && (
-        <div className="flex flex-wrap items-center gap-4 text-xs text-[#756A72]">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-brand-muted">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-brand-blue" aria-hidden="true" /> Tiền mặt
           </span>

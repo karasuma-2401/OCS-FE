@@ -146,7 +146,7 @@ function SettlementLines({ lines, emptyText = 'Chưa có khoản tiền đủ đ
   ];
   return (
     <Table
-      className="!bg-white [&_th]:!px-3 [&_td]:!px-3"
+      className="!bg-surface-default [&_th]:!px-3 [&_td]:!px-3"
       columns={columns}
       data={lines}
       rowKey={(line, index) => line.type + (line.productId ?? line.incidentReportId ?? index)}
@@ -696,10 +696,10 @@ export function SettlementManagement() {
     : payoutStatusFilter === 'active' || payoutStatusFilter === 'Pending' || payoutStatusFilter === 'inFlight' ? 'active'
       : payoutStatusFilter === 'Completed' ? 'completed' : null;
   const summaryCards: ShopSummaryCard<SummaryId>[] = [
-    { id: 'ready', label: 'Sẵn sàng lập lệnh chi', value: hasSummary ? summaryStats.readyAmount : undefined, formatValue: money, hint: `${summaryStats.readyCount} hợp đồng đủ điều kiện`, detail: `Bán hàng: ${money(summaryStats.readySales)} · Bồi thường: ${money(summaryStats.readyComp)}`, icon: CheckCircle2, tone: 'bg-state-success-soft text-state-success' },
-    { id: 'waiting', label: 'Khoản chờ đủ điều kiện', value: hasSummary ? summaryStats.waitingSalesAmount + summaryStats.waitingCompAmount : undefined, formatValue: money, hint: `${summaryStats.waitingCount} hợp đồng đang chờ cuối đợt`, detail: `Bán hàng: ${money(summaryStats.waitingSalesAmount)} · Bồi thường: ${money(summaryStats.waitingCompAmount)}`, icon: Clock3, tone: 'bg-state-info-soft text-state-info' },
-    { id: 'active', label: 'Lệnh chi đang xử lý', value: hasSummary ? summaryStats.activePayoutAmount : undefined, formatValue: money, valueClassName: 'text-state-warning-strong', hint: `${summaryStats.activePayoutCount} lệnh chi chưa hoàn tất`, detail: `Chờ duyệt: ${summaryStats.pendingCount} · Chờ chuyển/xác nhận: ${summaryStats.approvedCount + summaryStats.transferredCount}`, icon: Wallet, tone: 'bg-state-warning-soft text-state-warning' },
-    { id: 'completed', label: 'Đã hoàn tất giải ngân', value: hasSummary ? summaryStats.completedAmount : undefined, formatValue: money, valueClassName: 'text-state-success-strong', hint: `${summaryStats.completedCount} lệnh chi đã thanh toán`, detail: `${summaryStats.settledEmptyCount} hợp đồng không phát sinh dư nợ (0 ₫)`, icon: Banknote, tone: 'bg-brand-pink-light text-brand-highlight' },
+    { id: 'ready', label: 'Sẵn sàng lập lệnh chi', value: hasSummary ? summaryStats.readyAmount : undefined, formatValue: money, hint: `${summaryStats.readyCount} hợp đồng đủ điều kiện`, icon: CheckCircle2, tone: 'bg-state-success-soft text-state-success' },
+    { id: 'waiting', label: 'Khoản chờ đủ điều kiện', value: hasSummary ? summaryStats.waitingSalesAmount + summaryStats.waitingCompAmount : undefined, formatValue: money, hint: `${summaryStats.waitingCount} hợp đồng đang chờ cuối đợt`, icon: Clock3, tone: 'bg-state-info-soft text-state-info' },
+    { id: 'active', label: 'Lệnh chi đang xử lý', value: hasSummary ? summaryStats.activePayoutAmount : undefined, formatValue: money, valueClassName: 'text-state-warning-strong', hint: `${summaryStats.activePayoutCount} lệnh chi chưa hoàn tất`, icon: Wallet, tone: 'bg-state-warning-soft text-state-warning' },
+    { id: 'completed', label: 'Đã hoàn tất giải ngân', value: hasSummary ? summaryStats.completedAmount : undefined, formatValue: money, valueClassName: 'text-state-success-strong', hint: `${summaryStats.completedCount} lệnh chi đã thanh toán`, icon: Banknote, tone: 'bg-brand-pink-light text-brand-highlight' },
   ];
 
   return (
@@ -733,7 +733,7 @@ export function SettlementManagement() {
             role="tab"
             aria-selected={view === 'contracts'}
             onClick={() => setView('contracts')}
-            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8D536C] select-none shrink-0 cursor-pointer transition-all ${
+            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight select-none shrink-0 cursor-pointer transition-all ${
               view === 'contracts'
                 ? 'h-12 z-20 text-brand-ink font-bold'
                 : 'h-11 z-10 text-brand-highlight font-medium hover:text-brand-ink'
@@ -743,8 +743,8 @@ export function SettlementManagement() {
             <div
               className={`absolute inset-0 rounded-tl-2xl transition-colors ${
                 view === 'contracts'
-                  ? 'bg-white border-t border-l border-brand-lavender/40 drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]'
-                  : 'bg-brand-pink-light group-hover:bg-[#F6DEE5]'
+                  ? 'bg-surface-default border-t border-l border-brand-lavender/40 drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]'
+                  : 'bg-brand-pink-light group-hover:bg-brand-pink-hover-soft'
               }`}
             >
               {/* Right S-curve Wing */}
@@ -752,13 +752,13 @@ export function SettlementManagement() {
                 <svg className="w-full h-full overflow-visible" viewBox="0 0 28 48" preserveAspectRatio="none" fill="none">
                   <path
                     d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z"
-                    fill={view === 'contracts' ? '#ffffff' : '#F9E9EE'}
-                    className={view === 'contracts' ? '' : 'group-hover:fill-[#F6DEE5] transition-colors'}
+                    fill={view === 'contracts' ? 'var(--color-surface-default)' : 'var(--color-brand-pink-light)'}
+                    className={view === 'contracts' ? '' : 'group-hover:fill-brand-pink-hover-soft transition-colors'}
                   />
                   {view === 'contracts' && (
                     <path
                       d="M 0,0.5 C 12,0.5 16,14 20,26 C 24,38 25,47.5 28,47.5"
-                      stroke="#C7B9E2"
+                      stroke="var(--color-brand-lavender)"
                       strokeOpacity="0.4"
                       strokeWidth="1"
                       strokeLinecap="round"
@@ -769,7 +769,7 @@ export function SettlementManagement() {
               </div>
               {/* Active Bottom Bridge to Card */}
               {view === 'contracts' && (
-                <div className="absolute -bottom-[2px] left-[1px] right-[-27px] h-[3px] bg-white z-20 pointer-events-none" />
+                <div className="absolute -bottom-[2px] left-[1px] right-[-27px] h-[3px] bg-surface-default z-20 pointer-events-none" />
               )}
             </div>
 
@@ -788,7 +788,7 @@ export function SettlementManagement() {
             role="tab"
             aria-selected={view === 'payouts'}
             onClick={() => setView('payouts')}
-            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8D536C] select-none shrink-0 cursor-pointer transition-all ${
+            className={`group relative inline-flex items-center gap-2 px-5 sm:px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight select-none shrink-0 cursor-pointer transition-all ${
               view === 'payouts'
                 ? 'h-12 z-20 text-brand-ink font-bold'
                 : 'h-11 z-10 text-brand-highlight font-medium hover:text-brand-ink'
@@ -796,14 +796,14 @@ export function SettlementManagement() {
           >
             {/* Background Shape */}
             {view === 'payouts' ? (
-              <div className="absolute inset-0 border-t border-brand-lavender/40 bg-white drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]">
+              <div className="absolute inset-0 border-t border-brand-lavender/40 bg-surface-default drop-shadow-[0_-2px_3px_rgba(0,0,0,0.08)]">
                 {/* Left Concave Wing */}
                 <div className="absolute top-0 left-[-23px] h-full w-6 pointer-events-none z-30">
                   <svg className="w-full h-full overflow-visible" viewBox="0 0 24 48" preserveAspectRatio="none" fill="none">
-                    <path d="M 24,0 C 14,0 10,14 6,26 C 2,38 1,48 0,48 L 24,48 Z" fill="#ffffff" />
+                    <path d="M 24,0 C 14,0 10,14 6,26 C 2,38 1,48 0,48 L 24,48 Z" fill="var(--color-surface-default)" />
                     <path
                       d="M 0,47.5 C 1,47.5 2,38 6,26 C 10,14 14,0.5 24,0.5"
-                      stroke="#C7B9E2"
+                      stroke="var(--color-brand-lavender)"
                       strokeOpacity="0.4"
                       strokeWidth="1"
                       strokeLinecap="round"
@@ -814,10 +814,10 @@ export function SettlementManagement() {
                 {/* Right S-curve Wing */}
                 <div className="absolute top-0 right-[-27px] h-full w-7 pointer-events-none z-30">
                   <svg className="w-full h-full overflow-visible" viewBox="0 0 28 48" preserveAspectRatio="none" fill="none">
-                    <path d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z" fill="#ffffff" />
+                    <path d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z" fill="var(--color-surface-default)" />
                     <path
                       d="M 0,0.5 C 12,0.5 16,14 20,26 C 24,38 25,47.5 28,47.5"
-                      stroke="#C7B9E2"
+                      stroke="var(--color-brand-lavender)"
                       strokeOpacity="0.4"
                       strokeWidth="1"
                       strokeLinecap="round"
@@ -826,17 +826,17 @@ export function SettlementManagement() {
                   </svg>
                 </div>
                 {/* Active Bottom Bridge to Card */}
-                <div className="absolute -bottom-[2px] left-[-23px] right-[-27px] h-[3px] bg-white z-20 pointer-events-none" />
+                <div className="absolute -bottom-[2px] left-[-23px] right-[-27px] h-[3px] bg-surface-default z-20 pointer-events-none" />
               </div>
             ) : (
-              <div className="absolute inset-0 rounded-tl-2xl bg-brand-pink-light group-hover:bg-[#F6DEE5] transition-colors">
+              <div className="absolute inset-0 rounded-tl-2xl bg-brand-pink-light group-hover:bg-brand-pink-hover-soft transition-colors">
                 {/* Right S-curve Wing */}
                 <div className="absolute top-0 right-[-27px] h-full w-7 pointer-events-none">
                   <svg className="w-full h-full" viewBox="0 0 28 48" preserveAspectRatio="none" fill="none">
                     <path
                       d="M 0,0 C 12,0 16,14 20,26 C 24,38 25,48 28,48 L 0,48 Z"
-                      fill="#F9E9EE"
-                      className="group-hover:fill-[#F6DEE5] transition-colors"
+                      fill="var(--color-brand-pink-light)"
+                      className="group-hover:fill-brand-pink-hover-soft transition-colors"
                     />
                   </svg>
                 </div>
@@ -850,7 +850,7 @@ export function SettlementManagement() {
           </button>
         </div>
 
-        <Card className="!rounded-tl-none !bg-white">
+        <Card className="!rounded-tl-none !bg-surface-default">
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold text-brand-ink">{view === 'contracts' ? 'Danh sách hợp đồng' : 'Danh sách lệnh chi'}</h2>
@@ -877,7 +877,7 @@ export function SettlementManagement() {
               </span>
             </div>}
 
-            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredContracts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
@@ -889,7 +889,7 @@ export function SettlementManagement() {
                   </div>
                 )}
                 <Table
-                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${contractTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}
+                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-surface-default sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${contractTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}
                   columns={contractColumns}
                   data={pagedContracts}
                   rowKey="contractId"
@@ -923,7 +923,7 @@ export function SettlementManagement() {
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
             </div>}
-            {loading ? <SkeletonLoading variant="table" columns={6} count={4} label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={6} count={4} label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredPayouts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">
@@ -936,7 +936,7 @@ export function SettlementManagement() {
                   </div>
                 )}
                 <Table
-                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-white sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${payoutTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}
+                  className={`-mx-4 !mt-0 !rounded-t-none !border-0 !bg-surface-default sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed xl:[&_td]:!px-2 xl:[&_th]:!px-2 xl:[&_td:first-child]:!pl-5 xl:[&_th:first-child]:!pl-5 ${payoutTotalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}
                   columns={payoutColumns}
                   data={pagedPayouts}
                   rowKey="id"
@@ -988,7 +988,7 @@ export function SettlementManagement() {
                 ['Đang bán / xử lý', preview.activeProductCount ?? 0],
                 ['Đã chi trước đó', `${preview.completedPayoutCount ?? 0} (${money(preview.completedPayoutAmount ?? 0)})`],
               ].map(([label, val]) => (
-                <div key={String(label)} className="rounded-card border border-border bg-white p-3 text-xs">
+                <div key={String(label)} className="rounded-card border border-border bg-surface-default p-3 text-xs">
                   <p className="text-muted">{label}</p>
                   <p className="mt-1 font-bold tabular-nums text-ink">{val}</p>
                 </div>

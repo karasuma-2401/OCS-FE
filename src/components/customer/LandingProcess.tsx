@@ -42,7 +42,7 @@ export function LandingProcess() {
               group-data-[visible=true]/process:after:[animation-delay:calc(var(--step-delay)+180ms)]
               max-[600px]:group-data-[visible=true]/process:after:animate-process-line-down
               motion-reduce:after:!animate-none motion-reduce:after:!scale-100 absolute top-[21px] -right-5 left-11
-              h-0.5 bg-[#eadce1] after:absolute after:inset-0 after:origin-left after:scale-x-0 after:bg-[#d994ae]
+              h-0.5 bg-brand-border-soft after:absolute after:inset-0 after:origin-left after:scale-x-0 after:bg-brand-pink
               max-[600px]:top-11 max-[600px]:right-auto max-[600px]:-bottom-[1.2rem] max-[600px]:left-[21px]
               max-[600px]:h-auto max-[600px]:w-0.5 max-[600px]:after:origin-top max-[600px]:after:scale-x-100
               max-[600px]:after:scale-y-0
@@ -50,10 +50,10 @@ export function LandingProcess() {
             <div className={`
               landing-process__marker group-data-[visible=true]/process:animate-process-marker
               group-data-[visible=true]/process:[animation-delay:var(--step-delay)] motion-reduce:!animate-none
-              relative z-[1] flex size-11 items-center justify-center rounded-full border border-[#ebcad5] bg-[#f8e8ee]
-              text-[#aa6d84] [&_span]:absolute [&_span]:-right-2 [&_span]:-bottom-[5px] [&_span]:grid
+              relative z-[1] flex size-11 items-center justify-center rounded-full border border-brand-pink-hover-soft bg-brand-pink-light
+              text-brand-highlight [&_span]:absolute [&_span]:-right-2 [&_span]:-bottom-[5px] [&_span]:grid
               [&_span]:size-[21px] [&_span]:place-items-center [&_span]:rounded-full [&_span]:border-2
-              [&_span]:border-[#f9f7f8] [&_span]:bg-[#8D536C] [&_span]:text-[.54rem] [&_span]:font-bold
+              [&_span]:border-brand-surface-soft [&_span]:bg-brand-highlight [&_span]:text-[.54rem] [&_span]:font-bold
               [&_span]:text-white
             `} aria-hidden="true"><Icon size={19} strokeWidth={1.6} /><span>{number}</span></div>
             <div className="landing-process__copy mt-5 pr-[.3rem] max-[600px]:mt-[.15rem] max-[600px]:pr-0 max-[600px]:pb-2"><h3>{title}</h3><p>{description}</p></div>

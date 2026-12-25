@@ -377,7 +377,7 @@ export const ReportsDashboard: React.FC = () => {
 
       {/* Filter Bar */}
       <Card className="!bg-white !p-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {(
               [

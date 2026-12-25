@@ -17,7 +17,7 @@
       #FAFBFD 85%,
       #F3F5F7 100%);
   color: #111827;
-  font-family: "Space Mono", "SF Mono", "Courier New", Courier, monospace, ui-monospace;
+  font-family: var(--font-mono);
   box-shadow:
     0 10px 28px -4px rgba(0, 0, 0, 0.12),
     0 2px 8px rgba(0, 0, 0, 0.04);
@@ -105,7 +105,7 @@
   border: 3.5px solid #DC2626;
   border-radius: 8px;
   color: #DC2626;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -389,7 +389,7 @@
   border-radius: 9999px;
   background: linear-gradient(135deg, #FA9BBF, #8D536C);
   color: #ffffff;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 800;
   box-shadow: 0 4px 14px rgba(141, 83, 108, 0.4);

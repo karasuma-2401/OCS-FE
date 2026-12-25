@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { QrCode, Store } from 'lucide-react';
+import { QrCode } from 'lucide-react';
+import { PageHeaderCard } from '@/components/shared';
 import { PosCartWorkspace } from './PosCartWorkspace';
 import { PosVietQrWorkspace } from './PosVietQrWorkspace';
 
@@ -26,26 +27,15 @@ export const PosPage: React.FC<PosPageProps> = ({ initialSubTab }) => {
 
   return (
     <div className="space-y-3.5">
-      {/* Compact POS Top Bar with single-screen focus + quick Chờ VietQR drawer trigger */}
-      <header className="border-b border-border/70 pb-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <Store size={18} strokeWidth={1.5} className="shrink-0 text-brand-highlight" aria-hidden="true" />
-            <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-semibold text-brand-ink leading-tight truncate">
-                Web POS Bán Hàng Trực Tiếp
-              </h2>
-              <p className="text-xs text-muted truncate">
-                Quét mã vạch sản phẩm, kiểm tra điều kiện bán và thanh toán nhanh chóng
-              </p>
-            </div>
-          </div>
-
+      <PageHeaderCard
+        title="Web POS Bán Hàng Trực Tiếp"
+        description="Quét mã vạch sản phẩm, kiểm tra điều kiện bán và thanh toán nhanh chóng."
+        actions={
           <button
             id="pos-open-vietqr-drawer"
             type="button"
             onClick={() => setIsVietQrDrawerOpen(true)}
-            className={`self-start sm:self-auto shrink-0 inline-flex items-center gap-2 rounded-control border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-control border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               pendingVietQrCount > 0
                 ? 'border-brand-pink/60 bg-paper text-brand-ink hover:border-brand-highlight hover:bg-brand-pink-surface'
                 : 'border-border/80 bg-paper text-ink hover:border-brand-pink/60 hover:bg-brand-pink-surface'
@@ -67,8 +57,8 @@ export const PosPage: React.FC<PosPageProps> = ({ initialSubTab }) => {
               {pendingVietQrCount}
             </span>
           </button>
-        </div>
-      </header>
+        }
+      />
 
       {/* Main POS Workspace: keeps full-screen focus at all times */}
       <PosCartWorkspace

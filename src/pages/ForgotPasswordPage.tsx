@@ -103,7 +103,7 @@ export const ForgotPasswordPage: React.FC = () => {
       <h1 className={authStyles.title}>{title}</h1>
       <p className={authStyles.description}>
         {step === 'email' && 'Nhập email tài khoản để nhận mã xác thực.'}
-        {step === 'otp' && <>Nhập mã gồm 6 chữ số được gửi đến <strong className="font-semibold break-all text-[#51444d]">{email.trim()}</strong>.</>}
+        {step === 'otp' && <>Nhập mã gồm 6 chữ số được gửi đến <strong className="font-semibold break-all text-text-secondary">{email.trim()}</strong>.</>}
         {step === 'password' && 'Nhập mật khẩu mới và xác nhận lại để hoàn tất.'}
         {step === 'done' && 'Bạn có thể đăng nhập bằng mật khẩu mới.'}
       </p>
@@ -120,7 +120,7 @@ export const ForgotPasswordPage: React.FC = () => {
       {step !== 'done' && <Form className={authStyles.form} onSubmit={submit} loading={loading} disabled={loading}>
         {step === 'email' && <Input label="Địa chỉ email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="ban@example.com" required />}
         {step === 'otp' && <div>
-          <div className="mb-[.65rem] flex items-center justify-between text-[.7rem] font-bold text-[#514a50]"><span id="reset-otp-label">Mã xác thực</span><span className="text-[.65rem] font-medium text-[#a69aa1]">6 chữ số</span></div>
+          <div className="mb-[.65rem] flex items-center justify-between text-[.7rem] font-bold text-text-secondary"><span id="reset-otp-label">Mã xác thực</span><span className="text-[.65rem] font-medium text-brand-subtle">6 chữ số</span></div>
           <div className={`${authStyles.otpGrid} !m-0 !w-full !max-w-none !gap-[clamp(.35rem,1.1vw,.6rem)] !p-0`} role="group" aria-labelledby="reset-otp-label" onPaste={event => {
             event.preventDefault();
             const index = inputRefs.current.findIndex(input => input === document.activeElement);
@@ -140,8 +140,8 @@ export const ForgotPasswordPage: React.FC = () => {
               onKeyDown={event => handleKeyDown(event, index)}
             />)}
           </div>
-          <p className="mt-[.6rem] text-[.68rem] leading-normal text-[#91858d]">Bạn có thể dán cả mã vào các ô trên.</p>
-          {expiryMinutes && <p className="mt-4 flex items-center gap-2 rounded-[9px] bg-[#faf6f8] px-[.8rem] py-[.7rem] text-[.7rem] leading-normal text-[#7f6674]"><Clock3 size={16} className="shrink-0 text-[#b78399]" aria-hidden="true" /><span>Mã có hiệu lực trong <strong className="text-[#765364]">{expiryMinutes} phút</strong> kể từ khi được tạo.</span></p>}
+          <p className="mt-[.6rem] text-[.68rem] leading-normal text-brand-subtle">Bạn có thể dán cả mã vào các ô trên.</p>
+          {expiryMinutes && <p className="mt-4 flex items-center gap-2 rounded-[9px] bg-brand-surface-soft px-[.8rem] py-[.7rem] text-[.7rem] leading-normal text-brand-muted"><Clock3 size={16} className="shrink-0 text-brand-highlight" aria-hidden="true" /><span>Mã có hiệu lực trong <strong className="text-brand-highlight-hover">{expiryMinutes} phút</strong> kể từ khi được tạo.</span></p>}
         </div>}
         {step === 'password' && <>
           <PasswordInput label="Mật khẩu mới" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" required />
@@ -152,29 +152,29 @@ export const ForgotPasswordPage: React.FC = () => {
         </Button>
       </Form>}
       {step === 'otp' && <div className="mt-5 flex flex-wrap items-center justify-center gap-x-[.4rem] gap-y-[.7rem] text-[.72rem]">
-        <p className="text-[#8a7e86]">Chưa nhận được mã?</p>
+        <p className="text-brand-subtle">Chưa nhận được mã?</p>
         <button className={`
           inline-flex cursor-pointer items-center justify-center gap-[.35rem] rounded-[4px] border-0 bg-transparent
-          p-0 text-[.72rem] font-bold text-[#a75574] hover:enabled:text-[#843b59] hover:enabled:underline
-          focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#b35a80]
-          disabled:cursor-default disabled:text-[#aa9da4]
+          p-0 text-[.72rem] font-bold text-brand-highlight hover:enabled:text-brand-highlight-deep hover:enabled:underline
+          focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-brand-highlight
+          disabled:cursor-default disabled:text-brand-subtle
         `} type="button" disabled={loading || remainingSeconds > 0} onClick={send}>
           <RefreshCw size={15} aria-hidden="true" />
           {remainingSeconds > 0 ? `Gửi lại mã sau ${remainingSeconds}s` : 'Gửi lại mã'}
         </button>
         <button type="button" className={`
           inline-flex basis-full cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent
-          p-[.2rem] text-[.72rem] font-bold text-[#81727b] hover:enabled:text-[#843b59] hover:enabled:underline
-          focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#b35a80]
-          disabled:cursor-default disabled:text-[#aa9da4]
+          p-[.2rem] text-[.72rem] font-bold text-brand-muted hover:enabled:text-brand-highlight-deep hover:enabled:underline
+          focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-brand-highlight
+          disabled:cursor-default disabled:text-brand-subtle
         `} disabled={loading} onClick={() => { setStep('email'); setDigits(emptyDigits()); setError(null); setNotice(false); }}>Thay đổi email</button>
       </div>}
       {step === 'password' && error && <div className="mt-4 text-center"><button type="button" className={`
         inline-flex cursor-pointer items-center justify-center gap-[.35rem] rounded-[4px] border-0 bg-transparent
-        p-0 text-[.72rem] font-bold text-[#a75574] hover:text-[#843b59] hover:underline focus-visible:outline-2
-        focus-visible:outline-offset-[3px] focus-visible:outline-[#b35a80]
+        p-0 text-[.72rem] font-bold text-brand-highlight hover:text-brand-highlight-deep hover:underline focus-visible:outline-2
+        focus-visible:outline-offset-[3px] focus-visible:outline-brand-highlight
       `} onClick={() => { setToken(''); setStep('email'); setError(null); }}>Bắt đầu lại</button></div>}
-      {step === 'done' && <div className="flex items-center gap-[.55rem] rounded-[10px] bg-[#f0f9f3] p-[.85rem] text-xs text-[#397452]"><CheckCircle2 size={18} aria-hidden="true" /> Mật khẩu mới đã sẵn sàng sử dụng.</div>}
+      {step === 'done' && <div className="flex items-center gap-[.55rem] rounded-[10px] bg-state-success-soft p-[.85rem] text-xs text-state-success"><CheckCircle2 size={18} aria-hidden="true" /> Mật khẩu mới đã sẵn sàng sử dụng.</div>}
       <div className={authStyles.footer}><Link className="inline-flex items-center justify-center gap-[.4rem]" to="/login"><ArrowLeft size={15} aria-hidden="true" /> Quay lại đăng nhập</Link></div>
     </div>
   );

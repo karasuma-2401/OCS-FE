@@ -144,9 +144,9 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
               html, body {
                 margin: 0 !important;
                 padding: 0 !important;
-                background: #ffffff !important;
+                background: var(--color-surface-default, #ffffff) !important;
                 color: #000000 !important;
-                font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
+                font-family: var(--font-sans, "Be Vietnam Pro", system-ui, -apple-system, sans-serif) !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
               }
@@ -239,7 +239,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
   const printButton = <Button onClick={() => void handlePrint()} loading={printing} loadingText="Đang chuẩn bị..." disabled={Boolean(referenceNotice)} startIcon={<Printer size={16} aria-hidden="true" />}>In / lưu PDF</Button>;
   const content = <>
       {referenceNotice && (
-        <p role="note" className="mb-4 rounded-xl border border-amber-600 bg-amber-50 p-3 font-bold text-amber-900 text-xs print:hidden">
+        <p role="note" className="mb-4 rounded-xl border border-state-warning-icon bg-state-warning-soft p-3 font-bold text-state-warning-strong text-xs print:hidden">
           BẢN THAM KHẢO: {referenceNotice}
         </p>
       )}
@@ -279,14 +279,14 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
       />
 
       {items.some(it => it.images && it.images.length > 0) && (
-        <section className="print:hidden mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-          <h3 className="font-extrabold uppercase text-xs text-gray-700">Ảnh sản phẩm tiếp nhận (Xem trên màn hình)</h3>
+        <section className="print:hidden mt-6 rounded-2xl border border-state-neutral-border bg-state-neutral-soft p-4 space-y-3">
+          <h3 className="font-extrabold uppercase text-xs text-state-neutral">Ảnh sản phẩm tiếp nhận (Xem trên màn hình)</h3>
           {items.filter(it => it.images && it.images.length > 0).map(it => (
             <figure key={it.id} className="space-y-1">
-              <figcaption className="font-bold text-xs text-gray-800">{it.name}</figcaption>
+              <figcaption className="font-bold text-xs text-state-neutral">{it.name}</figcaption>
               <div className="flex flex-wrap gap-2">
                 {it.images?.map((url, index) => (
-                  <img key={`${url}-${index}`} src={url} alt={`${it.name} - ảnh ${index + 1}`} className="h-24 w-24 rounded object-cover border border-gray-300" />
+                  <img key={`${url}-${index}`} src={url} alt={`${it.name} - ảnh ${index + 1}`} className="h-24 w-24 rounded object-cover border border-border" />
                 ))}
               </div>
             </figure>
@@ -294,7 +294,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
         </section>
       )}
   </>;
-  if (embedded) return <Card className="!bg-white" title="Hoàn tất tiếp nhận" description={`Mã hợp đồng: ${contract.contractNumber}`}>
+  if (embedded) return <Card className="!bg-surface-default" title="Hoàn tất tiếp nhận" description={`Mã hợp đồng: ${contract.contractNumber}`}>
     {content}
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
       <Button variant="outline" disabled={printing} onClick={onClose}>Hoàn tất</Button>

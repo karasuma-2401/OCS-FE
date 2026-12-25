@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="landing-footer border-t border-border/60 bg-paper">
+    <footer className="landing-footer border-t border-brand-pink-light bg-white">
       <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-6 px-4 py-10 text-xs text-text-muted sm:px-6 lg:px-8">
         <Link className="landing-logo text-[1.75rem] leading-none font-extrabold tracking-[-.09em] text-brand-ink [&_span]:text-brand-pink" to="/" aria-label="OCS - Trang chủ">ocs<span>.</span></Link>
         <p className="flex-1 basis-[240px]">Old Clothes Store · Thời trang cho những hành trình tiếp theo.</p>

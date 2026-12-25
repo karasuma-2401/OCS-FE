@@ -273,7 +273,7 @@ export function CatalogPage() {
     <div className={`
       customer-page pt-8 pb-20 max-[600px]:pt-6 max-[600px]:pb-12 [&_h1]:mt-5 [&_h1]:mb-4
       [&_h1]:text-[clamp(2.8rem,5vw,5rem)] [&_h1]:leading-[1.05] [&_h1]:font-extrabold [&_h1]:tracking-[-.065em]
-      [&_h1]:text-[#29252d] [&_h1_span]:text-[#8D536C] landing-container mx-auto
+      [&_h1]:text-brand-ink-deep [&_h1_span]:text-brand-highlight landing-container mx-auto
       w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
     `}>
       <section className="catalog-section pt-2 pb-[4.5rem]" aria-labelledby="catalog-title" ref={catalogTopRef}>

@@ -352,7 +352,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
             <h1 className="text-xl sm:text-2xl font-semibold text-brand-ink tracking-tight">
               Tiếp nhận và kiểm định sản phẩm
             </h1>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted">
               {isFromAppointment
                 ? `Tiếp nhận theo lịch hẹn: ${initialAppointment?.trackingNumber} (${initialAppointment?.customerName})`
                 : 'Tiếp nhận khách vãng lai trực tiếp tại quầy'}
@@ -364,7 +364,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           <button
             type="button"
             onClick={() => setPreviewModalOpen(true)}
-            className="rounded-2xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-700 shadow-sm transition hover:bg-gray-50 active:scale-95 flex items-center gap-1.5"
+            className="rounded-2xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink shadow-sm transition hover:bg-surface active:scale-95 flex items-center gap-1.5"
           >
             <FileText size={15} /> Xem trước biên bản
           </button>
@@ -380,48 +380,48 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
       </div>
 
       {validationError && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 flex items-center gap-2">
-          <AlertTriangle size={16} className="shrink-0 text-red-500" />
+        <div className="rounded-2xl border border-state-danger-border bg-state-danger-soft p-4 text-xs text-state-danger flex items-center gap-2">
+          <AlertTriangle size={16} className="shrink-0 text-state-danger-icon" />
           <span>{validationError}</span>
         </div>
       )}
 
 
-      <div className="rounded-3xl border border-white/80 bg-white/95 backdrop-blur-sm p-6 shadow-sm space-y-4">
-        <h3 className="font-extrabold text-gray-900 text-sm flex items-center gap-2">
-          <ShoppingBag size={16} className="text-[#E53E8A]" />
+      <div className="rounded-3xl border border-surface-default/80 bg-surface-default/95 backdrop-blur-sm p-6 shadow-sm space-y-4">
+        <h3 className="font-extrabold text-ink text-sm flex items-center gap-2">
+          <ShoppingBag size={16} className="text-brand-rose" />
           Thông tin khách hàng & Phiếu tiếp nhận
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
-              Họ và tên khách hàng <span className="text-red-500">*</span>
+            <label className="block text-[11px] font-bold text-ink mb-1">
+              Họ và tên khách hàng <span className="text-state-danger-icon">*</span>
             </label>
             <input
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="VD: Nguyễn Văn A"
-              className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+              className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
-              Số điện thoại <span className="text-red-500">*</span>
+            <label className="block text-[11px] font-bold text-ink mb-1">
+              Số điện thoại <span className="text-state-danger-icon">*</span>
             </label>
             <input
               type="tel"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="VD: 0901234567"
-              className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+              className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
+            <label className="block text-[11px] font-bold text-ink mb-1">
               Email (nhận hợp đồng điện tử)
             </label>
             <input
@@ -429,12 +429,12 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
               placeholder="khachhang@example.com"
-              className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+              className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
+            <label className="block text-[11px] font-bold text-ink mb-1">
               Số lượng đồ thực tế mang đến
             </label>
             <input
@@ -443,36 +443,36 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               max={100}
               value={actualItemCount}
               onChange={(e) => setActualItemCount(Number(e.target.value))}
-              className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+              className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
+            <label className="block text-[11px] font-bold text-ink mb-1">
               Phương án xử lý khi hết hạn hợp đồng (60 ngày)
             </label>
             <div className="flex items-center gap-4 pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-800">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-ink">
                 <input
                   type="radio"
                   name="expiryHandling"
                   value="Return"
                   checked={expiryHandling === 'Return'}
                   onChange={() => setExpiryHandling('Return')}
-                  className="accent-[#E53E8A]"
+                  className="accent-brand-rose"
                 />
                 Nhận lại đồ (Cửa hàng liên hệ hoàn trả)
               </label>
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-800">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-ink">
                 <input
                   type="radio"
                   name="expiryHandling"
                   value="Donate"
                   checked={expiryHandling === 'Donate'}
                   onChange={() => setExpiryHandling('Donate')}
-                  className="accent-[#E53E8A]"
+                  className="accent-brand-rose"
                 />
                 Quyên góp từ thiện (Ủng hộ quỹ bảo trợ)
               </label>
@@ -480,7 +480,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
+            <label className="block text-[11px] font-bold text-ink mb-1">
               Ghi chú tiếp nhận
             </label>
             <input
@@ -488,7 +488,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               value={receptionNote}
               onChange={(e) => setReceptionNote(e.target.value)}
               placeholder="Ghi chú thêm về yêu cầu của khách hoặc phụ kiện kèm theo..."
-              className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+              className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
             />
           </div>
         </div>
@@ -499,13 +499,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
         <div className="lg:col-span-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-extrabold text-gray-900 text-sm">
+            <h3 className="font-extrabold text-ink text-sm">
               Danh sách món đồ ({items.length})
             </h3>
             <button
               type="button"
               onClick={handleAddItem}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#E53E8A] hover:text-pink-700 transition"
+              className="inline-flex items-center gap-1 text-xs font-bold text-brand-rose hover:text-brand-rose-strong transition"
             >
               <Plus size={14} /> Thêm món mới
             </button>
@@ -521,30 +521,30 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   key={item.id}
                   onClick={() => setActiveItemId(item.id)}
                   className={`cursor-pointer rounded-2xl border p-3.5 transition-all shadow-sm ${isSelected
-                      ? 'border-[#FA9BBF] bg-[#FFF5F8] ring-2 ring-pink-200'
-                      : 'border-white/80 bg-white/95 hover:bg-gray-50/80'
+                      ? 'border-brand-pink bg-brand-pink-surface ring-2 ring-brand-pink-light'
+                      : 'border-surface-default/80 bg-surface-default/95 hover:bg-surface/80'
                     }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
                         Món #{index + 1}
                       </span>
-                      <h4 className="text-xs font-extrabold text-gray-900 line-clamp-1">
+                      <h4 className="text-xs font-extrabold text-ink line-clamp-1">
                         {item.name || `Món đồ #${index + 1}`}
                       </h4>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
+                      <p className="text-[11px] text-muted mt-0.5">
                         {item.brandName} • Size {item.size} • Độ mới {item.conditionPercentage}%
                       </p>
                     </div>
 
                     <div className="text-right shrink-0">
                       {isApproved ? (
-                        <span className="inline-block rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
+                        <span className="inline-block rounded-full bg-state-success-muted px-2 py-0.5 text-[10px] font-bold text-state-success">
                           Nhận ({formatVND(item.listedPrice)})
                         </span>
                       ) : (
-                        <span className="inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                        <span className="inline-block rounded-full bg-state-danger-soft px-2 py-0.5 text-[10px] font-bold text-state-danger-strong">
                           Từ chối
                         </span>
                       )}
@@ -558,7 +558,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                           key={img.id}
                           src={img.previewUrl}
                           alt="thumbnail"
-                          className="h-10 w-10 rounded-lg object-cover border border-gray-200 shrink-0"
+                          className="h-10 w-10 rounded-lg object-cover border border-border shrink-0"
                         />
                       ))}
                     </div>
@@ -579,15 +579,15 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
             return (
               <div
                 key={item.id}
-                className="rounded-3xl border border-white/80 bg-white/95 backdrop-blur-sm p-6 shadow-sm space-y-5"
+                className="rounded-3xl border border-surface-default/80 bg-surface-default/95 backdrop-blur-sm p-6 shadow-sm space-y-5"
               >
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
                   <div>
-                    <span className="text-[11px] font-bold text-[#E53E8A] uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-brand-rose uppercase tracking-wider">
                       Đang kiểm định Món #{index + 1} / {items.length}
                     </span>
-                    <h3 className="text-base font-extrabold text-gray-900">
+                    <h3 className="text-base font-extrabold text-ink">
                       {item.name || `Món đồ #${index + 1}`}
                     </h3>
                   </div>
@@ -596,7 +596,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                     <button
                       type="button"
                       onClick={() => handleDuplicateItem(item)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                      className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface transition"
                       title="Nhân bản thông tin sang món mới"
                     >
                       <Copy size={13} /> Nhân bản
@@ -605,7 +605,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       type="button"
                       onClick={() => handleRemoveItem(item.id)}
                       disabled={uploadingItemId === item.id}
-                      className="inline-flex items-center gap-1 rounded-xl border border-red-100 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 transition"
+                      className="inline-flex items-center gap-1 rounded-xl border border-state-danger-border bg-state-danger-soft px-3 py-1.5 text-xs font-semibold text-state-danger-strong hover:bg-state-danger-border/40 transition"
                       title="Xóa món đồ này"
                     >
                       <Trash2 size={13} /> Xóa món
@@ -616,20 +616,20 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                      Tên sản phẩm <span className="text-red-500">*</span>
+                    <label className="block text-[11px] font-bold text-ink mb-1">
+                      Tên sản phẩm <span className="text-state-danger-icon">*</span>
                     </label>
                     <input
                       type="text"
                       value={item.name}
                       onChange={(e) => updateItem(item.id, { name: e.target.value })}
                       placeholder="VD: Áo dạ tweed trắng viền đen"
-                      className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+                      className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                    <label className="block text-[11px] font-bold text-ink mb-1">
                       Danh mục đồ
                     </label>
                     <select
@@ -641,7 +641,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                           categoryName: cat?.name || '',
                         });
                       }}
-                      className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+                      className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
                     >
                       {DEFAULT_CATEGORIES.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -654,13 +654,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                    <label className="block text-[11px] font-bold text-ink mb-1">
                       Thương hiệu
                     </label>
                     <select
                       value={item.brandId}
                       onChange={(e) => updateItem(item.id, { brandId: e.target.value })}
-                      className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+                      className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
                     >
                       {DEFAULT_BRANDS.map((brand) => (
                         <option key={brand.id} value={brand.id}>
@@ -671,13 +671,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                    <label className="block text-[11px] font-bold text-ink mb-1">
                       Size
                     </label>
                     <select
                       value={item.size}
                       onChange={(e) => updateItem(item.id, { size: e.target.value })}
-                      className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+                      className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
                     >
                       {COMMON_SIZES.map((s) => (
                         <option key={s} value={s}>
@@ -688,13 +688,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                    <label className="block text-[11px] font-bold text-ink mb-1">
                       Chất liệu chính
                     </label>
                     <select
                       value={item.material}
                       onChange={(e) => updateItem(item.id, { material: e.target.value })}
-                      className="w-full rounded-2xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+                      className="w-full rounded-2xl border border-border px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
                     >
                       {COMMON_MATERIALS.map((m) => (
                         <option key={m} value={m}>
@@ -706,13 +706,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                 </div>
 
 
-                <div className="rounded-2xl border border-gray-100 bg-[#FAFAFC] p-4 space-y-3">
-                  <h4 className="text-xs font-bold text-gray-800 flex items-center justify-between">
+                <div className="rounded-2xl border border-border/60 bg-surface-dashboard p-4 space-y-3">
+                  <h4 className="text-xs font-bold text-ink flex items-center justify-between">
                     <span>Đánh giá kiểm định chất lượng:</span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${item.conditionPercentage >= 80
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-amber-100 text-amber-700'
+                          ? 'bg-state-success-muted text-state-success'
+                          : 'bg-state-warning-muted text-state-warning'
                         }`}
                     >
                       {item.conditionPercentage >= 80
@@ -723,9 +723,9 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
 
                   <div>
-                    <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                    <div className="flex items-center justify-between text-xs text-muted mb-1">
                       <span>Độ mới sản phẩm:</span>
-                      <strong className="text-sm font-extrabold text-[#E53E8A]">
+                      <strong className="text-sm font-extrabold text-brand-rose">
                         {item.conditionPercentage}%
                       </strong>
                     </div>
@@ -737,38 +737,38 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       onChange={(e) =>
                         updateItem(item.id, { conditionPercentage: Number(e.target.value) })
                       }
-                      className="w-full accent-[#E53E8A] cursor-pointer"
+                      className="w-full accent-brand-rose cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                    <div className="flex justify-between text-[10px] text-muted mt-0.5">
                       <span>40% (Cũ)</span>
-                      <span className="font-bold text-green-600">80% (Chuẩn tối thiểu)</span>
+                      <span className="font-bold text-state-success-icon">80% (Chuẩn tối thiểu)</span>
                       <span>100% (Mới tinh/New with tag)</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                     <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                      <label className="block text-[11px] font-bold text-ink mb-1">
                         Tình trạng tem mác
                       </label>
                       <div className="flex items-center gap-4 pt-1 text-xs">
-                        <label className="flex items-center gap-2 cursor-pointer font-semibold text-gray-800">
+                        <label className="flex items-center gap-2 cursor-pointer font-semibold text-ink">
                           <input
                             type="radio"
                             name={`label-${item.id}`}
                             checked={item.hasLabel}
                             onChange={() => updateItem(item.id, { hasLabel: true })}
-                            className="accent-[#E53E8A]"
+                            className="accent-brand-rose"
                           />
                           Còn nguyên tem mác
                         </label>
-                        <label className="flex items-center gap-2 cursor-pointer font-semibold text-gray-800">
+                        <label className="flex items-center gap-2 cursor-pointer font-semibold text-ink">
                           <input
                             type="radio"
                             name={`label-${item.id}`}
                             checked={!item.hasLabel}
                             onChange={() => updateItem(item.id, { hasLabel: false })}
-                            className="accent-[#E53E8A]"
+                            className="accent-brand-rose"
                           />
                           Đã cắt tem mác
                         </label>
@@ -776,7 +776,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                      <label className="block text-[11px] font-bold text-ink mb-1">
                         Mô tả lỗi sản phẩm (nếu có)
                       </label>
                       <input
@@ -784,7 +784,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                         value={item.defectNotes || ''}
                         onChange={(e) => updateItem(item.id, { defectNotes: e.target.value })}
                         placeholder="VD: Không lỗi / Sờn nhẹ viền cổ / Mất 1 cúc phụ..."
-                        className="w-full rounded-2xl border border-gray-200 px-3 py-1.5 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-pink-200"
+                        className="w-full rounded-2xl border border-border px-3 py-1.5 text-xs text-ink outline-none focus:ring-2 focus:ring-brand-pink-light"
                       />
                     </div>
                   </div>
@@ -792,7 +792,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
 
                 <div className="space-y-3">
-                  <label className="block text-xs font-bold text-gray-800">
+                  <label className="block text-xs font-bold text-ink">
                     Quyết định thẩm định:
                   </label>
 
@@ -801,8 +801,8 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       type="button"
                       onClick={() => updateItem(item.id, { approvalStatus: 'Approved' })}
                       className={`flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs font-bold transition shadow-sm ${isApproved
-                          ? 'bg-green-600 text-white ring-2 ring-green-300'
-                          : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                          ? 'bg-state-success-icon text-surface-default ring-2 ring-state-success-border'
+                          : 'border border-border bg-surface-default text-ink hover:bg-surface'
                         }`}
                     >
                       <CheckCircle2 size={16} /> Chấp nhận ký gửi (Nhận)
@@ -812,8 +812,8 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       type="button"
                       onClick={() => updateItem(item.id, { approvalStatus: 'Rejected' })}
                       className={`flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs font-bold transition shadow-sm ${!isApproved
-                          ? 'bg-red-600 text-white ring-2 ring-red-300'
-                          : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                          ? 'bg-state-danger-strong text-surface-default ring-2 ring-state-danger-border'
+                          : 'border border-border bg-surface-default text-ink hover:bg-surface'
                         }`}
                     >
                       <XCircle size={16} /> Từ chối nhận
@@ -822,11 +822,11 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
 
                   {isApproved ? (
-                    <div className="rounded-2xl border border-green-100 bg-green-50/50 p-4 space-y-3">
+                    <div className="rounded-2xl border border-state-success-border bg-state-success-soft/50 p-4 space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                            Giá bán niêm yết (đ) <span className="text-red-500">*</span>
+                          <label className="block text-[11px] font-bold text-ink mb-1">
+                            Giá bán niêm yết (đ) <span className="text-state-danger-icon">*</span>
                           </label>
                           <input
                             type="number"
@@ -836,12 +836,12 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                             onChange={(e) =>
                               updateItem(item.id, { listedPrice: Number(e.target.value) })
                             }
-                            className="w-full rounded-2xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-900 bg-white outline-none focus:ring-2 focus:ring-green-300"
+                            className="w-full rounded-2xl border border-border px-3 py-2 text-xs font-bold text-ink bg-surface-default outline-none focus:ring-2 focus:ring-state-success-border"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                          <label className="block text-[11px] font-bold text-ink mb-1">
                             Hoa hồng shop (%)
                           </label>
                           <input
@@ -852,44 +852,44 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                             onChange={(e) =>
                               updateItem(item.id, { commissionRate: Number(e.target.value) })
                             }
-                            className="w-full rounded-2xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-900 bg-white outline-none focus:ring-2 focus:ring-green-300"
+                            className="w-full rounded-2xl border border-border px-3 py-2 text-xs font-bold text-ink bg-surface-default outline-none focus:ring-2 focus:ring-state-success-border"
                           />
                         </div>
 
                         <div>
-                          <span className="block text-[11px] font-bold text-gray-500 mb-1">
+                          <span className="block text-[11px] font-bold text-muted mb-1">
                             Hoa hồng shop nhận
                           </span>
-                          <div className="rounded-2xl border border-transparent bg-white px-3 py-2 text-xs font-semibold text-gray-700">
+                          <div className="rounded-2xl border border-transparent bg-surface-default px-3 py-2 text-xs font-semibold text-ink">
                             {formatVND(item.shopCommissionAmount)}
                           </div>
                         </div>
 
                         <div>
-                          <span className="block text-[11px] font-bold text-green-700 mb-1">
+                          <span className="block text-[11px] font-bold text-state-success mb-1">
                             Khách dự kiến nhận
                           </span>
-                          <div className="rounded-2xl border border-green-200 bg-white px-3 py-2 text-sm font-extrabold text-green-700">
+                          <div className="rounded-2xl border border-state-success-border bg-surface-default px-3 py-2 text-sm font-extrabold text-state-success">
                             {formatVND(item.customerPayoutAmount)}
                           </div>
                         </div>
                       </div>
-                      <p className="text-[11px] text-gray-500 italic">
+                      <p className="text-[11px] text-muted italic">
                         * Tỷ lệ hoa hồng và giá niêm yết sẽ được snapshot cố định trong hợp đồng để không bị thay đổi về sau.
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-red-100 bg-red-50/50 p-4 space-y-3">
+                    <div className="rounded-2xl border border-state-danger-border bg-state-danger-soft/50 p-4 space-y-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-red-800 mb-1">
-                          Lý do từ chối sản phẩm <span className="text-red-500">*</span>
+                        <label className="block text-[11px] font-bold text-state-danger mb-1">
+                          Lý do từ chối sản phẩm <span className="text-state-danger-icon">*</span>
                         </label>
                         <select
                           value={item.rejectionReason}
                           onChange={(e) =>
                             updateItem(item.id, { rejectionReason: e.target.value })
                           }
-                          className="w-full rounded-2xl border border-red-200 bg-white px-3.5 py-2 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-red-200"
+                          className="w-full rounded-2xl border border-state-danger-border bg-surface-default px-3.5 py-2 text-xs text-ink outline-none focus:ring-2 focus:ring-state-danger-border"
                         >
                           {REJECTION_REASONS.map((r) => (
                             <option key={r} value={r}>
@@ -898,7 +898,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                           ))}
                         </select>
                       </div>
-                      <p className="text-[11px] text-red-600">
+                      <p className="text-[11px] text-state-danger-strong">
                         Sản phẩm này sẽ được xuất trong biên bản hoàn trả lại khách hàng ngay tại quầy.
                       </p>
                     </div>
@@ -909,22 +909,22 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                 <div className="space-y-3 pt-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                        <Upload size={14} className="text-[#E53E8A]" />
+                      <h4 className="text-xs font-bold text-ink flex items-center gap-1.5">
+                        <Upload size={14} className="text-brand-rose" />
                         Hình ảnh kiểm định sản phẩm (Cloudflare R2)
                       </h4>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-muted">
                         Tối đa 5 ảnh / sản phẩm, kích thước tối đa 10MB/ảnh (JPG, PNG, WEBP).
                       </p>
                     </div>
 
                     <label
-                      className={`inline-flex items-center gap-1.5 rounded-2xl bg-white border border-gray-200 px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-sm transition ${uploadingItemId === item.id ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
+                      className={`inline-flex items-center gap-1.5 rounded-2xl bg-surface-default border border-border px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-surface shadow-sm transition ${uploadingItemId === item.id ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
                         }`}
                     >
                       {uploadingItemId === item.id ? (
                         <>
-                          <Loader2 size={14} className="animate-spin text-pink-600" /> Đang tải...
+                          <Loader2 size={14} className="animate-spin text-brand-rose" /> Đang tải...
                         </>
                       ) : (
                         <>
@@ -943,12 +943,12 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   </div>
 
                   {uploadError && (
-                    <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 animate-in fade-in">
+                    <div className="flex items-center justify-between rounded-2xl border border-state-danger-border bg-state-danger-soft p-3 text-xs text-state-danger animate-in fade-in">
                       <span>{uploadError}</span>
                       <button
                         type="button"
                         onClick={() => setUploadError(null)}
-                        className="p-1 text-red-500 hover:text-red-700 transition"
+                        className="p-1 text-state-danger-icon hover:text-state-danger transition"
                       >
                         <X size={14} />
                       </button>
@@ -956,7 +956,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   )}
 
                   {item.images.length === 0 ? (
-                    <div className="rounded-2xl border-2 border-dashed border-gray-200 p-6 text-center text-xs text-gray-400 bg-gray-50/50">
+                    <div className="rounded-2xl border-2 border-dashed border-border p-6 text-center text-xs text-muted bg-surface/50">
                       Chưa có hình ảnh nào cho món đồ này. Nhấn "Thêm ảnh" để tải lên ảnh kiểm định.
                     </div>
                   ) : (
@@ -964,7 +964,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       {item.images.map((img) => (
                         <div
                           key={img.id}
-                          className="group relative rounded-2xl border border-gray-200 overflow-hidden bg-gray-100 shadow-sm"
+                          className="group relative rounded-2xl border border-border overflow-hidden bg-surface-subtle shadow-sm"
                         >
                           <img
                             src={img.previewUrl}
@@ -973,17 +973,17 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                           />
                           <div className="absolute top-1.5 left-1.5">
                             {img.isCover && (
-                              <span className="rounded-md bg-[#E53E8A] px-1.5 py-0.5 text-[9px] font-bold text-white shadow">
+                              <span className="rounded-md bg-brand-rose px-1.5 py-0.5 text-[9px] font-bold text-surface-default shadow">
                                 Ảnh bìa
                               </span>
                             )}
                           </div>
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <div className="absolute inset-0 bg-ink/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                             {!img.isCover && (
                               <button
                                 type="button"
                                 onClick={() => handleSetCoverImage(item.id, img.id)}
-                                className="rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-gray-800 hover:bg-pink-50"
+                                className="rounded-lg bg-surface-default px-2 py-1 text-[10px] font-bold text-ink hover:bg-brand-pink-surface"
                               >
                                 Đặt ảnh bìa
                               </button>
@@ -991,7 +991,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                             <button
                               type="button"
                               onClick={() => handleRemoveImage(item.id, img.id)}
-                              className="rounded-lg bg-red-600 p-1 text-white hover:bg-red-700"
+                              className="rounded-lg bg-state-danger-strong p-1 text-surface-default hover:bg-state-danger"
                               title="Xóa ảnh"
                             >
                               <Trash2 size={13} />
@@ -1009,40 +1009,40 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
       </div>
 
 
-      <div className="sticky bottom-4 z-20 rounded-3xl border border-white/90 bg-white/95 backdrop-blur-md p-4 sm:p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div className="sticky bottom-4 z-20 rounded-3xl border border-surface-default/90 bg-surface-default/95 backdrop-blur-md p-4 sm:p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-6">
           <div>
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-wider block">
               Tổng số món
             </span>
-            <span className="text-sm font-extrabold text-gray-900">
+            <span className="text-sm font-extrabold text-ink">
               {summary.totalCount} món
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
+            <span className="rounded-full bg-state-success-muted px-3 py-1 text-xs font-bold text-state-success">
               ✓ Nhận: {summary.approvedCount} món
             </span>
-            <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-600">
+            <span className="rounded-full bg-state-danger-soft px-3 py-1 text-xs font-bold text-state-danger-strong">
               ✕ Từ chối: {summary.rejectedCount} món
             </span>
           </div>
 
           <div>
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-wider block">
               Tổng tiền niêm yết
             </span>
-            <span className="text-sm font-bold text-gray-700">
+            <span className="text-sm font-bold text-ink">
               {formatVND(summary.totalListed)}
             </span>
           </div>
 
           <div>
-            <span className="text-[10px] font-bold text-green-700 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-state-success uppercase tracking-wider block">
               Tổng tiền khách dự kiến nhận
             </span>
-            <span className="text-base font-extrabold text-[#E53E8A]">
+            <span className="text-base font-extrabold text-brand-rose">
               {formatVND(summary.totalCustomerPayout)}
             </span>
           </div>
@@ -1052,7 +1052,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           <button
             type="button"
             onClick={() => setPreviewModalOpen(true)}
-            className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-xs font-bold text-gray-700 hover:bg-gray-50 transition shadow-sm"
+            className="rounded-2xl border border-border bg-surface-default px-4 py-3 text-xs font-bold text-ink hover:bg-surface transition shadow-sm"
           >
             Xem trước biên bản
           </button>
@@ -1079,14 +1079,14 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               <button
                 type="button"
                 onClick={() => setPreviewModalOpen(false)}
-                className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-ink hover:bg-surface"
               >
                 Đóng
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
+                className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-surface flex items-center gap-1.5"
               >
                 <Printer size={14} /> In biên bản
               </button>
@@ -1101,37 +1101,37 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
             </div>
           }
         >
-          <div className="space-y-4 py-2 text-xs text-gray-700 max-h-[70vh] overflow-y-auto">
+          <div className="space-y-4 py-2 text-xs text-ink max-h-[70vh] overflow-y-auto">
 
-            <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4 grid grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-border/60 bg-surface p-4 grid grid-cols-2 gap-4">
               <div>
-                <span className="text-gray-400 block text-[11px]">Bên ký gửi (Khách hàng):</span>
-                <p className="font-bold text-sm text-gray-900">{customerName}</p>
-                <p className="text-gray-500">SĐT: {customerPhone}</p>
-                {customerEmail && <p className="text-gray-500">Email: {customerEmail}</p>}
+                <span className="text-muted block text-[11px]">Bên ký gửi (Khách hàng):</span>
+                <p className="font-bold text-sm text-ink">{customerName}</p>
+                <p className="text-muted">SĐT: {customerPhone}</p>
+                {customerEmail && <p className="text-muted">Email: {customerEmail}</p>}
               </div>
 
               <div>
-                <span className="text-gray-400 block text-[11px]">Phương thức hết hạn & Kỳ hạn:</span>
-                <p className="font-bold text-sm text-gray-900">
+                <span className="text-muted block text-[11px]">Phương thức hết hạn & Kỳ hạn:</span>
+                <p className="font-bold text-sm text-ink">
                   {expiryHandling === 'Return' ? 'Nhận lại đồ khi hết hạn' : 'Quyên góp từ thiện'}
                 </p>
-                <p className="text-gray-500">Thời hạn ký gửi: 60 ngày kể từ hôm nay</p>
-                {receptionNote && <p className="text-gray-500 italic mt-1">Ghi chú: "{receptionNote}"</p>}
+                <p className="text-muted">Thời hạn ký gửi: 60 ngày kể từ hôm nay</p>
+                {receptionNote && <p className="text-muted italic mt-1">Ghi chú: "{receptionNote}"</p>}
               </div>
             </div>
 
 
             <div>
-              <h4 className="font-extrabold text-green-700 text-xs mb-2">
+              <h4 className="font-extrabold text-state-success text-xs mb-2">
                 1. Danh sách sản phẩm ĐẠT YÊU CẦU ({summary.approvedCount} món)
               </h4>
               {summary.approvedList.length === 0 ? (
-                <p className="text-gray-400 italic py-2">Không có sản phẩm nào được nhận.</p>
+                <p className="text-muted italic py-2">Không có sản phẩm nào được nhận.</p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-gray-200">
+                <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-600">
+                    <thead className="bg-surface border-b border-border text-[11px] font-bold text-muted">
                       <tr>
                         <th className="p-2.5">STT</th>
                         <th className="p-2.5">Tên sản phẩm</th>
@@ -1142,16 +1142,16 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                         <th className="p-2.5 text-right">Khách nhận</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-border/60">
                       {summary.approvedList.map((item, i) => (
                         <tr key={item.id}>
-                          <td className="p-2.5 font-bold text-gray-400">{i + 1}</td>
-                          <td className="p-2.5 font-bold text-gray-900">{item.name}</td>
-                          <td className="p-2.5 text-gray-600">{item.size} • {item.material}</td>
+                          <td className="p-2.5 font-bold text-muted">{i + 1}</td>
+                          <td className="p-2.5 font-bold text-ink">{item.name}</td>
+                          <td className="p-2.5 text-muted">{item.size} • {item.material}</td>
                           <td className="p-2.5 text-center">{item.conditionPercentage}%</td>
                           <td className="p-2.5 text-right font-semibold">{formatVND(item.listedPrice)}</td>
                           <td className="p-2.5 text-center">{item.commissionRate}%</td>
-                          <td className="p-2.5 text-right font-extrabold text-green-700">
+                          <td className="p-2.5 text-right font-extrabold text-state-success">
                             {formatVND(item.customerPayoutAmount)}
                           </td>
                         </tr>
@@ -1165,12 +1165,12 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
             {summary.rejectedList.length > 0 && (
               <div>
-                <h4 className="font-extrabold text-red-600 text-xs mb-2">
+                <h4 className="font-extrabold text-state-danger-strong text-xs mb-2">
                   2. Danh sách sản phẩm TỪ CHỐI ({summary.rejectedCount} món - Trả lại khách)
                 </h4>
-                <div className="overflow-x-auto rounded-xl border border-red-200 bg-red-50/20">
+                <div className="overflow-x-auto rounded-xl border border-state-danger-border bg-state-danger-soft/20">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-red-50 border-b border-red-200 text-[11px] font-bold text-red-700">
+                    <thead className="bg-state-danger-soft border-b border-state-danger-border text-[11px] font-bold text-state-danger">
                       <tr>
                         <th className="p-2.5">STT</th>
                         <th className="p-2.5">Tên sản phẩm</th>
@@ -1178,13 +1178,13 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                         <th className="p-2.5">Lý do từ chối</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-red-100">
+                    <tbody className="divide-y divide-state-danger-border/60">
                       {summary.rejectedList.map((item, i) => (
                         <tr key={item.id}>
-                          <td className="p-2.5 font-bold text-red-400">{i + 1}</td>
-                          <td className="p-2.5 font-bold text-gray-900">{item.name}</td>
-                          <td className="p-2.5 text-gray-600">{item.size} • {item.material}</td>
-                          <td className="p-2.5 text-red-600 italic">{item.rejectionReason}</td>
+                          <td className="p-2.5 font-bold text-state-danger-icon">{i + 1}</td>
+                          <td className="p-2.5 font-bold text-ink">{item.name}</td>
+                          <td className="p-2.5 text-muted">{item.size} • {item.material}</td>
+                          <td className="p-2.5 text-state-danger-strong italic">{item.rejectionReason}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1194,9 +1194,9 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
             )}
 
 
-            <div className="rounded-xl border border-gray-200 p-3 bg-white flex justify-between items-center">
-              <span className="font-bold text-gray-700">Tổng tiền khách dự kiến nhận khi bán hết:</span>
-              <span className="text-base font-extrabold text-[#E53E8A]">
+            <div className="rounded-xl border border-border p-3 bg-surface-default flex justify-between items-center">
+              <span className="font-bold text-ink">Tổng tiền khách dự kiến nhận khi bán hết:</span>
+              <span className="text-base font-extrabold text-brand-rose">
                 {formatVND(summary.totalCustomerPayout)}
               </span>
             </div>
@@ -1219,7 +1219,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
+                className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-surface flex items-center gap-1.5"
               >
                 <Printer size={14} /> In nhãn Barcode & Biên bản
               </button>
@@ -1237,26 +1237,26 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           }
         >
           <div className="space-y-4 py-3 text-xs text-center">
-            <CheckCircle2 size={48} className="mx-auto text-green-600" />
-            <h3 className="text-base font-extrabold text-gray-900">
+            <CheckCircle2 size={48} className="mx-auto text-state-success-icon" />
+            <h3 className="text-base font-extrabold text-ink">
               Hợp đồng {createdResult.contractNumber} đã được lập thành công!
             </h3>
-            <p className="text-gray-500">
+            <p className="text-muted">
               Đã tạo {createdResult.totalApprovedItems} sản phẩm được nhận ký gửi kèm mã vạch Barcode độc nhất.
             </p>
 
-            <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 text-left space-y-2">
-              <p className="font-bold text-gray-800 text-xs">Mã Barcode đã cấp cho sản phẩm:</p>
-              <div className="divide-y divide-gray-200">
+            <div className="rounded-2xl border border-border bg-surface p-4 text-left space-y-2">
+              <p className="font-bold text-ink text-xs">Mã Barcode đã cấp cho sản phẩm:</p>
+              <div className="divide-y divide-border">
                 {createdResult.createdProducts.map((p) => (
                   <div key={p.id} className="py-2 flex items-center justify-between">
                     <div>
-                      <span className="font-mono font-bold text-pink-600 bg-pink-50 px-2 py-0.5 rounded text-[11px]">
+                      <span className="font-mono font-bold text-brand-rose bg-brand-pink-surface px-2 py-0.5 rounded text-[11px]">
                         {p.barcode}
                       </span>
-                      <span className="ml-2 font-bold text-gray-800">{p.name}</span>
+                      <span className="ml-2 font-bold text-ink">{p.name}</span>
                     </div>
-                    <span className="font-semibold text-gray-700">
+                    <span className="font-semibold text-ink">
                       {formatVND(p.listedPrice)}
                     </span>
                   </div>
@@ -1264,8 +1264,8 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               </div>
             </div>
 
-            <div className="rounded-xl bg-blue-50 p-3 text-blue-900 text-left flex items-start gap-2">
-              <Info size={16} className="text-blue-600 shrink-0 mt-0.5" />
+            <div className="rounded-xl bg-state-info-soft p-3 text-state-info text-left flex items-start gap-2">
+              <Info size={16} className="text-state-info-icon shrink-0 mt-0.5" />
               <p className="text-[11px] leading-relaxed">
                 Hệ thống đã tự động gửi thông báo xác nhận và chi tiết biên bản tiếp nhận tới khách hàng qua email và Push Notification FCM.
               </p>

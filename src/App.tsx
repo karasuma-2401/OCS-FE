@@ -35,7 +35,7 @@ const ProductRailPreviewPage = React.lazy(() => import('./pages/ProductRailPrevi
 const CustomerLayout: React.FC = () => {
   return (
     <div className={`
-      landing bg-surface font-sans text-brand-ink [&_a]:no-underline [&_a:focus-visible]:outline-2
+      landing bg-surface-dashboard/50 font-sans text-text-primary [&_a]:no-underline [&_a:focus-visible]:outline-2
       [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-brand-pink-focus
       [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4
       [&_button:focus-visible]:outline-brand-pink-focus motion-reduce:[&_*]:!duration-[0.01ms]
@@ -43,24 +43,31 @@ const CustomerLayout: React.FC = () => {
     `}>
       <Navbar />
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<SkeletonLoading variant="page" label="Đang tải trang..." className="mx-auto w-[min(calc(100%_-_5rem),1320px)] py-8 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>
   );
 };
 
+const ShopRouteSuspense: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Suspense fallback={<SkeletonLoading variant="shop-shell" label="Đang tải không gian làm việc..." />}>
+    {children}
+  </Suspense>
+);
+
 export default function App() {
   return (
-    <Suspense fallback={<SkeletonLoading variant="page" label="Đang tải trang..." className="p-6" />}>
       <Routes>
       <Route path="/" element={<HomePage />} />
 
       {/* Public Customer Layout routes */}
       <Route element={<CustomerLayout />}>
-        <Route path="/catalog" element={<CatalogPage />} />
-        <Route path="/explore" element={<CatalogPage />} />
-        <Route path="/consign" element={<ConsignPage />} />
+        <Route path="/catalog" element={<Suspense fallback={<SkeletonLoading variant="catalog" label="Đang tải danh mục sản phẩm..." />}><CatalogPage /></Suspense>} />
+        <Route path="/explore" element={<Suspense fallback={<SkeletonLoading variant="catalog" label="Đang tải danh mục sản phẩm..." />}><CatalogPage /></Suspense>} />
+        <Route path="/consign" element={<Suspense fallback={<SkeletonLoading variant="consign" label="Đang tải trang ký gửi..." />}><ConsignPage /></Suspense>} />
         <Route path="/appointments" element={<ProtectedRoute allowedRoles={['Customer']}><AppointmentsPage /></ProtectedRoute>} />
         <Route path="/my-consignments" element={<ProtectedRoute allowedRoles={['Customer']}><ConsignmentTrackingPage /></ProtectedRoute>} />
         <Route path="/my-withdrawals" element={<ProtectedRoute allowedRoles={['Customer']}><CustomerEarlyWithdrawalsPage /></ProtectedRoute>} />
@@ -77,29 +84,31 @@ export default function App() {
       </Route>
 
       {/* UI Components Kit preview */}
-      <Route path="/ui-components" element={<UIComponentsPage />} />
-      <Route path="/ui-components/product-rail-gallery" element={<React.Suspense fallback={<SkeletonLoading variant="page" label="Đang tải thư viện sản phẩm..." className="p-6" />}><ProductRailPreviewPage /></React.Suspense>} />
+      <Route path="/ui-components" element={<Suspense fallback={<SkeletonLoading variant="page" label="Đang tải thư viện giao diện..." className="p-6" />}><UIComponentsPage /></Suspense>} />
+      <Route path="/ui-components/product-rail-gallery" element={<Suspense fallback={<SkeletonLoading variant="rail" label="Đang tải thư viện sản phẩm..." className="p-6" />}><ProductRailPreviewPage /></Suspense>} />
 
       {/* Protected Shop / Admin routes */}
-      <Route path="/shop/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><NotificationsPage /></ProtectedRoute>} />
-      <Route path="/admin/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><NotificationsPage /></ProtectedRoute>} />
-      <Route path="/shop/reception/buyout/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><BuyoutReceptionPage /></ProtectedRoute>} />
-      <Route path="/shop/reception/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ReceptionPage /></ProtectedRoute>} />
-      <Route path="/shop/contracts/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ContractIntakePage /></ProtectedRoute>} />
-      <Route path="/shop/appointment-slots" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><AppointmentSlotsPage /></ProtectedRoute>} />
-      <Route path="/shop/contracts/template" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ContractTemplatePage /></ProtectedRoute>} />
-      <Route path="/shop/contracts" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ContractListPage /></ProtectedRoute>} />
-      <Route path="/shop/contracts/:id" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ContractPdfPage /></ProtectedRoute>} />
-      <Route path="/shop/inventory/barcode" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><BarcodePrintPage /></ProtectedRoute>} />
-      <Route path="/shop/inventory/expiry" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopDashboardPage initialTab="expiry" /></ProtectedRoute>} />
-      <Route path="/shop/products/barcode" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><BarcodePrintPage /></ProtectedRoute>} />
-      <Route path="/admin/accounts" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopDashboardPage initialTab="accounts" /></ProtectedRoute>} />
-      <Route path="/shop/accounts" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopDashboardPage initialTab="accounts" /></ProtectedRoute>} />
+      <Route path="/shop/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><NotificationsPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/admin/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><NotificationsPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/reception/buyout/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><BuyoutReceptionPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/reception/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><ReceptionPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/contracts/new" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><ContractIntakePage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/appointment-slots" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopRouteSuspense><AppointmentSlotsPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/contracts/template" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopRouteSuspense><ContractTemplatePage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/contracts" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopRouteSuspense><ContractListPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/contracts/:id" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><ContractPdfPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/inventory/barcode" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><BarcodePrintPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/inventory/expiry" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><ShopDashboardPage initialTab="expiry" /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/products/barcode" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><BarcodePrintPage /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/admin/accounts" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopRouteSuspense><ShopDashboardPage initialTab="accounts" /></ShopRouteSuspense></ProtectedRoute>} />
+      <Route path="/shop/accounts" element={<ProtectedRoute allowedRoles={['Admin', 'Manager']}><ShopRouteSuspense><ShopDashboardPage initialTab="accounts" /></ShopRouteSuspense></ProtectedRoute>} />
       <Route
         path="/admin"
         element={
           <ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}>
-            <ShopDashboardPage initialTab="reports" />
+            <ShopRouteSuspense>
+              <ShopDashboardPage initialTab="reports" />
+            </ShopRouteSuspense>
           </ProtectedRoute>
         }
       />
@@ -107,7 +116,9 @@ export default function App() {
         path="/admin/pos"
         element={
           <ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}>
-            <ShopDashboardPage initialTab="pos" />
+            <ShopRouteSuspense>
+              <ShopDashboardPage initialTab="pos" />
+            </ShopRouteSuspense>
           </ProtectedRoute>
         }
       />
@@ -115,7 +126,9 @@ export default function App() {
         path="/admin/products"
         element={
           <ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}>
-            <ShopDashboardPage initialTab="inventory" />
+            <ShopRouteSuspense>
+              <ShopDashboardPage initialTab="inventory" />
+            </ShopRouteSuspense>
           </ProtectedRoute>
         }
       />
@@ -123,7 +136,9 @@ export default function App() {
         path="/admin/*"
         element={
           <ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}>
-            <ShopDashboardPage />
+            <ShopRouteSuspense>
+              <ShopDashboardPage />
+            </ShopRouteSuspense>
           </ProtectedRoute>
         }
       />
@@ -131,7 +146,9 @@ export default function App() {
         path="/shop/*"
         element={
           <ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}>
-            <ShopDashboardPage />
+            <ShopRouteSuspense>
+              <ShopDashboardPage />
+            </ShopRouteSuspense>
           </ProtectedRoute>
         }
       />
@@ -141,6 +158,5 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       </Routes>
-    </Suspense>
   );
 }

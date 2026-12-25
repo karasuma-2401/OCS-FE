@@ -142,9 +142,24 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
       <main className={SHOP_MAIN_CLASS}>
         {activeTab !== 'consignment' && <h1 className="sr-only">{currentTabInfo.title}</h1>}
 
-        {logoutError && <p role="alert" className="mb-4 text-sm text-red-700">Không thể đăng xuất. Vui lòng thử lại.</p>}
+        {logoutError && <p role="alert" className="mb-4 text-sm text-state-danger">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
-        <Suspense fallback={<SkeletonLoading variant="cards" count={3} label="Đang tải..." />}>
+        <Suspense
+          fallback={
+            <SkeletonLoading
+              variant={
+                activeTab === 'dashboard' || activeTab === 'reports'
+                  ? 'shop-dashboard'
+                  : activeTab === 'pos'
+                    ? 'shop-pos'
+                    : activeTab === 'settings'
+                      ? 'permissions'
+                      : 'shop-table'
+              }
+              label="Đang tải..."
+            />
+          }
+        >
         {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
           <PageHeaderCard
             icon={activeTab === 'customers' ? <Users size={24} aria-hidden="true" /> : <BarChart3 size={24} aria-hidden="true" />}
@@ -152,7 +167,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
             description={currentTabInfo.desc}
           />
           <Card className="p-6">
-            <div className="rounded-xl border border-dashed border-border bg-white p-8 text-center">
+            <div className="rounded-xl border border-dashed border-border bg-surface-default p-8 text-center">
               <p className="text-sm font-semibold text-ink">
                 Mô-đun {currentTabInfo.title} đang hoạt động trong phiên bản {user?.roles?.join('/')} .
               </p>

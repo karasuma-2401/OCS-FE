@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { SkeletonLoading } from '@/components/shared';
 import { HomePage } from '@/pages/HomePage';
 import streetStyle from '@/assets/images/auth-street-style.jpg';
 import pinkStyle from '@/assets/images/auth-pink-style.jpg';
@@ -64,21 +65,21 @@ export function AuthLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen font-sans text-[#2d2930]">
+    <div className="min-h-screen font-sans text-brand-ink">
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true" inert><HomePage /></div>
-      <div ref={overlayRef} className="fixed inset-0 z-[100] flex overflow-y-auto bg-[rgba(38,33,39,.4)] p-8 max-[700px]:p-4 [@media(max-height:520px)]:p-2">
+      <div ref={overlayRef} className="fixed inset-0 z-[100] flex overflow-y-auto bg-overlay-backdrop p-8 max-[700px]:p-4 [@media(max-height:520px)]:p-2">
         <main ref={dialogRef} className={`
           relative m-auto grid max-h-[calc(100dvh-4rem)] min-h-[min(610px,calc(100dvh-4rem))] w-[min(100%,940px)]
-          grid-cols-2 grid-rows-[minmax(0,1fr)] rounded-[15px] bg-white p-[9px]
-          shadow-[0_24px_90px_rgba(30,21,28,.2)] outline-none max-[700px]:max-h-[calc(100dvh-2rem)]
+          grid-cols-2 grid-rows-[minmax(0,1fr)] rounded-[15px] bg-surface-default p-[9px]
+          shadow-modal outline-none max-[700px]:max-h-[calc(100dvh-2rem)]
           max-[700px]:min-h-0 max-[700px]:max-w-[480px] max-[700px]:grid-cols-1
           max-[700px]:grid-rows-[auto_minmax(0,1fr)] max-[700px]:p-0
           [@media(max-height:520px)]:max-h-[calc(100dvh-1rem)] [@media(max-height:520px)]:min-h-0
         `} role="dialog" aria-modal="true" aria-label="Tài khoản OCS" tabIndex={-1}>
           <section className={`
-            relative min-h-full overflow-hidden rounded-[10px] bg-[#d5b6b8] after:pointer-events-none after:absolute
+            relative min-h-full overflow-hidden rounded-[10px] bg-brand-pink-light after:pointer-events-none after:absolute
             after:inset-x-0 after:top-[35%] after:bottom-0 after:bg-gradient-to-b after:from-transparent
-            after:to-[rgba(35,29,34,.58)] after:content-[''] max-[700px]:mx-[7px] max-[700px]:mt-[7px]
+            after:to-brand-ink-deep/60 after:content-[''] max-[700px]:mx-[7px] max-[700px]:mt-[7px]
             max-[700px]:h-[clamp(110px,20dvh,160px)] max-[700px]:min-h-0
             [@media(max-width:700px)_and_(max-height:520px)]:h-[90px]
             motion-reduce:[&_*]:![transition-duration:0.01ms] motion-reduce:[&_*]:![animation-duration:0.01ms]
@@ -104,11 +105,15 @@ export function AuthLayout() {
             [@media(max-height:520px)]:py-4 motion-reduce:[&_*]:![transition-duration:0.01ms]
             motion-reduce:[&_*]:![animation-duration:0.01ms] [&_a:focus-visible]:rounded-[3px]
             [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-[3px]
-            [&_a:focus-visible]:outline-[#b35a80]
+            [&_a:focus-visible]:outline-brand-highlight
           `} aria-label="Biểu mẫu tài khoản">
-            <div className="mb-8 flex flex-none items-center justify-between max-[700px]:mb-6 [@media(max-height:520px)]:mb-4"><Link className="text-[1.7rem] leading-none font-extrabold tracking-[-.09em] text-[#29252c] no-underline" to="/">ocs<span className="text-[#d988a5]">.</span></Link><Link to="/" className="grid size-8 place-items-center rounded-full border border-[#eee8eb] text-[#756a70] hover:bg-[#f9f2f4] hover:text-[#3d3139]" aria-label="Đóng và về trang chủ"><X size={19} /></Link></div>
-            <div key={location.pathname} ref={viewRef} className={`-mr-2 flex min-h-0 min-w-0 flex-[1_1_auto] flex-col overflow-y-auto overscroll-contain pr-2 outline-none [scrollbar-width:thin] [scrollbar-color:#d6b4c0_transparent] forced-colors:[scrollbar-color:auto] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d6b4c0] [&::-webkit-scrollbar-thumb:hover]:bg-[#bd899c] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-button]:hidden ${location.pathname === '/register' ? '[--auth-view-offset:12px]' : ''}`} tabIndex={-1}>
-              <div className="my-auto animate-auth-view-enter"><Outlet /></div>
+            <div className="mb-8 flex flex-none items-center justify-between max-[700px]:mb-6 [@media(max-height:520px)]:mb-4"><Link className="text-[1.7rem] leading-none font-extrabold tracking-[-.09em] text-brand-ink-deep no-underline" to="/">ocs<span className="text-brand-pink">.</span></Link><Link to="/" className="grid size-8 place-items-center rounded-full border border-brand-border-soft text-brand-muted hover:bg-brand-pink-surface hover:text-brand-ink" aria-label="Đóng và về trang chủ"><X size={19} /></Link></div>
+            <div key={location.pathname} ref={viewRef} className={`-mr-2 flex min-h-0 min-w-0 flex-[1_1_auto] flex-col overflow-y-auto overscroll-contain pr-2 outline-none [scrollbar-width:thin] [scrollbar-color:var(--color-brand-pink-hover-soft)_transparent] forced-colors:[scrollbar-color:auto] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-pink-hover-soft [&::-webkit-scrollbar-thumb:hover]:bg-brand-highlight [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-button]:hidden ${location.pathname === '/register' ? '[--auth-view-offset:12px]' : ''}`} tabIndex={-1}>
+              <div className="my-auto animate-auth-view-enter">
+                <Suspense fallback={<SkeletonLoading variant="auth-form" label="Đang tải biểu mẫu..." />}>
+                  <Outlet />
+                </Suspense>
+              </div>
             </div>
           </section>
         </main>

@@ -30,7 +30,7 @@ export const PosPrinterDevice: React.FC<PosPrinterDeviceProps> = ({
 
       {/* 2. Top Lid Opening Seam Line */}
       <div
-        className="relative w-full h-px bg-black/85 shadow-[0_1px_0_rgba(255,255,255,0.07)] -mt-0.5 mb-1"
+        className="relative w-full h-px bg-ink/85 shadow-[0_1px_0_rgba(255,255,255,0.07)] -mt-0.5 mb-1"
         aria-hidden="true"
       />
 
@@ -41,11 +41,11 @@ export const PosPrinterDevice: React.FC<PosPrinterDeviceProps> = ({
           <span
             className={`size-2 rounded-full transition-all duration-300 ${
               isPrinting
-                ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)] animate-pulse'
-                : 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
+                ? 'bg-brand-rose shadow-[0_0_8px_rgba(244,63,94,0.9)] animate-pulse'
+                : 'bg-state-success-solid shadow-[0_0_6px_rgba(52,211,153,0.8)]'
             }`}
           />
-          <span className="text-[9.5px] font-mono tracking-wider font-semibold text-zinc-400 uppercase select-none">
+          <span className="text-[9.5px] font-mono tracking-wider font-semibold text-muted-on-dark uppercase select-none">
             {isPrinting ? 'PRINT' : 'READY'}
           </span>
         </div>
@@ -56,13 +56,13 @@ export const PosPrinterDevice: React.FC<PosPrinterDeviceProps> = ({
             type="button"
             onClick={onFeed}
             disabled={isPrinting}
-            className="pos-printer-feed-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group shrink-0 active:scale-95"
+            className="pos-printer-feed-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold text-surface-default/90 hover:text-surface-default transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group shrink-0 active:scale-95"
             title="Bấm để in lại hiệu ứng cuộn hóa đơn từ máy in"
             aria-label="In lại hiệu ứng cuộn hóa đơn"
           >
             <RotateCcw
-              className={`size-3 text-zinc-400 group-hover:text-white transition-transform ${
-                isPrinting ? 'animate-spin text-rose-400' : ''
+              className={`size-3 text-muted-on-dark group-hover:text-surface-default transition-transform ${
+                isPrinting ? 'animate-spin text-danger-hover' : ''
               }`}
               aria-hidden="true"
             />
@@ -71,7 +71,7 @@ export const PosPrinterDevice: React.FC<PosPrinterDeviceProps> = ({
         )}
 
         {/* Right: Thermal Head Spec Mark */}
-        <div className="text-[9.5px] font-mono text-zinc-500 font-semibold uppercase tracking-wider select-none">
+        <div className="text-[9.5px] font-mono text-muted-on-dark/75 font-semibold uppercase tracking-wider select-none">
           80MM
         </div>
       </div>
@@ -81,8 +81,8 @@ export const PosPrinterDevice: React.FC<PosPrinterDeviceProps> = ({
         className="absolute inset-x-[18px] bottom-0 flex justify-between pointer-events-none"
         aria-hidden="true"
       >
-        <span className="w-5 h-0.5 bg-[#050607] rounded-t-[2px] shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
-        <span className="w-5 h-0.5 bg-[#050607] rounded-t-[2px] shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
+        <span className="w-5 h-0.5 bg-ink rounded-t-[2px] shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
+        <span className="w-5 h-0.5 bg-ink rounded-t-[2px] shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
       </div>
     </div>
   );

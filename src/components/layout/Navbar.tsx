@@ -56,7 +56,7 @@ export function Navbar() {
   }
 
   return (
-    <header className="landing-header border-b border-border/60 bg-paper">
+    <header className="landing-header border-b border-brand-pink-light bg-white">
       <div className={`
         landing-header__inner mx-auto flex min-h-16 w-full max-w-[1320px] items-center
         justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8 max-[600px]:gap-2
@@ -75,14 +75,14 @@ export function Navbar() {
             <div className="landing-account relative shrink-0" ref={accountRef} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAccountOpen(false); }}>
               <button ref={accountButtonRef} type="button" className={`
                 landing-account__trigger inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border
-                border-border/70 bg-paper px-3 py-2 text-sm font-medium text-text-secondary
-                hover:border-brand-pink/60 hover:bg-brand-pink-surface aria-expanded:border-brand-pink/60 aria-expanded:bg-brand-pink-surface
+                border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-white px-3 py-2 text-sm font-medium text-brand-ink
+                transition-colors duration-150 hover:border-brand-pink hover:bg-brand-pink-surface aria-expanded:border-brand-pink aria-expanded:bg-brand-pink-surface
               `} aria-label={`Tài khoản ${user?.fullName || user?.email || ''}`} aria-expanded={accountOpen} aria-controls={accountMenuId} onClick={() => setAccountOpen((open) => !open)}>
                 <CircleUserRound size={18} strokeWidth={1.5} aria-hidden="true" />
                 <span className="landing-account__name max-w-[130px] truncate whitespace-nowrap max-[600px]:hidden">{user?.fullName || user?.email}</span>
                 <ChevronDown size={15} strokeWidth={1.5} aria-hidden="true" className={accountOpen ? 'landing-account__chevron transition-transform duration-150 rotate-180' : 'landing-account__chevron transition-transform duration-150'} />
               </button>
-              {accountOpen && <div id={accountMenuId} className="landing-account__menu absolute top-[calc(100%+0.5rem)] right-0 z-[60] w-[212px] rounded-card border border-border/70 bg-paper p-2 shadow-[0_8px_24px_rgba(56,47,62,0.1)]">
+              {accountOpen && <div id={accountMenuId} className="landing-account__menu absolute top-[calc(100%+0.5rem)] right-0 z-[60] w-[212px] rounded-card border border-brand-lavender/60 bg-white p-2 shadow-[var(--shadow-panel)]">
                 <Link to="/profile" className={`
                   landing-account__item flex w-full cursor-pointer items-center gap-3 rounded-control border-0
                   bg-transparent px-3 py-2.5 text-left text-sm font-medium text-text-secondary hover:bg-brand-pink-surface
@@ -106,7 +106,7 @@ export function Navbar() {
             py-2.5 text-sm font-semibold text-brand-ink transition-colors duration-150
             hover:bg-button-pastel-hover
           `}>Tìm hiểu ký gửi <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" /></Link>
-          <button type="button" className="landing-menu-toggle hidden size-11 cursor-pointer items-center justify-center rounded-control border border-border/70 bg-paper text-text-secondary max-[1100px]:inline-flex" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="customer-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button type="button" className="landing-menu-toggle hidden size-11 cursor-pointer items-center justify-center rounded-control border border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-white text-brand-ink transition-colors duration-150 hover:border-brand-pink hover:bg-brand-pink-surface max-[1100px]:inline-flex" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="customer-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </div>
       {menuOpen && <nav id="customer-mobile-menu" className={`
