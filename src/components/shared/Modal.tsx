@@ -26,6 +26,9 @@ export interface ModalProps {
   appearance?: "default" | "simple";
 }
 
+/** Open dialogs from bottom to top; only the top one handles the keyboard. */
+const openDialogs: (HTMLElement | null)[] = [];
+
 export function Modal({
   open,
   onClose,
@@ -66,6 +69,7 @@ export function Modal({
         : null;
     document.body.style.overflow = "hidden";
     const dialog = dialogRef.current;
+    openDialogs.push(dialog);
     const getFocusableElements = () =>
       Array.from(
         dialog?.querySelectorAll<HTMLElement>(
@@ -77,7 +81,7 @@ export function Modal({
 
     (getFocusableElements()[0] ?? dialog)?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (suspendFocusTrapRef.current) return;
+      if (suspendFocusTrapRef.current || openDialogs.at(-1) !== dialog) return;
       if (event.key === "Escape" && !closeDisabledRef.current) {
         onCloseRef.current();
         return;
@@ -112,6 +116,7 @@ export function Modal({
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      openDialogs.splice(openDialogs.lastIndexOf(dialog), 1);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
       previousFocus?.focus();

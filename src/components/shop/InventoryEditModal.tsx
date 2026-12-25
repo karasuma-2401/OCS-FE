@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Combobox, Input, Modal } from '@/components/shared';
+import { Button, Input, Modal } from '@/components/shared';
+import { CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
+import { LocationCombobox } from '@/components/shop/inventory/LocationCombobox';
 import { inventoryApi, type InventoryLocation, type InventoryProduct } from '@/api/inventory';
 
-export function InventoryEditModal({ product, locations, canEditDetails, canEditLocation, canOffer, onClose, onUpdated, onStale }: {
+export function InventoryEditModal({ product, locations, canEditDetails, canEditLocation, canOffer, onClose, onUpdated, onStale, onLocationCreated }: {
   product: InventoryProduct;
   locations: InventoryLocation[];
   canEditDetails: boolean;
@@ -11,6 +13,7 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
   onClose: () => void;
   onUpdated: (product: InventoryProduct) => void;
   onStale: () => void;
+  onLocationCreated?: (location: InventoryLocation) => void;
 }) {
   const [current, setCurrent] = useState(product);
   const [name, setName] = useState(product.name);
@@ -68,10 +71,10 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
         <h3 className="font-semibold text-brand-ink">Thông tin sản phẩm</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Tên sản phẩm" required maxLength={200} value={name} onChange={event => setName(event.target.value)} />
-          <Input label="Kích thước" required maxLength={30} value={size} onChange={event => setSize(event.target.value)} />
+          <CatalogTextCombobox type="sizes" label="Kích thước" value={size} onChange={setSize} />
           {current.sourceType === 'StoreOwned' && <>
             <Input label="Màu sắc" maxLength={100} value={color} onChange={event => setColor(event.target.value)} />
-            <Input label="Chất liệu" maxLength={100} value={material} onChange={event => setMaterial(event.target.value)} />
+            <CatalogTextCombobox type="materials" label="Chất liệu" value={material} onChange={setMaterial} />
           </>}
           <Input label="Tình trạng (%)" type="number" required min={0} max={100} step={1} value={condition} onChange={event => setCondition(event.target.value)} />
         </div>
@@ -81,7 +84,8 @@ export function InventoryEditModal({ product, locations, canEditDetails, canEdit
       {canEditLocation && <form className="space-y-3 border-t border-border pt-5" onSubmit={event => { event.preventDefault(); if (location && location !== current.location?.id) void save(() => inventoryApi.changeLocation(current.id, current.version, location), 'Đã cập nhật vị trí kho.'); }}>
         <h3 className="font-semibold text-brand-ink">Sắp xếp vị trí kho</h3>
         <p className="text-sm text-text-secondary">Vị trí hiện tại: {current.location ? `${current.location.code} — ${current.location.name}` : 'Chưa xếp'}</p>
-        <Combobox label="Vị trí mới" value={location} onChange={setLocation} placeholder="Chọn vị trí" options={locations.map(place => ({ value: place.id, label: `${place.code} — ${place.name}` }))} />
+        <LocationCombobox label="Vị trí mới" value={location} onChange={setLocation} placeholder="Chọn vị trí" locations={locations}
+          onCreated={onLocationCreated && (place => { onLocationCreated(place); setLocation(place.id); })} />
         {locations.length === 0 && <p className="text-xs text-text-secondary">Chưa có vị trí hoạt động. Liên hệ quản lý để thêm vị trí.</p>}
         <Button type="submit" variant="outline" disabled={!location || location === current.location?.id || stale} loading={busy}>Lưu vị trí</Button>
       </form>}

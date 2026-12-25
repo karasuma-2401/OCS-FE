@@ -1,9 +1,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { inventoryApi, type InventoryLocation, type InventoryProduct, type StoreItem, type StoreOptions, type StockCountItem } from '@/api/inventory';
-import { Button, Combobox, ImagePicker, Input, Modal, Skeleton } from '@/components/shared';
+import { catalogApi } from '@/api/catalogs';
+import { Button, ImagePicker, Input, Modal, Skeleton } from '@/components/shared';
+import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
+import { useAuth } from '@/context/AuthContext';
 import { ContractMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { inventoryErrorText } from './inventoryHelpers';
-import { downloadCount, downloadTemplate, parseWorkbook } from './storeWorkbook';
+import { LocationCombobox } from './LocationCombobox';
+import { downloadCount, downloadTemplate, MissingCatalogError, parseWorkbook } from './storeWorkbook';
 
 function readImage(file: File) {
   return new Promise<{ contentType: string; data: string }>((resolve, reject) => {
@@ -31,11 +35,12 @@ function StoreIntakeSkeleton({ excel }: { excel: boolean }) {
       <Skeleton className="h-4 w-full" />
       {input('file')}
     </div> : <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2">
-      {[0, 1].map(input)}
-      {[2, 3].map(combobox)}
-      {[4, 5, 6, 7].map(input)}
-      {[8, 9].map(combobox)}
-      {combobox('location')}
+      {input('name')}
+      {['size', 'category', 'brand'].map(combobox)}
+      {input('color')}
+      {combobox('material')}
+      {['condition', 'quantity'].map(input)}
+      {['cost', 'price', 'location'].map(combobox)}
       {input('description')}
       <div className="sm:col-span-2">
         <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-28" /></div>
@@ -54,24 +59,32 @@ type IntakeProps = {
   canOffer: boolean;
   onClose: () => void;
   onCreated: (items: InventoryProduct[]) => void;
+  /** Bỏ trống khi tài khoản không được xếp vị trí. */
+  onLocationCreated?: (location: InventoryLocation) => void;
 };
 
-export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: IntakeProps) {
+export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLocationCreated }: IntakeProps) {
+  const canCreateCatalog = useAuth().hasPermission('catalogs.manage');
   const [options, setOptions] = useState<StoreOptions>();
   const [batch, setBatch] = useState<StoreItem[]>([]);
   const [excel, setExcel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const workbook = useRef<ArrayBuffer | null>(null);
+  const [missingNames, setMissingNames] = useState<MissingCatalogError | null>(null);
+  const [size, setSize] = useState('');
+  const [material, setMaterial] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [brandId, setBrandId] = useState('');
   const [locationId, setLocationId] = useState('');
   const [purchasePrice, setPurchasePrice] = useState<number | null>(null);
   const [listedPrice, setListedPrice] = useState<number | null>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'category' | 'brand' | 'cost' | 'price' | 'location', string>>>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'size' | 'category' | 'brand' | 'cost' | 'price' | 'location', string>>>({});
   const formId = useId();
   const [requestId] = useState(() => crypto.randomUUID());
   const submitting = useRef(false);
+  const clearError = (field: keyof typeof fieldErrors) => setFieldErrors(current => ({ ...current, [field]: undefined }));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -81,12 +94,40 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
     return () => controller.abort();
   }, []);
 
+  function readWorkbook(data: ArrayBuffer, current: StoreOptions) {
+    try { setBatch(parseWorkbook(data, current, locations)); setMissingNames(null); }
+    catch (err) {
+      setMissingNames(err instanceof MissingCatalogError ? err : null);
+      if (!(err instanceof MissingCatalogError)) setError(err instanceof Error ? err.message : 'Không đọc được tệp.');
+    }
+  }
+
+  async function addMissingNames() {
+    if (!options || !missingNames || !workbook.current) return;
+    setBusy(true); setError('');
+    let next = options;
+    let failure = '';
+    try {
+      for (const type of ['brands', 'categories'] as const) {
+        for (const name of missingNames[type]) {
+          const item = await catalogApi.create(type, { name });
+          next = { ...next, [type]: [...next[type], item] };
+        }
+      }
+    } catch (err) { failure = inventoryErrorText(err); }
+    setOptions(next);
+    readWorkbook(workbook.current, next);
+    if (failure) setError(failure);
+    setBusy(false);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || !options) return;
     const offer = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'offer';
     if (!excel) {
       const missing = {
+        ...(!size && { size: 'Chọn kích thước.' }),
         ...(!categoryId && { category: 'Chọn danh mục.' }),
         ...(!brandId && { brand: 'Chọn thương hiệu.' }),
         ...(purchasePrice === null && { cost: 'Nhập giá vốn.' }),
@@ -112,7 +153,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
         if (files.reduce((total, file) => total + file.size, 0) * Number(value('quantity')) > 8 * 1024 * 1024)
           throw new Error('Tổng ảnh sau khi nhân số lượng không được vượt quá 8 MB.');
         items = [{
-          name: value('name'), size: value('size'), color: value('color'), material: value('material'),
+          name: value('name'), size, color: value('color'), material,
           description: value('description'), categoryId, brandId,
           conditionPercentage: Number(value('condition')), locationId: locationId || null,
           purchasePrice: purchasePrice ?? 0, listedPrice: listedPrice ?? 0, quantity: Number(value('quantity')),
@@ -144,41 +185,50 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
       {!options ? !error && <StoreIntakeSkeleton excel={excel} /> : <>
         <fieldset disabled={excel || busy} className={excel ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>
           <Input label="Tên sản phẩm" name="name" required maxLength={200} />
-          <Input label="Kích thước" name="size" required maxLength={30} />
-          <Combobox id={`${formId}-category`} label="Danh mục" value={categoryId} placeholder="Chọn danh mục" error={fieldErrors.category}
-            onChange={id => { setCategoryId(id); setFieldErrors(current => ({ ...current, category: undefined })); }}
-            options={options.categories.map(c => ({ value: c.id, label: c.name }))} />
-          <Combobox id={`${formId}-brand`} label="Thương hiệu" value={brandId} placeholder="Chọn thương hiệu" error={fieldErrors.brand}
-            onChange={id => { setBrandId(id); setFieldErrors(current => ({ ...current, brand: undefined })); }}
-            options={options.brands.map(b => ({ value: b.id, label: b.name }))} />
+          <CatalogTextCombobox type="sizes" id={`${formId}-size`} label="Kích thước" value={size} error={fieldErrors.size}
+            onChange={name => { setSize(name); clearError('size'); }} />
+          <CatalogCombobox type="categories" id={`${formId}-category`} label="Danh mục" value={categoryId} error={fieldErrors.category}
+            items={options.categories} onChange={id => { setCategoryId(id); clearError('category'); }}
+            onCreated={item => { setOptions(current => current && { ...current, categories: [...current.categories, item] }); setCategoryId(item.id); clearError('category'); }} />
+          <CatalogCombobox type="brands" id={`${formId}-brand`} label="Thương hiệu" value={brandId} error={fieldErrors.brand}
+            items={options.brands} onChange={id => { setBrandId(id); clearError('brand'); }}
+            onCreated={item => { setOptions(current => current && { ...current, brands: [...current.brands, item] }); setBrandId(item.id); clearError('brand'); }} />
           <Input label="Màu sắc" name="color" maxLength={100} />
-          <Input label="Chất liệu" name="material" maxLength={100} />
+          <CatalogTextCombobox type="materials" label="Chất liệu" value={material} onChange={setMaterial} />
           <Input label="Độ mới (%)" name="condition" type="number" min={0} max={100} defaultValue={100} required />
           <Input label="Số lượng" name="quantity" type="number" min={1} max={100} defaultValue={1} required />
           <ContractMoneyInput id={`${formId}-cost`} label="Giá vốn mỗi món (đ)" placeholder="Nhập giá vốn" required value={purchasePrice} error={fieldErrors.cost}
-            onChange={amount => { setPurchasePrice(amount); setFieldErrors(current => ({ ...current, cost: undefined })); }} />
+            onChange={amount => { setPurchasePrice(amount); clearError('cost'); }} />
           <ContractMoneyInput id={`${formId}-price`} label="Giá bán mỗi món (đ)" placeholder="Nhập giá bán" required value={listedPrice} error={fieldErrors.price}
-            onChange={amount => { setListedPrice(amount); setFieldErrors(current => ({ ...current, price: undefined })); }} />
-          <Combobox id={`${formId}-location`} label="Vị trí kho" value={locationId} error={fieldErrors.location}
-            onChange={id => { setLocationId(id); setFieldErrors(current => ({ ...current, location: undefined })); }}
-            options={[{ value: '', label: 'Chưa xếp vị trí' }, ...locations.map(l => ({ value: l.id, label: `${l.code} — ${l.name}` }))]} />
+            onChange={amount => { setListedPrice(amount); clearError('price'); }} />
+          <LocationCombobox id={`${formId}-location`} label="Vị trí kho" value={locationId} error={fieldErrors.location}
+            locations={locations} emptyLabel="Chưa xếp vị trí" onChange={id => { setLocationId(id); clearError('location'); }}
+            onCreated={onLocationCreated && (location => { onLocationCreated(location); setLocationId(location.id); clearError('location'); })} />
           <Input label="Mô tả" name="description" maxLength={2000} />
           <ImagePicker className="sm:col-span-2" label="Ảnh sản phẩm" value={files} onChange={setFiles} disabled={busy}
             helperText="JPEG hoặc PNG, tối đa 2 MB/ảnh và 8 MB cho cả lô." />
         </fieldset>
         {excel && <section className="space-y-3">
           <Button variant="excel" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
-          <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu tên thương hiệu, danh mục và mã vị trí ở trang thứ hai. Tối đa 100 món.</p>
+          <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu mã vị trí ở trang thứ hai; thương hiệu và danh mục chưa có sẽ được hỏi để thêm. Tối đa 100 món.</p>
           <Input label="Tệp nhập hàng" type="file" accept=".xlsx" disabled={busy}
             onChange={async e => {
               const file = e.target.files?.[0];
-              setBatch([]); setError('');
+              setBatch([]); setMissingNames(null); setError('');
               if (!file) return;
               setBusy(true);
-              try { setBatch(parseWorkbook(await file.arrayBuffer(), options, locations)); }
-              catch (err) { setError(err instanceof Error ? err.message : 'Không đọc được tệp.'); }
+              try { workbook.current = await file.arrayBuffer(); readWorkbook(workbook.current, options); }
+              catch { setError('Không đọc được tệp.'); }
               finally { setBusy(false); }
             }} />
+          {missingNames && <div role="status" className="space-y-3 rounded-xl border border-state-warning/40 bg-state-warning-soft p-4 text-sm text-ink">
+            <p className="font-semibold">Tệp có mục chưa có trong hệ thống:</p>
+            {missingNames.brands.length > 0 && <p>Thương hiệu: {missingNames.brands.join(', ')}</p>}
+            {missingNames.categories.length > 0 && <p>Danh mục: {missingNames.categories.join(', ')}</p>}
+            {canCreateCatalog
+              ? <Button size="sm" loading={busy} onClick={() => void addMissingNames()}>Thêm các mục này và đọc lại tệp</Button>
+              : <p>Hãy sửa tên trong tệp hoặc nhờ người có quyền Quản lý danh mục thêm trước.</p>}
+          </div>}
           {!!batch.length && <div className="max-h-52 overflow-auto rounded-xl border border-border p-3 text-sm">
             <strong>{batch.reduce((n, item) => n + item.quantity, 0)} món</strong>
             {batch.map((item, i) => <p key={i}>{item.quantity} × {item.name} · {item.size} · Giá bán {item.listedPrice.toLocaleString('vi-VN')} đ</p>)}

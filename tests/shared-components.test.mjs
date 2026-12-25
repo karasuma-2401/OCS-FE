@@ -208,3 +208,25 @@ test('image lightbox modal renders close button, image and download link', () =>
     globalThis.document = originalDocument;
   }
 });
+
+test('combobox stays a select-only button unless typing is enabled', () => {
+  const { Combobox } = loadComponent('Combobox');
+  const props = { label: 'Kích thước', value: 'M', onChange() {}, options: [{ value: 'M', label: 'M' }], name: 'size' };
+  assert.match(renderToStaticMarkup(React.createElement(Combobox, props)), /<button[^>]*role="combobox"/);
+  const html = renderToStaticMarkup(React.createElement(Combobox, { ...props, onCreate() {}, maxLength: 30 }));
+  assert.match(html, /<input[^>]*role="combobox"[^>]*>/);
+  assert.match(html, /aria-autocomplete="list"/);
+  assert.match(html, /maxLength="30"/);
+  assert.match(html, /<input[^>]*value="M"/);
+});
+
+test('folder tabs mark only the current tab as selected', () => {
+  const { FolderTabs } = loadComponent('FolderTabs');
+  const html = renderToStaticMarkup(React.createElement(FolderTabs, {
+    ariaLabel: 'Loại danh mục', value: 'b', onChange() {}, tabs: [{ id: 'a', label: 'Danh mục' }, { id: 'b', label: 'Kích thước' }, { id: 'c', label: 'Chất liệu' }],
+  }));
+  assert.match(html, /role="tablist" aria-label="Loại danh mục"/);
+  assert.equal(html.match(/role="tab"/g).length, 3);
+  assert.equal(html.match(/aria-selected="true"/g).length, 1);
+  assert.match(html, /aria-selected="true"(?:(?!<\/button>)[\s\S])*Kích thước/);
+});
