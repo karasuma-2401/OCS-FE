@@ -488,7 +488,7 @@ export function ContractListPage() {
             <Button
               size="md"
               startIcon={<Plus size={16} aria-hidden="true" />}
-              onClick={() => navigate('/shop/reception/new?direct=1')}
+              onClick={() => navigate('/shop/reception/new?direct=1&from=contracts')}
             >
               Tiếp nhận ký gửi
             </Button>
