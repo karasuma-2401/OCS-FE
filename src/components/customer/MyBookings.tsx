@@ -174,12 +174,12 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
           {appointments.map((appt) => (
             <div
               key={appt.id}
-              className="rounded-2xl border border-border bg-brand-pink-light p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between space-y-4"
+              className="rounded-2xl border border-border bg-white p-5 shadow-xs transition hover:border-brand-pink/70 hover:shadow-sm flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
+                <div className="flex items-center justify-between border-b border-border/70 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-accent-dark">
+                    <span className="rounded-md bg-brand-pink-surface px-2 py-0.5 text-xs font-mono font-bold text-brand-highlight">
                       {appt.trackingNumber}
                     </span>
                   </div>
@@ -188,7 +188,7 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="flex items-center gap-2 text-text-secondary">
-                    <Calendar size={15} className="text-muted" />
+                    <Calendar size={15} className="shrink-0 text-text-muted" />
                     <span>
                       {new Date(appt.appointmentDate).toLocaleDateString('vi-VN', {
                         weekday: 'short',
@@ -200,24 +200,24 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
                   </div>
 
                   <div className="flex items-center gap-2 text-text-secondary">
-                    <Clock size={15} className="text-muted" />
+                    <Clock size={15} className="shrink-0 text-text-muted" />
                     <span>{appt.timeSlotDisplay || `${appt.startTime} - ${appt.endTime}`}</span>
                   </div>
 
                   <div className="flex items-center gap-2 text-text-secondary">
-                    <Package size={15} className="text-muted" />
+                    <Package size={15} className="shrink-0 text-text-muted" />
                     <span>Ước tính: {appt.estimatedItemCount} món</span>
                   </div>
 
                   <div className="flex items-center gap-2 text-text-secondary">
-                    <span className="rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-muted">
+                    <span className="rounded-md border border-border/70 bg-surface-dashboard px-2 py-0.5 text-[11px] font-medium text-text-secondary">
                       {appt.submissionMethod === 'Shipping' ? 'Chuyển phát' : 'Tại quầy OCS'}
                     </span>
                   </div>
                 </div>
 
                 {appt.note && (
-                  <p className="rounded-xl bg-surface p-2.5 text-xs text-text-secondary italic">
+                  <p className="rounded-xl border border-brand-pink-light bg-brand-pink-surface/65 p-2.5 text-xs text-text-secondary italic">
                     "{appt.note}"
                   </p>
                 )}
@@ -230,8 +230,8 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
               </div>
 
               {/* Bottom Actions */}
-              <div className="flex items-center justify-between border-t border-border/50 pt-3">
-                <span className="text-[11px] text-muted">
+              <div className="flex items-center justify-between border-t border-border/70 pt-3">
+                <span className="text-[11px] text-text-muted">
                   Tạo lúc: {new Date(appt.createdAt).toLocaleDateString('vi-VN')}
                 </span>
 
@@ -296,11 +296,11 @@ export function MyBookings({ onNewBookingClick }: MyBookingsProps) {
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Ví dụ: Bận đột xuất, muốn đổi sang ngày khác..."
-                className="w-full rounded-xl border border-border bg-surface p-2.5 text-xs text-ink outline-none focus:border-brand-pink-focus"
+                className="w-full rounded-xl border border-border bg-white p-2.5 text-xs text-ink outline-none focus:border-brand-pink-focus"
               />
             </div>
 
-            <div className="rounded-xl bg-surface p-3 text-xs text-muted space-y-1">
+            <div className="rounded-xl bg-surface-dashboard p-3 text-xs text-text-muted space-y-1">
               <p>• Theo quy định, chỉ được hủy trước giờ hẹn tối thiểu 2 tiếng.</p>
               <p>• Sau khi hủy, slot sẽ được mở lại cho khách hàng khác.</p>
             </div>

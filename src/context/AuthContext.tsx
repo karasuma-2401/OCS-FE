@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import type { User, RoleCode, LoginResponse } from '@/types';
 import { getMe, logout as apiLogout, login as apiLogin, type LoginRequest } from '@/api/auth';
 import { notificationApi } from '@/api/notificationApi';
@@ -33,6 +33,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [bootstrapError, setBootstrapError] = useState(false);
+  const inFlightCheckRef = useRef<Promise<void> | null>(null);
+  const lastCheckedAtRef = useRef(0);
 
   // Broadcast helper
   const postSyncMessage = useCallback((action: 'LOGIN' | 'LOGOUT') => {
@@ -49,29 +51,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Check current session against /me
   const checkAuth = useCallback(async (foreground = false) => {
+    if (inFlightCheckRef.current) {
+      return inFlightCheckRef.current;
+    }
     if (foreground) {
       setStatus('checking');
       setBootstrapError(false);
     }
-    try {
-      const data = await getMe();
-      setUser(data.user);
-      setExpiresAt(data.expiresAt);
-      setStatus('authenticated');
-    } catch (err: unknown) {
-      const error = err as { response?: { status?: number } };
-      if (error.response?.status === 401) {
-        setUser(null);
-        setExpiresAt(null);
-        setStatus('anonymous');
-      } else {
-        // Network error / timeout / 5xx: do NOT assume cookie was revoked
-        if (foreground) {
-          setBootstrapError(true);
+    const task = (async () => {
+      try {
+        const data = await getMe();
+        lastCheckedAtRef.current = Date.now();
+        setUser(data.user);
+        setExpiresAt(data.expiresAt);
+        setStatus('authenticated');
+      } catch (err: unknown) {
+        const error = err as { response?: { status?: number } };
+        if (error.response?.status === 401) {
+          lastCheckedAtRef.current = Date.now();
+          setUser(null);
+          setExpiresAt(null);
           setStatus('anonymous');
+        } else {
+          // Network error / timeout / 5xx: do NOT assume cookie was revoked
+          if (foreground) {
+            setBootstrapError(true);
+            setStatus('anonymous');
+          }
         }
+      } finally {
+        inFlightCheckRef.current = null;
       }
-    }
+    })();
+    inFlightCheckRef.current = task;
+    return task;
   }, []);
 
   // Initial bootstrap on mount
@@ -130,6 +143,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return;
           }
         }
+        if (Date.now() - lastCheckedAtRef.current < 25_000) {
+          return;
+        }
         // Periodic background revalidation
         void checkAuth();
       }
@@ -153,12 +169,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (status !== 'authenticated') return;
-    const timer = window.setInterval(() => void checkAuth(), 30_000);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void checkAuth();
+      }
+    }, 60_000);
     return () => window.clearInterval(timer);
   }, [status, checkAuth]);
 
   // Set user after successful login
   const setAuthenticatedUser = useCallback((newUser: User, newExpiresAt: string) => {
+    lastCheckedAtRef.current = Date.now();
     setUser(newUser);
     setExpiresAt(newExpiresAt);
     setStatus('authenticated');

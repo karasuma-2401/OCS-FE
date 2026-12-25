@@ -1,9 +1,17 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
 
-html { scrollbar-gutter: stable; }
+:root {
+  color-scheme: light;
+}
+
+html {
+  scrollbar-gutter: stable;
+  overflow-x: clip;
+}
 
 html,
 body {
   background-color: var(--color-paper);
+  overflow-x: clip;
 }

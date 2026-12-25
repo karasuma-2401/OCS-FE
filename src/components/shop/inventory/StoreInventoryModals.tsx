@@ -80,7 +80,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
     <form onSubmit={submit} className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant={excel ? 'outline' : 'primary'} disabled={busy} onClick={() => { setExcel(false); setError(''); }}>Nhập trực tiếp</Button>
-        <Button variant={excel ? 'primary' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }}>Nhập Excel</Button>
+        <Button variant={excel ? 'excel' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }} className={!excel ? 'border-excel-border text-excel enabled:hover:border-excel enabled:hover:bg-excel-surface focus-visible:outline-excel' : undefined}>Nhập Excel</Button>
       </div>
       {!options ? !error && <SkeletonLoading variant="cards" count={2} label="Đang tải danh mục sản phẩm…" /> : <>
         <fieldset disabled={excel || busy} className={excel ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>
@@ -111,7 +111,7 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
           </label>
         </fieldset>
         {excel && <section className="space-y-3">
-          <Button variant="outline" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
+          <Button variant="excel" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
           <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu tên thương hiệu, danh mục và mã vị trí ở trang thứ hai. Tối đa 100 món.</p>
           <input aria-label="Chọn tệp nhập hàng" type="file" accept=".xlsx" className={selectStyle} disabled={busy}
             onChange={async e => {
@@ -174,7 +174,7 @@ export function StockCountModal({ onClose }: { onClose: () => void }) {
         {extra.map(code => <p key={code} className="text-red-700">Ngoài danh sách · {code}</p>)}
         {missing.map(item => <p key={item.id}>Chưa quét · {item.location ?? 'Chưa xếp'} · {item.name} · {item.barcode}</p>)}
       </div>
-      <Button onClick={() => downloadCount([
+      <Button variant="excel" onClick={() => downloadCount([
         ...items.map(x => [x.barcode, x.name, x.location ?? '', seen.has(x.barcode) ? 'Đã khớp' : 'Chưa quét']),
         ...extra.map(code => [code, '', '', 'Ngoài danh sách']),
       ])}>Xuất kết quả Excel</Button>

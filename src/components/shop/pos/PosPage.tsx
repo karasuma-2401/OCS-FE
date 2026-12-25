@@ -37,8 +37,8 @@ export const PosPage: React.FC<PosPageProps> = ({ initialSubTab }) => {
             onClick={() => setIsVietQrDrawerOpen(true)}
             className={`inline-flex items-center gap-2 rounded-control border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               pendingVietQrCount > 0
-                ? 'border-brand-pink/60 bg-paper text-brand-ink hover:border-brand-highlight hover:bg-brand-pink-surface'
-                : 'border-border/80 bg-paper text-ink hover:border-brand-pink/60 hover:bg-brand-pink-surface'
+                ? 'border-brand-pink/60 bg-white text-brand-ink hover:border-brand-highlight hover:bg-brand-pink-surface'
+                : 'border-border/80 bg-white text-ink hover:border-brand-pink/60 hover:bg-brand-pink-surface'
             }`}
             title="Mở danh sách hóa đơn đang chờ thanh toán VietQR"
           >
@@ -51,7 +51,7 @@ export const PosPage: React.FC<PosPageProps> = ({ initialSubTab }) => {
               className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums leading-none ${
                 pendingVietQrCount > 0
                   ? 'bg-brand-highlight text-white'
-                  : 'bg-surface text-muted'
+                  : 'bg-surface-dashboard text-muted'
               }`}
             >
               {pendingVietQrCount}

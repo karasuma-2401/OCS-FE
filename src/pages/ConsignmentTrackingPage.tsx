@@ -124,7 +124,7 @@ export function ConsignmentTrackingPage() {
         );
       },
     },
-    { key: 'action', header: 'Thao tác', render: item => <TableDetailButton onClick={() => openContract(item.contractId)} /> },
+    { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: item => <TableDetailButton onClick={() => openContract(item.contractId)} /> },
   ];
   useEffect(() => {
     const controller = new AbortController();
@@ -181,28 +181,29 @@ export function ConsignmentTrackingPage() {
         <div className="px-3 py-3"><p className="text-xs font-semibold text-text-secondary">Đã bán</p><p className="mt-1 text-xl font-bold text-state-success-strong">{data.overview.soldProducts} <span className="text-xs font-medium text-muted">sản phẩm</span></p></div>
         <div className="px-3 py-3"><p className="text-xs font-semibold text-text-secondary">Đã quyết toán</p><p className="mt-1 text-xl font-bold text-brand-highlight">{money(data.overview.settledAmount)}</p></div>
       </section>
-      <section aria-label="Danh sách đợt ký gửi" className="min-w-0 rounded-card border border-border bg-surface-active shadow-sm [&_.bg-paper]:!bg-white">
+      <section aria-label="Danh sách đợt ký gửi" className="min-w-0 rounded-card border border-brand-lavender/60 bg-white shadow-[var(--shadow-card)]">
         <div className="border-b border-border px-4 py-5 sm:px-6">
           <h2 className="!mt-0 !text-base !tracking-normal text-brand-ink">Danh sách đợt ký gửi</h2>
           <form className="mt-4 space-y-4" onSubmit={event => { event.preventDefault(); setFilters({ ...draft, query: draft.query.trim() }); setPage(1); setDetailsOpen(false); setSelectedContractId(null); }}>
             <Input aria-label="Tìm đợt ký gửi" placeholder="Mã hợp đồng, tên hoặc mã sản phẩm…" value={draft.query} onChange={event => updateDraft('query', event.target.value)} startAdornment={<Search size={18} aria-hidden="true" />} />
-            <div className="flex flex-nowrap items-end gap-2.5 overflow-x-auto pb-1">
-              <div className="min-w-[150px] flex-1">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <div className="min-w-0">
                 <Combobox label="Trạng thái hợp đồng" value={draft.status} onChange={value => updateDraft('status', value)} options={[{ value: 'all', label: 'Tất cả trạng thái' }, { value: 'Active', label: 'Đang hiệu lực' }, { value: 'Completed', label: 'Đã hoàn tất' }, { value: 'Cancelled', label: 'Đã hủy' }]} />
               </div>
-              <div className="min-w-[135px] flex-1">
+              <div className="min-w-0">
                 <DatePicker key={`signed-from-${dateKey}`} label="Ngày ký từ" value={draft.signedFrom} onChange={value => updateDraft('signedFrom', value)} max={draft.signedTo || undefined} />
               </div>
-              <div className="min-w-[135px] flex-1">
+              <div className="min-w-0">
                 <DatePicker key={`signed-to-${dateKey}`} label="Ngày ký đến" value={draft.signedTo} onChange={value => updateDraft('signedTo', value)} min={draft.signedFrom || undefined} />
               </div>
-              <div className="min-w-[135px] flex-1">
+              <div className="min-w-0">
                 <DatePicker key={`expires-from-${dateKey}`} label="Hết hạn từ" value={draft.expiresFrom} onChange={value => updateDraft('expiresFrom', value)} max={draft.expiresTo || undefined} />
               </div>
-              <div className="min-w-[135px] flex-1">
+              <div className="min-w-0">
                 <DatePicker key={`expires-to-${dateKey}`} label="Hết hạn đến" value={draft.expiresTo} onChange={value => updateDraft('expiresTo', value)} min={draft.expiresFrom || undefined} />
               </div>
-              <Button type="button" variant="outline" size="sm" className="min-h-10 shrink-0 whitespace-nowrap !bg-white" onClick={() => { setDraft(current => ({ ...current, ...nextThirtyDays() })); setDateKey(key => key + 1); }}>Sắp hết hạn trong 30 ngày</Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               <Button type="button" variant="outline" size="sm" className="min-h-10 shrink-0 whitespace-nowrap !bg-white" onClick={() => { setDraft(current => ({ ...current, ...nextThirtyDays() })); setDateKey(key => key + 1); }}>Sắp hết hạn trong 30 ngày</Button>
               <Button type="submit" size="sm" className="min-h-10 shrink-0 whitespace-nowrap px-4" startIcon={<Search size={16} aria-hidden="true" />}>Áp dụng bộ lọc</Button>
               {hasFilters && <Button type="button" variant="ghost" size="sm" className="min-h-10 shrink-0 whitespace-nowrap" onClick={clearFilters} startIcon={<RotateCcw size={14} aria-hidden="true" />}>Xóa bộ lọc</Button>}
@@ -211,7 +212,7 @@ export function ConsignmentTrackingPage() {
           </form>
           <p className="mt-3 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem bảng</p>
         </div>
-        {loading ? <div className="p-5"><SkeletonLoading variant="table" label="Đang tải các đợt ký gửi..." /></div> : error !== null ? <div className="p-5"><ErrorState title={error === 403 ? 'Bạn không có quyền truy cập' : 'Không thể tải các đợt ký gửi'} description={error === 403 ? 'Tài khoản hoặc hồ sơ khách hàng của bạn không đủ điều kiện truy cập.' : 'Vui lòng kiểm tra kết nối và thử lại.'} onRetry={error === 403 ? undefined : () => setRefreshKey(key => key + 1)} /></div> : data.items.length === 0 ? <div className="p-5"><EmptyState title="Không tìm thấy đợt ký gửi" description="Thử thay đổi hoặc xóa bộ lọc." /></div> : <><Table className="rounded-none border-0 !bg-surface-active [&_thead]:!bg-white [&_thead]:!text-text-secondary" columns={columns} data={data.items} rowKey="contractId" selectedRowKey={selectedContractId} onRowClick={item => setSelectedContractId(item.contractId)} onRowDoubleClick={item => openContract(item.contractId)} />{data.totalPages > 1 && <div className="border-t border-border px-4 py-4"><Pagination page={page} totalPages={data.totalPages} onPageChange={nextPage => { setPage(nextPage); setSelectedContractId(null); setDetailsOpen(false); }} aria-label="Phân trang đợt ký gửi" /></div>}</>}
+        {loading ? <div className="p-5"><SkeletonLoading variant="table" label="Đang tải các đợt ký gửi..." /></div> : error !== null ? <div className="p-5"><ErrorState title={error === 403 ? 'Bạn không có quyền truy cập' : 'Không thể tải các đợt ký gửi'} description={error === 403 ? 'Tài khoản hoặc hồ sơ khách hàng của bạn không đủ điều kiện truy cập.' : 'Vui lòng kiểm tra kết nối và thử lại.'} onRetry={error === 403 ? undefined : () => setRefreshKey(key => key + 1)} /></div> : data.items.length === 0 ? <div className="p-5"><EmptyState title="Không tìm thấy đợt ký gửi" description="Thử thay đổi hoặc xóa bộ lọc." /></div> : <><Table className="rounded-none border-0 !bg-white" columns={columns} data={data.items} rowKey="contractId" selectedRowKey={selectedContractId} selectionAppearance="accent" onRowClick={item => setSelectedContractId(item.contractId)} onRowDoubleClick={item => openContract(item.contractId)} />{data.totalPages > 1 && <div className="border-t border-border px-4 py-4"><Pagination page={page} totalPages={data.totalPages} onPageChange={nextPage => { setPage(nextPage); setSelectedContractId(null); setDetailsOpen(false); }} aria-label="Phân trang đợt ký gửi" /></div>}</>}
       </section>
     </>}
     {selectedItem && <ConsignmentDetailsModal key={selectedItem.contractId} item={selectedItem} onClose={() => setDetailsOpen(false)} onPayoutConfirmed={() => setRefreshKey(key => key + 1)} />}

@@ -63,6 +63,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   const limitRef = React.useRef(50);
   const loadedLimit = React.useRef(50);
   const listRequest = React.useRef(0);
+  const lastFetchAtRef = React.useRef(0);
+  const isPushActiveRef = React.useRef(false);
   const toastRef = React.useRef(toast);
   toastRef.current = toast;
 
@@ -107,6 +109,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         const res = await notificationApi.getMyNotifications(nextLimit);
         if (request !== listRequest.current) return;
         loadedLimit.current = nextLimit;
+        lastFetchAtRef.current = Date.now();
         setCurrentLimit(nextLimit);
         setNotifications(res.data);
         setUnreadCount(res.unreadCount);
@@ -200,6 +203,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     userId: user?.id,
     onForegroundMessage: handleForegroundMessage,
   });
+  isPushActiveRef.current = fcmHook.isPushActive;
 
   const sendCategoryTestNotification = useCallback(
     async (category?: string): Promise<TestNotificationResponse> => {
@@ -218,27 +222,42 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     limitRef.current = 50;
     loadedLimit.current = 50;
     setError(null);
+    lastFetchAtRef.current = 0;
     if (!user?.id) {
       setLoading(false);
       return;
     }
 
+    let cancelled = false;
+    let pollTimer: number | undefined;
+    const schedulePoll = () => {
+      const delayMs = isPushActiveRef.current ? 60_000 : 30_000;
+      pollTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        if (document.visibilityState === 'visible') {
+          void fetchNotifications();
+        }
+        schedulePoll();
+      }, delayMs);
+    };
+
     void fetchNotifications();
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
+    schedulePoll();
+
+    const handleFocus = () => {
+      if (Date.now() - lastFetchAtRef.current >= 15_000) {
         void fetchNotifications();
       }
-    }, 8000);
-
-    const handleFocus = () => void fetchNotifications();
+    };
     const handleCustomRefresh = () => void fetchNotifications();
 
     window.addEventListener('focus', handleFocus);
     window.addEventListener('ocs:notification:refresh', handleCustomRefresh);
 
     return () => {
+      cancelled = true;
       listRequest.current++;
-      window.clearInterval(interval);
+      if (pollTimer !== undefined) window.clearTimeout(pollTimer);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('ocs:notification:refresh', handleCustomRefresh);
     };

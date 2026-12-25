@@ -28,6 +28,7 @@ export function useFcm(options: UseFcmOptions = {}) {
   const messageCallbackRef = useRef(onForegroundMessage);
   messageCallbackRef.current = onForegroundMessage;
   const pendingRef = useRef<{ userId: string; promise: Promise<string | null> } | null>(null);
+  const lastSyncAtRef = useRef<{ userId: string; at: number } | null>(null);
 
   const refreshStatus = useCallback(async () => {
     if (!enabled || !userId) return null;
@@ -146,7 +147,15 @@ export function useFcm(options: UseFcmOptions = {}) {
     setError(null);
     if (!enabled || !userId) return;
     localStorage.removeItem('ocs_dev_fcm_token');
-    const synchronize = () => {
+    const synchronize = (fromFocus = false) => {
+      if (
+        fromFocus &&
+        lastSyncAtRef.current?.userId === userId &&
+        Date.now() - lastSyncAtRef.current.at < 60_000
+      ) {
+        return;
+      }
+      lastSyncAtRef.current = { userId, at: Date.now() };
       const optedOut = localStorage.getItem(`ocs_fcm_opted_out_${userId}`) === '1';
       if (!optedOut && isFirebaseClientConfigured && 'Notification' in window && Notification.permission === 'granted') {
         void requestPermissionAndRegister();
@@ -155,16 +164,18 @@ export function useFcm(options: UseFcmOptions = {}) {
         void refreshStatus();
       }
     };
-    synchronize();
-    window.addEventListener('focus', synchronize);
-    window.addEventListener('online', synchronize);
+    const handleFocus = () => synchronize(true);
+    const handleOnline = () => synchronize(false);
+    synchronize(false);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('online', handleOnline);
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') synchronize();
+      if (document.visibilityState === 'visible') synchronize(false);
     }, 5 * 60_000);
     return () => {
       currentUserRef.current = undefined;
-      window.removeEventListener('focus', synchronize);
-      window.removeEventListener('online', synchronize);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('online', handleOnline);
       window.clearInterval(timer);
     };
   }, [enabled, userId, refreshStatus, requestPermissionAndRegister]);

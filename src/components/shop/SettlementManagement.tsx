@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Banknote, Check, CheckCircle2, Clock3, FileCheck2, RefreshCw, Search, Send, Wallet, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, Banknote, Check, CheckCircle2, Clock3, FileCheck2, Maximize2, RefreshCw, Search, Send, Wallet, X } from 'lucide-react';
 import { settlementsApi, type Payout, type PayoutHistory, type SettlementContract, type SettlementLine, type SettlementPreview } from '@/api/settlements';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, ImageLightboxModal, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
@@ -114,18 +114,43 @@ const resolveEligibilityFactors = (item: {
 function PayoutProof({ payoutId, uploadedUrl }: { payoutId?: string; uploadedUrl?: string }) {
   const [src, setSrc] = useState('');
   const [failed, setFailed] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   useEffect(() => {
     let objectUrl = '';
     let active = true;
     setSrc('');
     setFailed(false);
+    setLightboxOpen(false);
     const load = payoutId ? settlementsApi.readProof(payoutId) : uploadedUrl ? settlementsApi.readUploadedProof(uploadedUrl) : Promise.reject(new Error('Missing proof'));
     void load.then(blob => { objectUrl = URL.createObjectURL(blob); if (active) setSrc(objectUrl); }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [payoutId, uploadedUrl]);
-  return src
-    ? <a href={src} target="_blank" rel="noreferrer"><img src={src} alt="Chứng từ giải ngân" className="max-h-64 rounded-card border border-border object-contain" /></a>
-    : <span className="text-xs text-muted">{failed ? 'Không tải được chứng từ giải ngân.' : 'Đang tải chứng từ…'}</span>;
+  return src ? (
+    <>
+      <button
+        type="button"
+        onClick={() => setLightboxOpen(true)}
+        aria-label="Phóng to ảnh chứng từ giải ngân"
+        className="group relative inline-flex max-w-full overflow-hidden rounded-card border border-border bg-white focus-visible:outline-2 focus-visible:outline-brand-highlight"
+      >
+        <img src={src} alt="Chứng từ giải ngân" className="max-h-64 object-contain" />
+        <span className="absolute inset-0 flex items-center justify-center gap-1.5 bg-ink/40 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <Maximize2 size={15} aria-hidden="true" />
+          Phóng to ảnh
+        </span>
+      </button>
+      <ImageLightboxModal
+        open={lightboxOpen}
+        src={src}
+        alt="Chứng từ giải ngân"
+        title="Chứng từ giải ngân"
+        downloadName={payoutId ? `chung-tu-${payoutId}.png` : 'chung-tu-giai-ngan.png'}
+        onClose={() => setLightboxOpen(false)}
+      />
+    </>
+  ) : (
+    <span className="text-xs text-muted">{failed ? 'Không tải được chứng từ giải ngân.' : 'Đang tải chứng từ…'}</span>
+  );
 }
 
 function SettlementLines({ lines, emptyText = 'Chưa có khoản tiền đủ điều kiện quyết toán.' }: { lines: SettlementLine[]; emptyText?: string }) {
@@ -473,13 +498,7 @@ export function SettlementManagement() {
       cellClassName: 'text-center',
       render: c => (
         c.bankCode && c.bankAccountNumber ? (
-          <div className="mx-auto max-w-[170px] space-y-1 text-xs">
-            <p className="truncate font-semibold text-brand-ink" title={c.bankCode}>{c.bankCode}</p>
-            <p className="truncate font-mono text-ink" title={c.bankAccountNumber}>{c.bankAccountNumber}</p>
-            {c.bankAccountHolder && (
-              <p className="truncate text-xs text-muted" title={c.bankAccountHolder}>{c.bankAccountHolder}</p>
-            )}
-          </div>
+          <Badge variant="success">Đã có</Badge>
         ) : (
           <Badge variant="warning">Thiếu tài khoản nhận</Badge>
         )
@@ -518,23 +537,9 @@ export function SettlementManagement() {
           return <Badge variant="neutral">Chưa có sản phẩm</Badge>;
         }
         if (activeCount === 0) {
-          return (
-            <div>
-              <Badge variant="success">Đã xử lý hết</Badge>
-              {(c.compensatedProductCount ?? 0) > 0 && (
-                <p className="mt-1 text-xs text-brand-highlight">{c.compensatedProductCount} bồi thường</p>
-              )}
-            </div>
-          );
+          return <Badge variant="success">Đã xử lý hết</Badge>;
         }
-        return (
-          <div>
-            <Badge variant="warning">Chờ xử lý</Badge>
-            {(c.compensatedProductCount ?? 0) > 0 && (
-              <p className="mt-1 text-xs text-brand-highlight">{c.compensatedProductCount} bồi thường</p>
-            )}
-          </div>
-        );
+        return <Badge variant="warning">Chờ xử lý</Badge>;
       },
     },
     {
@@ -579,7 +584,8 @@ export function SettlementManagement() {
     {
       key: 'action',
       header: 'Thao tác',
-      headerClassName: 'w-24 text-left xl:w-[8%]',
+      headerClassName: 'w-28 text-center whitespace-nowrap xl:w-[8%]',
+      cellClassName: 'text-center whitespace-nowrap',
       render: contract => <TableDetailButton onClick={() => void openPreview(contract.contractId)} />,
     },
   ];
@@ -662,7 +668,8 @@ export function SettlementManagement() {
     {
       key: 'action',
       header: 'Thao tác',
-      headerClassName: 'w-24 text-left xl:w-[8%]',
+      headerClassName: 'w-28 text-center whitespace-nowrap xl:w-[8%]',
+      cellClassName: 'text-center whitespace-nowrap',
       render: payout => <TableDetailButton onClick={() => void openPayout(payout.id)} />,
     },
   ];
@@ -726,7 +733,7 @@ export function SettlementManagement() {
 
       {/* File Folder Tab Navigation (White & Pink Style) */}
       <div>
-        <div className="relative z-10 -mb-px flex items-end max-sm:overflow-x-auto" role="tablist" aria-label="Chức năng quyết toán">
+        <div className="relative z-10 -mb-px flex items-end overflow-x-auto overflow-y-hidden pr-8 [scrollbar-width:none]" role="tablist" aria-label="Chức năng quyết toán">
           {/* Tab 1: Hợp đồng & lập quyết toán */}
           <button
             type="button"
@@ -877,7 +884,7 @@ export function SettlementManagement() {
               </span>
             </div>}
 
-            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="w-full !rounded-none !border-0 !bg-surface-default" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredContracts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">

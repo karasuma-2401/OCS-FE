@@ -57,7 +57,7 @@ export function CustomerManagement() {
     { key: 'contracts', header: 'Ký gửi', render: row => <div><p className="font-semibold">{row.contractCount} hợp đồng</p><p className="mt-1 text-xs text-muted">{row.onSaleCount} hàng ký gửi đang bán</p><p className="mt-1 text-xs text-muted">{row.productCount} sản phẩm tiếp nhận</p></div> },
     { key: 'paid', header: 'Giải ngân đã chuyển', render: row => <span className="font-bold tabular-nums text-brand-highlight">{money(row.paidOut)}</span> },
     { key: 'created', header: 'Ngày tạo', render: row => date(row.createdAt) },
-    { key: 'actions', header: '', render: row => <TableDetailButton onClick={() => { setSelected(row.id); setDetailId(row.id); }} /> },
+    { key: 'actions', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: row => <TableDetailButton onClick={() => { setSelected(row.id); setDetailId(row.id); }} /> },
   ];
   if (!permitted) return <ErrorState title="Chưa có quyền xem khách hàng" description="Tài khoản cần được cấp quyền xem hồ sơ khách hàng." />;
   return <div className="space-y-5">

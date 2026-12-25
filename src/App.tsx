@@ -2,10 +2,11 @@ import React, { Suspense } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
-import { AuthLayout } from './components/layout/AuthLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { SkeletonLoading } from './components/shared';
+
+const AuthLayout = React.lazy(() => import('./components/layout/AuthLayout').then((m) => ({ default: m.AuthLayout })));
 
 const CatalogPage = React.lazy(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
 const ConsignPage = React.lazy(() => import('./pages/ConsignPage').then((m) => ({ default: m.ConsignPage })));
@@ -76,7 +77,7 @@ export default function App() {
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
       </Route>
 
-      <Route element={<AuthLayout />}>
+      <Route element={<Suspense fallback={<SkeletonLoading variant="page" label="Đang tải..." className="min-h-screen p-6" />}><AuthLayout /></Suspense>}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/verify-otp" element={<VerifyOtpPage />} />

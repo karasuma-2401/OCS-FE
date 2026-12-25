@@ -93,6 +93,10 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
     if (selectedId === item.id) { focusDetail(); return; }
     setSelectedId(item.id);
   };
+  const openAppointmentDetail = (item: Appointment) => {
+    setSelectedId(item.id);
+    focusDetail();
+  };
   useEffect(() => {
     if (selectedId) focusDetail();
   }, [selectedId]);
@@ -103,7 +107,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
     { key: 'customer', header: 'Khách hàng', render: item => <><strong>{item.customerName}</strong><br /><span className="text-xs text-muted">{item.customerPhone}</span></> },
     { key: 'count', header: 'Số món', accessor: 'estimatedItemCount' },
     { key: 'status', header: 'Trạng thái', render: item => <Badge variant={item.status === 'Completed' ? 'success' : item.status === 'Scheduled' ? 'info' : item.status === 'CheckedIn' ? 'brand' : item.status === 'Cancelled' || item.status === 'NoShow' ? 'danger' : 'neutral'}>{labels[item.status]}</Badge> },
-    { key: 'action', header: 'Thao tác', render: item => <TableDetailButton onClick={() => selectAppointment(item)} /> },
+    { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: item => <TableDetailButton ariaLabel={`Xem chi tiết lịch ${item.trackingNumber}`} onClick={() => openAppointmentDetail(item)} /> },
   ];
 
   return <section className="space-y-5" aria-labelledby="appointments-title">
@@ -111,7 +115,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
     {notice && <Toast variant="success" title="Thành công" message={notice} onClose={() => setNotice('')} />}
     <PageHeaderCard titleId="appointments-title" icon={<CalendarDays size={24} />} title="Lịch hẹn và tiếp nhận" description="Xem lịch hẹn và tiếp nhận khách ký gửi." actions={<>{onSwitchRole && <Button variant="outline" onClick={onSwitchRole}>Đổi vai trò</Button>}{canManage && <Button variant="outline" onClick={() => navigate('/shop/appointment-slots')}>Quản lý khung giờ</Button>}{canReceive && <Button onClick={() => navigate('/shop/reception/new?direct=1')}>Tiếp nhận khách trực tiếp</Button>}</>} />
     <DetailSplitLayout open={Boolean(selected)}>
-      <DataTableCard className="min-w-0 overflow-hidden !bg-white !border-border">
+      <DataTableCard className="min-w-0 overflow-hidden !bg-white">
         <div className="border-b border-border px-4 py-5 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-bold text-brand-ink">Lịch tiếp nhận</h2><p className="mt-0.5 text-xs text-text-secondary">Mặc định hiển thị lịch từ hôm nay trở đi.</p></div><Button variant="outline" size="sm" disabled={loading} startIcon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => setRefresh(value => value + 1)}>Làm mới</Button></div>
         <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); }}>
@@ -123,7 +127,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
         </form>
         <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush className="!bg-white" columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} onRowDoubleClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
+        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush className="!bg-white" columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={selectAppointment} onRowDoubleClick={openAppointmentDetail} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
       </DataTableCard>
       {selected && <DetailPanel panelRef={detailRef} title="Chi tiết lịch hẹn" description="Thông tin và thao tác theo quyền của bạn" disabled={busy} onClose={() => { setSelectedId(null); document.getElementById('appointment-search')?.focus(); }}>
         <div className="p-5">

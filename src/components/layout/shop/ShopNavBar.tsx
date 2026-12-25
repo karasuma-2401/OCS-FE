@@ -27,11 +27,13 @@ import {
   Home,
   LogOut,
   LayoutDashboard,
+  Menu,
   Settings,
   ShoppingBag,
   ShoppingCart,
   Store,
   UsersRound,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { screenPaths, type ShopNavId } from "@/auth/permissions";
@@ -135,6 +137,7 @@ export default function ShopNavBar({
   className = "",
 }: ShopNavBarProps) {
   const [selected, setSelected] = useState<ShopNavId>(initialActive);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
       if (typeof window !== "undefined" && window.sessionStorage?.getItem) {
@@ -215,7 +218,13 @@ export default function ShopNavBar({
   useLayoutEffect(() => {
     syncPill(!hasMountedRef.current);
     hasMountedRef.current = true;
-  }, [currentActive, contractsActive, collapsed, visibleItems.length, showContractManagement, syncPill]);
+  }, [currentActive, contractsActive, collapsed, mobileOpen, visibleItems.length, showContractManagement, syncPill]);
+
+  useEffect(() => {
+    const handleResize = () => syncPill(true);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [syncPill]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -244,6 +253,7 @@ export default function ShopNavBar({
       event.preventDefault();
       return;
     }
+    setMobileOpen(false);
     if (onNavigate) {
       event.preventDefault();
       onNavigate(item);
@@ -277,7 +287,7 @@ export default function ShopNavBar({
           collapsed ? "lg:w-16" : "lg:w-64"
         }`}
       />
-      <div className={`u417 print:hidden ${collapsed ? "is-rail" : ""} ${className}`}>
+      <div className={`u417 print:hidden lg:-ml-4 ${collapsed ? "is-rail" : ""} ${className}`}>
         <aside
           id={sidebarId}
           aria-label="Điều hướng cửa hàng"
@@ -297,7 +307,7 @@ export default function ShopNavBar({
           </button>
 
           <div
-            className={`flex min-h-[68px] flex-col gap-4 p-3.5 transition-[padding] lg:h-full lg:gap-4 ${
+            className={`u417-shell flex min-h-[56px] flex-col gap-2.5 p-3 transition-[padding] lg:h-full lg:gap-2.5 ${
               collapsed ? "lg:items-center lg:px-2" : ""
             }`}
           >
@@ -306,11 +316,20 @@ export default function ShopNavBar({
                 <Store size={20} />
               </span>
               <b className="u417-lb">OCS</b>
+              <button
+                type="button"
+                onClick={() => setMobileOpen((open) => !open)}
+                aria-expanded={mobileOpen}
+                aria-label={mobileOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+                className="ml-auto inline-flex size-9 items-center justify-center rounded-control border border-brand-pink-light bg-white text-brand-ink transition-colors hover:border-brand-pink-focus hover:bg-brand-pink-surface lg:hidden"
+              >
+                {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              </button>
             </div>
 
             <nav
               aria-label="Điều hướng cửa hàng"
-              className="min-w-0 flex-1 overflow-y-auto py-0.5 [scrollbar-width:thin]"
+              className={`w-full min-w-0 flex-1 overflow-y-auto py-0.5 ocs-thin-scroll ${mobileOpen ? "block" : "hidden lg:block"}`}
             >
               <ul ref={navRef} className="u417-nav">
                 <li ref={pillRef} className="u417-pl" aria-hidden="true" />
@@ -345,6 +364,7 @@ export default function ShopNavBar({
                       className="u417-it"
                       aria-current={contractsActive ? "page" : undefined}
                       onClick={(event) => {
+                        setMobileOpen(false);
                         if (onContracts) {
                           event.preventDefault();
                           onContracts();
@@ -360,12 +380,12 @@ export default function ShopNavBar({
               </ul>
             </nav>
 
-            <div className={`mt-auto flex shrink-0 flex-col items-stretch gap-2.5 ${collapsed ? "lg:w-full" : ""}`}>
+            <div className={`u417-ft mt-auto shrink-0 flex-col items-stretch gap-2 ${mobileOpen ? "flex" : "hidden lg:flex"} ${collapsed ? "lg:w-full" : ""}`}>
               {actions &&
                 (isValidElement(actions)
                   ? cloneElement(actions as ReactElement<{ collapsed?: boolean }>, { collapsed })
                   : actions)}
-              <div className="border-t border-brand-pink-light pt-3">
+              <div className="u417-ft-sep border-t border-brand-pink-light pt-2">
                 <div
                   className="relative"
                   ref={accountRef}
@@ -379,10 +399,10 @@ export default function ShopNavBar({
                     ref={accountButtonRef}
                     type="button"
                     className={`
-                      inline-flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-control border border-brand-pink-light bg-white
-                      px-3 py-2 text-left text-text-secondary transition-colors hover:border-brand-pink-focus hover:bg-brand-pink-surface
+                      u417-ft-btn inline-flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-control border border-brand-pink-light bg-white
+                      px-3 py-1.5 text-left text-text-secondary transition-colors hover:border-brand-pink-focus hover:bg-brand-pink-surface
                       aria-expanded:border-brand-pink-focus aria-expanded:bg-brand-pink-surface
-                      ${collapsed ? "lg:justify-center lg:px-0" : ""}
+                      ${collapsed ? "lg:justify-center lg:gap-0 lg:px-0" : ""}
                     `}
                     aria-label={`Tài khoản ${profileName}`}
                     aria-expanded={accountOpen}
@@ -409,12 +429,12 @@ export default function ShopNavBar({
                     <div
                       id={accountMenuId}
                       className={`
-                        absolute bottom-0 left-[calc(100%+.5rem)] right-auto top-auto z-[110] w-[210px] rounded-xl border border-[#eee6e9] bg-white
-                        p-[.4rem] shadow-[0_12px_32px_rgba(56,37,48,.13)] [&_button]:flex [&_button]:w-full
-                        [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-[.7rem] [&_button]:rounded-lg
-                        [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[.8rem] [&_button]:text-left
-                        [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-[#514b54] [&_button:hover]:bg-[#fbf3f6]
-                        [&_button:hover]:text-[#ae6580] [&_button:disabled]:cursor-wait [&_button:disabled]:opacity-60
+                        absolute bottom-[calc(100%+.5rem)] left-0 right-auto z-[110] w-full max-w-[240px] rounded-xl border border-[#eee6e9] bg-white
+                        p-[.4rem] shadow-[0_12px_32px_rgba(56,37,48,.13)] lg:bottom-0 lg:left-[calc(100%+.5rem)] lg:w-[210px]
+                        [&_button]:flex [&_button]:w-full [&_button]:cursor-pointer [&_button]:items-center [&_button]:gap-[.7rem]
+                        [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[.8rem]
+                        [&_button]:text-left [&_button]:text-[.8rem] [&_button]:font-semibold [&_button]:text-[#514b54]
+                        [&_button:hover]:bg-[#fbf3f6] [&_button:hover]:text-[#ae6580] [&_button:disabled]:cursor-wait [&_button:disabled]:opacity-60
                       `}
                     >
                       <button

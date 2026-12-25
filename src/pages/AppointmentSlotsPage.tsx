@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Clock3, Plus } from 'lucide-react';
 import { appointmentApi, type ManagedTimeSlot } from '@/api/appointmentApi';
 import { parseProblemDetails } from '@/api/auth';
-import { Badge, Button, DataTableCard, Combobox, ErrorState, Input, ListCountSkeleton, Modal, SkeletonLoading, Table, TimePicker, Toast } from '@/components/shared';
+import { Badge, Button, DataTableCard, Combobox, ErrorState, Input, ListCountSkeleton, Modal, SkeletonLoading, Table, TableDetailButton, TimePicker, Toast } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 
 type FormState = { startTime: string; endTime: string; maxCustomers: string; isActive: boolean };
@@ -19,6 +19,7 @@ export function AppointmentSlotsPage() {
   const [notice, setNotice] = useState('');
   const [retry, setRetry] = useState(0);
   const [open, setOpen] = useState(false);
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [editing, setEditing] = useState<ManagedTimeSlot | null>(null);
   const [form, setForm] = useState<FormState>(blank);
   const [saving, setSaving] = useState(false);
@@ -67,13 +68,17 @@ export function AppointmentSlotsPage() {
           className="!rounded-none !border-0 !bg-white"
           data={slots}
           rowKey="id"
+          selectedRowKey={selectedSlotId}
+          selectionAppearance="accent"
+          onRowClick={slot => setSelectedSlotId(slot.id)}
+          onRowDoubleClick={slot => { setSelectedSlotId(slot.id); openEditor(slot); }}
           emptyTitle="Chưa có khung giờ tiếp nhận"
           emptyMessage="Thêm khung giờ đầu tiên để khách có thể đặt lịch."
           columns={[
             { key: 'time', header: 'Khung giờ', render: slot => <div><p className="font-semibold text-brand-ink">{slot.startTime.slice(0, 5)} – {slot.endTime.slice(0, 5)}</p>{slot.hasAppointments && <p className="mt-1 text-xs text-text-secondary">Đã có lịch hẹn</p>}</div> },
             { key: 'capacity', header: 'Số khách tối đa / ngày', render: slot => <span className="tabular-nums">{slot.maxCustomers} khách</span> },
             { key: 'status', header: 'Trạng thái', render: slot => <Badge variant={slot.isActive ? 'success' : 'neutral'}>{slot.isActive ? 'Đang áp dụng' : 'Ngừng áp dụng'}</Badge> },
-            { key: 'action', header: 'Thao tác', headerClassName: 'text-right', cellClassName: 'text-right', render: slot => <Button variant="outline" size="sm" onClick={() => openEditor(slot)}>Chỉnh sửa</Button> },
+            { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: slot => <TableDetailButton ariaLabel={`Xem chi tiết khung giờ ${slot.startTime.slice(0, 5)} – ${slot.endTime.slice(0, 5)}`} onClick={() => { setSelectedSlotId(slot.id); openEditor(slot); }} /> },
           ]}
         />}
         <p className="border-t border-border bg-surface-dashboard/50 px-4 py-3 text-xs leading-5 text-text-secondary sm:px-6">Ngừng áp dụng sẽ ẩn khung giờ khỏi lượt đặt mới; các lịch đã đặt vẫn được giữ. Với khung giờ đã có lịch, hãy tạo khung giờ mới nếu muốn thay đổi giờ bắt đầu hoặc kết thúc.</p>

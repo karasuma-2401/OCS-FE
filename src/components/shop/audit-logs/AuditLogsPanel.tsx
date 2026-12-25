@@ -87,6 +87,7 @@ export function AuditLogsPanel() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [page, setPage] = useState(1);
+  const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [selected, setSelected] = useState<AuditLogItem | null>(null);
   const requestIdRef = useRef(0);
 
@@ -480,9 +481,10 @@ export function AuditLogsPanel() {
       },
       {
         key: 'actions',
-        header: '',
-        cellClassName: 'text-right whitespace-nowrap',
-        render: row => <TableDetailButton onClick={() => setSelected(row)} />,
+        header: 'Thao tác',
+        headerClassName: 'w-28 text-center whitespace-nowrap',
+        cellClassName: 'text-center whitespace-nowrap',
+        render: row => <TableDetailButton onClick={() => { setSelectedRowId(row.id); setSelected(row); }} />,
       },
     ],
     [],
@@ -520,7 +522,7 @@ export function AuditLogsPanel() {
                   : 'Ẩn log thông báo cũ'}
             </Button>
             <Button
-              variant="outline"
+              variant="excel"
               size="sm"
               loading={exporting}
               loadingText="Đang xuất..."
@@ -688,9 +690,13 @@ export function AuditLogsPanel() {
             data={data?.items ?? []}
             rowKey="id"
             loading={loading}
-            onRowClick={row => setSelected(row)}
-            onRowDoubleClick={row => setSelected(row)}
-            selectedRowKey={selected?.id ?? null}
+            onRowClick={row => setSelectedRowId(row.id)}
+            onRowDoubleClick={row => {
+              setSelectedRowId(row.id);
+              setSelected(row);
+            }}
+            selectedRowKey={selectedRowId}
+            selectionAppearance="accent"
             emptyTitle="Chưa có bản ghi nhật ký phù hợp"
             emptyMessage="Thử đổi mốc thời gian hoặc xóa bớt điều kiện lọc để xem thêm."
           />

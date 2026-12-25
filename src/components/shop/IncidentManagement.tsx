@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Check, ClipboardList, Clock3, FileText, Plus, RefreshCw, Search, Send, ShieldCheck, Upload, X } from 'lucide-react';
+import { AlertTriangle, Check, ClipboardList, Clock3, FileText, Maximize2, Plus, RefreshCw, Search, Send, ShieldCheck, Upload, X } from 'lucide-react';
 import { incidentsApi, type IncidentProduct, type IncidentReport, type IncidentStatus, type IncidentType } from '@/api/incidents';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { screenPaths } from '@/auth/permissions';
-import { AlertBanner, Badge, Button, Card, DataTableCard, Combobox, EmptyState, ErrorState, Input, ListCountSkeleton, Modal, PageHeaderCard, SkeletonLoading, Table, TableDetailButton, type BadgeVariant } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, DataTableCard, Combobox, EmptyState, ErrorState, ImageLightboxModal, Input, ListCountSkeleton, Modal, PageHeaderCard, SkeletonLoading, Table, TableDetailButton, type BadgeVariant } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
@@ -43,6 +43,7 @@ const payoutStateText: Record<NonNullable<IncidentReport['payoutStatus']>, strin
   Rejected: 'Đã từ chối',
 };
 const typeText: Record<IncidentType, string> = { Damaged: 'Hư hỏng', Lost: 'Thất lạc', TagSwapped: 'Nhầm tem' };
+const typeVariant: Record<IncidentType, BadgeVariant> = { Damaged: 'warning', Lost: 'danger', TagSwapped: 'info' };
 type IncidentFilter = 'all' | IncidentStatus;
 type IncidentCounts = Record<IncidentFilter, number>;
 const incidentFilters: IncidentFilter[] = ['all', 'Pending', 'NeedsRecheck', 'Approved', 'Compensated'];
@@ -70,11 +71,13 @@ const errorText = (error: unknown) => {
 function EvidenceImage({ url }: { url: string }) {
   const [src, setSrc] = useState('');
   const [failed, setFailed] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   useEffect(() => {
     let current = '';
     let active = true;
     setSrc('');
     setFailed(false);
+    setLightboxOpen(false);
     void incidentsApi.readEvidence(url).then(blob => {
       if (!active) return;
       current = URL.createObjectURL(blob);
@@ -82,9 +85,31 @@ function EvidenceImage({ url }: { url: string }) {
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; if (current) URL.revokeObjectURL(current); };
   }, [url]);
-  return src
-    ? <a href={src} target="_blank" rel="noreferrer"><img src={src} alt="Ảnh chứng cứ sự cố" className="h-24 w-24 rounded-card border border-border object-cover" /></a>
-    : <span className="grid h-24 w-24 place-items-center rounded-card bg-surface-dashboard px-2 text-center text-xs text-muted">{failed ? 'Không tải được ảnh chứng cứ' : 'Đang tải ảnh…'}</span>;
+  return src ? (
+    <>
+      <button
+        type="button"
+        onClick={() => setLightboxOpen(true)}
+        aria-label="Phóng to ảnh chứng cứ sự cố"
+        className="group relative block h-24 w-24 overflow-hidden rounded-card border border-border bg-white focus-visible:outline-2 focus-visible:outline-brand-highlight"
+      >
+        <img src={src} alt="Ảnh chứng cứ sự cố" className="h-full w-full object-cover" />
+        <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <Maximize2 size={16} aria-hidden="true" />
+        </span>
+      </button>
+      <ImageLightboxModal
+        open={lightboxOpen}
+        src={src}
+        alt="Ảnh chứng cứ sự cố"
+        title="Ảnh chứng cứ sự cố"
+        downloadName="anh-chung-cu-su-co.png"
+        onClose={() => setLightboxOpen(false)}
+      />
+    </>
+  ) : (
+    <span className="grid h-24 w-24 place-items-center rounded-card bg-surface-dashboard px-2 text-center text-xs text-muted">{failed ? 'Không tải được ảnh chứng cứ' : 'Đang tải ảnh…'}</span>
+  );
 }
 
 function EvidenceStrip({ urls, onRemove }: { urls: string[]; onRemove?: (index: number) => void }) {
@@ -420,7 +445,7 @@ export function IncidentManagement() {
           </form>
           <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-          {loading ? <SkeletonLoading variant="table" columns={4} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
+          {loading ? <SkeletonLoading variant="table" columns={5} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
             <Table
               className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
               rowKey="id"
@@ -436,12 +461,19 @@ export function IncidentManagement() {
                   key: 'product',
                   header: 'Sản phẩm',
                   render: item => (
-                    <div className="min-w-56">
+                    <div className="min-w-48">
                       <p className="font-bold text-brand-ink">{item.productName}</p>
-                      <p className="mt-0.5 text-xs text-muted">{item.productBarcode} · {typeText[item.type]}</p>
-                      <p className="mt-1 text-xs text-text-secondary">{item.contractNumber ?? 'Chưa có số hợp đồng'} · {item.customerName ?? 'Khách ký gửi'}</p>
-                      <p className="mt-1 text-xs text-muted">{dateTime(item.approvedAt || item.createdAt)}</p>
                     </div>
+                  ),
+                },
+                {
+                  key: 'type',
+                  header: 'Tình trạng',
+                  cellClassName: 'whitespace-nowrap',
+                  render: item => (
+                    <Badge variant={typeVariant[item.type] ?? 'neutral'}>
+                      {typeText[item.type] ?? item.type}
+                    </Badge>
                   ),
                 },
                 {
@@ -467,6 +499,8 @@ export function IncidentManagement() {
                 {
                   key: 'action',
                   header: 'Thao tác',
+                  headerClassName: 'w-28 text-center whitespace-nowrap',
+                  cellClassName: 'text-center whitespace-nowrap',
                   render: item => <TableDetailButton onClick={() => openDetail(item.id)} />,
                 },
               ]}

@@ -135,7 +135,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
 
         {/* Financial Summary: Two-tier hierarchy separating Totals from Change Due */}
         <div className="space-y-2">
-          <div className="rounded-xl border border-border/80 bg-surface/65 px-3.5 py-3 space-y-2">
+          <div className="rounded-xl border border-border/80 bg-white px-3.5 py-3 space-y-2">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-medium text-muted">Tổng tiền hàng ({cart.length} món)</span>
               <span className="font-mono text-sm font-bold tabular-nums text-ink">
@@ -203,7 +203,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
                     <div className="flex items-center gap-1.5 mt-0.5 text-[10.5px] text-muted">
                       <span className="font-mono">{item.barcode || 'N/A'}</span>
                       {item.size && (
-                        <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink/75 border border-border/60">
+                        <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink/75 border border-border/60">
                           Size {item.size}
                         </span>
                       )}

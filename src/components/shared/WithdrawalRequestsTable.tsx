@@ -93,7 +93,7 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
     ...(!customer ? [{ key: 'customer', header: 'Khách hàng', render: (row: EarlyWithdrawal) => <div><p className="font-semibold">{row.customerName || 'Khách ký gửi'}</p><p className="mt-1 text-xs text-muted">{row.customerPhone || 'Chưa có số điện thoại'}</p></div> }] : []),
     { key: 'status', header: 'Trạng thái', render: row => <WithdrawalStatusBadge status={row.status} /> },
     { key: 'fee', header: 'Phí rút hàng', render: row => <RequestFee row={row} /> },
-    { key: 'actions', header: 'Thao tác', render: row => <TableDetailButton onClick={() => openDetail(row)} /> },
+    { key: 'actions', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: row => <TableDetailButton onClick={() => openDetail(row)} /> },
   ];
   return <div className="space-y-5">
     <ShopSummaryStrip cards={summaryCards} loading={summaryLoading} activeQuickFilter={query || filters.paymentStatus ? null : filters.status || 'all'} onSelectQuickFilter={id => resetFilters(id === 'all' ? '' : id)} ariaLabel="Thống kê nhanh rút hàng sớm" loadingLabel="Đang tải thống kê rút hàng sớm…" />

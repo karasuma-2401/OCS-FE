@@ -81,7 +81,7 @@ export function ExpiryProcessingPage() {
     { key: 'type', header: 'Hình thức', render: row => <ExpiryTypeBadge type={row.type} /> },
     { key: 'status', header: 'Trạng thái', render: row => <Badge variant={row.status === 'Completed' ? 'success' : 'warning'}>{expiryLabel(row)}</Badge> },
     { key: 'progress', header: 'Sản phẩm', render: row => <div><p className="font-semibold">{row.products.filter(p => p.status !== 'Expired').length}/{row.products.length} đã xử lý</p><p className="mt-1 text-xs text-muted">{row.products.filter(p => p.status === 'Expired').length} món còn chờ</p></div> },
-    { key: 'action', header: 'Thao tác', render: row => <TableDetailButton onClick={() => { if (linkedId) closeLinked(); setSelectedId(row.id); setDetail(row); }} /> },
+    { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: row => <TableDetailButton onClick={() => { if (linkedId) closeLinked(); setSelectedId(row.id); setDetail(row); }} /> },
   ];
   return <section className="space-y-5 text-ink">
     <PageHeaderCard icon={<CalendarClock size={24} aria-hidden="true" />} title="Xử lý hàng ký gửi hết hạn" description="Theo dõi hàng cần trả khách hoặc bàn giao quyên góp." />

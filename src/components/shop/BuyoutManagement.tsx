@@ -153,7 +153,7 @@ export function BuyoutManagement() {
     { key: 'status', header: 'Trạng thái', render: item => <Badge variant={(labels[item.status] ?? [item.status, 'neutral'])[1]}>{statusLabel(item)}</Badge> },
     { key: 'cost', header: 'Giá mua / vốn', render: item => <strong className="whitespace-nowrap text-brand-highlight">{money(item.purchasePrice)}</strong> },
     { key: 'price', header: 'Giá bán dự kiến', render: item => <span className="whitespace-nowrap">{money(item.listedPrice)}</span> },
-    { key: 'action', header: 'Thao tác', render: item => <TableDetailButton onClick={() => void openDetail(item.id)} /> },
+    { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: item => <TableDetailButton onClick={() => void openDetail(item.id)} /> },
   ];
 
   return <div className="space-y-5">
