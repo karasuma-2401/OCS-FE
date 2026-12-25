@@ -19,6 +19,7 @@ const module = { exports: {} };
 const localRequire = name => {
   if (name === '@/auth/permissions') return permissions;
   if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
+  if (name.endsWith('.css')) return {};
   return require(name);
 };
 new Function('require', 'module', 'exports', compiled)(localRequire, module, module.exports);

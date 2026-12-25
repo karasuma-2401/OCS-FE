@@ -150,7 +150,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
       open={open}
       onClose={onClose}
       title={
-        <div className="flex items-center gap-2.5 text-amber-600">
+        <div className="flex items-center gap-2.5 text-state-warning-icon">
           <Camera className="size-5" aria-hidden="true" />
           <span className="font-extrabold text-ink">Máy quét mã vạch Barcode</span>
         </div>
@@ -187,7 +187,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
     >
       <div className="space-y-3.5">
         {/* Camera Viewport & Viewfinder Container */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black shadow-inner flex items-center justify-center">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink shadow-inner flex items-center justify-center">
           <video
             ref={videoRef}
             className="h-full w-full object-cover"
@@ -198,17 +198,17 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
 
           {/* Loading Indicator */}
           {isLoading && !errorMessage && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white gap-2 z-10">
-              <RefreshCw className="size-6 animate-spin text-amber-400" aria-hidden="true" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/80 text-surface-default gap-2 z-10">
+              <RefreshCw className="size-6 animate-spin text-accent" aria-hidden="true" />
               <span className="text-xs font-semibold">Đang kết nối camera...</span>
             </div>
           )}
 
           {/* Error Banner */}
           {errorMessage && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900/95 text-white p-6 text-center gap-2.5 z-20">
-              <AlertCircle className="size-8 text-amber-500" aria-hidden="true" />
-              <p className="text-xs font-medium text-amber-100 leading-relaxed max-w-xs">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-brand-ink-deep/95 text-surface-default p-6 text-center gap-2.5 z-20">
+              <AlertCircle className="size-8 text-accent" aria-hidden="true" />
+              <p className="text-xs font-medium text-state-warning-muted leading-relaxed max-w-xs">
                 {errorMessage}
               </p>
               <Button
@@ -216,7 +216,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={() => void startScanner(selectedDeviceId)}
-                className="mt-2 text-xs bg-white text-ink border-white enabled:hover:bg-white/90 enabled:hover:border-white"
+                className="mt-2 text-xs bg-surface-default text-ink border-surface-default enabled:hover:bg-surface-default/90 enabled:hover:border-surface-default"
               >
                 Thử kết nối lại
               </Button>
@@ -227,22 +227,21 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
           {!isLoading && !errorMessage && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               {/* Target Bounding Box */}
-              <div className="relative h-44 w-64 rounded-xl border-2 border-dashed border-amber-400/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
+              <div className="relative h-44 w-64 rounded-xl border-2 border-dashed border-accent/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
                 {/* 4 Corner Markers */}
-                <span className="absolute -top-1 -left-1 size-4 border-t-3 border-l-3 border-amber-400 rounded-tl" />
-                <span className="absolute -top-1 -right-1 size-4 border-t-3 border-r-3 border-amber-400 rounded-tr" />
-                <span className="absolute -bottom-1 -left-1 size-4 border-b-3 border-l-3 border-amber-400 rounded-bl" />
-                <span className="absolute -bottom-1 -right-1 size-4 border-b-3 border-r-3 border-amber-400 rounded-br" />
+                <span className="absolute -top-1 -left-1 size-4 border-t-3 border-l-3 border-accent rounded-tl" />
+                <span className="absolute -top-1 -right-1 size-4 border-t-3 border-r-3 border-accent rounded-tr" />
+                <span className="absolute -bottom-1 -left-1 size-4 border-b-3 border-l-3 border-accent rounded-bl" />
+                <span className="absolute -bottom-1 -right-1 size-4 border-b-3 border-r-3 border-accent rounded-br" />
 
-                {/* Animated Horizontal Laser Scanner Line */}
+                {/* Static Horizontal Laser Scanner Line */}
                 <div
-                  className="absolute left-1 right-1 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_8px_#f59e0b] animate-bounce"
-                  style={{ animationDuration: '2s' }}
+                  className="absolute inset-y-1/2 left-1 right-1 h-0.5 bg-gradient-to-r from-transparent via-accent to-transparent"
                 />
               </div>
 
               <div className="absolute bottom-3 text-center">
-                <span className="rounded-full bg-black/60 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                <span className="rounded-full bg-ink/60 px-3 py-1 text-[11px] font-bold text-surface-default backdrop-blur-xs">
                   Căn mã vạch vào giữa khung
                 </span>
               </div>
@@ -269,7 +268,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
               variant="primary"
               size="sm"
               disabled={!manualInput.trim()}
-              className="text-xs bg-amber-500 enabled:hover:bg-amber-600 text-white font-bold border-amber-500"
+              className="text-xs bg-accent enabled:hover:bg-accent-dark text-surface-default font-bold border-accent"
             >
               Thêm
             </Button>

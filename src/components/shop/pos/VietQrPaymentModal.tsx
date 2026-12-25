@@ -384,10 +384,10 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                   size="sm"
                   loading={simulatingWebhook}
                   loadingText="Đang giả lập..."
-                  startIcon={<Zap className="size-3.5 text-amber-600" aria-hidden="true" />}
+                  startIcon={<Zap className="size-3.5 text-state-warning-icon" aria-hidden="true" />}
                   onClick={() => void handleSimulateBankWebhook()}
                   title="Giả lập ngân hàng gửi Webhook biến động số dư (môi trường Dev/Demo)"
-                  className="border border-dashed border-amber-300 bg-amber-50/60 text-amber-900 enabled:hover:bg-amber-100/80 font-semibold"
+                  className="border border-dashed border-state-warning-border bg-state-warning-soft/60 text-state-warning-strong enabled:hover:bg-state-warning-muted/80 font-semibold"
                 >
                   Giả lập tiền về (Sandbox)
                 </Button>
@@ -442,36 +442,36 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
             {/* Prominent Success Celebration Banner */}
             {isPaid && (
               <div
-                className="flex flex-col gap-2.5 rounded-2xl border border-emerald-300 bg-emerald-50/90 p-3.5 shadow-2xs"
+                className="flex flex-col gap-2.5 rounded-2xl border border-state-payment-border bg-state-payment-soft/90 p-3.5 shadow-2xs"
                 role="alert"
                 aria-live="polite"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-2xs">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-state-payment text-surface-default shadow-2xs">
                     <CheckCircle2 className="size-5" aria-hidden="true" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-extrabold text-emerald-950">
+                      <h3 className="text-sm font-extrabold text-state-success-deep">
                         Thanh toán thành công
                       </h3>
                       <Badge variant="success" className="text-[11px] font-bold">
                         Đã khớp giao dịch
                       </Badge>
                     </div>
-                    <p className="mt-0.5 text-xs text-emerald-900">
+                    <p className="mt-0.5 text-xs text-state-payment">
                       Đã nhận đủ{' '}
-                      <strong className="font-mono font-bold text-emerald-950">
+                      <strong className="font-mono font-bold text-state-success-deep">
                         {formatVndCurrency(displayAmount)}
                       </strong>{' '}
                       cho {documentLabel}{' '}
-                      <strong className="font-mono font-bold text-emerald-950">
+                      <strong className="font-mono font-bold text-state-success-deep">
                         {displayInvoiceNumber}
                       </strong>
                       {session.paymentReference ? (
                         <>
                           {' '}• Mã GD:{' '}
-                          <code className="font-mono font-bold text-emerald-950">
+                          <code className="font-mono font-bold text-state-success-deep">
                             {session.paymentReference}
                           </code>
                         </>
@@ -561,20 +561,20 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                   )}
 
                   {isExpiredOrFailed && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/75 p-3 text-center text-white backdrop-blur-[1px]">
-                      <AlertTriangle className="mb-1.5 size-7 text-amber-300" aria-hidden="true" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/75 p-3 text-center text-surface-default backdrop-blur-[1px]">
+                      <AlertTriangle className="mb-1.5 size-7 text-accent" aria-hidden="true" />
                       <p className="text-xs font-bold">Mã QR đã hết hạn</p>
-                      <p className="mt-0.5 text-[11px] text-white/80">
+                      <p className="mt-0.5 text-[11px] text-surface-default/80">
                         Bấm &ldquo;Tạo lại mã QR mới&rdquo;
                       </p>
                     </div>
                   )}
 
                   {isPaid && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-emerald-950/85 p-3 text-center text-white backdrop-blur-[1px]">
-                      <CheckCircle2 className="mb-1.5 size-9 text-emerald-300" aria-hidden="true" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-state-success-deep/85 p-3 text-center text-surface-default backdrop-blur-[1px]">
+                      <CheckCircle2 className="mb-1.5 size-9 text-state-payment-muted" aria-hidden="true" />
                       <p className="text-sm font-bold">Thanh toán thành công</p>
-                      <p className="mt-0.5 text-xs text-emerald-100/90">
+                      <p className="mt-0.5 text-xs text-state-payment-soft/90">
                         Giao dịch đã được ghi nhận
                       </p>
                     </div>
@@ -627,8 +627,8 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                     >
                       {copiedField === 'reference' ? (
                         <>
-                          <Check className="size-3 text-emerald-600" aria-hidden="true" />
-                          <span className="text-emerald-700">Đã chép</span>
+                          <Check className="size-3 text-state-success-icon" aria-hidden="true" />
+                          <span className="text-state-payment">Đã chép</span>
                         </>
                       ) : (
                         <>
@@ -664,7 +664,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                         aria-label="Sao chép số tài khoản"
                       >
                         {copiedField === 'account' ? (
-                          <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
+                          <Check className="size-3.5 text-state-success-icon" aria-hidden="true" />
                         ) : (
                           <Copy className="size-3.5" aria-hidden="true" />
                         )}
@@ -731,22 +731,22 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
               )}
 
               {isPaid && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-emerald-950/95 p-6 text-center text-white backdrop-blur-[2px] animate-in fade-in duration-200">
-                  <div className="mb-2.5 flex size-20 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 ring-4 ring-emerald-500/30">
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-state-success-deep/95 p-6 text-center text-surface-default backdrop-blur-[2px] animate-in fade-in duration-200">
+                  <div className="mb-2.5 flex size-20 items-center justify-center rounded-full bg-state-success-solid/20 text-state-payment-muted ring-4 ring-state-success-solid/30">
                     <CheckCircle2 className="size-12 animate-pulse" aria-hidden="true" />
                   </div>
-                  <p className="text-2xl font-black text-white">THANH TOÁN THÀNH CÔNG!</p>
-                  <p className="mt-1 text-sm font-semibold text-emerald-200">
+                  <p className="text-2xl font-black text-surface-default">THANH TOÁN THÀNH CÔNG!</p>
+                  <p className="mt-1 text-sm font-semibold text-state-payment-muted">
                     Đã nhận đủ {formatVndCurrency(displayAmount)}
                   </p>
-                  <p className="mt-0.5 text-xs text-emerald-100/80">Cảm ơn quý khách đã mua sắm tại OCS</p>
+                  <p className="mt-0.5 text-xs text-state-payment-soft/80">Cảm ơn quý khách đã mua sắm tại OCS</p>
                   <button
                     type="button"
                     onClick={() => {
                       setIsZoomed(false);
                       onClose();
                     }}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-emerald-950 shadow-md transition hover:bg-emerald-50"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-surface-default px-4 py-2 text-xs font-bold text-state-success-deep shadow-md transition hover:bg-state-payment-soft"
                   >
                     <Check className="size-3.5" aria-hidden="true" />
                     <span>Hoàn tất giao dịch</span>
@@ -762,9 +762,9 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                 <p className="mt-0.5 text-2xl font-black text-brand-ink">{formatVndCurrency(displayAmount)}</p>
               </div>
 
-              <div className="rounded-2xl border border-amber-300/80 bg-amber-50 p-3.5">
-                <p className="text-xs font-medium text-amber-900">Nội dung chuyển khoản</p>
-                <p className="mt-0.5 font-mono text-lg font-extrabold text-amber-950">{session.transferContent}</p>
+              <div className="rounded-2xl border border-state-warning-border/80 bg-state-warning-soft p-3.5">
+                <p className="text-xs font-medium text-state-warning">Nội dung chuyển khoản</p>
+                <p className="mt-0.5 font-mono text-lg font-extrabold text-state-warning-strong">{session.transferContent}</p>
               </div>
             </div>
 

@@ -84,7 +84,7 @@ function KpiCounter({
 }) {
   const animated = useAnimatedNumber(value);
   return (
-    <p className={`mt-1.5 text-2xl font-bold tabular-nums ${valueClassName ?? 'text-brand-ink'}`}>
+    <p className={`mt-1.5 truncate text-2xl font-bold leading-8 tabular-nums ${valueClassName ?? 'text-brand-ink'}`}>
       {animated !== undefined
         ? formatValue
           ? formatValue(animated)
@@ -174,6 +174,7 @@ export function ShopSummaryStrip<T extends string>({
       {cards.map((card, index) => {
         const Icon = card.icon;
         const active = activeQuickFilter === card.id;
+        const subtitle = card.hint ?? card.detail;
         return (
           <button
             key={card.id}
@@ -184,10 +185,10 @@ export function ShopSummaryStrip<T extends string>({
             aria-pressed={active}
             onClick={() => onSelectQuickFilter(card.id)}
             style={{ animationDelay: `${index * 45}ms` }}
-            className="animate-inv-fade-in group relative cursor-pointer rounded-2xl text-left transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus motion-reduce:transition-none"
+            className="animate-inv-fade-in group relative flex h-full w-full cursor-pointer flex-col rounded-2xl text-left transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus motion-reduce:transition-none"
           >
             <Card
-              className={`h-full !p-4 transition-all duration-200 ${
+              className={`flex h-full w-full flex-col justify-between !p-4 transition-all duration-200 ${
                 active
                   ? "!border-transparent !bg-white shadow-xs"
                   : "!bg-white hover:!border-brand-pink-focus hover:-translate-y-1 hover:shadow-md"
@@ -203,12 +204,11 @@ export function ShopSummaryStrip<T extends string>({
                     <Skeleton className="h-6 w-12 rounded-md" />
                   </div>
                   <Skeleton className="mt-1 h-4 w-28 max-w-full" />
-                  {card.detail && <Skeleton className="mt-1 h-4 w-36 max-w-full" />}
                 </>
               ) : (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-text-secondary">
+                    <span className="truncate text-xs font-semibold text-text-secondary">
                       {card.label}
                     </span>
                     <span
@@ -218,12 +218,9 @@ export function ShopSummaryStrip<T extends string>({
                     </span>
                   </div>
                   <KpiCounter value={card.value} formatValue={card.formatValue} valueClassName={card.valueClassName} />
-                  {card.hint && (
-                    <p className="mt-1 truncate text-[11px] text-muted">
-                      {card.hint}
-                    </p>
-                  )}
-                  {card.detail && <p className="mt-1 text-xs text-muted">{card.detail}</p>}
+                  <p className="mt-1 truncate text-[11px] leading-4 text-muted">
+                    {subtitle || "\u00A0"}
+                  </p>
                 </>
               )}
             </Card>

@@ -5,7 +5,7 @@ import {
   FileText,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
+  Tag,
 } from 'lucide-react';
 import type { Notification, NotificationCategory } from '@/types';
 import type { BadgeVariant } from '@/components/shared/Badge';
@@ -68,7 +68,7 @@ export const NOTIFICATION_CATEGORIES: Record<
     toastVariant: 'brand',
     iconBgClass: 'bg-brand-pink-light text-brand-highlight',
     iconTextClass: 'text-brand-highlight',
-    renderIcon: (size = 16) => <Sparkles size={size} aria-hidden="true" />,
+    renderIcon: (size = 16) => <Tag size={size} strokeWidth={1.5} aria-hidden="true" />,
   },
   System: {
     key: 'System',

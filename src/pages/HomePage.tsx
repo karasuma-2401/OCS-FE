@@ -1,16 +1,15 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Recycle, Shirt, Sparkles } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Recycle, Shirt } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
+import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
 import { LandingProcess } from '@/components/customer/LandingProcess';
 import { SkeletonLoading } from '@/components/shared';
 import { getPublicProducts, type PublicProduct } from '@/api/products';
 import fashionHero from '@/assets/images/fashion-campaign.jpg';
-
-const LandingRail = lazy(() => import('@/components/customer/LandingRail'));
 
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,7 +58,7 @@ export function HomePage() {
 
   return (
     <div className={`
-      landing bg-[#f9f7f8] font-sans text-[#28252e] [&_a]:no-underline [&_a:focus-visible]:outline-2
+      landing bg-surface-dashboard/50 font-sans text-text-primary [&_a]:no-underline [&_a:focus-visible]:outline-2
       [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-[#bd6b8a]
       [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4
       [&_button:focus-visible]:outline-[#bd6b8a] [&_h2]:mt-3 [&_h2]:text-[clamp(1.7rem,2.8vw,2.55rem)]
@@ -122,14 +121,6 @@ export function HomePage() {
           </div>
         </section>
 
-        <Suspense fallback={<SkeletonLoading variant="rail" label="Đang tải bộ sưu tập..." className={`
-          landing-rail mb-20 overflow-hidden rounded-xl bg-paper landing-rail--loading min-h-[32rem]
-          landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
-          max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `} />}>
-          <LandingRail />
-        </Suspense>
-
         <section className={`
           landing-featured pb-20 [&_.landing-section-heading]:mb-[.7rem] [&_.landing-section-heading_p]:mt-[.7rem]
           [&_.landing-section-heading_p]:text-[.8rem] [&_.landing-section-heading_p]:leading-[1.6]
@@ -172,16 +163,15 @@ export function HomePage() {
 
         <LandingProcess />
 
-        <section className={`
-          landing-banner flex min-h-[245px] items-center justify-between gap-8 rounded-[10px] bg-[#f0e1e5] px-16
-          py-12 max-[600px]:flex-col max-[600px]:items-start max-[600px]:p-8 [&_p]:mt-3 [&_p]:text-[.82rem]
-          [&_p]:text-[#5E545B] landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)]
-          max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]
-        `}><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><Sparkles size={14} aria-hidden="true" /> MỘT VÒNG ĐỜI MỚI</span><h2>Một lựa chọn nhỏ.<br />Thêm nhiều điều thú vị.</h2><p>Khám phá thời trang secondhand cùng OCS.</p></div><Link to="/catalog" className={`
-          landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
-          py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
-          hover:-translate-y-px hover:bg-button-pastel-hover
-        `}>Khám phá ngay <ArrowUpRight size={16} aria-hidden="true" /></Link></section>
+        <div className="mx-auto w-[min(calc(100%_-_5rem),1320px)] pb-16 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]">
+          <CtaCard425
+            eyebrow="MỘT VÒNG ĐỜI MỚI"
+            title="Một lựa chọn nhỏ. Thêm nhiều điều thú vị."
+            description="Khám phá thời trang secondhand cùng OCS."
+            ctaLabel="Khám phá ngay"
+            ctaTo="/catalog"
+          />
+        </div>
       </main>
       <Footer />
 

@@ -25,7 +25,7 @@ export const PayoutStatusBadge: React.FC<PayoutStatusBadgeProps> = ({
       return <AlertCircle size={13} className="shrink-0 text-state-warning" aria-hidden="true" />;
     }
     if (status === 'Transferred') {
-      return <Hourglass size={13} className="shrink-0 text-brand-pink-focus animate-pulse" aria-hidden="true" />;
+      return <Hourglass size={14} strokeWidth={1.5} className="shrink-0 text-brand-pink-focus" aria-hidden="true" />;
     }
     if (status === 'Completed') {
       return <CheckCircle2 size={13} className="shrink-0 text-state-success" aria-hidden="true" />;

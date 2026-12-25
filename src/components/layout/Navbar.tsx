@@ -56,16 +56,16 @@ export function Navbar() {
   }
 
   return (
-    <header className="landing-header border-b border-[#f0eaed] bg-white">
+    <header className="landing-header border-b border-brand-pink-light bg-white">
       <div className={`
         landing-header__inner mx-auto flex min-h-16 w-full max-w-[1320px] items-center
         justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8 max-[600px]:gap-2
       `}>
-        <Link className="landing-logo text-[2rem] leading-none font-extrabold tracking-[-.09em] text-[#27242c] [&_span]:text-[#d988a5]" to="/" aria-label="OCS - Trang chủ" onClick={() => setMenuOpen(false)}>ocs<span>.</span></Link>
+        <Link className="landing-logo text-[2rem] leading-none font-extrabold tracking-[-.09em] text-brand-ink [&_span]:text-brand-pink" to="/" aria-label="OCS - Trang chủ" onClick={() => setMenuOpen(false)}>ocs<span>.</span></Link>
         <nav className={`
           landing-nav flex items-center gap-6 max-[1100px]:hidden [&_a]:whitespace-nowrap [&_a]:text-sm
-          [&_a]:font-semibold [&_a]:text-[#514b54] [&_a:hover]:text-[#ae6580]
-          [&_a[aria-current=page]]:text-[#ae6580]
+          [&_a]:font-medium [&_a]:text-text-secondary [&_a:hover]:text-brand-highlight
+          [&_a[aria-current=page]]:font-semibold [&_a[aria-current=page]]:text-brand-highlight
         `} aria-label="Điều hướng chính">
           {visibleLinks.map((link) => <NavLink key={link.to} to={link.to} end={link.end}>{link.label}</NavLink>)}
         </nav>
@@ -74,49 +74,49 @@ export function Navbar() {
             <NotificationBell />
             <div className="landing-account relative shrink-0" ref={accountRef} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAccountOpen(false); }}>
               <button ref={accountButtonRef} type="button" className={`
-                landing-account__trigger inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border
-                border-[#eee6e9] bg-white px-3 py-2 text-sm font-semibold text-[#514b54]
-                hover:border-[#ead2dc] hover:bg-[#fbf3f6] aria-expanded:border-[#ead2dc] aria-expanded:bg-[#fbf3f6]
+                landing-account__trigger inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border
+                border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-white px-3 py-2 text-sm font-medium text-brand-ink
+                transition-colors duration-150 hover:border-brand-pink hover:bg-brand-pink-surface aria-expanded:border-brand-pink aria-expanded:bg-brand-pink-surface
               `} aria-label={`Tài khoản ${user?.fullName || user?.email || ''}`} aria-expanded={accountOpen} aria-controls={accountMenuId} onClick={() => setAccountOpen((open) => !open)}>
-                <CircleUserRound size={19} aria-hidden="true" />
+                <CircleUserRound size={18} strokeWidth={1.5} aria-hidden="true" />
                 <span className="landing-account__name max-w-[130px] truncate whitespace-nowrap max-[600px]:hidden">{user?.fullName || user?.email}</span>
-                <ChevronDown size={15} aria-hidden="true" className={accountOpen ? 'landing-account__chevron transition-transform duration-200 rotate-180' : 'landing-account__chevron transition-transform duration-200'} />
+                <ChevronDown size={15} strokeWidth={1.5} aria-hidden="true" className={accountOpen ? 'landing-account__chevron transition-transform duration-150 rotate-180' : 'landing-account__chevron transition-transform duration-150'} />
               </button>
-              {accountOpen && <div id={accountMenuId} className="landing-account__menu absolute top-[calc(100%+0.5rem)] right-0 z-[60] w-[210px] rounded-xl border border-[#eee6e9] bg-white p-2 shadow-[0_12px_32px_rgba(56,37,48,.13)]">
+              {accountOpen && <div id={accountMenuId} className="landing-account__menu absolute top-[calc(100%+0.5rem)] right-0 z-[60] w-[212px] rounded-card border border-brand-lavender/60 bg-white p-2 shadow-[var(--shadow-panel)]">
                 <Link to="/profile" className={`
-                  landing-account__item flex w-full cursor-pointer items-center gap-3 rounded-lg border-0
-                  bg-transparent px-3 py-3 text-left text-sm font-semibold text-[#514b54] hover:bg-[#fbf3f6]
-                  hover:text-[#ae6580] disabled:cursor-wait disabled:opacity-60
-                `} onClick={() => setAccountOpen(false)}><CircleUserRound size={17} aria-hidden="true" /> Hồ sơ cá nhân</Link>
-                {managementPath && <Link to={managementPath} className="landing-account__item flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#514b54] hover:bg-[#fbf3f6] hover:text-[#ae6580]" onClick={() => setAccountOpen(false)}>Trang cửa hàng</Link>}
+                  landing-account__item flex w-full cursor-pointer items-center gap-3 rounded-control border-0
+                  bg-transparent px-3 py-2.5 text-left text-sm font-medium text-text-secondary hover:bg-brand-pink-surface
+                  hover:text-brand-highlight disabled:cursor-wait disabled:opacity-60
+                `} onClick={() => setAccountOpen(false)}><CircleUserRound size={17} strokeWidth={1.5} aria-hidden="true" /> Hồ sơ cá nhân</Link>
+                {managementPath && <Link to={managementPath} className="landing-account__item flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left text-sm font-medium text-text-secondary hover:bg-brand-pink-surface hover:text-brand-highlight" onClick={() => setAccountOpen(false)}>Trang cửa hàng</Link>}
                 <button type="button" className={`
-                  landing-account__item flex w-full cursor-pointer items-center gap-3 rounded-lg border-0
-                  bg-transparent px-3 py-3 text-left text-sm font-semibold text-[#514b54] hover:bg-[#fbf3f6]
-                  hover:text-[#ae6580] disabled:cursor-wait disabled:opacity-60 landing-account__logout rounded-t-none
-                  border-t border-[#f0eaed]
-                `} onClick={handleLogout} disabled={loggingOut}><LogOut size={17} aria-hidden="true" /> {loggingOut ? 'Đang thoát...' : 'Đăng xuất'}</button>
+                  landing-account__item flex w-full cursor-pointer items-center gap-3 rounded-control border-0
+                  bg-transparent px-3 py-2.5 text-left text-sm font-medium text-text-secondary hover:bg-brand-pink-surface
+                  hover:text-brand-highlight disabled:cursor-wait disabled:opacity-60 landing-account__logout rounded-t-none
+                  border-t border-border/50
+                `} onClick={handleLogout} disabled={loggingOut}><LogOut size={17} strokeWidth={1.5} aria-hidden="true" /> {loggingOut ? 'Đang thoát...' : 'Đăng xuất'}</button>
               </div>}
             </div>
           </> : <Link className={`
             landing-header__login inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent
-            text-sm font-semibold text-[#514b54] hover:text-[#ae6580] disabled:opacity-60
+            text-sm font-medium text-text-secondary hover:text-brand-highlight disabled:opacity-60
           `} to="/login">Đăng nhập</Link>}
           <Link to="/consign" className={`
-            landing-button inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-button-pastel px-4
-            py-3 text-sm font-bold text-[#332832] transition-[background,transform] duration-200
-            hover:-translate-y-px hover:bg-button-pastel-hover
-          `}>Tìm hiểu ký gửi <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          <button type="button" className="landing-menu-toggle hidden size-11 cursor-pointer items-center justify-center rounded-lg border border-[#eee6e9] bg-white text-[#514b54] max-[1100px]:inline-flex" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="customer-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+            landing-button inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-button-pastel px-4
+            py-2.5 text-sm font-semibold text-brand-ink transition-colors duration-150
+            hover:bg-button-pastel-hover
+          `}>Tìm hiểu ký gửi <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" /></Link>
+          <button type="button" className="landing-menu-toggle hidden size-11 cursor-pointer items-center justify-center rounded-control border border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-white text-brand-ink transition-colors duration-150 hover:border-brand-pink hover:bg-brand-pink-surface max-[1100px]:inline-flex" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="customer-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </div>
       {menuOpen && <nav id="customer-mobile-menu" className={`
         landing-mobile-nav mx-auto hidden w-full max-w-[1320px] gap-1 px-4 pb-4 max-[1100px]:grid
-        [&_a]:px-2 [&_a]:py-3 [&_a]:text-sm [&_a]:font-semibold [&_a]:text-[#514b54]
-        [&_a[aria-current=page]]:text-[#ae6580]
+        [&_a]:px-2 [&_a]:py-3 [&_a]:text-sm [&_a]:font-medium [&_a]:text-text-secondary
+        [&_a[aria-current=page]]:font-semibold [&_a[aria-current=page]]:text-brand-highlight
       `} aria-label="Điều hướng di động">
         {visibleLinks.map((link) => <NavLink key={link.to} to={link.to} end={link.end} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}
       </nav>}
-      {logoutError && <p className="landing-header__error pb-2 text-center text-sm text-[#a3223c]" role="alert">Không thể đăng xuất. Vui lòng thử lại.</p>}
+      {logoutError && <p className="landing-header__error pb-2 text-center text-sm text-state-danger" role="alert">Không thể đăng xuất. Vui lòng thử lại.</p>}
     </header>
   );
 }

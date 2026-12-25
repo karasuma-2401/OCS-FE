@@ -45,7 +45,7 @@ export function Input({
       {label && (
         <label
           htmlFor={inputId}
-          className={joinClasses("block text-xs uppercase tracking-wide text-ink", variant === 'filter' ? "font-bold leading-4" : "font-medium leading-normal")}
+          className={joinClasses("block text-xs text-ink", variant === 'filter' ? "font-semibold leading-4" : "font-medium leading-normal")}
         >
           {label}
         </label>
@@ -65,11 +65,11 @@ export function Input({
             aria-describedby={describedBy}
             aria-busy={loading || undefined}
             className={joinClasses(
-              "w-full rounded-xl border bg-paper px-4 py-3 text-sm leading-normal text-ink outline-none transition placeholder:text-[#56655C] placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
-              variant === 'filter' && "!py-2.5 !leading-5",
+              "w-full rounded-control border bg-paper px-3.5 py-2.5 text-sm leading-normal text-ink outline-none transition-colors placeholder:text-muted placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+              variant === 'filter' && "!py-2 !leading-5",
               error
                 ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
-                : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",
+                : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",
               startAdornment ? "pl-10" : undefined,
               endAdornment || loading ? "pr-10" : undefined,
               className,
@@ -77,7 +77,7 @@ export function Input({
           />
           {loading ? (
             <LoaderCircle
-              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight"
+              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight motion-reduce:animate-none"
               aria-label="Đang tải"
             />
           ) : (

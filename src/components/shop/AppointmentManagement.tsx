@@ -123,7 +123,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
         </form>
         <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
+        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} onRowClick={selectAppointment} onRowDoubleClick={selectAppointment} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
       </DataTableCard>
       {selected && <DetailPanel panelRef={detailRef} title="Chi tiết lịch hẹn" description="Thông tin và thao tác theo quyền của bạn" disabled={busy} onClose={() => { setSelectedId(null); document.getElementById('appointment-search')?.focus(); }}>
         <div className="p-5">

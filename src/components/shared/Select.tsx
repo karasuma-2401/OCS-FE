@@ -40,7 +40,7 @@ export function Select({
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-xs font-medium uppercase tracking-wide leading-normal text-ink"
+          className="block text-xs font-medium leading-normal text-ink"
         >
           {label}
         </label>
@@ -55,10 +55,10 @@ export function Select({
             aria-describedby={describedBy}
             aria-busy={loading || undefined}
             className={joinClasses(
-              "w-full appearance-none rounded-xl border bg-paper px-4 py-3 pr-10 text-sm leading-normal text-ink outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+              "w-full appearance-none rounded-control border bg-paper px-3.5 py-2.5 pr-10 text-sm leading-normal text-ink outline-none transition-colors focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
               error
                 ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
-                : "border-border focus:border-brand-pink-focus focus:ring-brand-pink/25",
+                : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",
               className,
             )}
           >
@@ -66,7 +66,7 @@ export function Select({
           </select>
           {loading ? (
             <LoaderCircle
-              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight"
+              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand-highlight motion-reduce:animate-none"
               aria-label="Đang tải"
             />
           ) : (

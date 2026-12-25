@@ -1110,7 +1110,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   if (!open) return null;
 
   return (
-    <div className={embedded ? "" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"}>
+    <div className={embedded ? "" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 bg-brand-ink-deep/60 backdrop-blur-sm animate-in fade-in duration-200"}>
 
       <div className={embedded ? "relative flex w-full flex-col text-text-primary font-sans" : "relative w-full max-w-6xl max-h-[92vh] flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/70 overflow-y-auto text-text-primary font-sans"}>
 
@@ -1153,14 +1153,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           <ReceptionTimeline steps={['Thông tin khách hàng', 'Sản phẩm', 'Xem lại và ký', 'Hoàn tất']} current={receptionStep} disabled={submitting || readingSignature || uploadingFormImages || savingDraft || previewLoading || lookingUpCustomer || !!photoModalTarget} canReturn={() => receptionStep < 3} onBack={step => { setPreviewOpen(false); setSignature(null); setReceptionStep(step); }} />
           {receptionStep === 0 && <>
           {draftBanner && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/90 p-4 text-xs text-blue-900 shadow-xs animate-in fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-state-info-border bg-state-info-soft/90 p-4 text-xs text-state-info shadow-xs animate-in fade-in">
               <div className="flex items-center gap-2.5">
-                <RotateCcw className="text-blue-600 shrink-0" size={17} />
+                <RotateCcw className="text-state-info-icon shrink-0" size={17} />
                 <div>
-                  <span className="font-extrabold text-blue-900">
+                  <span className="font-extrabold text-state-info">
                     Tìm thấy bản nháp đợt tiếp nhận chưa hoàn tất
                   </span>
-                  <span className="text-blue-700 ml-1.5 font-medium">
+                  <span className="text-state-info-strong ml-1.5 font-medium">
                     (lưu lúc {new Date(draftBanner.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}{' '}
                     ngày {new Date(draftBanner.savedAt).toLocaleDateString('vi-VN')} với {draftBanner.itemCount} sản phẩm).
                   </span>
@@ -1170,15 +1170,14 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
                 <button
                   type="button"
                   onClick={handleRestoreDraft}
-                  style={{ color: '#FFFFFF' }}
-                  className="rounded-xl bg-blue-600 hover:bg-blue-700 !text-white px-3.5 py-1.5 font-bold text-xs shadow-xs transition active:scale-95"
+                  className="rounded-xl bg-state-info-icon hover:bg-state-info-strong !text-surface-default px-3.5 py-1.5 font-bold text-xs shadow-xs transition active:scale-95"
                 >
                   Khôi phục nháp
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDismissDraft(true)}
-                  className="rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-1.5 font-semibold text-xs text-rose-700 hover:bg-rose-100 transition"
+                  className="rounded-xl border border-state-danger-border bg-state-danger-soft/80 px-3 py-1.5 font-semibold text-xs text-state-danger hover:bg-state-danger-soft transition"
                   title="Xóa bản nháp này khỏi máy chủ để không hỏi lại"
                 >
                   Bỏ qua & Xóa nháp
@@ -1186,7 +1185,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
                 <button
                   type="button"
                   onClick={() => handleDismissDraft(false)}
-                  className="rounded-xl border border-blue-200 bg-white/80 px-2.5 py-1.5 font-medium text-xs text-blue-700 hover:bg-white transition"
+                  className="rounded-xl border border-state-info-border bg-surface-default/80 px-2.5 py-1.5 font-medium text-xs text-state-info-strong hover:bg-surface-default transition"
                   title="Tạm ẩn thông báo"
                 >
                   Đóng

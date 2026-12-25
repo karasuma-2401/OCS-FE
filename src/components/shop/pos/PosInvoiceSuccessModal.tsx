@@ -145,14 +145,14 @@ export const PosInvoiceSuccessModal: React.FC<PosInvoiceSuccessModalProps> = ({
       error={pdfError}
       title={
         isCompleted ? (
-          <div className="flex items-center gap-2.5 text-emerald-700">
-            <CheckCircle2 className="size-5 text-emerald-600 animate-pulse" aria-hidden="true" />
-            <span className="font-extrabold text-ink">Thanh toán hoàn tất</span>
+          <div className="flex items-center gap-2.5 text-state-success">
+            <CheckCircle2 className="size-5 text-state-success" strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-semibold text-ink">Thanh toán hoàn tất</span>
           </div>
         ) : (
           <div className="flex items-center gap-2.5 text-brand-highlight">
-            <Receipt className="size-5 text-brand-highlight" aria-hidden="true" />
-            <span className="font-extrabold text-ink">Xem trước Bill nháp</span>
+            <Receipt className="size-5 text-brand-highlight" strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-semibold text-ink">Xem trước Bill nháp</span>
           </div>
         )
       }

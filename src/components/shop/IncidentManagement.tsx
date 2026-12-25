@@ -422,12 +422,13 @@ export function IncidentManagement() {
         </div>
           {loading ? <SkeletonLoading variant="table" columns={4} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
             <Table
-              className="!rounded-t-none !rounded-b-2xl !border-0 !bg-white"
+              className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
               rowKey="id"
               data={data?.items ?? []}
               selectedRowKey={selectedRowId}
               selectionAppearance="accent"
               onRowClick={item => setSelectedRowId(item.id)}
+              onRowDoubleClick={item => openDetail(item.id)}
               emptyTitle="Chưa có biên bản phù hợp"
               emptyMessage="Thử thay đổi bộ lọc hoặc tạo biên bản mới."
               columns={[

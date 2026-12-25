@@ -29,6 +29,12 @@ export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";
 export { Pagination } from "./Pagination";
 export type { PaginationProps } from "./Pagination";
+export { SearchAutocomplete } from "./SearchAutocomplete";
+export type {
+  SearchAutocompleteProps,
+  SearchSuggestion,
+  SearchSuggestionKind,
+} from "./SearchAutocomplete";
 export { PageHeaderCard } from "./PageHeaderCard";
 export type { PageHeaderCardProps } from "./PageHeaderCard";
 export { PasswordInput } from "./PasswordInput";

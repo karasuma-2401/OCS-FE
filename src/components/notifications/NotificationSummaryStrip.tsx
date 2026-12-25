@@ -54,7 +54,7 @@ function useAnimatedCounter(target: number, durationMs = 450) {
 function AnimatedMetricValue({ value }: { value: number }) {
   const animated = useAnimatedCounter(value);
   return (
-    <p className="mt-1.5 text-2xl font-bold tabular-nums text-brand-ink">
+    <p className="mt-1.5 truncate text-2xl font-bold leading-8 tabular-nums text-brand-ink">
       {animated.toLocaleString('vi-VN')}
     </p>
   );
@@ -172,27 +172,27 @@ export function NotificationSummaryStrip({
             type="button"
             aria-pressed={selected}
             onClick={() => onSelectFilter(item.key)}
-            className="group relative cursor-pointer select-none rounded-card text-left focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight"
+            className="group relative flex h-full w-full cursor-pointer select-none flex-col rounded-2xl text-left focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight"
           >
             <Card
-              className={`h-full transition-colors duration-200 ${
+              className={`flex h-full w-full flex-col justify-between !p-4 transition-colors duration-200 ${
                 selected
                   ? 'bg-brand-pink-surface/70'
                   : 'hover:bg-brand-pink-surface/35'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-semibold text-text-secondary">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-xs font-semibold text-text-secondary">
                   {item.label}
                 </span>
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${item.iconClass}`}
+                  className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ${item.iconClass}`}
                 >
-                  <Icon size={16} aria-hidden="true" />
+                  <Icon size={15} aria-hidden="true" />
                 </span>
               </div>
               <AnimatedMetricValue value={item.value} />
-              <p className="mt-1 line-clamp-1 text-xs text-muted">{item.caption}</p>
+              <p className="mt-1 truncate text-[11px] leading-4 text-muted">{item.caption || '\u00A0'}</p>
             </Card>
           </button>
         );

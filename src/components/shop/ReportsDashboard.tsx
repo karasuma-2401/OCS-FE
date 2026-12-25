@@ -377,7 +377,7 @@ export const ReportsDashboard: React.FC = () => {
 
       {/* Filter Bar */}
       <Card className="!bg-white !p-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -520,6 +520,7 @@ export const ReportsDashboard: React.FC = () => {
             setPage(1);
           }}
           columns={posColumns}
+          onSelectDetail={setDetailRow}
           page={page}
           onPageChange={setPage}
           loading={loading}
@@ -557,6 +558,7 @@ function PosReportSection({
   paymentMethod,
   onPaymentMethodChange,
   columns,
+  onSelectDetail,
   page,
   onPageChange,
   loading,
@@ -570,6 +572,7 @@ function PosReportSection({
   paymentMethod: string;
   onPaymentMethodChange: (v: string) => void;
   columns: TableColumn<PosRevenueDetail>[];
+  onSelectDetail: (row: PosRevenueDetail) => void;
   page: number;
   onPageChange: (p: number) => void;
   loading: boolean;
@@ -681,6 +684,7 @@ function PosReportSection({
             data={report.details.items}
             rowKey="transactionId"
             loading={loading}
+            onRowDoubleClick={onSelectDetail}
             emptyTitle="Chưa có giao dịch POS thành công trong kỳ"
           />
           <Pagination

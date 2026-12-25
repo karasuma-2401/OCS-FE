@@ -77,7 +77,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
               loadingText="Đang kết nối lại..."
               startIcon={<RefreshCw className="size-4" aria-hidden="true" />}
               onClick={onRetry}
-              className="bg-brand-highlight text-white enabled:hover:bg-brand-highlight/90 font-bold shadow-xs"
+              className="bg-brand-highlight text-surface-default enabled:hover:bg-brand-highlight/90 font-bold shadow-xs"
             >
               Thử lại thanh toán
             </Button>
@@ -91,7 +91,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
               disabled={isSubmitting || cart.length === 0 || cashGiven < totalAmount}
               startIcon={<CheckCircle2 className="size-4" aria-hidden="true" />}
               onClick={onConfirm}
-              className="bg-[#E84E7F] text-white enabled:hover:bg-[#D83A6D] enabled:active:bg-[#C22D5E] font-bold shadow-xs"
+              className="bg-brand-rose text-surface-default enabled:hover:bg-brand-rose-strong enabled:active:bg-brand-rose-strong/90 font-bold shadow-xs"
             >
               Xác nhận thanh toán
             </Button>
@@ -106,15 +106,15 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
             role="alert"
             className={`rounded-xl border p-3 text-xs transition-all ${
               isNetworkError
-                ? 'border-red-300 bg-red-50 text-red-950 shadow-2xs'
-                : 'border-amber-300 bg-amber-50 text-amber-950'
+                ? 'border-state-danger-border bg-state-danger-soft text-state-danger shadow-2xs'
+                : 'border-state-warning-border bg-state-warning-soft text-state-warning-strong'
             }`}
           >
             <div className="flex items-start gap-2.5">
               {isNetworkError ? (
-                <WifiOff className="size-4.5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <WifiOff className="size-4.5 text-state-danger-strong shrink-0 mt-0.5" aria-hidden="true" />
               ) : (
-                <AlertTriangle className="size-4.5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle className="size-4.5 text-state-warning-icon shrink-0 mt-0.5" aria-hidden="true" />
               )}
               <div className="space-y-1 flex-1">
                 <p className="font-bold text-xs uppercase tracking-wide">
@@ -124,7 +124,7 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
                 </p>
                 <p className="leading-relaxed font-medium">{error}</p>
                 {isNetworkError && (
-                  <p className="text-[11px] text-red-800/90 font-medium">
+                  <p className="text-[11px] text-state-danger/90 font-medium">
                     Giỏ hàng và tiền khách đưa vẫn được giữ nguyên vẹn. Không có hóa đơn giả nào được tạo.
                   </p>
                 )}
@@ -157,24 +157,24 @@ export const PosCashConfirmModal: React.FC<PosCashConfirmModalProps> = ({
           </div>
 
           {/* Highlighted Change Callout */}
-          <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/75 px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-state-payment-border/90 bg-state-payment-soft/75 px-3.5 py-2.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <span className="block text-xs font-bold text-emerald-900">
+              <span className="block text-xs font-bold text-state-payment">
                 Tiền thừa trả khách
               </span>
               {changeAmount > 0 && (
-                <span className="block text-[11px] font-medium text-emerald-700/90 truncate mt-0.5">
+                <span className="block text-[11px] font-medium text-state-payment/90 truncate mt-0.5">
                   {formatVndInWords(changeAmount)}
                 </span>
               )}
             </div>
 
             {changeAmount > 0 ? (
-              <span className="font-mono text-xl font-black tabular-nums text-emerald-700 shrink-0 tracking-tight">
+              <span className="font-mono text-xl font-semibold tabular-nums text-state-success shrink-0 tracking-tight">
                 {formatVndCurrency(changeAmount)}
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-emerald-100/90 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 shrink-0">
+              <span className="inline-flex items-center rounded-full bg-state-payment-muted/90 border border-state-payment-border px-2.5 py-0.5 text-[11px] font-bold text-state-payment shrink-0">
                 Đưa vừa đủ
               </span>
             )}

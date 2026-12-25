@@ -35,8 +35,8 @@ export async function printContractSheet(printableId: string, contractNumber?: s
       <style>
         @page { size: A4 portrait; margin: 8mm 10mm; }
         *, *::before, *::after { box-sizing: border-box; }
-        html, body { margin: 0 !important; padding: 0 !important; background: white !important;
-          color: black !important; font-family: "Be Vietnam Pro", system-ui, sans-serif !important;
+        html, body { margin: 0 !important; padding: 0 !important; background: var(--color-surface-default, white) !important;
+          color: black !important; font-family: var(--font-sans, "Be Vietnam Pro", system-ui, sans-serif) !important;
           -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body > div { position: static !important; width: 100% !important; max-width: 100% !important;
           margin: 0 !important; padding: 0 !important; border: 0 !important;

@@ -1079,12 +1079,25 @@ export function InventoryManagement() {
                       return (
                         <div
                           key={item.id}
+                          role="button"
+                          tabIndex={busy ? -1 : 0}
+                          aria-pressed={isHighlighted}
                           onClick={() => !busy && highlightProduct(item)}
                           onDoubleClick={() => !busy && selectProduct(item)}
-                          className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-paper transition-[border-color,background-color,box-shadow,transform] duration-200 ${
+                          onKeyDown={(event) => {
+                            if (busy || event.target !== event.currentTarget) return;
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              selectProduct(item);
+                            } else if (event.key === " ") {
+                              event.preventDefault();
+                              highlightProduct(item);
+                            }
+                          }}
+                          className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-card border bg-paper transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus ${
                             isHighlighted
-                              ? "border-brand-lavender bg-white shadow-sm"
-                              : "border-border hover:-translate-y-0.5 hover:border-brand-lavender hover:shadow-md"
+                              ? "border-brand-highlight/60 bg-white"
+                              : "border-border/80 hover:border-brand-lavender"
                           } ${isUpdated ? "animate-inv-row-flash" : ""}`}
                         >
                           <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-dashboard">
@@ -1093,7 +1106,7 @@ export function InventoryManagement() {
                                 src={item.coverImageUrl}
                                 alt={item.name}
                                 loading="lazy"
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                className="h-full w-full object-cover"
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-text-muted">

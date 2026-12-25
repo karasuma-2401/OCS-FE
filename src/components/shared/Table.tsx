@@ -45,6 +45,7 @@ export interface TableProps<T> extends Omit<
   emptyTitle?: ReactNode;
   emptyMessage?: ReactNode;
   onRowClick?: (row: T) => void;
+  onRowDoubleClick?: (row: T) => void;
   selectedRowKey?: string | number | null;
   selectionAppearance?: 'highlight' | 'accent';
 }
@@ -60,6 +61,7 @@ export function Table<T>({
   emptyTitle = "Không có dữ liệu",
   emptyMessage = "Chưa có mục nào để hiển thị.",
   onRowClick,
+  onRowDoubleClick,
   selectedRowKey,
   selectionAppearance = 'highlight',
   className,
@@ -102,7 +104,7 @@ export function Table<T>({
                   key={column.key}
                   scope="col"
                   className={joinClasses(
-                    DATA_TABLE_HEADER_CELL, "font-bold",
+                    DATA_TABLE_HEADER_CELL, "font-semibold",
                     column.headerClassName,
                   )}
                 >
@@ -121,23 +123,30 @@ export function Table<T>({
                     : index;
               const selected = selectedRowKey != null && String(key) === String(selectedRowKey);
 
+              const isInteractive = Boolean(onRowClick || onRowDoubleClick);
+
               return (
                 <tr
                   key={key}
-                  tabIndex={onRowClick ? 0 : undefined}
+                  tabIndex={isInteractive ? 0 : undefined}
                   aria-selected={selected || undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  onKeyDown={onRowClick ? (event) => {
+                  onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
+                  onKeyDown={isInteractive ? (event) => {
                     if (event.target !== event.currentTarget) return;
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      onRowClick(row);
+                      if (event.key === "Enter" && onRowDoubleClick) {
+                        onRowDoubleClick(row);
+                      } else {
+                        onRowClick?.(row);
+                      }
                     }
                   } : undefined}
                   className={joinClasses(
-                    "transition-all duration-150 ease-out",
-                    onRowClick && "cursor-pointer hover:bg-brand-pink-surface/60 hover:shadow-xs active:bg-brand-pink-light/40 active:scale-[0.999] focus-visible:outline-2 focus-visible:outline-brand-pink-focus",
-                    !onRowClick && "hover:bg-surface-active",
+                    "transition-colors duration-150 ease-out",
+                    isInteractive && "cursor-pointer hover:bg-brand-pink-surface/60 active:bg-brand-pink-light/40 focus-visible:outline-2 focus-visible:outline-brand-pink-focus",
+                    !isInteractive && "hover:bg-surface-active",
                     selected && selectionAppearance === 'highlight' && "bg-brand-pink-surface font-medium"
                   )}
                 >
@@ -180,8 +189,8 @@ export function Table<T>({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "overflow-hidden bg-white",
-        !flush && "rounded-xl border border-brand-lavender/40",
+        "overflow-hidden bg-paper",
+        !flush && "rounded-card border border-brand-lavender/40",
         disabled && "pointer-events-none opacity-60",
         className,
       )}

@@ -3,7 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Info,
-  Sparkles,
+  Megaphone,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -46,49 +46,49 @@ const bannerVariants: Record<
   }
 > = {
   success: {
-    containerClass: "border-[#D4E9D8] bg-[#F7FCF8]",
+    containerClass: "border-state-success-border bg-state-success-soft",
     iconClass: "text-state-success",
-    titleClass: "text-[#14472B]",
-    bodyClass: "text-[#29523B]",
+    titleClass: "text-state-success-deep",
+    bodyClass: "text-state-success-strong",
     actionClass:
-      "border-[#BBDDC2] bg-white text-[#14472B] hover:bg-[#EDF7EF]",
+      "border-state-success-border bg-surface-default text-state-success-deep hover:bg-state-success-muted",
     icon: <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" />,
   },
   info: {
-    containerClass: "border-[#D2E0F9] bg-[#F6F9FE]",
+    containerClass: "border-state-info-border bg-state-info-soft",
     iconClass: "text-state-info",
-    titleClass: "text-[#1A356B]",
-    bodyClass: "text-[#324B75]",
+    titleClass: "text-state-info",
+    bodyClass: "text-state-info-strong",
     actionClass:
-      "border-[#BDD2F6] bg-white text-[#1A356B] hover:bg-[#EBF2FD]",
+      "border-state-info-border bg-surface-default text-state-info hover:bg-state-info-muted",
     icon: <Info size={17} strokeWidth={2} aria-hidden="true" />,
   },
   warning: {
-    containerClass: "border-[#F1DDB3] bg-[#FEFBF3]",
+    containerClass: "border-state-warning-border bg-state-warning-soft",
     iconClass: "text-state-warning",
-    titleClass: "text-[#78350F]",
-    bodyClass: "text-[#6D471F]",
+    titleClass: "text-state-warning-strong",
+    bodyClass: "text-state-warning",
     actionClass:
-      "border-[#E5C789] bg-white text-[#78350F] hover:bg-[#FBF3DE]",
+      "border-state-warning-border bg-surface-default text-state-warning-strong hover:bg-state-warning-muted",
     icon: <TriangleAlert size={17} strokeWidth={2} aria-hidden="true" />,
   },
   error: {
-    containerClass: "border-[#F4D0D0] bg-[#FEF7F7]",
+    containerClass: "border-state-danger-border bg-state-danger-soft",
     iconClass: "text-state-danger",
-    titleClass: "text-[#8F1D1D]",
-    bodyClass: "text-[#7A2E2E]",
+    titleClass: "text-state-danger",
+    bodyClass: "text-state-danger-strong",
     actionClass:
-      "border-[#EABABA] bg-white text-[#8F1D1D] hover:bg-[#FCECEC]",
+      "border-state-danger-border bg-surface-default text-state-danger hover:bg-state-danger-muted",
     icon: <AlertCircle size={17} strokeWidth={2} aria-hidden="true" />,
   },
   brand: {
-    containerClass: "border-[#EDD4DF] bg-[#FDF8FA]",
+    containerClass: "border-brand-pink-light bg-brand-pink-surface",
     iconClass: "text-brand-highlight",
     titleClass: "text-brand-ink",
     bodyClass: "text-text-secondary",
     actionClass:
-      "border-[#DFBCCB] bg-white text-brand-highlight hover:bg-brand-pink-surface",
-    icon: <Sparkles size={17} strokeWidth={2} aria-hidden="true" />,
+      "border-brand-pink-light bg-surface-default text-brand-highlight hover:bg-brand-pink-surface",
+    icon: <Megaphone size={17} strokeWidth={1.75} aria-hidden="true" />,
   },
 };
 

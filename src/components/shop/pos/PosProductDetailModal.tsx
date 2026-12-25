@@ -208,8 +208,8 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                 variant="outline"
                 size="md"
                 disabled
-                startIcon={<Check className="size-4.5 text-emerald-600" aria-hidden="true" />}
-                className="bg-emerald-50 text-emerald-800 border-emerald-300 font-bold text-sm py-2.5 px-4"
+                startIcon={<Check className="size-4.5 text-state-success-icon" aria-hidden="true" />}
+                className="bg-state-success-soft text-state-success-strong border-state-success-border font-bold text-sm py-2.5 px-4"
               >
                 Đã có trong giỏ
               </Button>
@@ -226,7 +226,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                   }
                   onClose();
                 }}
-                className="bg-brand-highlight enabled:hover:bg-brand-highlight/90 text-white font-bold text-sm py-2.5 px-4.5 shadow-sm"
+                className="bg-brand-highlight enabled:hover:bg-brand-highlight/90 text-surface-default font-bold text-sm py-2.5 px-4.5 shadow-sm"
               >
                 Thêm vào giỏ hàng
               </Button>
@@ -247,14 +247,14 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
               <Layers className="size-3 mr-1" aria-hidden="true" />
               {categoryName}
             </Badge>
-            <span className="rounded-md bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 text-[11px] font-bold">
+            <span className="rounded-md bg-state-warning-muted text-state-warning-strong border border-state-warning-border px-2 py-0.5 text-[11px] font-bold">
               Độ mới {condition}%
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="rounded-md bg-state-success-muted text-state-success-strong border border-state-success-border px-2 py-0.5 text-[11px] font-bold flex items-center gap-1">
+              <span className="size-1.5 rounded-full bg-state-success-solid animate-pulse" />
               {status === 'OnSale' ? 'Đang mở bán' : status}
             </span>
           </div>
@@ -289,7 +289,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                     onClick={() =>
                       setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : allImages.length - 1))
                     }
-                    className="absolute left-2 top-1/2 -translate-y-1/2 size-7 rounded-full bg-white/90 text-ink shadow-xs hover:bg-white flex items-center justify-center transition-all cursor-pointer"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 size-7 rounded-full bg-surface-default/90 text-ink shadow-xs hover:bg-surface-default flex items-center justify-center transition-all cursor-pointer"
                     aria-label="Ảnh trước"
                   >
                     <ChevronLeft className="size-4" aria-hidden="true" />
@@ -299,13 +299,13 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                     onClick={() =>
                       setActiveImageIndex((prev) => (prev < allImages.length - 1 ? prev + 1 : 0))
                     }
-                    className="absolute right-2 top-1/2 -translate-y-1/2 size-7 rounded-full bg-white/90 text-ink shadow-xs hover:bg-white flex items-center justify-center transition-all cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 size-7 rounded-full bg-surface-default/90 text-ink shadow-xs hover:bg-surface-default flex items-center justify-center transition-all cursor-pointer"
                     aria-label="Ảnh tiếp theo"
                   >
                     <ChevronRight className="size-4" aria-hidden="true" />
                   </button>
 
-                  <span className="absolute bottom-2 right-2 rounded-md bg-ink/70 px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+                  <span className="absolute bottom-2 right-2 rounded-md bg-ink/70 px-2 py-0.5 text-[10px] font-bold text-surface-default shadow-2xs">
                     {activeImageIndex + 1} / {allImages.length}
                   </span>
                 </>
@@ -391,7 +391,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                     title="Sao chép Barcode"
                   >
                     {copiedBarcode ? (
-                      <CheckCheck className="size-3.5 text-emerald-600" aria-hidden="true" />
+                      <CheckCheck className="size-3.5 text-state-success-icon" aria-hidden="true" />
                     ) : (
                       <Copy className="size-3.5" aria-hidden="true" />
                     )}
@@ -444,7 +444,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
 
             {/* Eligibility Note */}
             {!canAddToCart && lookupData?.rejectionReason && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-950 font-medium">
+              <div className="rounded-lg border border-state-warning-border bg-state-warning-soft p-2.5 text-xs text-state-warning-strong font-medium">
                 ⚠️ {lookupData.rejectionReason}
               </div>
             )}

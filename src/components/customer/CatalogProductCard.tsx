@@ -38,9 +38,8 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
 
   return (
     <article className={`
-      product-card group/product min-w-0 overflow-hidden rounded-xl border border-[#f0e9ec] bg-white p-[.55rem]
-      transition-[transform,box-shadow] duration-[250ms] hover:-translate-y-[3px]
-      hover:shadow-[0_12px_28px_rgba(85,60,72,.08)] max-[600px]:p-[.4rem] motion-reduce:transition-none
+      product-card group/product min-w-0 overflow-hidden rounded-card border border-border/70 bg-paper p-2
+      transition-colors duration-150 hover:border-brand-highlight/50 motion-reduce:transition-none
     `}>
       <Link
         className="product-card__link block text-inherit"
@@ -49,9 +48,8 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
         aria-label={`Xem chi tiết ${product.name}`}
       >
         <div className={`
-          product-card__image relative aspect-[4/5] overflow-hidden rounded-lg bg-[#f0e6e8] [&_img]:block
-          [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-[350ms]
-          motion-reduce:[&_img]:transition-none group-hover/product:[&_img]:scale-[1.035]
+          product-card__image relative aspect-[4/5] overflow-hidden rounded-control bg-surface-subtle [&_img]:block
+          [&_img]:size-full [&_img]:object-cover
         `}>
           {!showPlaceholder ? (
             <img
@@ -62,40 +60,37 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
               onError={() => setHasImageError(true)}
             />
           ) : (
-            <div className="product-card__placeholder flex size-full flex-col items-center justify-center gap-[.35rem] bg-[#f7f1f3] text-xs text-[#665B62]" aria-label="Sản phẩm chưa có ảnh bìa">
-              <Shirt size={28} aria-hidden="true" />
+            <div className="product-card__placeholder flex size-full flex-col items-center justify-center gap-2 bg-brand-pink-surface text-xs text-text-muted" aria-label="Sản phẩm chưa có ảnh bìa">
+              <Shirt size={28} strokeWidth={1.5} aria-hidden="true" />
               <span>Chưa có ảnh bìa</span>
             </div>
           )}
           <span className={`
-            product-card__arrow group-hover/product:translate-x-[2px] group-hover/product:-translate-y-[2px] absolute
-            right-[.8rem] bottom-[.8rem] grid size-9 place-items-center rounded-full bg-white/92 text-[#51414b]
-            transition-transform duration-200 motion-reduce:transition-none
+            product-card__arrow absolute right-3 bottom-3 grid size-8 place-items-center rounded-full
+            bg-paper/95 text-brand-ink transition-colors duration-150 group-hover/product:text-brand-highlight
           `} aria-hidden="true">
-            <ArrowUpRight size={18} />
+            <ArrowUpRight size={16} strokeWidth={1.5} />
           </span>
         </div>
         <div className={`
-          product-card__details px-[.55rem] pt-4 pb-[.55rem] max-[600px]:px-1 max-[600px]:pt-[.8rem]
-          max-[600px]:pb-[.35rem] [&_h3]:mt-[.55rem] [&_h3]:text-[.92rem] [&_h3]:leading-[1.4] [&_h3]:font-bold
-          [&_h3]:text-[#302a32] max-[600px]:[&_h3]:text-[.8rem] [&_p]:mt-[.45rem] [&_p]:text-[.73rem]
-          [&_p]:leading-normal [&_p]:text-[#665B62] max-[600px]:[&_p]:text-[.66rem]
+          product-card__details px-2 pt-3 pb-2 [&_h3]:mt-1 [&_h3]:text-sm [&_h3]:leading-snug [&_h3]:font-semibold
+          [&_h3]:text-brand-ink [&_p]:mt-1 [&_p]:text-xs [&_p]:leading-normal [&_p]:text-text-muted
         `}>
-          <div className="product-card__meta flex justify-between gap-2 text-[.62rem] font-semibold tracking-[.05em] text-[#665B62] uppercase max-[600px]:text-[.56rem]">
+          <div className="product-card__meta flex justify-between gap-2 text-xs font-medium text-text-muted">
             <span>{product.category?.name || 'Sản phẩm'}</span>
             <span>{product.brand?.name || ''}</span>
           </div>
           <h3>{product.name}</h3>
           <p>
-            Size {product.size} <span aria-hidden="true">·</span> Tình trạng {product.conditionPercentage}%
+            Size {product.size}, tình trạng {product.conditionPercentage}%
           </p>
           <div className={`
-            product-card__bottom mt-[1.3rem] flex items-center justify-between gap-2 max-[600px]:mt-[.85rem]
-            max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[.3rem] [&_strong]:text-base
-            [&_strong]:text-[#8D536C]
+            product-card__bottom mt-4 flex items-center justify-between gap-2 max-[600px]:mt-3
+            max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-1.5 [&_strong]:text-base
+            [&_strong]:font-semibold [&_strong]:tabular-nums [&_strong]:text-brand-highlight
           `}>
             <strong>{formatVndPrice(product.listedPrice)}</strong>
-            <span className="product-status shrink-0 rounded-full bg-[#edf4ee] px-2 py-[.3rem] text-[.6rem] font-bold text-[#2E5A38]">Đang bán</span>
+            <span className="product-status shrink-0 rounded-full bg-state-success-soft px-2 py-1 text-xs font-medium text-state-success">Đang bán</span>
           </div>
         </div>
       </Link>

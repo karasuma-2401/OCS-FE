@@ -13,7 +13,7 @@ export function BuyoutApprovalConfigPanel({ canUpdate, draft, onChange, loading,
 }) {
   const { enabled = false, threshold = '' } = draft ?? {};
   const display = (value: string) => { const [whole, fraction] = value.split(','); return whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (fraction === undefined ? '' : `,${fraction}`); };
-  return <Card title="Tự duyệt thu mua đứt" className="!bg-white !p-4 sm:!p-5">
+  return <Card title="Tự duyệt thu mua đứt" className="!bg-surface-active !p-4 sm:!p-5">
     {loading ? <SkeletonLoading variant="list" count={2} label="Đang tải cấu hình..." /> : <div className="space-y-3">
       {error && <div role="alert" className="rounded-xl border border-state-danger-border bg-state-danger-soft p-3 text-sm text-state-danger">{error} <Button type="button" variant="outline" size="sm" disabled={saving} onClick={onRetry}>Tải lại</Button></div>}
       {draft && <><div className="grid items-start gap-4 sm:grid-cols-2">

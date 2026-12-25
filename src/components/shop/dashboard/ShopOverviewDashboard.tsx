@@ -7,7 +7,7 @@ import {
 import type { PosRevenueDetail } from '@/api/reports';
 import { canAccessScreen, screenPaths, type ShopNavId } from '@/auth/permissions';
 import {
-  AlertBanner, Button, EmptyState, ErrorState, Skeleton, SkeletonLoading,
+  AlertBanner, Button, EmptyState, ErrorState, PageHeaderCard, Skeleton, SkeletonLoading,
 } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardRevenueChart } from './DashboardRevenueChart';
@@ -24,8 +24,8 @@ const periods: { id: DashboardPeriod; label: string }[] = [
   { id: 'month', label: 'Tháng này' },
 ];
 
-const sheetClass = 'overflow-hidden rounded-2xl border border-[#E9E2E6] bg-white shadow-[0_1px_2px_rgba(40,37,46,0.03)]';
-const linkClass = 'inline-flex items-center gap-1 text-xs font-semibold text-brand-highlight transition-colors hover:text-[#28252E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
+const sheetClass = 'overflow-hidden rounded-card border border-border/70 bg-paper shadow-dashboard-card';
+const linkClass = 'inline-flex items-center gap-1 text-xs font-semibold text-brand-highlight transition-colors hover:text-brand-ink-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
 
 function paymentDotClass(method: string): string {
   if (method === 'Cash') return 'bg-brand-blue';
@@ -284,10 +284,10 @@ export function ShopOverviewDashboard() {
 
   return (
     <div className="space-y-5">
-      {/* Clean Top Bar */}
-      <header className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#756A72]">
+      <PageHeaderCard
+        title={`${vietnamGreeting()}, ${greetingName || 'bạn'}`}
+        description={
+          <span className="inline-flex flex-wrap items-center gap-2">
             <time dateTime={today} className="font-medium capitalize">
               {formattedToday}
             </time>
@@ -311,66 +311,64 @@ export function ShopOverviewDashboard() {
                     ? `Cập nhật ${updatedTime}`
                     : 'Sẵn sàng'}
             </span>
-          </div>
-          <h2 className="mt-1 text-[clamp(1.4rem,2vw,1.75rem)] font-bold leading-tight tracking-[-0.03em] text-[#28252E]">
-            {vietnamGreeting()}, {greetingName || 'bạn'}
-          </h2>
-        </div>
+          </span>
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {access.reports && (
+              <div
+                role="group"
+                aria-label="Khoảng thời gian báo cáo"
+                className="inline-flex items-center rounded-xl border border-brand-border-soft bg-surface-default p-0.5"
+              >
+                {periods.map(item => {
+                  const active = period === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        if (period !== item.id) setPeriod(item.id);
+                      }}
+                      className={`min-h-8.5 cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
+                        active
+                          ? 'bg-brand-ink-deep text-surface-default'
+                          : 'text-brand-muted hover:text-brand-ink-deep'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {access.reports && (
-            <div
-              role="group"
-              aria-label="Khoảng thời gian báo cáo"
-              className="inline-flex items-center rounded-xl border border-[#E9E2E6] bg-white p-0.5"
-            >
-              {periods.map(item => {
-                const active = period === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      if (period !== item.id) setPeriod(item.id);
-                    }}
-                    className={`min-h-8.5 cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
-                      active
-                        ? 'bg-[#28252E] text-white'
-                        : 'text-[#61575F] hover:text-[#28252E]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <Button
-            variant="outline"
-            size="md"
-            className="!min-h-9.5 !border-[#E9E2E6] !bg-white !px-3 !text-xs !font-semibold !text-[#28252E] hover:!border-[#D8CDD3] hover:!bg-[#FAF7F9]"
-            startIcon={<RefreshCw size={14} className={anyLoading ? 'animate-spin' : ''} aria-hidden="true" />}
-            loading={anyLoading}
-            loadingText="Đang tải"
-            onClick={reload}
-          >
-            Làm mới
-          </Button>
-
-          {canOpen('pos') && (
             <Button
+              variant="outline"
               size="md"
-              className="!min-h-9.5 !bg-[#28252E] !px-3.5 !text-xs !font-semibold !text-white hover:!bg-[#3B3544]"
-              startIcon={<ShoppingCart size={15} className="text-brand-pink" aria-hidden="true" />}
-              onClick={() => navigate(screenPaths.pos)}
+              className="!min-h-9.5 !border-brand-border-soft !bg-surface-default !px-3 !text-xs !font-semibold !text-brand-ink-deep hover:!border-border hover:!bg-brand-surface-soft"
+              startIcon={<RefreshCw size={14} className={anyLoading ? 'animate-spin' : ''} aria-hidden="true" />}
+              loading={anyLoading}
+              loadingText="Đang tải"
+              onClick={reload}
             >
-              Mở POS
+              Làm mới
             </Button>
-          )}
-        </div>
-      </header>
+
+            {canOpen('pos') && (
+              <Button
+                size="md"
+                className="!min-h-9.5 !bg-brand-ink-deep !px-3.5 !text-xs !font-semibold !text-surface-default hover:!bg-brand-ink"
+                startIcon={<ShoppingCart size={15} className="text-brand-pink" aria-hidden="true" />}
+                onClick={() => navigate(screenPaths.pos)}
+              >
+                Mở POS
+              </Button>
+            )}
+          </div>
+        }
+      />
 
       {loadError && (
         <ErrorState
@@ -391,7 +389,7 @@ export function ShopOverviewDashboard() {
                 <section className={sheetClass} aria-label="Hiệu suất kinh doanh">
                   {/* Unified Metric Strip with 1px hairline dividers */}
                   <div
-                    className={`grid grid-cols-2 divide-y divide-[#EFE9EC] border-b border-[#EFE9EC] lg:grid-cols-4 lg:divide-x lg:divide-y-0 ${
+                    className={`grid grid-cols-2 divide-y divide-brand-border-soft border-b border-brand-border-soft lg:grid-cols-4 lg:divide-x lg:divide-y-0 ${
                       reportLoading && overview ? 'opacity-65 transition-opacity' : ''
                     }`}
                     aria-busy={reportLoading}
@@ -402,7 +400,7 @@ export function ShopOverviewDashboard() {
                         className="absolute inset-x-0 top-0 h-0.5 bg-brand-highlight"
                         aria-hidden="true"
                       />
-                      <p className="text-xs font-medium text-[#756A72]">Doanh thu POS</p>
+                      <p className="text-xs font-medium text-brand-muted">Doanh thu POS</p>
                       {reportLoading && !overview ? (
                         <div className="mt-2.5 space-y-2">
                           <Skeleton className="h-7 w-3/4" />
@@ -410,7 +408,7 @@ export function ShopOverviewDashboard() {
                         </div>
                       ) : (
                         <>
-                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-[#28252E]">
+                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-brand-ink-deep">
                             {overview ? formatMoney(overview.posRevenue) : '—'}
                           </p>
                           <p className="mt-2 text-xs">
@@ -421,7 +419,7 @@ export function ShopOverviewDashboard() {
                                     ? 'text-state-danger'
                                     : comparison > 0
                                       ? 'text-state-success'
-                                      : 'text-[#756A72]'
+                                      : 'text-brand-muted'
                                 }`}
                               >
                                 {comparison < 0 ? (
@@ -432,7 +430,7 @@ export function ShopOverviewDashboard() {
                                 {`${comparison > 0 ? '+' : ''}${comparison.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với kỳ trước`}
                               </span>
                             ) : (
-                              <span className="text-[#8A7F87]">
+                              <span className="text-brand-subtle">
                                 {data?.comparison.error
                                   ? 'Chưa tải được kỳ trước'
                                   : 'Kỳ trước chưa có doanh thu'}
@@ -445,7 +443,7 @@ export function ShopOverviewDashboard() {
 
                     {/* Invoices & AOV */}
                     <div className="p-4 sm:p-5">
-                      <p className="text-xs font-medium text-[#756A72]">Hóa đơn đã thu</p>
+                      <p className="text-xs font-medium text-brand-muted">Hóa đơn đã thu</p>
                       {reportLoading && !overview ? (
                         <div className="mt-2.5 space-y-2">
                           <Skeleton className="h-7 w-1/2" />
@@ -453,10 +451,10 @@ export function ShopOverviewDashboard() {
                         </div>
                       ) : (
                         <>
-                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-[#28252E]">
+                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-brand-ink-deep">
                             {overview ? overview.posInvoiceCount.toLocaleString('vi-VN') : '—'}
                           </p>
-                          <p className="mt-2 truncate text-xs text-[#756A72] tabular-nums">
+                          <p className="mt-2 truncate text-xs text-brand-muted tabular-nums">
                             {aov !== null ? `TB ${formatMoney(aov)} / đơn` : `${shortDate(range.from)} – ${shortDate(range.to)}`}
                           </p>
                         </>
@@ -465,7 +463,7 @@ export function ShopOverviewDashboard() {
 
                     {/* Consignment Commission */}
                     <div className="p-4 sm:p-5">
-                      <p className="text-xs font-medium text-[#756A72]">Hoa hồng ký gửi</p>
+                      <p className="text-xs font-medium text-brand-muted">Hoa hồng ký gửi</p>
                       {reportLoading && !overview ? (
                         <div className="mt-2.5 space-y-2">
                           <Skeleton className="h-7 w-2/3" />
@@ -473,10 +471,10 @@ export function ShopOverviewDashboard() {
                         </div>
                       ) : (
                         <>
-                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-[#28252E]">
+                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-brand-ink-deep">
                             {overview ? formatMoney(overview.completedCommission ?? 0) : '—'}
                           </p>
-                          <p className="mt-2 text-xs text-[#756A72] tabular-nums">
+                          <p className="mt-2 text-xs text-brand-muted tabular-nums">
                             {overview
                               ? `${(overview.completedPayoutCount ?? 0).toLocaleString('vi-VN')} lệnh quyết toán`
                               : 'Trong kỳ đã chọn'}
@@ -487,7 +485,7 @@ export function ShopOverviewDashboard() {
 
                     {/* Buyout Resale Profit */}
                     <div className="p-4 sm:p-5">
-                      <p className="text-xs font-medium text-[#756A72]">Lãi hàng thu mua</p>
+                      <p className="text-xs font-medium text-brand-muted">Lãi hàng thu mua</p>
                       {reportLoading && !overview ? (
                         <div className="mt-2.5 space-y-2">
                           <Skeleton className="h-7 w-2/3" />
@@ -495,10 +493,10 @@ export function ShopOverviewDashboard() {
                         </div>
                       ) : (
                         <>
-                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-[#28252E]">
+                          <p className="mt-2 text-[clamp(1.25rem,1.8vw,1.55rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-brand-ink-deep">
                             {overview ? formatMoney(overview.buyoutResaleProfit ?? 0) : '—'}
                           </p>
-                          <p className="mt-2 text-xs text-[#756A72] tabular-nums">
+                          <p className="mt-2 text-xs text-brand-muted tabular-nums">
                             {overview
                               ? `${(overview.soldBuyoutProductCount ?? 0).toLocaleString('vi-VN')} món bán lại`
                               : 'Trong kỳ đã chọn'}
@@ -533,7 +531,7 @@ export function ShopOverviewDashboard() {
                   </div>
 
                   {/* Subtle Footer */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE9EC] bg-[#FCFAFB] px-5 py-3 text-xs text-[#756A72] sm:px-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-border-soft bg-brand-surface-soft px-5 py-3 text-xs text-brand-muted sm:px-6">
                     <span>
                       So sánh với kỳ {shortDate(range.previousFrom)} – {shortDate(range.previousTo)} · Kỳ hiện tại đang ghi nhận
                     </span>
@@ -549,9 +547,9 @@ export function ShopOverviewDashboard() {
                 <section className={sheetClass} aria-label="Kho hàng và công việc cần xử lý">
                   {/* Top Half: Inventory Pipeline (only when inventory permitted) */}
                   {access.inventory && (
-                    <div className="border-b border-[#EFE9EC] p-5 sm:p-6">
+                    <div className="border-b border-brand-border-soft p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#28252E]">
+                        <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
                           Sức khỏe kho hàng
                         </h3>
                         <Link to={screenPaths.inventory} className={linkClass}>
@@ -576,10 +574,10 @@ export function ShopOverviewDashboard() {
                         <div className="mt-4 space-y-3.5">
                           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                             <div className="flex items-baseline gap-2">
-                              <span className="text-2xl font-bold leading-none tracking-[-0.03em] tabular-nums text-[#28252E]">
+                              <span className="text-2xl font-bold leading-none tracking-[-0.03em] tabular-nums text-brand-ink-deep">
                                 {invOnSale.toLocaleString('vi-VN')}
                               </span>
-                              <span className="text-xs text-[#756A72]">
+                              <span className="text-xs text-brand-muted">
                                 sản phẩm đang bán / {invTotal.toLocaleString('vi-VN')} trong kho ({invOnSalePct}%)
                               </span>
                             </div>
@@ -588,29 +586,29 @@ export function ShopOverviewDashboard() {
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                               <Link
                                 to={`${screenPaths.inventory}?status=OnSale`}
-                                className="inline-flex items-center gap-1.5 text-[#5D535B] hover:text-brand-highlight"
+                                className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-highlight"
                               >
                                 <span className="size-1.5 rounded-full bg-state-success-icon" aria-hidden="true" />
-                                Đang bán <strong className="tabular-nums text-[#28252E]">{invOnSale.toLocaleString('vi-VN')}</strong>
+                                Đang bán <strong className="tabular-nums text-brand-ink-deep">{invOnSale.toLocaleString('vi-VN')}</strong>
                               </Link>
                               <Link
                                 to={`${screenPaths.inventory}?status=PendingProcessing`}
-                                className="inline-flex items-center gap-1.5 text-[#5D535B] hover:text-brand-highlight"
+                                className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-highlight"
                               >
                                 <span className="size-1.5 rounded-full bg-state-warning-icon" aria-hidden="true" />
-                                Chờ xử lý <strong className="tabular-nums text-[#28252E]">{invPending.toLocaleString('vi-VN')}</strong>
+                                Chờ xử lý <strong className="tabular-nums text-brand-ink-deep">{invPending.toLocaleString('vi-VN')}</strong>
                               </Link>
                               <Link
                                 to={`${screenPaths.inventory}?unassigned=true`}
-                                className="inline-flex items-center gap-1.5 text-[#5D535B] hover:text-brand-highlight"
+                                className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-highlight"
                               >
                                 <span className="size-1.5 rounded-full bg-state-info-icon" aria-hidden="true" />
-                                Chưa xếp kệ <strong className="tabular-nums text-[#28252E]">{invUnassigned.toLocaleString('vi-VN')}</strong>
+                                Chưa xếp kệ <strong className="tabular-nums text-brand-ink-deep">{invUnassigned.toLocaleString('vi-VN')}</strong>
                               </Link>
                               <Link
                                 to={expiryHref}
                                 className={`inline-flex items-center gap-1.5 hover:text-state-danger ${
-                                  invExpired > 0 ? 'font-medium text-state-danger' : 'text-[#5D535B]'
+                                  invExpired > 0 ? 'font-medium text-state-danger' : 'text-brand-muted'
                                 }`}
                               >
                                 <span className="size-1.5 rounded-full bg-state-danger-icon" aria-hidden="true" />
@@ -620,7 +618,7 @@ export function ShopOverviewDashboard() {
                           </div>
 
                           <div
-                            className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[#F2EDF0]"
+                            className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-brand-surface-tint"
                             aria-hidden="true"
                           >
                             {invBarSegments.map(seg => (
@@ -639,10 +637,10 @@ export function ShopOverviewDashboard() {
                   {/* Bottom Half: Prioritized Action Queue */}
                   <div className="p-5 sm:p-6">
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#28252E]">
+                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
                         Cần xử lý
                       </h3>
-                      <span className="text-xs font-medium text-[#756A72] tabular-nums">
+                      <span className="text-xs font-medium text-brand-muted tabular-nums">
                         {opsLoading && !hasTaskData
                           ? 'Đang kiểm tra…'
                           : taskErrors.length > 0
@@ -668,22 +666,22 @@ export function ShopOverviewDashboard() {
                             />
                           ))}
                         {tasks.length > 0 ? (
-                          <ul className="-mx-2 divide-y divide-[#F3EEF1]">
+                          <ul className="-mx-2 divide-y divide-brand-border-soft">
                             {tasks.map(task => (
                               <li key={task.id}>
                                 <Link
                                   to={task.href}
-                                  className="group flex items-center gap-3 rounded-xl px-2.5 py-3 transition-colors hover:bg-[#FAF6F8] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight motion-reduce:transition-none"
+                                  className="group flex items-center gap-3 rounded-xl px-2.5 py-3 transition-colors hover:bg-brand-surface-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight motion-reduce:transition-none"
                                 >
                                   <span
                                     className={`size-2 shrink-0 rounded-full ${task.dotClass}`}
                                     aria-hidden="true"
                                   />
                                   <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-semibold text-[#28252E] group-hover:text-brand-highlight">
+                                    <p className="text-sm font-semibold text-brand-ink-deep group-hover:text-brand-highlight">
                                       {task.title}
                                     </p>
-                                    <p className="mt-0.5 truncate text-xs text-[#756A72]">
+                                    <p className="mt-0.5 truncate text-xs text-brand-muted">
                                       {task.description}
                                     </p>
                                   </div>
@@ -693,7 +691,7 @@ export function ShopOverviewDashboard() {
                                   <ArrowUpRight
                                     size={14}
                                     aria-hidden="true"
-                                    className="shrink-0 text-[#9B8F97] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-highlight motion-reduce:transition-none"
+                                    className="shrink-0 text-brand-subtle transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-highlight motion-reduce:transition-none"
                                   />
                                 </Link>
                               </li>
@@ -702,13 +700,13 @@ export function ShopOverviewDashboard() {
                         ) : (
                           hasTaskData &&
                           !taskErrors.length && (
-                            <div className="flex items-center gap-3 rounded-xl bg-[#FAF7F9] px-4 py-3.5 text-sm">
+                            <div className="flex items-center gap-3 rounded-xl bg-brand-surface-soft px-4 py-3.5 text-sm">
                               <CheckCheck size={18} className="shrink-0 text-state-success" aria-hidden="true" />
                               <div>
-                                <p className="font-semibold text-[#28252E]">
+                                <p className="font-semibold text-brand-ink-deep">
                                   Các nhóm việc đang theo dõi đã xử lý xong
                                 </p>
-                                <p className="text-xs text-[#756A72]">
+                                <p className="text-xs text-brand-muted">
                                   Không có công việc tồn đọng trong dữ liệu bạn được phép xem.
                                 </p>
                               </div>
@@ -716,7 +714,7 @@ export function ShopOverviewDashboard() {
                           )
                         )}
                         {tasks.length > 1 && (
-                          <p className="mt-2.5 text-[11px] text-[#8A7F87]">
+                          <p className="mt-2.5 text-[11px] text-brand-subtle">
                             Một sản phẩm có thể thuộc nhiều nhóm việc; các số lượng không cộng dồn.
                           </p>
                         )}
@@ -734,9 +732,9 @@ export function ShopOverviewDashboard() {
               {/* Sheet 3: Today's Appointments (unified summary + agenda, zero duplicate banner) */}
               {access.appointments && (
                 <section className={sheetClass} aria-label="Lịch hẹn hôm nay">
-                  <div className="border-b border-[#EFE9EC] p-5">
+                  <div className="border-b border-brand-border-soft p-5">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#28252E]">
+                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
                         Lịch hẹn hôm nay
                       </h3>
                       <Link to={screenPaths.consignment} className={linkClass}>
@@ -746,32 +744,32 @@ export function ShopOverviewDashboard() {
 
                     {/* Compact 3-column inline summary separated by hairlines */}
                     {!opsLoading && !data?.appointments.error && (
-                      <div className="mt-3.5 grid grid-cols-3 divide-x divide-[#EFE9EC] text-left">
+                      <div className="mt-3.5 grid grid-cols-3 divide-x divide-brand-border-soft text-left">
                         <div className="pr-3">
-                          <span className="block text-[11px] text-[#756A72]">Tổng lịch</span>
+                          <span className="block text-[11px] text-brand-muted">Tổng lịch</span>
                           <span
                             className={`mt-0.5 block text-lg font-bold leading-tight tabular-nums ${
-                              validTodayAppointmentsCount > 0 ? 'text-[#28252E]' : 'text-[#A69BA2]'
+                              validTodayAppointmentsCount > 0 ? 'text-brand-ink-deep' : 'text-brand-subtle'
                             }`}
                           >
                             {validTodayAppointmentsCount.toLocaleString('vi-VN')}
                           </span>
                         </div>
                         <div className="px-3">
-                          <span className="block text-[11px] text-[#756A72]">Tại quầy</span>
+                          <span className="block text-[11px] text-brand-muted">Tại quầy</span>
                           <span
                             className={`mt-0.5 block text-lg font-bold leading-tight tabular-nums ${
-                              checkedInCount > 0 ? 'text-state-success' : 'text-[#A69BA2]'
+                              checkedInCount > 0 ? 'text-state-success' : 'text-brand-subtle'
                             }`}
                           >
                             {checkedInCount.toLocaleString('vi-VN')}
                           </span>
                         </div>
                         <div className="pl-3">
-                          <span className="block text-[11px] text-[#756A72]">Món dự kiến</span>
+                          <span className="block text-[11px] text-brand-muted">Món dự kiến</span>
                           <span
                             className={`mt-0.5 block text-lg font-bold leading-tight tabular-nums ${
-                              estimatedIntakeItems > 0 ? 'text-brand-highlight' : 'text-[#A69BA2]'
+                              estimatedIntakeItems > 0 ? 'text-brand-highlight' : 'text-brand-subtle'
                             }`}
                           >
                             {estimatedIntakeItems.toLocaleString('vi-VN')}
@@ -792,23 +790,23 @@ export function ShopOverviewDashboard() {
                       />
                     ) : pendingAppointments.length > 0 ? (
                       <>
-                        <ul className="-mx-2 divide-y divide-[#F3EEF1]">
+                        <ul className="-mx-2 divide-y divide-brand-border-soft">
                           {pendingAppointments.slice(0, 5).map(item => {
                             const isCheckedIn = item.status === 'CheckedIn';
                             return (
                               <li key={item.id}>
                                 <Link
                                   to={`${screenPaths.consignment}?appointmentId=${encodeURIComponent(item.id)}`}
-                                  className="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-[#FAF6F8] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight motion-reduce:transition-none"
+                                  className="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-brand-surface-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight motion-reduce:transition-none"
                                 >
-                                  <time className="w-11 shrink-0 text-xs font-bold tabular-nums text-[#28252E]">
+                                  <time className="w-11 shrink-0 text-xs font-bold tabular-nums text-brand-ink-deep">
                                     {item.startTime.slice(0, 5)}
                                   </time>
                                   <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-semibold text-[#28252E] group-hover:text-brand-highlight">
+                                    <p className="truncate text-sm font-semibold text-brand-ink-deep group-hover:text-brand-highlight">
                                       {item.customerName}
                                     </p>
-                                    <p className="mt-0.5 text-xs text-[#756A72]">
+                                    <p className="mt-0.5 text-xs text-brand-muted">
                                       {item.estimatedItemCount} sản phẩm dự kiến
                                     </p>
                                   </div>
@@ -831,21 +829,21 @@ export function ShopOverviewDashboard() {
                           })}
                         </ul>
                         {pendingAppointments.length > 5 && (
-                          <p className="mt-3 border-t border-[#EFE9EC] pt-2.5 text-xs text-[#756A72]">
+                          <p className="mt-3 border-t border-brand-border-soft pt-2.5 text-xs text-brand-muted">
                             Còn {pendingAppointments.length - 5} lịch hẹn khác trong hôm nay.
                           </p>
                         )}
                       </>
                     ) : (
                       <div className="py-5 text-center">
-                        <CalendarDays size={20} className="mx-auto text-[#B5A9B1]" aria-hidden="true" />
-                        <p className="mt-2 text-sm font-semibold text-[#28252E]">
+                        <CalendarDays size={20} className="mx-auto text-brand-subtle" aria-hidden="true" />
+                        <p className="mt-2 text-sm font-semibold text-brand-ink-deep">
                           {validTodayAppointmentsCount > 0
                             ? 'Đã tiếp nhận xong lịch hẹn hôm nay'
                             : 'Hôm nay chưa có lịch hẹn chờ'}
                         </p>
-                        <p className="mt-1 text-xs text-[#756A72]">
-                          Quầy tiếp nhận đang rảnh — bạn có thể xem các lịch sắp tới ở mục Tiếp nhận ký gửi.
+                        <p className="mt-1 text-xs text-text-muted">
+                          Quầy tiếp nhận đang rảnh, bạn có thể xem các lịch sắp tới ở mục Tiếp nhận ký gửi.
                         </p>
                       </div>
                     )}
@@ -858,7 +856,7 @@ export function ShopOverviewDashboard() {
                 <section className={sheetClass} aria-label="Thanh toán và giao dịch gần nhất">
                   <div className="p-5">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#28252E]">
+                      <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
                         Thanh toán trong kỳ
                       </h3>
                       {payments && payments.refundedAmount > 0 && (
@@ -884,7 +882,7 @@ export function ShopOverviewDashboard() {
                       <div className={`mt-4 ${reportLoading ? 'opacity-60 transition-opacity' : ''}`}>
                         {/* Clean slim proportional bar */}
                         <div
-                          className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-[#F2EDF0]"
+                          className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-brand-surface-tint"
                           aria-hidden="true"
                         >
                           {payments.breakdown.map(method => (
@@ -903,17 +901,17 @@ export function ShopOverviewDashboard() {
                             const pct = (method.amount / payments.totalRevenue) * 100;
                             return (
                               <div key={method.method} className="flex items-center justify-between gap-2">
-                                <dt className="inline-flex items-center gap-2 text-[#5D535B]">
+                                <dt className="inline-flex items-center gap-2 text-brand-muted">
                                   <span
                                     className={`size-2 shrink-0 rounded-full ${paymentDotClass(method.method)}`}
                                     aria-hidden="true"
                                   />
                                   <span>{method.label}</span>
-                                  <span className="tabular-nums text-[#8A7F87]">
+                                  <span className="tabular-nums text-brand-subtle">
                                     {pct.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%
                                   </span>
                                 </dt>
-                                <dd className="font-semibold tabular-nums text-[#28252E]">
+                                <dd className="font-semibold tabular-nums text-brand-ink-deep">
                                   {formatMoney(method.amount)}
                                 </dd>
                               </div>
@@ -923,16 +921,16 @@ export function ShopOverviewDashboard() {
 
                         {/* Recent POS Transactions directly underneath separated by hairline */}
                         {recentTransactions.length > 0 && (
-                          <div className="mt-5 border-t border-[#EFE9EC] pt-4">
+                          <div className="mt-5 border-t border-brand-border-soft pt-4">
                             <div className="mb-2 flex items-center justify-between">
-                              <span className="text-xs font-semibold text-[#28252E]">
+                              <span className="text-xs font-semibold text-brand-ink-deep">
                                 Giao dịch gần nhất
                               </span>
-                              <span className="text-[11px] text-[#8A7F87]">
+                              <span className="text-[11px] text-brand-subtle">
                                 {recentTransactions.length} đơn mới
                               </span>
                             </div>
-                            <ul className="divide-y divide-[#F3EEF1]">
+                            <ul className="divide-y divide-brand-border-soft">
                               {recentTransactions.map(tx => (
                                 <li
                                   key={tx.transactionId}
@@ -944,15 +942,15 @@ export function ShopOverviewDashboard() {
                                         className={`size-1.5 shrink-0 rounded-full ${paymentDotClass(tx.paymentMethod)}`}
                                         aria-hidden="true"
                                       />
-                                      <span className="truncate font-semibold tabular-nums text-[#28252E]">
+                                      <span className="truncate font-semibold tabular-nums text-brand-ink-deep">
                                         {tx.invoiceNumber}
                                       </span>
                                     </div>
-                                    <p className="mt-0.5 pl-3 text-[11px] text-[#8A7F87]">
+                                    <p className="mt-0.5 pl-3 text-[11px] text-brand-subtle">
                                       {formatShortTime(tx.occurredAt)} · {tx.itemCount} món
                                     </p>
                                   </div>
-                                  <span className="shrink-0 font-semibold tabular-nums text-[#28252E]">
+                                  <span className="shrink-0 font-semibold tabular-nums text-brand-ink-deep">
                                     {formatMoney(tx.amount)}
                                   </span>
                                 </li>
@@ -963,8 +961,8 @@ export function ShopOverviewDashboard() {
                       </div>
                     ) : (
                       <div className="py-6 text-center">
-                        <p className="text-sm font-semibold text-[#28252E]">Chưa có khoản thu</p>
-                        <p className="mt-1 text-xs text-[#756A72]">
+                        <p className="text-sm font-semibold text-brand-ink-deep">Chưa có khoản thu</p>
+                        <p className="mt-1 text-xs text-brand-muted">
                           Cơ cấu thanh toán và hóa đơn mới sẽ hiển thị khi có giao dịch thành công.
                         </p>
                       </div>
