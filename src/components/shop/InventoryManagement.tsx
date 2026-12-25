@@ -666,12 +666,10 @@ export function InventoryManagement() {
         description={<span className="block text-balance">Theo dõi trạng thái, xếp vị trí kệ kho, mở bán và in tem&nbsp;barcode.</span>}
         actions={
           <>
-            {canManageStore && <Button startIcon={<Plus size={16} />} onClick={() => setStoreModal("intake")}>Thêm sản phẩm</Button>}
             <Button
               variant="outline"
               size="md"
               startIcon={<Warehouse size={16} aria-hidden="true" />}
-              className="border-brand-lavender bg-white enabled:hover:border-brand-highlight"
               onClick={() => setLocationDrawerOpen(true)}
             >
               Vị trí kho ({locations.length})
@@ -681,6 +679,7 @@ export function InventoryManagement() {
                 </span>
               )}
             </Button>
+            {canManageStore && <Button startIcon={<Plus size={16} />} onClick={() => setStoreModal("intake")}>Thêm sản phẩm</Button>}
           </>
         }
       />
