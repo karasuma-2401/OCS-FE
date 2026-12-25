@@ -252,6 +252,7 @@ function renderSettlement({ view = 'contracts', loading = false } = {}) {
       ErrorState: () => null,
       Input: () => null,
       Modal: () => null,
+      FolderTabs: () => null,
       PageHeaderCard: () => null,
       Pagination: () => null,
       SkeletonLoading: props => {
