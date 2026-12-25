@@ -192,6 +192,7 @@ export function InventoryManagement() {
   const canEditLocation = hasPermission("products.location.update");
   const canOffer = hasPermission("products.offer");
   const canManageLocations = hasPermission("products.locations.manage");
+  const addLocation = (location: InventoryLocation) => setLocations((current) => [...current, location]);
 
   useEffect(() => {
     setSearch(requestedQuery);
@@ -645,6 +646,7 @@ export function InventoryManagement() {
     <section aria-labelledby="inventory-title" className="space-y-5">
       {canManageStore && storeModal === "intake" && (
         <StoreIntakeModal locations={canEditLocation ? locations : []} canOffer={canOffer && canEditLocation}
+          onLocationCreated={canEditLocation ? addLocation : undefined}
           onClose={() => setStoreModal(null)}
           onCreated={(items) => {
             setStoreModal(null);
@@ -1608,6 +1610,7 @@ export function InventoryManagement() {
           canEditDetails={hasPermission("products.create")}
           canEditLocation={canEditLocation}
           canOffer={canOffer}
+          onLocationCreated={addLocation}
           onClose={() => setEditOpen(false)}
           onUpdated={(updated) => {
             flashUpdated([updated.id]);

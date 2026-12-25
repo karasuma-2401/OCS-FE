@@ -2,6 +2,7 @@ export type ShopNavId =
   | 'dashboard'
   | 'pos'
   | 'inventory'
+  | 'catalogs'
   | 'expiry'
   | 'withdrawals'
   | 'buyout'
@@ -16,6 +17,7 @@ export type ShopNavId =
 export const screenPermissions: Record<Exclude<ShopNavId, 'dashboard'>, string> = {
   pos: 'screens.pos',
   inventory: 'screens.inventory',
+  catalogs: 'catalogs.manage',
   expiry: 'expiry.read',
   withdrawals: 'withdrawals.read',
   buyout: 'products.read',
@@ -32,6 +34,7 @@ export const screenPaths: Record<ShopNavId, string> = {
   dashboard: '/shop/dashboard',
   pos: '/shop/pos',
   inventory: '/shop/inventory',
+  catalogs: '/shop/catalogs',
   expiry: '/shop/expiry',
   withdrawals: '/shop/withdrawals',
   buyout: '/shop/buyouts',
@@ -63,7 +66,7 @@ export const screenByPath: Record<string, ShopNavId> = {
 };
 
 export const screenOrder: ShopNavId[] = [
-  'dashboard', 'reports', 'pos', 'inventory', 'expiry', 'withdrawals', 'buyout', 'consignment', 'customers', 'incidents',
+  'dashboard', 'reports', 'pos', 'inventory', 'catalogs', 'expiry', 'withdrawals', 'buyout', 'consignment', 'customers', 'incidents',
   'settlement', 'accounts', 'settings',
 ];
 
