@@ -368,7 +368,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
               <QrCode className="size-4.5" aria-hidden="true" />
             </div>
             <span className="text-base font-extrabold text-ink">{paymentTitle}</span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-paper px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
               <Receipt className="size-3 text-brand-highlight" aria-hidden="true" />
               {displayInvoiceNumber}
             </span>
@@ -414,7 +414,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                   loadingText="Đang kiểm tra..."
                   startIcon={<RefreshCw className="size-3.5" aria-hidden="true" />}
                   onClick={() => void checkPaymentStatus(true)}
-                  className="border-brand-pink/60 bg-paper text-brand-ink enabled:hover:bg-brand-pink-surface enabled:hover:border-brand-highlight"
+                  className="border-brand-pink/60 bg-white text-brand-ink enabled:hover:bg-brand-pink-surface enabled:hover:border-brand-highlight"
                 >
                   Kiểm tra lại kết quả
                 </Button>
@@ -484,7 +484,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
             )}
 
             {/* Compact Status + Countdown + Live Check Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-surface/65 px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-white px-3 py-2">
               <div className="flex items-center gap-2">
                 {isPaid ? (
                   <Badge variant="success">
@@ -512,7 +512,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                 )}
                 {isWaiting && (
                   <div
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-paper px-2.5 py-1 text-xs text-muted whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-white px-2.5 py-1 text-xs text-muted whitespace-nowrap"
                     aria-label="Thời gian hiệu lực còn lại"
                   >
                     <Clock className="size-3.5 text-brand-highlight" aria-hidden="true" />
@@ -621,7 +621,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void handleCopy(session.transferContent, 'reference')}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border/80 bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-brand-pink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-brand-highlight cursor-pointer"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border/80 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-brand-pink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-brand-highlight cursor-pointer"
                       title="Sao chép nội dung chuyển khoản"
                       aria-label="Sao chép nội dung chuyển khoản"
                     >
@@ -659,7 +659,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleCopy(session.bankAccountNumber, 'account')}
-                        className="rounded p-1 text-muted transition hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-highlight cursor-pointer"
+                        className="rounded p-1 text-muted transition hover:bg-surface-dashboard hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-highlight cursor-pointer"
                         title="Sao chép số tài khoản"
                         aria-label="Sao chép số tài khoản"
                       >
@@ -702,7 +702,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
             <button
               type="button"
               onClick={() => setIsZoomed(false)}
-              className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-surface text-muted transition hover:bg-brand-pink-light hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-highlight"
+              className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-surface-dashboard text-muted transition hover:bg-brand-pink-light hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-highlight"
               aria-label="Đóng chế độ phóng to (phím Escape)"
               title="Đóng chế độ phóng to"
             >
@@ -777,7 +777,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 font-semibold text-brand-highlight hover:bg-brand-pink-surface transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-surface-dashboard px-3 py-1.5 font-semibold text-brand-highlight hover:bg-brand-pink-surface transition"
               >
                 <Minimize2 className="size-4" aria-hidden="true" />
                 <span>Thu nhỏ (Esc)</span>

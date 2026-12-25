@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Recycle, Shirt } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Recycle, Shirt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
@@ -77,12 +77,10 @@ export function HomePage() {
         `}>
           <div className={`
             landing-hero__copy flex flex-col items-start justify-center py-16 pl-[5%] max-[850px]:pl-0
-            max-[600px]:pt-[3.75rem] max-[600px]:pb-4 [&>p]:max-w-[345px] [&>p]:text-[.95rem] [&>p]:leading-[1.8]
-            [&>p]:text-[#746d76]
+            max-[600px]:pt-[3.75rem] max-[600px]:pb-4
           `}>
             <span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]"><span /> SECONDHAND, FIRST CHOICE</span>
             <h1>Đồ đẹp.<br />Chuyện mới<span>.</span></h1>
-            <p>Món đồ bạn từng yêu thích có thể bắt đầu một hành trình mới, cùng một người mới.</p>
             <div className="landing-hero__actions mt-8 flex flex-wrap items-center gap-[1.6rem]">
               <Link to="/catalog" className={`
                 landing-button inline-flex min-h-12 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5
@@ -91,7 +89,6 @@ export function HomePage() {
               `}>Khám phá sản phẩm <ArrowRight size={17} aria-hidden="true" /></Link>
               <Link to="/consign" className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]">Tìm hiểu ký gửi <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
-            <span className="landing-hero__note mt-16 inline-flex items-center gap-[.55rem] text-[.68rem] text-[#665B62] max-[600px]:mt-8"><Recycle size={15} aria-hidden="true" /> Mặc theo cách của bạn, thêm một vòng đời mới.</span>
           </div>
           <div className={`
             landing-hero__visual relative min-h-[520px] overflow-hidden rounded-[125px_10px_10px_10px] bg-[#ead4d6]
@@ -99,7 +96,6 @@ export function HomePage() {
             [&_img]:absolute [&_img]:inset-0 [&_img]:size-full [&_img]:object-cover [&_img]:object-top
           `}>
             <img src={fashionHero} alt="Thời trang thường ngày trong tông màu nhẹ nhàng" />
-            <div className="landing-hero__visual-label absolute bottom-5 left-5 flex items-center gap-8 rounded bg-white/86 px-4 py-[.85rem] text-[.62rem] font-bold tracking-[.1em] text-[#4d4147]"><span>THE OCS EDIT</span><ArrowDownRight size={18} aria-hidden="true" /></div>
           </div>
         </section>
 
@@ -165,7 +161,6 @@ export function HomePage() {
 
         <div className="mx-auto w-[min(calc(100%_-_5rem),1320px)] pb-16 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]">
           <CtaCard425
-            eyebrow="MỘT VÒNG ĐỜI MỚI"
             title="Một lựa chọn nhỏ. Thêm nhiều điều thú vị."
             description="Khám phá thời trang secondhand cùng OCS."
             ctaLabel="Khám phá ngay"

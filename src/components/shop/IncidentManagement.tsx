@@ -43,6 +43,7 @@ const payoutStateText: Record<NonNullable<IncidentReport['payoutStatus']>, strin
   Rejected: 'Đã từ chối',
 };
 const typeText: Record<IncidentType, string> = { Damaged: 'Hư hỏng', Lost: 'Thất lạc', TagSwapped: 'Nhầm tem' };
+const typeVariant: Record<IncidentType, BadgeVariant> = { Damaged: 'warning', Lost: 'danger', TagSwapped: 'info' };
 type IncidentFilter = 'all' | IncidentStatus;
 type IncidentCounts = Record<IncidentFilter, number>;
 const incidentFilters: IncidentFilter[] = ['all', 'Pending', 'NeedsRecheck', 'Approved', 'Compensated'];
@@ -420,7 +421,7 @@ export function IncidentManagement() {
           </form>
           <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-          {loading ? <SkeletonLoading variant="table" columns={4} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
+          {loading ? <SkeletonLoading variant="table" columns={5} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
             <Table
               className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
               rowKey="id"
@@ -436,12 +437,19 @@ export function IncidentManagement() {
                   key: 'product',
                   header: 'Sản phẩm',
                   render: item => (
-                    <div className="min-w-56">
+                    <div className="min-w-48">
                       <p className="font-bold text-brand-ink">{item.productName}</p>
-                      <p className="mt-0.5 text-xs text-muted">{item.productBarcode} · {typeText[item.type]}</p>
-                      <p className="mt-1 text-xs text-text-secondary">{item.contractNumber ?? 'Chưa có số hợp đồng'} · {item.customerName ?? 'Khách ký gửi'}</p>
-                      <p className="mt-1 text-xs text-muted">{dateTime(item.approvedAt || item.createdAt)}</p>
                     </div>
+                  ),
+                },
+                {
+                  key: 'type',
+                  header: 'Tình trạng',
+                  cellClassName: 'whitespace-nowrap',
+                  render: item => (
+                    <Badge variant={typeVariant[item.type] ?? 'neutral'}>
+                      {typeText[item.type] ?? item.type}
+                    </Badge>
                   ),
                 },
                 {
@@ -467,6 +475,8 @@ export function IncidentManagement() {
                 {
                   key: 'action',
                   header: 'Thao tác',
+                  headerClassName: 'w-28 text-center whitespace-nowrap',
+                  cellClassName: 'text-center whitespace-nowrap',
                   render: item => <TableDetailButton onClick={() => openDetail(item.id)} />,
                 },
               ]}

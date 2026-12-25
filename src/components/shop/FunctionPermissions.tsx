@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RotateCcw, Search, ShieldCheck } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeaderCard, SkeletonLoading, Modal, Toast } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, EmptyState, ErrorState, Input, PageHeaderCard, SkeletonLoading, Modal } from '@/components/shared';
 import { rolePermissionsApi, type FunctionPermission, type RolePermissions } from '@/api/rolePermissions';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
@@ -143,8 +143,21 @@ export function FunctionPermissions() {
         description="Chọn vai trò, sau đó chọn các chức năng vai trò đó được phép sử dụng."
       />
 
-      {error && <div className="flex flex-wrap items-center gap-3"><Toast variant="error" message={error} onClose={() => setError(null)} className="max-w-none flex-1" /><Button variant="outline" onClick={() => void load()}>Tải lại</Button></div>}
-      {notice && <Toast variant="success" message={notice} onClose={() => setNotice(null)} className="max-w-none" />}
+      {error && (
+        <AlertBanner
+          variant="error"
+          message={error}
+          onClose={() => setError(null)}
+          action={{ label: 'Tải lại', onClick: () => void load() }}
+        />
+      )}
+      {notice && (
+        <AlertBanner
+          variant="success"
+          message={notice}
+          onClose={() => setNotice(null)}
+        />
+      )}
 
       {roles.length === 0 ? <Card><EmptyState title="Chưa có vai trò" description="Chưa có vai trò nào để thiết lập quyền." /></Card> : (
         <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">

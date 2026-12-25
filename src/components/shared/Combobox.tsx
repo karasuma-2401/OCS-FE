@@ -224,7 +224,7 @@ export function Combobox({ options, value, onChange, ariaLabel, label, placehold
         }
       }}
     >
-      {label && <label htmlFor={inputId} className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink">{label}</label>}
+      {label && <label htmlFor={inputId} className="mb-1.5 block text-xs font-semibold leading-4 text-ink">{label}</label>}
       <div className="relative">
         <button
           ref={buttonRef}
@@ -241,7 +241,7 @@ export function Combobox({ options, value, onChange, ariaLabel, label, placehold
           disabled={disabled}
           onClick={() => { if (open) setOpen(false); else showMenu(); }}
           onKeyDown={onKeyDown}
-          className={`flex w-full items-center justify-between border ${surfaceClassName} text-left text-ink outline-none transition focus-visible:ring-2 focus-visible:ring-brand-pink/40 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70 ${size === 'sm' ? 'min-h-7 gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold' : 'min-h-10 gap-3 rounded-xl px-3.5 py-2.5 text-sm'} ${error ? 'border-state-danger' : open ? 'border-brand-pink-focus' : 'border-border hover:border-brand-pink-focus'}`}
+          className={`flex w-full items-center justify-between border ${surfaceClassName} text-left text-ink outline-none transition focus-visible:ring-2 focus-visible:ring-brand-pink/40 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70 ${size === 'sm' ? 'min-h-7 gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold' : 'h-11 min-h-11 gap-3 rounded-xl px-3.5 py-2.5 text-sm'} ${error ? 'border-state-danger' : open ? 'border-brand-pink-focus' : 'border-border hover:border-brand-pink-focus'}`}
         >
           <span className={selected ? 'min-w-0 truncate' : 'min-w-0 truncate text-muted'}>{selected?.label ?? placeholder}</span>
           <ChevronDown size={size === 'sm' ? 13 : 16} aria-hidden="true" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />

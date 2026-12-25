@@ -1,0 +1,351 @@
+/* Lucian UX/UI Prompt #087 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#087 */
+
+.u087 {
+  --ux-page: var(--color-brand-surface-soft, #FAF6F8);
+  --ux-surface: var(--color-surface-default, #FFFFFF);
+  --ux-surface-2: var(--color-brand-pink-light, #F9E9EE);
+  --ux-surface-3: var(--color-brand-border-soft, #EFE9EC);
+  --ux-ink: var(--color-brand-ink, #382F3E);
+  --ux-ink-2: var(--color-text-secondary, #524347);
+  --ux-ink-3: var(--color-brand-muted, #756A72);
+  --ux-line: color-mix(in srgb, var(--color-brand-highlight, #8D536C) 14%, transparent);
+  --ux-line-2: var(--color-brand-pink-hover-soft, #F6DEE5);
+  --ux-accent: var(--color-brand-highlight, #8D536C);
+  --ux-accent-2: var(--color-brand-pink, #FA9BBF);
+  --ux-accent-soft: color-mix(in srgb, var(--color-brand-pink, #FA9BBF) 24%, transparent);
+  --ux-accent-ink: #FFFFFF;
+  --ux-mint: var(--color-brand-highlight, #8D536C);
+  --ux-shadow: color-mix(in srgb, var(--color-brand-ink, #382F3E) 10%, transparent);
+  --ux-shadow-strong: color-mix(in srgb, var(--color-brand-highlight, #8D536C) 18%, transparent);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 24px;
+  border-radius: 30px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -36px var(--ux-shadow-strong);
+  color: var(--ux-ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+.u087,
+.u087 *,
+.u087 *::before,
+.u087 *::after {
+  box-sizing: border-box;
+}
+
+.u087 :focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 3px;
+}
+
+.u087-trk {
+  position: relative;
+  height: 80px;
+}
+
+.u087-road {
+  position: absolute;
+  left: 22px;
+  right: calc((100% - 3.75rem) / 4 - 22px);
+  top: 0;
+  height: 80px;
+  pointer-events: none;
+}
+
+.u087-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ux-surface-3);
+}
+
+.u087-line i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ux-accent-2), var(--ux-accent));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform 1s cubic-bezier(.5, 0, .2, 1);
+}
+
+.u087-truck {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 44px;
+  height: 34px;
+  margin-left: -22px;
+  transform: translateX(var(--x, 0px));
+  transition: transform 1s cubic-bezier(.5, 0, .2, 1);
+}
+
+.u087-truck svg {
+  display: block;
+  width: 44px;
+  height: 34px;
+}
+
+.u087.is-moving .u087-truck svg {
+  animation: u087-bump .25s ease-in-out infinite;
+}
+
+@keyframes u087-bump {
+  50% {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+}
+
+.u087-flag {
+  position: absolute;
+  left: 12px;
+  top: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ux-mint);
+  color: var(--ux-accent-ink);
+  transform: scale(0);
+  transition: transform .5s var(--ux-spring) .2s;
+}
+
+.u087-flag svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u087.is-done .u087-flag {
+  transform: none;
+}
+
+.u087.is-done .u087-truck svg {
+  opacity: .25;
+  transition: opacity .4s;
+}
+
+.u087-dots {
+  position: relative;
+  z-index: 1;
+  padding-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.u087-dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ux-surface);
+  color: var(--ux-ink-3);
+  box-shadow: inset 0 0 0 2px var(--ux-surface-3);
+  transition: box-shadow .4s .6s, background-color .4s .6s, color .4s .6s;
+}
+
+.u087-dot.is-first {
+  transition-delay: 0s;
+}
+
+.u087-dot.on {
+  background: var(--ux-surface-2);
+  color: var(--ux-accent);
+  box-shadow: inset 0 0 0 3px var(--ux-accent-2);
+}
+
+.u087-dot-num {
+  position: absolute;
+  right: -8px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 2px solid var(--ux-surface);
+  background: var(--ux-ink-3);
+  color: var(--ux-accent-ink);
+  font-size: .54rem;
+  font-weight: 700;
+  transition: background-color .4s .6s;
+}
+
+.u087-dot.is-first .u087-dot-num {
+  transition-delay: 0s;
+}
+
+.u087-dot.on .u087-dot-num {
+  background: var(--ux-accent);
+}
+
+.u087-steps {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.u087-step {
+  min-width: 0;
+  padding-right: .3rem;
+  opacity: 0;
+  transform: translateY(-14px);
+  pointer-events: none;
+}
+
+.u087-step.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.u087-step.new {
+  animation: u087-in .55s var(--ux-spring) both;
+}
+
+@keyframes u087-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.u087-step-badge {
+  display: none;
+}
+
+.u087-step h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ux-ink);
+}
+
+.u087-step p {
+  margin: .5rem 0 0;
+  font-size: .875rem;
+  line-height: 1.625;
+  color: var(--ux-ink-2);
+}
+
+@media (max-width: 700px) {
+  .u087 {
+    padding: 20px 18px;
+    border-radius: 22px;
+  }
+
+  .u087-road {
+    right: 22px;
+  }
+
+  .u087-dots {
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .u087-steps {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 22px;
+  }
+
+  .u087-step {
+    display: none;
+    position: relative;
+    padding: 0 0 14px 22px;
+  }
+
+  .u087-step.on {
+    display: block;
+  }
+
+  .u087-step.is-current {
+    padding-bottom: 2px;
+  }
+
+  .u087-step::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ux-line-2);
+  }
+
+  .u087-step::after {
+    content: "";
+    position: absolute;
+    left: 7.5px;
+    top: 19px;
+    bottom: 2px;
+    width: 1px;
+    background: var(--ux-line-2);
+  }
+
+  .u087-step.is-current::before {
+    background: var(--ux-accent);
+    box-shadow: 0 0 0 4px var(--ux-accent-soft);
+  }
+
+  .u087-step.is-current::after {
+    display: none;
+  }
+
+  .u087-step-badge {
+    display: inline-block;
+    margin-right: 6px;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--ux-accent);
+  }
+
+  .u087-step h3 {
+    font-size: .875rem;
+  }
+
+  .u087-step p {
+    font-size: .75rem;
+    margin-top: .3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u087,
+  .u087 *,
+  .u087 *::before,
+  .u087 *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

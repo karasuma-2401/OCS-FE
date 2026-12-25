@@ -1,5 +1,6 @@
 import { useId, type ReactNode, type SelectHTMLAttributes } from "react";
 import { ChevronDown, LoaderCircle } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 import { InlineError } from "./InlineError";
 import { joinClasses } from "./joinClasses";
 
@@ -54,12 +55,14 @@ export function Select({
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={describedBy}
             aria-busy={loading || undefined}
-            className={joinClasses(
-              "w-full appearance-none rounded-control border bg-paper px-3.5 py-2.5 pr-10 text-sm leading-normal text-ink outline-none transition-colors focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
-              error
-                ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
-                : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",
-              className,
+            className={twMerge(
+              joinClasses(
+                "h-11 w-full appearance-none rounded-control border bg-paper px-3.5 py-2.5 pr-10 text-sm leading-normal text-ink outline-none transition-colors focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+                error
+                  ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
+                  : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",
+                className,
+              ),
             )}
           >
             {children}

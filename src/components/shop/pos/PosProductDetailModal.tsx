@@ -237,7 +237,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
     >
       <div className="space-y-4">
         {/* Top Badges Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface/60 p-2.5 border border-border/70">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-dashboard p-2.5 border border-border/70">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Badge variant="neutral" className="font-semibold text-xs text-brand-ink">
               <Tag className="size-3 mr-1 text-brand-highlight" aria-hidden="true" />
@@ -264,7 +264,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
           {/* Left: Product Images & Gallery */}
           <div className="md:col-span-5 flex flex-col gap-2.5">
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border/80 bg-surface flex items-center justify-center shadow-2xs group">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border/80 bg-surface-dashboard flex items-center justify-center shadow-2xs group">
               {currentImage && !isCurrentImageBroken ? (
                 <img
                   src={currentImage.url}
@@ -338,7 +338,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                           }}
                         />
                       ) : (
-                        <div className="size-full bg-surface flex items-center justify-center">
+                        <div className="size-full bg-surface-dashboard flex items-center justify-center">
                           <Package className="size-4 text-muted/50" aria-hidden="true" />
                         </div>
                       )}
@@ -375,7 +375,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
             {/* Specifications Grid */}
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               {/* Barcode with Quick Copy */}
-              <div className="rounded-lg border border-border/80 bg-surface/40 p-2.5 space-y-1">
+              <div className="rounded-lg border border-border/80 bg-white p-2.5 space-y-1">
                 <span className="text-muted text-[11px] font-medium flex items-center gap-1">
                   <Barcode className="size-3.5 text-brand-highlight" aria-hidden="true" />
                   Mã Barcode:
@@ -400,7 +400,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
               </div>
 
               {/* Size */}
-              <div className="rounded-lg border border-border/80 bg-surface/40 p-2.5 space-y-1">
+              <div className="rounded-lg border border-border/80 bg-white p-2.5 space-y-1">
                 <span className="text-muted text-[11px] font-medium">Kích cỡ (Size):</span>
                 <p className="font-bold text-ink text-xs sm:text-[13px]">
                   {size}
@@ -408,7 +408,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
               </div>
 
               {/* Brand */}
-              <div className="rounded-lg border border-border/80 bg-surface/40 p-2.5 space-y-1">
+              <div className="rounded-lg border border-border/80 bg-white p-2.5 space-y-1">
                 <span className="text-muted text-[11px] font-medium">Thương hiệu:</span>
                 <p className="font-bold text-brand-highlight text-xs sm:text-[13px] truncate">
                   {brandName}
@@ -416,7 +416,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
               </div>
 
               {/* Category */}
-              <div className="rounded-lg border border-border/80 bg-surface/40 p-2.5 space-y-1">
+              <div className="rounded-lg border border-border/80 bg-white p-2.5 space-y-1">
                 <span className="text-muted text-[11px] font-medium">Danh mục hàng:</span>
                 <p className="font-bold text-ink text-xs sm:text-[13px] truncate">
                   {categoryName}
@@ -425,7 +425,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
             </div>
 
             {/* Description */}
-            <div className="rounded-xl border border-border/80 bg-paper p-3 space-y-1.5">
+            <div className="rounded-xl border border-border/80 bg-white p-3 space-y-1.5">
               <h4 className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <Info className="size-3.5 text-brand-highlight" aria-hidden="true" />
                 Mô tả và tình trạng sản phẩm

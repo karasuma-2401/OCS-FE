@@ -2,21 +2,21 @@
 
 .u425 {
   --ux-page: var(--color-surface, #F3F0E9);
-  --ux-surface: #f0e1e5;
+  --ux-surface: var(--color-brand-pink-hover-soft, #F6DEE5);
   --ux-surface-2: var(--color-brand-pink-light, #F9E9EE);
-  --ux-ink: #302a32;
-  --ux-ink-2: #8a7b83;
-  --ux-eyebrow: #9b7281;
-  --ux-eyebrow-line: #dfa0b5;
+  --ux-ink: var(--color-brand-ink, #382F3E);
+  --ux-ink-2: var(--color-brand-muted, #756A72);
+  --ux-eyebrow: var(--color-brand-highlight, #8D536C);
+  --ux-eyebrow-line: var(--color-brand-pink, #FA9BBF);
   --ux-accent: var(--color-brand-highlight, #8D536C);
   --ux-btn-bg: var(--color-button-pastel, #F2B8CA);
   --ux-btn-hover: var(--color-button-pastel-hover, #EAA4BB);
-  --ux-btn-ink: #332832;
+  --ux-btn-ink: var(--color-brand-ink, #382F3E);
   --ux-blob-1: color-mix(in srgb, var(--color-brand-pink, #FA9BBF) 42%, transparent);
   --ux-blob-2: color-mix(in srgb, var(--color-brand-lavender, #C7B9E2) 45%, transparent);
   --ux-glow: rgba(255, 255, 255, .55);
   --ux-shine: rgba(255, 255, 255, .55);
-  --ux-shadow: rgba(56, 47, 62, .12);
+  --ux-shadow: color-mix(in srgb, var(--color-brand-ink, #382F3E) 12%, transparent);
   --ux-ease: cubic-bezier(.2, .8, .2, 1);
 
   position: relative;
@@ -24,46 +24,6 @@
   color: var(--ux-ink);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .u425 {
-    --ux-page: #07080D;
-    --ux-surface: #251B22;
-    --ux-surface-2: #31232C;
-    --ux-ink: #F4F0E8;
-    --ux-ink-2: rgba(244, 240, 232, .72);
-    --ux-eyebrow: var(--color-brand-pink, #FA9BBF);
-    --ux-eyebrow-line: var(--color-brand-pink, #FA9BBF);
-    --ux-accent: var(--color-brand-pink, #FA9BBF);
-    --ux-btn-bg: var(--color-button-pastel, #F2B8CA);
-    --ux-btn-hover: var(--color-button-pastel-hover, #EAA4BB);
-    --ux-btn-ink: #332832;
-    --ux-blob-1: color-mix(in srgb, var(--color-brand-pink, #FA9BBF) 24%, transparent);
-    --ux-blob-2: color-mix(in srgb, var(--color-brand-lavender, #C7B9E2) 22%, transparent);
-    --ux-glow: rgba(255, 255, 255, .16);
-    --ux-shine: rgba(255, 255, 255, .45);
-    --ux-shadow: rgba(0, 0, 0, .45);
-  }
-}
-
-:root[data-theme="dark"] .u425 {
-  --ux-page: #07080D;
-  --ux-surface: #251B22;
-  --ux-surface-2: #31232C;
-  --ux-ink: #F4F0E8;
-  --ux-ink-2: rgba(244, 240, 232, .72);
-  --ux-eyebrow: var(--color-brand-pink, #FA9BBF);
-  --ux-eyebrow-line: var(--color-brand-pink, #FA9BBF);
-  --ux-accent: var(--color-brand-pink, #FA9BBF);
-  --ux-btn-bg: var(--color-button-pastel, #F2B8CA);
-  --ux-btn-hover: var(--color-button-pastel-hover, #EAA4BB);
-  --ux-btn-ink: #332832;
-  --ux-blob-1: color-mix(in srgb, var(--color-brand-pink, #FA9BBF) 24%, transparent);
-  --ux-blob-2: color-mix(in srgb, var(--color-brand-lavender, #C7B9E2) 22%, transparent);
-  --ux-glow: rgba(255, 255, 255, .16);
-  --ux-shine: rgba(255, 255, 255, .45);
-  --ux-shadow: rgba(0, 0, 0, .45);
 }
 
 .u425 *,

@@ -154,6 +154,7 @@ export const ReportsDashboard: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
   const [exporting, setExporting] = useState<boolean>(false);
+  const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [detailRow, setDetailRow] = useState<PosRevenueDetail | null>(null);
   const chartsSectionRef = useRef<HTMLDivElement>(null);
   const transactionsSectionRef = useRef<HTMLDivElement>(null);
@@ -344,7 +345,13 @@ export const ReportsDashboard: React.FC = () => {
     { key: 'itemCount', header: 'SL SP', render: r => <span className="tabular-nums">{r.itemCount}</span> },
     { key: 'amount', header: 'Số tiền', render: r => <span className="font-bold text-ink tabular-nums">{money(r.amount)}</span> },
     { key: 'cashierName', header: 'Thu ngân', render: r => <span className="text-xs text-muted">{r.cashierName || '—'}</span> },
-    { key: 'actions', header: '', render: r => <TableDetailButton onClick={() => setDetailRow(r)} /> },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      headerClassName: 'w-28 text-center whitespace-nowrap',
+      cellClassName: 'text-center whitespace-nowrap',
+      render: r => <TableDetailButton onClick={() => { setSelectedRowId(r.transactionId); setDetailRow(r); }} />,
+    },
   ];
 
   const cashTotal = useMemo(
@@ -520,7 +527,12 @@ export const ReportsDashboard: React.FC = () => {
             setPage(1);
           }}
           columns={posColumns}
-          onSelectDetail={setDetailRow}
+          selectedRowKey={selectedRowId}
+          onSelectRow={setSelectedRowId}
+          onSelectDetail={row => {
+            setSelectedRowId(row.transactionId);
+            setDetailRow(row);
+          }}
           page={page}
           onPageChange={setPage}
           loading={loading}
@@ -558,6 +570,8 @@ function PosReportSection({
   paymentMethod,
   onPaymentMethodChange,
   columns,
+  selectedRowKey,
+  onSelectRow,
   onSelectDetail,
   page,
   onPageChange,
@@ -572,6 +586,8 @@ function PosReportSection({
   paymentMethod: string;
   onPaymentMethodChange: (v: string) => void;
   columns: TableColumn<PosRevenueDetail>[];
+  selectedRowKey: string | null;
+  onSelectRow: (id: string) => void;
   onSelectDetail: (row: PosRevenueDetail) => void;
   page: number;
   onPageChange: (p: number) => void;
@@ -684,6 +700,9 @@ function PosReportSection({
             data={report.details.items}
             rowKey="transactionId"
             loading={loading}
+            selectedRowKey={selectedRowKey}
+            selectionAppearance="accent"
+            onRowClick={row => onSelectRow(row.transactionId)}
             onRowDoubleClick={onSelectDetail}
             emptyTitle="Chưa có giao dịch POS thành công trong kỳ"
           />

@@ -1038,10 +1038,10 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
         style={{
           '--pos-workspace-height': workspaceHeight ? `${workspaceHeight}px` : 'calc(100vh - 150px)',
         } as React.CSSProperties}
-        className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:h-[var(--pos-workspace-height,calc(100vh-150px))] lg:max-h-[var(--pos-workspace-height,calc(100vh-150px))] lg:min-h-[500px] items-stretch min-h-0 w-full"
+        className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:grid-rows-[minmax(0,1fr)] xl:h-[var(--pos-workspace-height,calc(100dvh-150px))] xl:max-h-[var(--pos-workspace-height,calc(100dvh-150px))] xl:min-h-[500px] items-stretch min-h-0 w-full"
       >
         {/* Left Column (7 cols): Real Products from API Catalog */}
-        <div className="lg:col-span-7 h-[520px] sm:h-[600px] lg:h-full min-h-0 flex flex-col overflow-hidden">
+        <div className="xl:col-span-7 h-[520px] sm:h-[600px] xl:h-full min-h-0 min-w-0 flex flex-col overflow-hidden">
           <Card className="!bg-white !p-3.5 sm:!p-4 flex flex-col h-full min-h-0 overflow-hidden">
             <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2.5">
               <div className="flex items-center gap-2">
@@ -1111,7 +1111,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
                     hideInCart
                       ? 'border-brand-pink bg-brand-pink-light text-brand-highlight'
-                      : 'border-border/80 bg-white text-muted hover:text-ink hover:bg-surface'
+                      : 'border-border/80 bg-white text-muted hover:text-ink hover:bg-surface-dashboard'
                   }`}
                   title="Ẩn các sản phẩm đã thêm vào giỏ hoặc đang giữ ở đơn khác"
                 >
@@ -1176,7 +1176,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                         <X className="size-3.5" aria-hidden="true" />
                       </button>
                     ) : (
-                      <kbd className="hidden lg:inline-flex items-center rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">
+                      <kbd className="hidden lg:inline-flex items-center rounded border border-border bg-surface-dashboard px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">
                         F1
                       </kbd>
                     )}
@@ -1285,7 +1285,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                 </div>
               ) : (
                 <div className={`pos-catalog-scroll-grid flex-1 min-h-0 overflow-y-auto pr-1 pb-1 transition-opacity duration-200 ${loadingProducts ? 'opacity-70' : 'opacity-100'}`}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-2.5">
                     {visibleProducts.map((p) => {
                       const isAddedInCurrent = cart.some((item) => item.id === p.id) || flyingProductIds.has(p.id);
                       const heldInOtherOrder = !isAddedInCurrent
@@ -1311,7 +1311,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                           {/* Thumbnail */}
                           <div
                             id={`pos-product-thumb-${p.id}`}
-                            className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface flex items-center justify-center"
+                            className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-dashboard flex items-center justify-center"
                           >
                             {/* Quick detail preview button (always accessible without hover-only mystery) */}
                             <button
@@ -1403,7 +1403,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               ? 'bg-state-success-muted text-state-success-strong cursor-not-allowed'
                               : heldInOtherOrder
                                 ? 'bg-state-warning-muted text-state-warning-strong cursor-not-allowed'
-                                : 'bg-surface hover:bg-brand-pink-light hover:text-brand-highlight text-ink cursor-pointer active:scale-95'
+                                : 'bg-surface-dashboard hover:bg-brand-pink-light hover:text-brand-highlight text-ink cursor-pointer active:scale-95'
                               }`}
                           >
                             {isAddedInCurrent ? (
@@ -1450,10 +1450,10 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
         </div>
 
         {/* Right Column (5 cols): Harmonized Cart Card matching application cards */}
-        <div className="lg:col-span-5 h-[520px] sm:h-[600px] lg:h-full min-h-0 flex flex-col overflow-hidden">
+        <div className="xl:col-span-5 h-[520px] sm:h-[600px] xl:h-full min-h-0 min-w-0 flex flex-col overflow-hidden">
           <Card
             id="pos-cart-till"
-            className="!bg-paper !p-3.5 sm:!p-4 flex flex-col h-full min-h-0 relative border-border/70 !shadow-none overflow-hidden"
+            className="!bg-white !p-3.5 sm:!p-4 flex flex-col h-full min-h-0 relative border-border/70 !shadow-none overflow-hidden"
           >
             {/* Target anchor for flying animation */}
             <div
@@ -1485,7 +1485,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer active:scale-95 shrink-0 ${
                         completedInvoice
                           ? 'text-brand-highlight bg-brand-pink-light/80 hover:bg-brand-highlight hover:text-white border border-brand-highlight/30'
-                          : 'text-muted bg-surface hover:bg-brand-pink-surface hover:text-brand-highlight border border-border/80'
+                          : 'text-muted bg-white hover:bg-brand-pink-surface hover:text-brand-highlight border border-border/80'
                       }`}
                       title={completedInvoice ? 'Xem và in hóa đơn bán lẻ' : 'Xem trước mẫu bill nháp'}
                     >
@@ -1548,7 +1548,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                     <button
                       type="button"
                       onClick={handleParkOrNewOrder}
-                      className="inline-flex items-center gap-1 rounded-lg border border-dashed border-brand-pink/80 bg-paper px-2 py-0.5 text-[11px] font-bold text-brand-highlight hover:bg-brand-pink-surface transition-all cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 rounded-lg border border-dashed border-brand-pink/80 bg-white px-2 py-0.5 text-[11px] font-bold text-brand-highlight hover:bg-brand-pink-surface transition-all cursor-pointer shrink-0"
                       title="Giữ đơn hiện tại và mở đơn tạm mới (F4)"
                     >
                       <Plus className="size-3" aria-hidden="true" />
@@ -1564,7 +1564,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
             <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
               {cartScrollEdge.top && (
                 <div
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-4 bg-gradient-to-b from-paper to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-4 bg-gradient-to-b from-white to-transparent"
                   aria-hidden="true"
                 />
               )}
@@ -1576,7 +1576,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
               >
                 {cart.length === 0 ? (
                   <div className="h-full min-h-[120px] py-4 text-center flex flex-col items-center justify-center">
-                    <div className="rounded-2xl bg-surface p-2.5 shadow-2xs mb-2 text-muted">
+                    <div className="rounded-2xl bg-surface-dashboard p-2.5 shadow-2xs mb-2 text-muted">
                       <ShoppingCart className="size-5" aria-hidden="true" />
                     </div>
                     <p className="text-xs font-bold text-ink">Giỏ hàng đang trống</p>
@@ -1593,10 +1593,10 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                         key={item.id}
                         onDoubleClick={() => handleOpenProductDetail(item)}
                         title="Nhấn đúp để xem chi tiết sản phẩm"
-                        className="flex items-center gap-2.5 rounded-xl bg-surface/45 px-2.5 py-2 border border-border/70 transition-all hover:border-brand-pink hover:bg-surface/80 group cursor-pointer select-none"
+                        className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 border border-border/70 transition-all hover:border-brand-pink hover:bg-brand-pink-surface/40 group cursor-pointer select-none"
                       >
                         {/* Compact 48px Thumbnail */}
-                        <div className="size-11 sm:size-12 rounded-lg overflow-hidden bg-surface border border-border/70 shrink-0 flex items-center justify-center">
+                        <div className="size-11 sm:size-12 rounded-lg overflow-hidden bg-surface-dashboard border border-border/70 shrink-0 flex items-center justify-center">
                           {showCartImage ? (
                             <img
                               src={item.imageUrl!}
@@ -1666,7 +1666,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
 
               {cartScrollEdge.bottom && (
                 <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t from-paper to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t from-white to-transparent"
                   aria-hidden="true"
                 />
               )}
@@ -1696,7 +1696,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                       size="md"
                       startIcon={<Printer className="size-4" aria-hidden="true" />}
                       onClick={() => setIsPreviewInvoiceOpen(true)}
-                      className="text-xs font-bold bg-paper text-ink border-border enabled:hover:bg-surface enabled:hover:border-border"
+                      className="text-xs font-bold bg-white text-ink border-border enabled:hover:bg-surface-dashboard enabled:hover:border-border"
                     >
                       In bill (80mm)
                     </Button>
@@ -1759,7 +1759,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
 
                   {/* Cash Payment Section */}
                   {paymentMethod === 'cash' && (
-                    <div className="mt-4 rounded-xl border border-border/80 bg-brand-pink-light/60 p-2 space-y-1.5 shadow-2xs">
+                    <div className="mt-4 rounded-xl border border-border/80 bg-white p-2 space-y-1.5 shadow-2xs">
                       <div className="flex items-center justify-between flex-wrap gap-1">
                         <label htmlFor="cash-given-input" className="text-[11.5px] font-bold text-ink">
                           Tiền khách đưa:
@@ -1843,7 +1843,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                                   setCheckoutError(null);
                                   setIsNetworkError(false);
                                 }}
-                                className="rounded border border-border/80 bg-paper px-1.5 py-0.5 text-[10px] font-bold text-ink hover:border-brand-pink hover:bg-brand-pink-surface hover:text-brand-highlight transition-colors cursor-pointer disabled:opacity-40"
+                                className="rounded border border-border/80 bg-white px-1.5 py-0.5 text-[10px] font-bold text-ink hover:border-brand-pink hover:bg-brand-pink-surface hover:text-brand-highlight transition-colors cursor-pointer disabled:opacity-40"
                                 title={`Cộng thêm ${formatVndCurrency(inc)}`}
                               >
                                 +{inc / 1000}k
@@ -2070,7 +2070,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
           <button
             type="button"
             onClick={() => setIsClearCartModalOpen(false)}
-            className="border-r border-border py-3 px-4 text-center text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink cursor-pointer"
+            className="border-r border-border py-3 px-4 text-center text-xs font-semibold text-muted transition-colors hover:bg-surface-dashboard hover:text-ink cursor-pointer"
           >
             Hủy
           </button>
