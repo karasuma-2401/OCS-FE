@@ -18,12 +18,12 @@ import { auditLogsApi, type AuditLogItem, type PagedAuditLogs } from '@/api/audi
 import {
   Badge,
   Button,
-  Card,
   DataTableCard,
   Combobox,
   DatePicker,
   ErrorState,
   Input,
+  ListCountSkeleton,
   PageHeaderCard,
   Pagination,
   Table,
@@ -565,152 +565,143 @@ export function AuditLogsPanel() {
         gridClassName="grid-cols-2 lg:grid-cols-4"
       />
 
-      {/* Ergonomic Filter Card */}
-      <Card className="!bg-white !p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="min-w-0 flex-1">
-            <Input
-              aria-label="Tìm kiếm nhật ký quản trị"
-              placeholder="Tìm theo mã đối tượng, người thực hiện, nguồn, IP, lý do..."
-              value={searchInput}
-              startAdornment={<Search size={16} aria-hidden="true" />}
-              onChange={e => setSearchInput(e.target.value)}
-            />
-          </div>
+      {/* Bộ lọc và bảng nhật ký trong cùng một thẻ */}
+      <DataTableCard className="min-w-0 !bg-white !p-0">
+        <div className="border-b border-border px-4 py-5 sm:px-6">
+          <h2 className="text-base font-bold text-brand-ink">Danh sách nhật ký</h2>
+          {loading ? <ListCountSkeleton /> : data && !error && (
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> /{' '}
+              <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span>{' '}
+              bản ghi{filterChips.length > 0 ? ' phù hợp bộ lọc' : ''}
+            </p>
+          )}
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="min-w-0 flex-1">
+              <Input
+                aria-label="Tìm kiếm nhật ký quản trị"
+                placeholder="Tìm theo mã đối tượng, người thực hiện, nguồn, IP, lý do..."
+                value={searchInput}
+                startAdornment={<Search size={16} aria-hidden="true" />}
+                onChange={e => setSearchInput(e.target.value)}
+              />
+            </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ['today', 'Hôm nay'],
-                ['7d', '7 ngày'],
-                ['30d', '30 ngày'],
-                ['all', 'Tất cả'],
-              ] as const
-            ).map(([presetId, label]) => (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['today', 'Hôm nay'],
+                  ['7d', '7 ngày'],
+                  ['30d', '30 ngày'],
+                  ['all', 'Tất cả'],
+                ] as const
+              ).map(([presetId, label]) => (
+                <Button
+                  key={presetId}
+                  size="sm"
+                  variant={timePreset === presetId ? 'primary' : 'outline'}
+                  onClick={() => applyTimePreset(presetId)}
+                >
+                  {label}
+                </Button>
+              ))}
+
               <Button
-                key={presetId}
                 size="sm"
-                variant={timePreset === presetId ? 'primary' : 'outline'}
-                onClick={() => applyTimePreset(presetId)}
+                variant={showAdvanced || advancedActiveCount > 0 ? 'primary' : 'outline'}
+                startIcon={<SlidersHorizontal size={14} aria-hidden="true" />}
+                onClick={() => setShowAdvanced(prev => !prev)}
               >
-                {label}
+                Bộ lọc nâng cao{advancedActiveCount > 0 ? ` (${advancedActiveCount})` : ''}
               </Button>
-            ))}
-
-            <Button
-              size="sm"
-              variant={showAdvanced || advancedActiveCount > 0 ? 'primary' : 'outline'}
-              startIcon={<SlidersHorizontal size={14} aria-hidden="true" />}
-              onClick={() => setShowAdvanced(prev => !prev)}
-            >
-              Bộ lọc nâng cao{advancedActiveCount > 0 ? ` (${advancedActiveCount})` : ''}
-            </Button>
+            </div>
           </div>
+
+          {showAdvanced && (
+            <div className="animate-inv-fade-in mt-3 grid gap-3 border-t border-border pt-3 sm:grid-cols-2 lg:grid-cols-5">
+              <Combobox
+                label="Đối tượng"
+                value={entityType}
+                options={AUDIT_ENTITY_TYPE_OPTIONS}
+                onChange={value => {
+                  setEntityType(value);
+                  setPage(1);
+                }}
+              />
+              <Combobox
+                label="Hành động"
+                value={action}
+                options={AUDIT_ACTION_OPTIONS}
+                onChange={value => {
+                  setAction(value);
+                  setPage(1);
+                }}
+              />
+              <Combobox
+                label="Tác nhân"
+                value={actorType}
+                options={AUDIT_ACTOR_TYPE_OPTIONS}
+                onChange={value => {
+                  setActorType(value);
+                  setPage(1);
+                }}
+              />
+              <DatePicker
+                label="Từ ngày"
+                value={from}
+                max={to || undefined}
+                onChange={value => {
+                  setFrom(value);
+                  setTimePreset(value || to ? 'custom' : 'all');
+                  setPage(1);
+                }}
+              />
+              <DatePicker
+                label="Đến ngày"
+                value={to}
+                min={from || undefined}
+                onChange={value => {
+                  setTo(value);
+                  setTimePreset(from || value ? 'custom' : 'all');
+                  setPage(1);
+                }}
+              />
+            </div>
+          )}
+
+          <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
 
-        {showAdvanced && (
-          <div className="animate-inv-fade-in mt-3 grid gap-3 border-t border-border pt-3 sm:grid-cols-2 lg:grid-cols-5">
-            <Combobox
-              label="Đối tượng"
-              value={entityType}
-              options={AUDIT_ENTITY_TYPE_OPTIONS}
-              onChange={value => {
-                setEntityType(value);
-                setPage(1);
+        {error ? <ErrorState className="!rounded-none !border-0 !bg-white" description={error} onRetry={() => void load()} /> : (
+          <>
+            <Table
+              className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
+              columns={columns}
+              data={data?.items ?? []}
+              rowKey="id"
+              loading={loading}
+              onRowClick={row => setSelectedRowId(row.id)}
+              onRowDoubleClick={row => {
+                setSelectedRowId(row.id);
+                setSelected(row);
               }}
+              selectedRowKey={selectedRowId}
+              selectionAppearance="accent"
+              emptyTitle="Chưa có bản ghi nhật ký phù hợp"
+              emptyMessage="Thử đổi mốc thời gian hoặc xóa bớt điều kiện lọc để xem thêm."
             />
-            <Combobox
-              label="Hành động"
-              value={action}
-              options={AUDIT_ACTION_OPTIONS}
-              onChange={value => {
-                setAction(value);
-                setPage(1);
-              }}
-            />
-            <Combobox
-              label="Tác nhân"
-              value={actorType}
-              options={AUDIT_ACTOR_TYPE_OPTIONS}
-              onChange={value => {
-                setActorType(value);
-                setPage(1);
-              }}
-            />
-            <DatePicker
-              label="Từ ngày"
-              value={from}
-              max={to || undefined}
-              onChange={value => {
-                setFrom(value);
-                setTimePreset(value || to ? 'custom' : 'all');
-                setPage(1);
-              }}
-            />
-            <DatePicker
-              label="Đến ngày"
-              value={to}
-              min={from || undefined}
-              onChange={value => {
-                setTo(value);
-                setTimePreset(from || value ? 'custom' : 'all');
-                setPage(1);
-              }}
-            />
-          </div>
+
+            {data && totalPages > 1 && (
+              <Pagination
+                className="border-t border-border p-4"
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            )}
+          </>
         )}
-
-        <ListFilterChips filters={filterChips} onReset={resetFilters} />
-      </Card>
-
-      {error && <ErrorState description={error} onRetry={() => void load()} />}
-
-      {/* Full-Width Audit Table */}
-      {(!error || data) && (
-        <DataTableCard className="overflow-hidden !bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-5 text-xs text-muted sm:px-6">
-            <span>
-              {data ? (
-                <>
-                  Hiển thị <strong className="text-brand-ink">{data.items.length}</strong> /{' '}
-                  <strong className="text-brand-ink">
-                    {data.totalCount.toLocaleString('vi-VN')}
-                  </strong>{' '}
-                  bản ghi phù hợp
-                </>
-              ) : (
-                'Đang tải dữ liệu nhật ký...'
-              )}
-            </span>
-          </div>
-
-          <Table
-            className="!rounded-none !border-0 !bg-white"
-            columns={columns}
-            data={data?.items ?? []}
-            rowKey="id"
-            loading={loading}
-            onRowClick={row => setSelectedRowId(row.id)}
-            onRowDoubleClick={row => {
-              setSelectedRowId(row.id);
-              setSelected(row);
-            }}
-            selectedRowKey={selectedRowId}
-            selectionAppearance="accent"
-            emptyTitle="Chưa có bản ghi nhật ký phù hợp"
-            emptyMessage="Thử đổi mốc thời gian hoặc xóa bớt điều kiện lọc để xem thêm."
-          />
-
-          {data && totalPages > 1 && (
-            <Pagination
-              className="border-t border-border p-4"
-              page={page}
-              totalPages={totalPages}
-              onPageChange={setPage}
-            />
-          )}
-        </DataTableCard>
-      )}
+      </DataTableCard>
 
       {/* Slide-Over Forensic Detail Drawer */}
       <AuditLogDetailDrawer
