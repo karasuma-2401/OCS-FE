@@ -502,7 +502,7 @@ export function ContractIntakePage() {
               startIcon={<Eye size={16} aria-hidden="true" />}
               onClick={() => setCreatedContractOpen(true)}
             >
-              Xem & In A4
+              Xem và In A4
             </Button>
           </Card>
         ) : loading ? (

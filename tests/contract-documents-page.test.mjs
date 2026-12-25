@@ -238,7 +238,7 @@ test('ContractListPage displays contract details in a modal with print actions',
 
   assert.equal(typeof openDetailIcon, 'function');
 
-  buttons.find(button => button.children === 'Xem & In A4').onClick();
+  buttons.find(button => button.children === 'Xem và In A4').onClick();
   assert.equal(navigations.length, 0);
   assert.equal(parameterUpdates.length, 1);
   assert.equal(parameterUpdates[0][0](new URLSearchParams('status=Active')).toString(), 'status=Active&contractId=contract-1');
