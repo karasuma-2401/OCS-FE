@@ -18,7 +18,7 @@ const dateTime = (value: string | null) => value ? new Intl.DateTimeFormat('vi-V
 const stateLabel: Record<Payout['status'], string> = {
   Pending: 'Chờ duyệt chi',
   Approved: 'Đã duyệt · chờ chuyển khoản',
-  Transferred: 'Đã chuyển · chờ xác nhận',
+  Transferred: 'Chờ xác nhận',
   Completed: 'Đã hoàn tất',
   Rejected: 'Đã từ chối',
 };
@@ -54,14 +54,16 @@ const errorText = (error: unknown) => {
 const sumLines = (lines: SettlementLine[], type: SettlementLine['type']) =>
   lines.filter(line => line.type === type).reduce((total, line) => total + line.amount, 0);
 
-const resolveScopeLabel = (lines: SettlementLine[]) => {
-  if (lines.length === 0) return 'Khoản gộp chưa tách chi tiết';
+const resolveScopePresentation = (lines: SettlementLine[]): { label: string; variant: BadgeVariant } => {
+  if (lines.length === 0) return { label: 'Khoản gộp chưa tách chi tiết', variant: 'neutral' };
   const hasSales = lines.some(l => l.type === 'SaleProceeds');
   const hasComp = lines.some(l => l.type === 'Compensation');
-  if (hasComp && !hasSales) return 'Bồi thường sự cố';
-  if (hasComp && hasSales) return 'Tổng hợp đợt & sự cố';
-  return 'Quyết toán cuối đợt';
+  if (hasComp && !hasSales) return { label: 'Bồi thường sự cố', variant: 'warning' };
+  if (hasComp && hasSales) return { label: 'Tổng hợp đợt & sự cố', variant: 'brand' };
+  return { label: 'Quyết toán cuối đợt', variant: 'info' };
 };
+
+const resolveScopeLabel = (lines: SettlementLine[]) => resolveScopePresentation(lines).label;
 
 const resolveEligibilityKind = (c: SettlementContract) => {
   if (c.eligibilityKind) return c.eligibilityKind;
@@ -454,16 +456,24 @@ export function SettlementManagement() {
     {
       key: 'customer',
       header: 'Khách hàng',
-      headerClassName: 'text-left xl:w-[15%]',
+      headerClassName: 'text-left xl:w-[13%]',
       render: c => (
         <div className="max-w-[170px]">
           <p className="truncate font-semibold text-ink" title={c.customerName || 'Khách ký gửi'}>
             {c.customerName || 'Khách ký gửi'}
           </p>
-          <p className="truncate text-xs text-muted" title={c.customerPhone || '—'}>
-            {c.customerPhone || '—'}
-          </p>
         </div>
+      ),
+    },
+    {
+      key: 'phone',
+      header: 'SĐT',
+      headerClassName: 'text-left whitespace-nowrap xl:w-[11%]',
+      cellClassName: 'whitespace-nowrap tabular-nums text-xs',
+      render: c => (
+        <span className={c.customerPhone ? 'text-ink' : 'text-muted'} title={c.customerPhone || '—'}>
+          {c.customerPhone || '—'}
+        </span>
       ),
     },
     {
@@ -520,7 +530,7 @@ export function SettlementManagement() {
     {
       key: 'amounts',
       header: 'Khoản chờ tất toán',
-      headerClassName: 'text-right xl:w-[18%]',
+      headerClassName: 'text-right xl:w-[14%]',
       cellClassName: 'text-right break-words',
       render: c => {
         const kind = resolveEligibilityKind(c);
@@ -536,7 +546,7 @@ export function SettlementManagement() {
               <p className="font-bold text-state-success-strong">Có thể chi: {money(eligible)}</p>
             )}
             {sales > 0 && kind !== 'ReadyFinal' && (
-              <p className="text-text-secondary">Chờ cuối đợt: <strong className="text-ink">{money(sales)}</strong></p>
+              <p><strong className="text-ink">{money(sales)}</strong></p>
             )}
             {comp > 0 && kind !== 'ReadyInterim' && kind !== 'ReadyFinal' && (
               <p className="text-brand-highlight">BT chưa lập chi: <strong>{money(comp)}</strong></p>
@@ -548,7 +558,7 @@ export function SettlementManagement() {
     {
       key: 'status',
       header: 'Trạng thái',
-      headerClassName: 'text-center xl:w-[17%]',
+      headerClassName: 'text-center xl:w-[12%]',
       cellClassName: 'text-center',
       render: c => (
         <Badge variant={contractStatusVariant[c.contractStatus] ?? 'neutral'}>
@@ -569,48 +579,56 @@ export function SettlementManagement() {
     {
       key: 'scope',
       header: 'Phân loại',
-      headerClassName: 'text-left xl:w-[14%]',
-      render: p => (
-        <Badge variant="neutral">
-          {resolveScopeLabel(p.lines)}
-        </Badge>
-      ),
+      headerClassName: 'text-left whitespace-nowrap xl:w-[20%]',
+      cellClassName: 'whitespace-nowrap',
+      render: p => {
+        const scope = resolveScopePresentation(p.lines);
+        return (
+          <Badge variant={scope.variant} className="whitespace-nowrap">
+            {scope.label}
+          </Badge>
+        );
+      },
     },
     {
       key: 'customer',
       header: 'Khách hàng',
-      headerClassName: 'text-left xl:w-[15%]',
+      headerClassName: 'text-left xl:w-[11%]',
       render: p => (
         <div className="max-w-[170px]">
           <p className="truncate font-semibold text-ink" title={p.customerName || 'Khách ký gửi'}>
             {p.customerName || 'Khách ký gửi'}
           </p>
-          <p className="truncate text-xs text-muted" title={p.customerPhone || '—'}>
-            {p.customerPhone || '—'}
-          </p>
         </div>
+      ),
+    },
+    {
+      key: 'phone',
+      header: 'SĐT',
+      headerClassName: 'text-left whitespace-nowrap xl:w-[10%]',
+      cellClassName: 'whitespace-nowrap tabular-nums text-xs',
+      render: p => (
+        <span className={p.customerPhone ? 'text-ink' : 'text-muted'} title={p.customerPhone || '—'}>
+          {p.customerPhone || '—'}
+        </span>
       ),
     },
     {
       key: 'bank',
       header: 'Tài khoản nhận',
-      headerClassName: 'text-left xl:w-[16%]',
-      render: p => p.bankCode && p.bankAccountNumber
-        ? (
-          <div className="max-w-[170px] space-y-1 text-xs">
-            <p className="truncate font-semibold text-brand-ink" title={p.bankCode}>{p.bankCode}</p>
-            <p className="truncate font-mono text-ink" title={p.bankAccountNumber}>{p.bankAccountNumber}</p>
-            {p.bankAccountHolder && (
-              <p className="truncate text-xs text-muted" title={p.bankAccountHolder}>{p.bankAccountHolder}</p>
-            )}
-          </div>
+      headerClassName: 'text-left xl:w-[13%]',
+      render: p => (
+        p.bankCode && p.bankAccountNumber ? (
+          <Badge variant="success">Đã có</Badge>
+        ) : (
+          <Badge variant="warning">Chưa có tài khoản</Badge>
         )
-        : <Badge variant="warning">Chưa có tài khoản</Badge>,
+      ),
     },
     {
       key: 'breakdown',
       header: 'Cấu phần bảng kê',
-      headerClassName: 'text-left xl:w-[18%]',
+      headerClassName: 'text-left xl:w-[15%]',
       render: p => {
         if (p.lines.length === 0) {
           return <span className="text-xs text-muted">Khoản gộp {money(p.totalAmount)} · chưa tách dòng</span>;
@@ -630,15 +648,22 @@ export function SettlementManagement() {
     {
       key: 'totalAmount',
       header: 'Tổng thực chi',
-      headerClassName: 'text-right xl:w-[13%]',
+      headerClassName: 'text-right xl:w-[11%]',
       cellClassName: 'text-right break-words',
       render: p => <strong className="text-sm tabular-nums text-brand-ink">{money(p.totalAmount)}</strong>,
     },
     {
       key: 'status',
       header: 'Trạng thái',
-      headerClassName: 'text-left xl:w-[16%]',
-      render: p => <Badge variant={stateVariant[p.status]}>{stateLabel[p.status]}</Badge>,
+      headerClassName: 'text-left xl:w-[12%]',
+      render: p => (
+        <Badge
+          variant={stateVariant[p.status]}
+          className={p.status === 'Transferred' ? 'whitespace-nowrap' : undefined}
+        >
+          {stateLabel[p.status]}
+        </Badge>
+      ),
     },
     {
       key: 'action',
@@ -659,7 +684,7 @@ export function SettlementManagement() {
   const payoutFilterOptions = [
     { value: 'all', label: 'Tất cả trạng thái' }, { value: 'active', label: 'Đang xử lý' },
     { value: 'Pending', label: 'Chờ duyệt' }, { value: 'Approved', label: 'Đã duyệt · chờ chuyển' },
-    { value: 'Transferred', label: 'Đã chuyển · chờ xác nhận' }, { value: 'Completed', label: 'Hoàn tất' },
+    { value: 'Transferred', label: 'Chờ xác nhận' }, { value: 'Completed', label: 'Hoàn tất' },
     ...(summaryStats.rejectedCount > 0 ? [{ value: 'Rejected', label: 'Từ chối' }] : []),
   ];
   const currentQuery = view === 'contracts' ? contractQuery : payoutQuery;
@@ -859,7 +884,7 @@ export function SettlementManagement() {
               </span>
             </div>}
 
-            {loading ? <SkeletonLoading variant="table" columns={7} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="w-full !rounded-none !border-0 !bg-surface-default" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={9} count={4} label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="w-full !rounded-none !border-0 !bg-surface-default" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredContracts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
@@ -905,7 +930,7 @@ export function SettlementManagement() {
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
             </div>}
-            {loading ? <SkeletonLoading variant="table" columns={6} count={4} label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={8} count={4} label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredPayouts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">

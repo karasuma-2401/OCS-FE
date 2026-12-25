@@ -153,7 +153,11 @@ export function StockCountModal({ onClose }: { onClose: () => void }) {
   const missing = items?.filter(item => !seen.has(item.barcode)) ?? [];
   const extra = [...seen].filter(code => !items?.some(item => item.barcode === code));
   return <Modal open title="Kiểm kê hàng cửa hàng" onClose={onClose} error={error}
-    description="Đối chiếu với kho tại lúc mở cửa sổ. Xuất kết quả trước khi đóng. Kiểm kê không tự thay đổi tồn kho.">
+    description="Đối chiếu với kho tại lúc mở cửa sổ. Xuất kết quả trước khi đóng. Kiểm kê không tự thay đổi tồn kho."
+    footer={items && <Button onClick={() => downloadCount([
+      ...items.map(x => [x.barcode, x.name, x.location ?? '', seen.has(x.barcode) ? 'Đã khớp' : 'Chưa quét']),
+      ...extra.map(code => [code, '', '', 'Ngoài danh sách']),
+    ])}>Xuất kết quả Excel</Button>}>
     {items && <div className="space-y-4">
       <form className="flex items-end gap-2" onSubmit={event => {
         event.preventDefault();
@@ -174,10 +178,6 @@ export function StockCountModal({ onClose }: { onClose: () => void }) {
         {extra.map(code => <p key={code} className="text-red-700">Ngoài danh sách · {code}</p>)}
         {missing.map(item => <p key={item.id}>Chưa quét · {item.location ?? 'Chưa xếp'} · {item.name} · {item.barcode}</p>)}
       </div>
-      <Button onClick={() => downloadCount([
-        ...items.map(x => [x.barcode, x.name, x.location ?? '', seen.has(x.barcode) ? 'Đã khớp' : 'Chưa quét']),
-        ...extra.map(code => [code, '', '', 'Ngoài danh sách']),
-      ])}>Xuất kết quả Excel</Button>
     </div>}
   </Modal>;
 }
