@@ -24,7 +24,7 @@ const periods: { id: DashboardPeriod; label: string }[] = [
   { id: 'month', label: 'Tháng này' },
 ];
 
-const sheetClass = 'overflow-hidden rounded-card border border-border/70 bg-paper shadow-dashboard-card';
+const sheetClass = 'overflow-hidden rounded-card border border-brand-lavender/45 bg-surface-default shadow-dashboard-card';
 const linkClass = 'inline-flex items-center gap-1 text-xs font-semibold text-brand-highlight transition-colors hover:text-brand-ink-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
 
 function paymentDotClass(method: string): string {
@@ -744,8 +744,8 @@ export function ShopOverviewDashboard() {
 
                     {/* Compact 3-column inline summary separated by hairlines */}
                     {!opsLoading && !data?.appointments.error && (
-                      <div className="mt-3.5 grid grid-cols-3 divide-x divide-brand-border-soft text-left">
-                        <div className="pr-3">
+                      <div className="mt-3.5 grid grid-cols-1 divide-y divide-brand-border-soft text-left sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                        <div className="pb-2 sm:pr-3 sm:pb-0">
                           <span className="block text-[11px] text-brand-muted">Tổng lịch</span>
                           <span
                             className={`mt-0.5 block text-lg font-bold leading-tight tabular-nums ${
@@ -755,7 +755,7 @@ export function ShopOverviewDashboard() {
                             {validTodayAppointmentsCount.toLocaleString('vi-VN')}
                           </span>
                         </div>
-                        <div className="px-3">
+                        <div className="py-2 sm:px-3 sm:py-0">
                           <span className="block text-[11px] text-brand-muted">Tại quầy</span>
                           <span
                             className={`mt-0.5 block text-lg font-bold leading-tight tabular-nums ${
@@ -765,7 +765,7 @@ export function ShopOverviewDashboard() {
                             {checkedInCount.toLocaleString('vi-VN')}
                           </span>
                         </div>
-                        <div className="pl-3">
+                        <div className="pt-2 sm:pl-3 sm:pt-0">
                           <span className="block text-[11px] text-brand-muted">Món dự kiến</span>
                           <span
                             className={`mt-0.5 block text-lg font-bold leading-tight tabular-nums ${

@@ -186,7 +186,7 @@ export function AlertBanner({
           type="button"
           onClick={onClose}
           aria-label="Đóng thông báo"
-          className="-mr-1 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-black/[0.04] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          className="-mr-1 -my-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-black/[0.04] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           <X size={15} strokeWidth={1.9} aria-hidden="true" />
         </button>

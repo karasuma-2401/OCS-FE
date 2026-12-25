@@ -1,8 +1,8 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Barcode, ChevronDown, HeartHandshake, History, Printer } from 'lucide-react';
 import { expiryApi, type DonationReceipt, type ExpiryProcessing, type ExpiryProduct } from '@/api/expiry';
 import { useAuth } from '@/context/AuthContext';
-import { AlertBanner, Badge, Button, Combobox, ErrorState, Input, Modal, SkeletonLoading, Table, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, Combobox, ErrorState, Input, Modal, SkeletonLoading, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 
 export const expiryDate = (value: string | null) => value ? new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa có hạn nhận';
 const timestamp = (value: string) => new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' });
@@ -50,6 +50,7 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
   const [receiptLoading, setReceiptLoading] = useState(false);
   const [receiptError, setReceiptError] = useState('');
   const [receiptRetry, setReceiptRetry] = useState(0);
+  const [selectedReceiptId, setSelectedReceiptId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<DonationReceipt | null>(null);
   useEffect(() => {
     let active = true;
@@ -157,11 +158,11 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
         {donate && (confirming ? <dl className="grid gap-3 rounded-xl border border-border p-4 text-sm"><div><dt className="text-muted">Tổ chức nhận</dt><dd className="font-semibold">{organization}</dd></div><div><dt className="text-muted">Bằng chứng bàn giao</dt><dd>{evidence}</dd></div>{note && <div><dt className="text-muted">Ghi chú</dt><dd>{note}</dd></div>}</dl> : <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2"><Input label="Tổ chức nhận *" value={organization} onChange={e => setOrganization(e.target.value)} maxLength={200} placeholder="Tên đơn vị nhận quyên góp" /><Input label="Bằng chứng bàn giao *" value={evidence} onChange={e => setEvidence(e.target.value)} maxLength={1000} placeholder="Mã biên nhận hoặc mô tả bàn giao" /><Input className="sm:col-span-2" label="Ghi chú (không bắt buộc)" value={note} onChange={e => setNote(e.target.value)} maxLength={1000} /></div>)}
       </fieldset>}
       {mode === 'unclaimed' && <div className="space-y-4"><AlertBanner variant="warning" title="Chuyển hàng còn lại sang quyên góp" message={`Áp dụng cho toàn bộ ${pending.length} món khách chưa nhận. Sau khi duyệt, nhân viên vẫn cần xác nhận bàn giao cho tổ chức nhận.`} /><Table className="!bg-white" columns={productColumns} data={pending} rowKey="id" />{confirming ? <div className="text-sm"><p className="text-muted">Lý do / căn cứ</p><p className="mt-1 whitespace-pre-wrap">{unclaimedBasis}</p></div> : <div className="space-y-4"><Combobox label="Lý do chuyển quyên góp *" placeholder="Chọn lý do phù hợp" value={reason} onChange={value => { setReason(value); setBasis(''); }} options={unclaimedReasons} helperText="Chọn theo tình huống thực tế, sau đó bổ sung căn cứ để người duyệt đối chiếu." />{selectedReason && <Input label="Thông tin làm căn cứ *" placeholder={reason === 'contract' ? 'Ví dụ: Điều 5 của hợp đồng ký gửi…' : reason === 'notified' ? 'Ví dụ: Đã gọi điện ngày…; kết quả…' : reason === 'consent' ? 'Ví dụ: Khách xác nhận qua tin nhắn ngày…' : 'Nhập lý do cụ thể…'} helperText={selectedReason.hint} maxLength={1000 - selectedReason.label.length - 10} value={basis} onChange={e => setBasis(e.target.value)} />}</div>}</div>}
-      {mode === 'receipts' && (receiptLoading ? <SkeletonLoading variant="table" label="Đang tải biên nhận..." /> : receiptError ? <ErrorState title="Không thể tải biên nhận" description={receiptError} onRetry={() => setReceiptRetry(x => x + 1)} /> : !receipts.length ? <p className="rounded-xl border border-border p-4 text-sm text-muted">Chưa có biên nhận để in. Biên nhận được tạo khi xác nhận bàn giao quyên góp; các lần bàn giao cũ có thể chưa có bản lưu.</p> : <Table className="!bg-white" rowKey="id" data={receipts} columns={[
+      {mode === 'receipts' && (receiptLoading ? <SkeletonLoading variant="table" label="Đang tải biên nhận..." /> : receiptError ? <ErrorState title="Không thể tải biên nhận" description={receiptError} onRetry={() => setReceiptRetry(x => x + 1)} /> : !receipts.length ? <p className="rounded-xl border border-border p-4 text-sm text-muted">Chưa có biên nhận để in. Biên nhận được tạo khi xác nhận bàn giao quyên góp; các lần bàn giao cũ có thể chưa có bản lưu.</p> : <Table className="!bg-white" rowKey="id" data={receipts} selectedRowKey={selectedReceiptId} selectionAppearance="accent" onRowClick={r => setSelectedReceiptId(r.id)} onRowDoubleClick={r => { setSelectedReceiptId(r.id); setReceipt(r); switchMode('print'); }} columns={[
         { key: 'time', header: 'Lần bàn giao', render: (r: DonationReceipt, i: number) => <div><p className="font-semibold">Lần {i + 1}</p><p className="mt-1 text-xs text-muted">{timestamp(r.handledAt)}</p></div> },
         { key: 'recipient', header: 'Tổ chức nhận', accessor: 'recipientOrganization' },
         { key: 'count', header: 'Số món', render: r => r.products.length },
-        { key: 'action', header: 'Biên nhận', render: r => <Button size="sm" variant="outline" onClick={() => { setReceipt(r); switchMode('print'); }}>Xem / in</Button> },
+        { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: r => <TableDetailButton ariaLabel={`Xem biên nhận ${r.receiptNumber}`} onClick={() => { setSelectedReceiptId(r.id); setReceipt(r); switchMode('print'); }} /> },
       ]} />)}
       {mode === 'print' && receipt && <section id="expiry-receipt" className="space-y-4 bg-white text-sm">
         <style>{'@media print { body * { visibility: hidden !important; } #expiry-receipt, #expiry-receipt * { visibility: visible !important; } body { overflow: visible !important; } [role="dialog"] { position: static !important; max-height: none !important; overflow: visible !important; transform: none !important; } #expiry-receipt { position: absolute; inset: 0; width: 100%; padding: 24px; } }'}</style>

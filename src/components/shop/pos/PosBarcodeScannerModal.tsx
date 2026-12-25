@@ -261,7 +261,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
               value={manualInput}
               onChange={(e) => setManualInput(e.target.value)}
               placeholder="Nhập mã vạch sản phẩm..."
-              className="flex-1 rounded-xl border border-border bg-paper px-3 py-2 text-xs font-semibold text-ink placeholder:text-muted/60 focus:border-brand-highlight focus:outline-none"
+              className="flex-1 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold text-ink placeholder:text-muted/60 focus:border-brand-highlight focus:outline-none"
             />
             <Button
               type="submit"

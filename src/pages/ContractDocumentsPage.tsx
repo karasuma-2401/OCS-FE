@@ -436,7 +436,7 @@ export function ContractListPage() {
     {
       key: 'actions',
       header: 'Thao tác',
-      headerClassName: 'text-center',
+      headerClassName: 'w-28 text-center whitespace-nowrap',
       cellClassName: 'text-center whitespace-nowrap',
       render: item => (
         <TableDetailButton

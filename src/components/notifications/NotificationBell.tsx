@@ -206,7 +206,7 @@ export function NotificationBell({
         }}
         className={
           showLabel
-            ? `relative flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-start gap-3 rounded-control px-3 text-left text-sm leading-5 no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
+            ? `u417-ft-btn relative flex min-h-9 w-full shrink-0 cursor-pointer items-center justify-start gap-3 rounded-control px-3 text-left text-sm leading-5 no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                 isOpen || active
                   ? 'bg-brand-pink-light font-semibold text-brand-highlight'
                   : 'font-medium text-text-secondary hover:bg-brand-pink-surface hover:text-brand-highlight'

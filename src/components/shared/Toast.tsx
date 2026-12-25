@@ -173,7 +173,7 @@ export function Toast({
           onClick={onClose}
           disabled={disabled || loading}
           aria-label="Đóng thông báo"
-          className="relative z-10 -mr-1 -mt-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition hover:bg-black/[0.04] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight disabled:cursor-not-allowed"
+          className="relative z-10 -mr-1 -my-1.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition hover:bg-black/[0.04] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight disabled:cursor-not-allowed"
         >
           <X size={15} strokeWidth={1.9} aria-hidden="true" />
         </button>

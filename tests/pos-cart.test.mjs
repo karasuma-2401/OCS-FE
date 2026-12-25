@@ -383,6 +383,11 @@ test('PosCartWorkspace and PosPage enforce UI/UX fixes and Vietnamese currency f
   assert.match(invoiceModalSource, /disableItemsScroll=\{false\}/);
   assert.match(invoiceModalSource, /bodyClassName=\{[\s\S]*overflow-y-auto overflow-x-hidden \[scrollbar-width:thin\] pos-receipt-chamber/);
   assert.match(receiptCssSource, /@media print[\s\S]*\.pos-receipt-chamber/);
+
+  // POS cart card and cash box use clean white backgrounds without cream paper or pink panel fill
+  assert.match(cartWorkspaceSource, /id="pos-cart-till"[\s\S]*!bg-white/);
+  assert.doesNotMatch(cartWorkspaceSource, /bg-paper|from-paper|bg-brand-pink-light\/60/);
+  assert.doesNotMatch(posPageSource, /bg-paper/);
 });
 
 test('posOrders manages multi-order Hold Cart tabs, cross-order consignment uniqueness, and smart cash suggestions', () => {

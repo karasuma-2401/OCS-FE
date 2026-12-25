@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 import { InlineError } from "./InlineError";
 import { joinClasses } from "./joinClasses";
 
@@ -64,15 +65,17 @@ export function Input({
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={describedBy}
             aria-busy={loading || undefined}
-            className={joinClasses(
-              "w-full rounded-control border bg-paper px-3.5 py-2.5 text-sm leading-normal text-ink outline-none transition-colors placeholder:text-muted placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
-              variant === 'filter' && "!py-2 !leading-5",
-              error
-                ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
-                : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",
-              startAdornment ? "pl-10" : undefined,
-              endAdornment || loading ? "pr-10" : undefined,
-              className,
+            className={twMerge(
+              joinClasses(
+                "h-11 w-full rounded-control border bg-paper px-3.5 py-2.5 text-sm leading-normal text-ink outline-none transition-colors placeholder:text-muted placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+                variant === 'filter' && "!py-2 !leading-5",
+                error
+                  ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
+                  : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",
+                startAdornment ? "pl-10" : undefined,
+                endAdornment || loading ? "pr-10" : undefined,
+                className,
+              ),
             )}
           />
           {loading ? (

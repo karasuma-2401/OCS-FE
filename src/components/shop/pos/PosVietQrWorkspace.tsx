@@ -370,7 +370,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
                         if (searchError) setSearchError(null);
                       }}
                       placeholder="Tìm theo mã hóa đơn (VD: INV...)..."
-                      className="w-full rounded-xl border border-border/80 bg-paper pl-8 pr-8 py-1.5 text-xs text-ink placeholder:text-muted/70 focus:border-brand-highlight focus:outline-none"
+                      className="w-full rounded-xl border border-border/80 bg-white pl-8 pr-8 py-1.5 text-xs text-ink placeholder:text-muted/70 focus:border-brand-highlight focus:outline-none"
                     />
                     {searchQuery && (
                       <button
@@ -661,7 +661,7 @@ export const PosVietQrWorkspace: React.FC<PosVietQrWorkspaceProps> = ({
             <button
               type="button"
               onClick={() => setToastNotification(null)}
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-highlight cursor-pointer"
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-surface-dashboard hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-highlight cursor-pointer"
               aria-label="Đóng thông báo"
             >
               <X className="size-4" aria-hidden="true" />

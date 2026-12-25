@@ -39,6 +39,7 @@ export function resolveImageUrl(url?: string | null): string {
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -68,6 +69,7 @@ export async function fetchCsrfToken(): Promise<string> {
     try {
       const response = await axios.get<CsrfTokenResponse>(`${API_BASE_URL}/auth/csrf`, {
         withCredentials: true,
+        timeout: 15000,
         headers: {
           'Cache-Control': 'no-store',
         },

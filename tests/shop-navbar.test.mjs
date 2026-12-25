@@ -66,5 +66,13 @@ test('collapsed navigation persists when switching between staff pages', () => {
     const html = renderToStaticMarkup(React.createElement(ShopNavBar, { allowedItems: ['inventory'] }));
     assert.match(html, /aria-label="Mở rộng thanh điều hướng"/);
     assert.match(html, /lg:w-16/);
+    assert.match(html, /<nav aria-label="Điều hướng cửa hàng" class="w-full/);
   } finally { globalThis.window = originalWindow; }
+});
+
+test('collapsed rail CSS removes label flex growth and gaps so icons stay centered in the active pill', () => {
+  const css = readFileSync(new URL('../src/components/layout/shop/ShopNavBar.css', import.meta.url), 'utf8');
+  assert.match(css, /\.u417\.is-rail\s+\.u417-hd\s*\{[^}]*padding-left:\s*0;[^}]*gap:\s*0;/);
+  assert.match(css, /\.u417\.is-rail\s+\.u417-lb\s*\{[^}]*flex:\s*0 0 0px;/);
+  assert.match(css, /\.u417\.is-rail\s+\.u417-it\s*\{[^}]*justify-content:\s*center;[^}]*gap:\s*0;/);
 });

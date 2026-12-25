@@ -157,4 +157,13 @@ test('AlertBanner and Toast support semantic variants, actions, and accessibilit
   assert.match(brandToastHtml, /Ưu đãi mới/);
   assert.match(brandToastHtml, /Xem ngay/);
   assert.match(brandToastHtml, /toast-progress 4000ms linear/);
+
+  const dismissibleBanner = renderToStaticMarkup(
+    React.createElement(AlertBanner, { variant: 'error', message: 'Lỗi tải dữ liệu', onClose() {} }),
+  );
+  const dismissibleToast = renderToStaticMarkup(
+    React.createElement(Toast, { variant: 'error', message: 'Lỗi tải dữ liệu', onClose() {} }),
+  );
+  assert.match(dismissibleBanner, /-my-1\.5/);
+  assert.match(dismissibleToast, /-my-1\.5/);
 });

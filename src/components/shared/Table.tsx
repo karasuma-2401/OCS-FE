@@ -23,8 +23,27 @@ export function SelectedRowAccent() {
   return <span aria-hidden="true" className="animate-inv-grow-y pointer-events-none absolute inset-y-0 left-0 w-1 origin-center rounded-r bg-brand-pink" />;
 }
 
-export function TableDetailButton({ onClick }: { onClick: () => void }) {
-  return <Button size="sm" variant="outline" onClick={event => { event.stopPropagation(); onClick(); }}>Chi tiết</Button>;
+export function TableDetailButton({
+  onClick,
+  disabled = false,
+  ariaLabel,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  ariaLabel?: string;
+}) {
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      onClick={event => { event.stopPropagation(); onClick(); }}
+      onDoubleClick={event => event.stopPropagation()}
+    >
+      Chi tiết
+    </Button>
+  );
 }
 
 /** Detail action shared with the product inventory table. */
@@ -189,7 +208,7 @@ export function Table<T>({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "overflow-hidden bg-paper",
+        "overflow-hidden bg-white",
         !flush && "rounded-card border border-brand-lavender/40",
         disabled && "pointer-events-none opacity-60",
         className,

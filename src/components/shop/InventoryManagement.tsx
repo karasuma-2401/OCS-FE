@@ -52,6 +52,7 @@ import {
   PageHeaderCard,
   Pagination,
   SkeletonLoading,
+  TableDetailButton,
 } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -1234,7 +1235,7 @@ export function InventoryManagement() {
                       <table ref={tableRef} className="w-full text-left text-sm">
                       <thead className="bg-surface-dashboard/70 text-xs font-semibold text-text-secondary">
                         <tr>
-                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-11 text-center`}>
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-11 text-center font-semibold`}>
                             <InventoryCheckbox
                               checked={allOnPageSelected}
                               indeterminate={someOnPageSelected}
@@ -1242,24 +1243,24 @@ export function InventoryManagement() {
                               ariaLabel="Chọn tất cả sản phẩm trên trang"
                             />
                           </th>
-                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>
                             Sản phẩm
                           </th>
-                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>
                             Giá bán
                           </th>
-                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>
                             Vị trí
                           </th>
-                          <th scope="col" className={DATA_TABLE_HEADER_CELL}>
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>
                             Trạng thái
                           </th>
-                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-12`}>
-                            <span className="sr-only">Chi tiết</span>
+                          <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-28 text-center whitespace-nowrap font-semibold`}>
+                            Thao tác
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border/60">
+                      <tbody className="divide-y divide-border">
                         {data.items.map((item) => {
                           const isHighlighted =
                             highlightedId === item.id || selectedId === item.id;
@@ -1285,11 +1286,12 @@ export function InventoryManagement() {
                                   if (!busy) highlightProduct(item);
                                 }
                               }}
-                              className={`group cursor-pointer transition-colors duration-200 hover:bg-surface-active focus-visible:outline-2 focus-visible:outline-brand-pink-focus ${isUpdated ? "animate-inv-row-flash" : ""}`}
+                              className={`group cursor-pointer transition-colors duration-150 ease-out hover:bg-brand-pink-surface/60 active:bg-brand-pink-light/40 focus-visible:outline-2 focus-visible:outline-brand-pink-focus ${isUpdated ? "animate-inv-row-flash" : ""}`}
                             >
                               <td
-                                className={`${DATA_TABLE_CELL} text-center`}
+                                className={`${DATA_TABLE_CELL} text-center text-text-primary`}
                                 onClick={(e) => e.stopPropagation()}
+                                onDoubleClick={(e) => e.stopPropagation()}
                               >
                                 <InventoryCheckbox
                                   checked={isChecked}
@@ -1297,7 +1299,7 @@ export function InventoryManagement() {
                                   ariaLabel={`Chọn ${item.name}`}
                                 />
                               </td>
-                              <td className={DATA_TABLE_CELL}>
+                              <td className={`${DATA_TABLE_CELL} text-text-primary`}>
                                 <div className="flex min-w-0 items-center gap-3">
                                   <ProductThumb url={item.coverImageUrl} />
                                   <div className="min-w-0 flex-1">
@@ -1316,6 +1318,7 @@ export function InventoryManagement() {
                                           e.stopPropagation();
                                           copyBarcode(item.barcode, item.id);
                                         }}
+                                        onDoubleClick={(e) => e.stopPropagation()}
                                         title="Sao chép mã barcode"
                                         aria-label={`Sao chép mã barcode ${item.barcode}`}
                                         className="inline-flex items-center gap-1 rounded bg-surface-dashboard px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
@@ -1382,18 +1385,15 @@ export function InventoryManagement() {
                                 </Badge>
                               </td>
                               <td
-                                className={`${DATA_TABLE_CELL} text-right`}
+                                className={`${DATA_TABLE_CELL} text-center whitespace-nowrap`}
                                 onClick={(e) => e.stopPropagation()}
+                                onDoubleClick={(e) => e.stopPropagation()}
                               >
-                                <button
-                                  type="button"
+                                <TableDetailButton
                                   disabled={busy}
+                                  ariaLabel={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
                                   onClick={() => selectProduct(item)}
-                                  aria-label={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
-                                  className="inline-flex size-10 items-center justify-center rounded-xl text-text-muted transition-all duration-150 group-hover:translate-x-0.5 hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight disabled:cursor-wait"
-                                >
-                                  <ChevronRight size={18} aria-hidden="true" />
-                                </button>
+                                />
                               </td>
                             </tr>
                           );
