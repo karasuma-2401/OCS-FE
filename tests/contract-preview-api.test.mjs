@@ -14,13 +14,13 @@ new Function('require', 'module', 'exports', compiled)((name) => name === './cli
 const { previewContract, previewContractWeb, getIntakeTemplate, getManagedTemplate, saveManagedTemplate, previewManagedTemplate, listContractTemplates, getStandardTemplate, createContractTemplate, updateContractTemplate, applyContractTemplate, deleteContractTemplate, getContractDetail } = moduleObject.exports;
 
 test('web preview returns the terms validated for the current contract', async () => {
-  const request = { requestId: 'request-1', termsRequestId: 'approved-1' };
+  const request = { requestId: 'request-1' };
   handler = async (path, body) => {
     assert.equal(path, '/contracts/preview-web');
     assert.deepEqual(body, request);
-    return { data: { terms: 'Điều khoản được duyệt' } };
+    return { data: { terms: 'Điều khoản của hợp đồng' } };
   };
-  assert.equal(await previewContractWeb(request), 'Điều khoản được duyệt');
+  assert.equal(await previewContractWeb(request), 'Điều khoản của hợp đồng');
 });
 
 test('preview sends the current contract to the PDF preview endpoint', async () => {

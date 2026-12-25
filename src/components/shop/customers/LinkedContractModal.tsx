@@ -20,6 +20,6 @@ export function LinkedContractModal({ id, onClose }: { id: string; onClose: () =
         In hợp đồng (Khổ A4)
       </Button>}
   >
-    {error ? <ErrorState title="Không thể mở hợp đồng" description={error} onRetry={retry} /> : !record ? <SkeletonLoading variant="detail" label="Đang tải hợp đồng…" /> : <UnifiedContractSheet {...record} signatureDataUrl={record.customerSignatureDataUrl} printableId="contract-modal-sheet" />}
+    {error ? <ErrorState title="Không thể mở hợp đồng" description={error} onRetry={retry} /> : !record ? <SkeletonLoading variant="detail" label="Đang tải hợp đồng…" /> : <UnifiedContractSheet {...record} feeRate={record.earlyWithdrawalFeeRate} signatureDataUrl={record.customerSignatureDataUrl} printableId="contract-modal-sheet" />}
   </Modal>;
 }
