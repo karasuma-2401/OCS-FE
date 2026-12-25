@@ -30,11 +30,11 @@ export function ErrorState({
       {...props}
       role="alert"
       className={joinClasses(
-        "flex flex-col items-center justify-center rounded-2xl border border-state-danger-border bg-state-danger-soft px-6 py-10 text-center",
+        "flex flex-col items-center justify-center px-6 py-10 text-center",
         className,
       )}
     >
-      <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-white text-state-danger">
+      <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-state-danger-soft text-state-danger">
         <TriangleAlert size={22} aria-hidden="true" />
       </span>
       <h3 className="font-bold text-ink">{title}</h3>

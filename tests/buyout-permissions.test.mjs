@@ -27,6 +27,7 @@ new Function('require', 'module', 'exports', compiled)(name => {
   if (name === './ListFilterChips') return { ListFilterChips: () => null };
   if (name === '@/components/shop/inventory/LocationCombobox') return { LocationCombobox: () => null };
   if (name.startsWith('@/api/')) return {};
+  if (name === '@/hooks/useAutoSearch') return { useAutoSearch: () => {}, useSearchQuery: text => text.trim() };
   return require(name);
 }, moduleObject, moduleObject.exports);
 

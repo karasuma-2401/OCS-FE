@@ -9,6 +9,7 @@ import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, FolderTabs, Ima
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
+import { useSearchQuery } from '@/hooks/useAutoSearch';
 
 const PAGE_SIZE = 10;
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value) + ' ₫';
@@ -229,9 +230,11 @@ export function SettlementManagement() {
   const [history, setHistory] = useState<PayoutHistory[]>([]);
   const [view, setView] = useState<'contracts' | 'payouts'>(linkedPayoutId ? 'payouts' : 'contracts');
   const [contractQuery, setContractQuery] = useState('');
+  const appliedContractQuery = useSearchQuery(contractQuery);
   const [contractFilter, setContractFilter] = useState('all');
   const [contractPage, setContractPage] = useState(1);
   const [payoutQuery, setPayoutQuery] = useState('');
+  const appliedPayoutQuery = useSearchQuery(payoutQuery);
   const [payoutStatusFilter, setPayoutStatusFilter] = useState('all');
   const [payoutPage, setPayoutPage] = useState(1);
   const [action, setAction] = useState<Action>('details');
@@ -411,7 +414,7 @@ export function SettlementManagement() {
   [contracts]);
 
   const filteredContracts = useMemo(() => {
-    const q = contractQuery.trim().toLocaleLowerCase('vi-VN');
+    const q = appliedContractQuery.toLocaleLowerCase('vi-VN');
     return sortedContracts.filter(contract => {
       if (q) {
         const hay = `${contract.contractNumber} ${contract.customerName ?? ''} ${contract.customerPhone ?? ''} ${contract.openPayoutNumber ?? ''}`.toLocaleLowerCase('vi-VN');
@@ -424,15 +427,15 @@ export function SettlementManagement() {
       if (contractFilter === 'empty') return kind === 'SettledOrEmpty' || kind === 'Cancelled';
       return true;
     });
-  }, [sortedContracts, contractQuery, contractFilter]);
+  }, [sortedContracts, appliedContractQuery, contractFilter]);
 
   const contractTotalPages = Math.max(1, Math.ceil(filteredContracts.length / PAGE_SIZE));
-  useEffect(() => { setContractPage(1); }, [contractQuery, contractFilter]);
+  useEffect(() => { setContractPage(1); }, [appliedContractQuery, contractFilter]);
   useEffect(() => { if (contractPage > contractTotalPages) setContractPage(contractTotalPages); }, [contractPage, contractTotalPages]);
   const pagedContracts = filteredContracts.slice((contractPage - 1) * PAGE_SIZE, contractPage * PAGE_SIZE);
 
   const filteredPayouts = useMemo(() => {
-    const q = payoutQuery.trim().toLocaleLowerCase('vi-VN');
+    const q = appliedPayoutQuery.toLocaleLowerCase('vi-VN');
     return payouts.filter(payout => {
       if (payoutStatusFilter === 'active') {
         if (payout.status !== 'Pending' && payout.status !== 'Approved' && payout.status !== 'Transferred') return false;
@@ -447,10 +450,10 @@ export function SettlementManagement() {
       }
       return true;
     });
-  }, [payouts, payoutQuery, payoutStatusFilter]);
+  }, [payouts, appliedPayoutQuery, payoutStatusFilter]);
 
   const payoutTotalPages = Math.max(1, Math.ceil(filteredPayouts.length / PAGE_SIZE));
-  useEffect(() => { setPayoutPage(1); }, [payoutQuery, payoutStatusFilter]);
+  useEffect(() => { setPayoutPage(1); }, [appliedPayoutQuery, payoutStatusFilter]);
   useEffect(() => { if (payoutPage > payoutTotalPages) setPayoutPage(payoutTotalPages); }, [payoutPage, payoutTotalPages]);
   const pagedPayouts = filteredPayouts.slice((payoutPage - 1) * PAGE_SIZE, payoutPage * PAGE_SIZE);
 
@@ -712,13 +715,13 @@ export function SettlementManagement() {
     { value: 'Transferred', label: 'Chờ xác nhận' }, { value: 'Completed', label: 'Hoàn tất' },
     ...(summaryStats.rejectedCount > 0 ? [{ value: 'Rejected', label: 'Từ chối' }] : []),
   ];
-  const currentQuery = view === 'contracts' ? contractQuery : payoutQuery;
+  const currentQuery = view === 'contracts' ? appliedContractQuery : appliedPayoutQuery;
   const currentFilter = view === 'contracts' ? contractFilter : payoutStatusFilter;
   const setCurrentQuery = view === 'contracts' ? setContractQuery : setPayoutQuery;
   const setCurrentFilter = view === 'contracts' ? setContractFilter : setPayoutStatusFilter;
   const currentOptions = view === 'contracts' ? contractFilterOptions : payoutFilterOptions;
   const filterChips: ListFilterChip[] = [
-    ...(currentQuery.trim() ? [{ id: 'query', label: `Tìm: ${currentQuery.trim()}`, onRemove: () => setCurrentQuery('') }] : []),
+    ...(currentQuery ? [{ id: 'query', label: `Tìm: ${currentQuery}`, onRemove: () => setCurrentQuery('') }] : []),
     ...(currentFilter !== 'all' ? [{ id: 'status', label: `Trạng thái: ${currentOptions.find(option => option.value === currentFilter)?.label ?? currentFilter}`, onRemove: () => setCurrentFilter('all') }] : []),
   ];
 
@@ -771,7 +774,7 @@ export function SettlementManagement() {
 
         {view === 'contracts' ? (
           <div className="mt-4 space-y-4">
-            <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setContractQuery(contractQuery.trim()); setContractPage(1); }}>
+            <form className="flex flex-wrap items-end gap-3" onSubmit={event => event.preventDefault()}>
               <div className="min-w-52 flex-1"><Input variant="filter" label="Tìm hợp đồng" placeholder="Tìm mã hợp đồng, khách hàng, SĐT, mã lệnh chi…" value={contractQuery} onChange={e => setContractQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
               <div className="w-full sm:w-52"><Combobox
                 label="Trạng thái hợp đồng"
@@ -779,7 +782,6 @@ export function SettlementManagement() {
                 onChange={setContractFilter}
                 options={contractFilterOptions}
               /></div>
-              <Button type="submit">Tìm kiếm</Button>
             </form>
             <ListFilterChips filters={filterChips} onReset={() => { setCurrentQuery(''); setCurrentFilter('all'); }} />
 
@@ -789,7 +791,7 @@ export function SettlementManagement() {
               </span>
             </div>}
 
-            {loading ? <SkeletonLoading variant="table" columns={9} count={4} totals={5} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState className="w-full !rounded-none !border-0 !bg-surface-default" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={9} count={4} totals={5} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải hợp đồng quyết toán..." /> : loadError ? <ErrorState title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredContracts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-5 [&_p]:text-sm">
@@ -818,7 +820,7 @@ export function SettlementManagement() {
           </div>
         ) : (
           <div className="mt-4 space-y-4">
-            <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setPayoutQuery(payoutQuery.trim()); setPayoutPage(1); }}>
+            <form className="flex flex-wrap items-end gap-3" onSubmit={event => event.preventDefault()}>
               <div className="min-w-52 flex-1"><Input variant="filter" label="Tìm lệnh chi" placeholder="Mã lệnh chi, hợp đồng, khách hàng, SĐT…" value={payoutQuery} onChange={e => setPayoutQuery(e.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
               <div className="w-full sm:w-52"><Combobox
                 label="Trạng thái lệnh chi"
@@ -826,7 +828,6 @@ export function SettlementManagement() {
                 onChange={setPayoutStatusFilter}
                 options={payoutFilterOptions}
               /></div>
-              <Button type="submit">Tìm kiếm</Button>
             </form>
             <ListFilterChips filters={filterChips} onReset={() => { setCurrentQuery(''); setCurrentFilter('all'); }} />
 
@@ -835,7 +836,7 @@ export function SettlementManagement() {
                 Tổng số: <strong className="font-bold tabular-nums text-brand-ink">{filteredPayouts.length}</strong> lệnh chi
               </span>
             </div>}
-            {loading ? <SkeletonLoading variant="table" columns={8} count={4} totals={6} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
+            {loading ? <SkeletonLoading variant="table" columns={8} count={4} totals={6} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải danh sách lệnh chi..." /> : loadError ? <ErrorState title="Không thể tải dữ liệu quyết toán" description={loadError} onRetry={() => { setLoading(true); void load(); }} /> : (
               <>
                 {filteredPayouts.length > 0 && (
                   <div className="-mx-4 !mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border px-4 py-4 text-xs sm:-mx-6 sm:grid-cols-6 [&_p]:text-sm">

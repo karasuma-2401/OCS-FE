@@ -10,6 +10,7 @@ import { Badge, Button, DataTableCard, Combobox, EmptyState, ErrorState, Input, 
 import { ShopSummaryStrip, type ShopSummaryCard } from './ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 import { useAuth } from '@/context/AuthContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 const PAGE_SIZE = 10;
 const labels: Record<Buyout['status'], [string, BadgeVariant]> = {
@@ -79,6 +80,8 @@ export function BuyoutManagement() {
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   useEffect(() => { if (page > Math.max(1, totalPages)) setPage(Math.max(1, totalPages)); }, [page, totalPages]);
   const displayed = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const applyQuery = (next: string) => { setQuery(next); setPage(1); setSelectedId(null); };
+  useAutoSearch(search, query, applyQuery);
   const resetFilters = () => { setSearch(''); setQuery(''); setStatus('all'); setPage(1); setSelectedId(null); };
   const summaryCards: ShopSummaryCard[] = [
     { id: 'all', label: 'Tổng phiếu', value: items.length, hint: 'Tất cả phiếu thu mua', icon: FileText, tone: 'bg-brand-pink-light text-brand-highlight' },
@@ -167,15 +170,14 @@ export function BuyoutManagement() {
           <div><h2 className="text-base font-bold text-brand-ink">Danh sách phiếu thu mua</h2>{loading ? <ListCountSkeleton /> : !loadError && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{displayed.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{filtered.length.toLocaleString('vi-VN')}</span> phiếu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
           <Button variant="outline" size="sm" aria-label="Làm mới danh sách thu mua" disabled={loading} onClick={() => void load()} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
         </div>
-        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedId(null); }}>
+        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applyQuery(search.trim()); }}>
           <div className="min-w-52 flex-1"><Input variant="filter" label="Tìm phiếu thu mua" placeholder="Mã phiếu, sản phẩm hoặc khách hàng…" autoComplete="off" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={() => { setSearch(''); setQuery(''); setPage(1); }} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} /></div>
           <div className="w-full sm:w-52"><Combobox label="Trạng thái phiếu" value={status} onChange={selectStatus} options={[{ value: 'all', label: 'Tất cả trạng thái' }, ...Object.entries(labels).map(([value, [label]]) => ({ value, label }))]} /></div>
-          <Button type="submit">Tìm kiếm</Button>
         </form>
         <ListFilterChips filters={chips} onReset={resetFilters} />
         <p className="mt-3 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem bảng</p>
       </div>
-        {loading ? <SkeletonLoading variant="table" columns={7} label="Đang tải phiếu thu mua..." /> : loadError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải phiếu thu mua" description={loadError} onRetry={() => void load()} /> : displayed.length === 0 ? <EmptyState className="!rounded-none !border-0 !bg-white" title="Không có phiếu phù hợp" description="Thử đổi bộ lọc hoặc lập phiếu mới." /> : <><Table className={`!rounded-t-none ${totalPages > 1 ? '!rounded-b-none' : '!rounded-b-card'} !border-0 !bg-white`} columns={columns} data={displayed} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={item => setSelectedId(item.id)} onRowDoubleClick={item => void openDetail(item.id)} />{totalPages > 1 && <div className="border-t border-border p-4"><Pagination page={page} totalPages={totalPages} onPageChange={setPage} /></div>}</>}
+        {loading ? <SkeletonLoading variant="table" columns={7} label="Đang tải phiếu thu mua..." /> : loadError ? <ErrorState title="Không thể tải phiếu thu mua" description={loadError} onRetry={() => void load()} /> : displayed.length === 0 ? <EmptyState title="Không có phiếu phù hợp" description="Thử đổi bộ lọc hoặc lập phiếu mới." /> : <><Table className={`!rounded-t-none ${totalPages > 1 ? '!rounded-b-none' : '!rounded-b-card'} !border-0 !bg-white`} columns={columns} data={displayed} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={item => setSelectedId(item.id)} onRowDoubleClick={item => void openDetail(item.id)} />{totalPages > 1 && <div className="border-t border-border p-4"><Pagination page={page} totalPages={totalPages} onPageChange={setPage} /></div>}</>}
     </DataTableCard>
     <Modal open={Boolean(selectedId && (detailLoading || detail || detailError))} onClose={closeDetail} disabled={busy} title={detail ? `Phiếu ${detail.buyoutNumber}` : 'Chi tiết phiếu thu mua'} description="Kiểm tra thông tin trước khi xét duyệt hoặc ghi nhận chi tiền." className="!max-w-3xl" footer={detail && !action ? <div className="flex flex-wrap justify-end gap-2">{detail.status === 'Paid' && <Button variant="outline" loading={busy} onClick={() => void openReceipt()} startIcon={<FileText size={16} />}>Xem / in chứng từ</Button>}{detail.status === 'Pending' && canReview && <><Button variant="outline" disabled={needsReload} onClick={() => { setReason(''); setAction('reject'); setDetailError(''); }}>Từ chối</Button><Button disabled={needsReload} onClick={() => { setAction('approve'); setDetailError(''); }} startIcon={<ClipboardCheck size={16} />}>Duyệt phiếu</Button></>}{detail.status === 'Approved' && canCreate && <Button disabled={needsReload} onClick={() => void startPayment()} startIcon={<Banknote size={16} />}>Ghi nhận đã chi</Button>}</div> : undefined}>
       {detailLoading ? <SkeletonLoading variant="cards" count={2} label="Đang tải chi tiết..." /> : !detail ? <ErrorState title="Không thể tải chi tiết" description={detailError} onRetry={selectedId ? () => void openDetail(selectedId) : undefined} /> : <>

@@ -453,7 +453,7 @@ export const ReportsDashboard: React.FC = () => {
         </div>
       </Card>
 
-      {error && <ErrorState description={error} onRetry={() => void loadData()} />}
+      {error && <ErrorState className="rounded-card border border-brand-lavender/60 bg-white" description={error} onRetry={() => void loadData()} />}
 
       <ShopSummaryStrip<ReportSummaryId>
         gridClassName="grid-cols-1 sm:grid-cols-2 xl:grid-cols-4"

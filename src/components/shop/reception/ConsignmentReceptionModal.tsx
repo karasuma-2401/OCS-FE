@@ -1358,7 +1358,6 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
               <EmptyState
                 icon={<Tag size={22} aria-hidden="true" />}
                 title="Chưa có sản phẩm nào trong danh sách"
-                className="!bg-surface-default"
               />
             ) : (
               <Table columns={itemColumns} data={items} rowKey="id" className="!border-border !bg-surface-default" />

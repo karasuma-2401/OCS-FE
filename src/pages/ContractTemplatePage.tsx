@@ -113,7 +113,7 @@ export function ContractTemplatePage() {
             startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
         </div>
         {selected && templates && <div className="px-4 pt-4 sm:px-6"><AlertBanner variant="warning" description="Không tìm thấy mẫu cần mở. Mẫu có thể đã bị xóa." onClose={backToList} /></div>}
-        {loadError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải mẫu hợp đồng" description={loadError} onRetry={() => setRefresh(count => count + 1)} />
+        {loadError ? <ErrorState title="Không thể tải mẫu hợp đồng" description={loadError} onRetry={() => setRefresh(count => count + 1)} />
           : !templates ? <div className="p-4 sm:p-6"><SkeletonLoading variant="table" columns={columns.length} count={3} label="Đang tải danh sách mẫu…" /></div>
           : <Table className="!rounded-t-none !border-0 !bg-white [&_td:first-child]:sm:!pl-6 [&_th:first-child]:sm:!pl-6 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed" columns={columns} data={byActive(templates)} rowKey="id" onRowDoubleClick={item => open(item.id)} emptyTitle="Chưa có mẫu hợp đồng" emptyMessage="Bấm Tạo mẫu mới để bắt đầu." />}
       </DataTableCard>}

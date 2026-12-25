@@ -258,7 +258,7 @@ export function InventoryLocationDrawer({
         </div>
 
         {filteredLocations.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">
+          <div className="p-6 text-center text-sm text-muted">
             <Warehouse size={24} className="mx-auto mb-2 text-muted" aria-hidden="true" />
             Không tìm thấy vị trí kho phù hợp.
           </div>
