@@ -65,7 +65,20 @@ test('modal honors wider layouts and keeps its content scrollable within the vie
     assert.match(html, /max-h-\[calc\(100dvh-1rem\)\]/);
     assert.match(html, /min-h-0 min-w-0 overflow-y-auto/);
     assert.match(html, /<footer/);
+    assert.match(html, /<section[^>]*overflow-hidden rounded-2xl/);
   } finally { globalThis.document = originalDocument; }
+});
+
+test('image picker limits the selection and marks the first image as the cover', () => {
+  const { ImagePicker } = loadComponent('ImagePicker');
+  const render = value => renderToStaticMarkup(React.createElement(ImagePicker, { label: 'Ảnh sản phẩm', value, onChange() {}, maxFiles: 2 }));
+  const files = ['a.png', 'b.png'].map(name => new File(['x'], name, { type: 'image/png' }));
+  assert.match(render([]), /0\/2 ảnh/);
+  assert.match(render([]), /accept="image\/jpeg,image\/png"/);
+  const full = render(files);
+  assert.match(full, /<button[^>]*disabled=""[^>]*>.*?Chọn ảnh/);
+  assert.equal(full.match(/>Ảnh bìa</g).length, 1);
+  assert.match(full, /aria-label="Đặt ảnh 2 làm ảnh bìa"/);
 });
 
 test('shared button preserves button type, loading and disabled behavior', () => {
