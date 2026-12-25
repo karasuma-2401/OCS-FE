@@ -19,12 +19,14 @@ import {
   Badge,
   Button,
   Card,
+  DataTableCard,
   DetailPanel,
   DetailSplitLayout,
   EmptyState,
   Input,
   PageHeaderCard,
   SkeletonLoading,
+  ViewToggle,
 } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { screenPaths } from '@/auth/permissions';
@@ -471,10 +473,8 @@ export const NotificationsPage: React.FC = () => {
       />
       {unreadCount > 0 && (
         <Button
-          size="sm"
-          variant="primary"
           onClick={() => void center?.markAllAsRead()}
-          startIcon={<CheckCheck size={14} aria-hidden="true" />}
+          startIcon={<CheckCheck size={16} aria-hidden="true" />}
         >
           Đọc tất cả ({unreadCount})
         </Button>
@@ -483,7 +483,7 @@ export const NotificationsPage: React.FC = () => {
   );
 
   const content = (
-    <div className="space-y-4">
+    <div className="space-y-4" data-paper={isStaffOrAdmin ? 'white' : undefined}>
       {/* 4-Card Interactive Editorial Summary Strip */}
       <NotificationSummaryStrip
         todayUnreadCount={todayUnreadCount}
@@ -498,7 +498,7 @@ export const NotificationsPage: React.FC = () => {
       {/* Unified Inbox Toolbar */}
       <Card className="!border-border !bg-white shadow-xs">
         <div className="flex flex-col gap-3">
-          {/* Hàng 1: Tìm kiếm rộng + Làm mới + Chế độ xem (cùng chiều cao ~42px, không bị rớt dòng lửng) */}
+          {/* Hàng 1: Tìm kiếm rộng + Làm mới + Chế độ xem, cùng cao 44px */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div ref={searchContainerRef} className="min-w-0 flex-1">
               <Input
@@ -534,51 +534,19 @@ export const NotificationsPage: React.FC = () => {
               </Button>
 
               {/* View Mode Switcher với pill trượt phẳng, khớp chiều cao nút & input */}
-              <div
-                role="group"
-                aria-label="Chế độ hiển thị"
-                className="relative hidden lg:grid grid-cols-2 rounded-xl border border-border bg-surface-dashboard p-1"
-              >
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-2xs transition-transform duration-200 ease-out motion-reduce:transition-none ${
-                    viewMode === 'list' ? 'translate-x-full' : 'translate-x-0'
-                  }`}
-                />
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'split'}
-                  onClick={() => {
-                    setViewMode('split');
-                    setInspectorDismissed(false);
-                  }}
-                  title="Chế độ chia đôi xem nhanh"
-                  className={`relative z-10 inline-flex h-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
-                    viewMode === 'split'
-                      ? 'text-ink'
-                      : 'text-text-secondary hover:text-ink'
-                  }`}
-                >
-                  <Columns2 size={14} aria-hidden="true" />
-                  <span>Xem nhanh</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'list'}
-                  onClick={() => {
-                    setViewMode('list');
-                  }}
-                  title="Chế độ danh sách rộng"
-                  className={`relative z-10 inline-flex h-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
-                    viewMode === 'list'
-                      ? 'text-ink'
-                      : 'text-text-secondary hover:text-ink'
-                  }`}
-                >
-                  <List size={14} aria-hidden="true" />
-                  <span>Danh sách</span>
-                </button>
-              </div>
+              <ViewToggle
+                className="hidden lg:grid"
+                ariaLabel="Chế độ hiển thị"
+                value={viewMode}
+                onChange={mode => {
+                  setViewMode(mode);
+                  if (mode === 'split') setInspectorDismissed(false);
+                }}
+                options={[
+                  { value: 'split', label: 'Xem nhanh', title: 'Chế độ chia đôi xem nhanh', icon: <Columns2 size={14} aria-hidden="true" /> },
+                  { value: 'list', label: 'Danh sách', title: 'Chế độ danh sách rộng', icon: <List size={14} aria-hidden="true" /> },
+                ]}
+              />
             </div>
           </div>
 
@@ -586,7 +554,7 @@ export const NotificationsPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div
               ref={tabTrackRef}
-              className="relative inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border/70 bg-surface-dashboard p-1 [scrollbar-width:none]"
+              className="relative inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-control border border-border bg-surface-dashboard p-1 [scrollbar-width:none]"
             >
               {sliderStyle.ready && (
                 <div
@@ -735,7 +703,8 @@ export const NotificationsPage: React.FC = () => {
 
       {/* Smart Split-Pane Inbox: Flat Divided List + Right Quick Preview Panel */}
       <DetailSplitLayout open={splitOpen}>
-        <Card className="overflow-hidden !border-border !bg-white !p-0 shadow-xs">
+        <DataTableCard className="overflow-hidden !border-border !bg-white shadow-xs">
+          <h2 className="sr-only">Danh sách thông báo</h2>
           <div className="h-0.5 w-full overflow-hidden bg-transparent" aria-hidden="true">
             {loading && notifications.length > 0 && (
               <div className="animate-inv-progress-indeterminate h-full w-1/3 bg-brand-highlight" />
@@ -751,19 +720,18 @@ export const NotificationsPage: React.FC = () => {
               />
             </div>
           ) : groupedNotifications.length === 0 ? (
-            <div className="p-4 sm:p-5">
-              <EmptyState
-                title={emptyStateCopy.title}
-                description={emptyStateCopy.description}
-                action={
-                  emptyStateCopy.showReset && hasFilterOverride ? (
-                    <Button size="sm" variant="outline" onClick={handleResetFilters}>
-                      Xem tất cả thông báo
-                    </Button>
-                  ) : undefined
-                }
-              />
-            </div>
+            <EmptyState
+              className="!rounded-none !border-0"
+              title={emptyStateCopy.title}
+              description={emptyStateCopy.description}
+              action={
+                emptyStateCopy.showReset && hasFilterOverride ? (
+                  <Button size="sm" variant="outline" onClick={handleResetFilters}>
+                    Xem tất cả thông báo
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <div>
               {groupedNotifications.map((group, groupIndex) => (
@@ -961,7 +929,7 @@ export const NotificationsPage: React.FC = () => {
               </Button>
             </div>
           )}
-        </Card>
+        </DataTableCard>
 
         {/* Right Slide-In Quick Inspector Panel */}
         {splitOpen && selectedNotification && inspectorMeta && (

@@ -66,11 +66,10 @@ export function NotificationPushPopover({
       <Button
         type="button"
         variant="outline"
-        size={compact ? 'md' : 'sm'}
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`${compact ? 'h-11 w-44' : 'min-h-9'} ${open ? 'border-brand-highlight bg-brand-pink-surface' : ''}`}
+        className={`${compact ? 'h-11 w-44' : 'border-brand-lavender bg-white'} ${open ? 'border-brand-highlight bg-brand-pink-surface' : ''}`}
         startIcon={<span className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`} aria-hidden="true" />}
         endIcon={<ChevronDown size={14} aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />}
       >
