@@ -408,9 +408,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             }
           }
         }
-        if (!cancelled && (!fetchedCats.length || !fetchedBrands.length)) showReceptionError('Chưa có danh mục hoặc thương hiệu đang hoạt động. Vui lòng cập nhật danh mục trước khi tiếp nhận.');
+        if (!cancelled && (!fetchedCats.length || !fetchedBrands.length)) showReceptionError('Chưa có danh mục sản phẩm hoặc thương hiệu đang hoạt động. Vui lòng cập nhật danh mục trước khi tiếp nhận.');
       } catch {
-        if (!cancelled) { setCategories([]); setBrands([]); showReceptionError('Không thể tải cấu hình thời hạn ký gửi, danh mục hoặc thương hiệu. Vui lòng tải lại trang trước khi tiếp nhận.'); }
+        if (!cancelled) { setCategories([]); setBrands([]); showReceptionError('Không thể tải cấu hình thời hạn ký gửi, danh mục sản phẩm hoặc thương hiệu. Vui lòng tải lại trang trước khi tiếp nhận.'); }
       }
 
       if (cancelled) return;
@@ -630,7 +630,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     const errs: Record<string, string> = {};
     if (!itemForm.name.trim()) errs.name = 'Vui lòng nhập tên sản phẩm.';
     if (!itemForm.brandId || !brands.some((b) => b.id === itemForm.brandId)) errs.brandId = 'Vui lòng chọn thương hiệu.';
-    if (!itemForm.categoryId || !categories.some((c) => c.id === itemForm.categoryId)) errs.categoryId = 'Vui lòng chọn danh mục.';
+    if (!itemForm.categoryId || !categories.some((c) => c.id === itemForm.categoryId)) errs.categoryId = 'Vui lòng chọn danh mục sản phẩm.';
     if (!itemForm.size) errs.size = 'Vui lòng chọn kích thước.';
     if (!validReceptionPrice(itemForm.listedPrice)) errs.listedPrice = 'Giá niêm yết phải từ 1 đến 999.999.999.999 đồng.';
     if (
@@ -838,7 +838,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       items.forEach((i) => {
         if (!i.name.trim()) errors[`item_name_${i.id}`] = 'Vui lòng nhập tên sản phẩm.';
         if (!i.brandId || !brands.some((brand) => brand.id === i.brandId)) errors[`item_brand_${i.id}`] = 'Vui lòng chọn thương hiệu.';
-        if (!i.categoryId || !categories.some((category) => category.id === i.categoryId)) errors[`item_category_${i.id}`] = 'Vui lòng chọn danh mục.';
+        if (!i.categoryId || !categories.some((category) => category.id === i.categoryId)) errors[`item_category_${i.id}`] = 'Vui lòng chọn danh mục sản phẩm.';
         if (!i.size) errors[`item_size_${i.id}`] = 'Vui lòng chọn kích thước.';
         if (!validReceptionPrice(i.listedPrice)) errors[`item_price_${i.id}`] = 'Giá niêm yết phải từ 1 đến 999.999.999.999 đồng.';
         if (intakeType === 'consignment' && (i.commissionRate == null || i.commissionRate < 0 || i.commissionRate > 100)) {
@@ -911,7 +911,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       items.forEach((i) => {
         if (!i.name.trim()) errors[`item_name_${i.id}`] = 'Vui lòng nhập tên sản phẩm.';
         if (!i.brandId || !brands.some((b) => b.id === i.brandId)) errors[`item_brand_${i.id}`] = 'Vui lòng chọn thương hiệu.';
-        if (!i.categoryId || !categories.some((c) => c.id === i.categoryId)) errors[`item_category_${i.id}`] = 'Vui lòng chọn danh mục.';
+        if (!i.categoryId || !categories.some((c) => c.id === i.categoryId)) errors[`item_category_${i.id}`] = 'Vui lòng chọn danh mục sản phẩm.';
         if (!i.size) errors[`item_size_${i.id}`] = 'Vui lòng chọn kích thước.';
         if (!validReceptionPrice(i.listedPrice)) errors[`item_price_${i.id}`] = 'Giá niêm yết phải từ 1 đến 999.999.999.999 đồng.';
         if (intakeType === 'consignment' && (i.commissionRate == null || i.commissionRate < 0 || i.commissionRate > 100)) {
@@ -1423,7 +1423,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
               />
               <CatalogCombobox
                 type="categories"
-                label="Danh mục *"
+                label="Danh mục sản phẩm *"
                 value={itemForm.categoryId}
                 error={itemFormErrors.categoryId}
                 menuClassName="max-h-48"

@@ -4,7 +4,7 @@ import type { BrandTierType } from '@/types';
 
 /** Tên gọi trong câu, ví dụ: Thêm thương hiệu. */
 export const catalogNouns: Record<CatalogType, string> = {
-  categories: 'danh mục', brands: 'thương hiệu', sizes: 'kích thước', materials: 'chất liệu',
+  categories: 'danh mục sản phẩm', brands: 'thương hiệu', sizes: 'kích thước', materials: 'chất liệu',
 };
 export const catalogNameLimits: Record<CatalogType, number> = { categories: 100, brands: 200, sizes: 30, materials: 100 };
 export const brandTierLabels: Record<BrandTierType, string> = {
