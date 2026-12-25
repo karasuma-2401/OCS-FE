@@ -222,16 +222,15 @@ test('incident list table displays the 5 requested columns and removes product s
   assert.match(html, /Thất lạc/);
   assert.match(html, /Nhầm tem/);
   assert.match(html, /800\.000/);
-  assert.match(html, /Giá thỏa thuận:/);
   assert.match(html, /Đã bồi thường/);
-  assert.match(html, /PO-20261209063442-ba/);
   assert.match(html, /Chi tiết/);
 
-  // Removed sub-lines (barcode, contract number, customer name, timestamps) do not appear in the table
+  // Removed sub-lines (barcode, contract number, customer name, timestamps, agreed price, payout number) do not appear in the table
   assert.doesNotMatch(html, /OCS-261204-0002|BC-0001|BC-0003/);
   assert.doesNotMatch(html, /HD-20261204-001|HD-2026-0001|Chưa có số hợp đồng/);
   assert.doesNotMatch(html, /Nguyen Ai My|Trần Văn B|Khách ký gửi/);
   assert.doesNotMatch(html, /13:34|9\/12\/26|24\/11\/26/);
+  assert.doesNotMatch(html, /Giá thỏa thuận:|PO-20261209063442-ba/);
 });
 
 test('incident list skeleton matches the 5 table columns', () => {

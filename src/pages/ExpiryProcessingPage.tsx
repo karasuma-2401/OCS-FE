@@ -16,6 +16,37 @@ const summaryCards = [
   { status: 'Completed', label: 'Phiếu hoàn tất', hint: 'Đã bàn giao đủ sản phẩm', icon: CheckCircle2, tone: 'bg-state-success-soft text-state-success' },
 ];
 const PAGE_SIZE = 10;
+const UPCOMING_DEADLINE_DAYS = 3;
+
+function vietnamDayStamp(value: Date | string): number | null {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const year = Number(parts.find(part => part.type === 'year')?.value);
+  const month = Number(parts.find(part => part.type === 'month')?.value);
+  const day = Number(parts.find(part => part.type === 'day')?.value);
+  if (!year || !month || !day) return null;
+  return Date.UTC(year, month - 1, day);
+}
+
+/** Returns true when a pending Return case's pickup deadline is due, overdue, or within 3 days. */
+export function isUrgentCollectionDeadline(
+  row: Pick<ExpiryProcessing, 'type' | 'status' | 'collectionDeadline'>,
+  now: Date = new Date(),
+): boolean {
+  if (row.type !== 'Return' || row.status === 'Completed' || !row.collectionDeadline) return false;
+  const deadlineDay = vietnamDayStamp(row.collectionDeadline);
+  const todayDay = vietnamDayStamp(now);
+  if (deadlineDay === null || todayDay === null) return false;
+  const diffDays = Math.round((deadlineDay - todayDay) / 86_400_000);
+  return diffDays <= UPCOMING_DEADLINE_DAYS;
+}
+
 export function ExpiryProcessingPage() {
   const [params, setParams] = useSearchParams();
   const linkedId = params.get('expiryId');
@@ -75,13 +106,89 @@ export function ExpiryProcessingPage() {
     return () => { active = false; };
   }, [page, filters, refresh]);
   const columns: TableColumn<ExpiryProcessing>[] = [
-    { key: 'contract', header: 'Hợp đồng', render: row => <div><p className="font-bold text-brand-highlight">{row.contractNumber}</p><p className="mt-1 text-xs text-muted">Hết hạn {expiryDate(row.endsAt)}</p></div> },
-    { key: 'customer', header: 'Khách hàng', render: row => <div><p className="font-semibold">{row.customerName || 'Khách ký gửi'}</p><p className="mt-1 text-xs text-muted">{row.customerPhone || 'Chưa có số điện thoại'}</p></div> },
-    { key: 'deadline', header: 'Hạn nhận hàng', render: row => row.type === 'Return' ? <div><span className="whitespace-nowrap">{expiryDate(row.collectionDeadline)}</span>{row.status !== 'Completed' && row.collectionDeadline && new Date(row.collectionDeadline).getTime() <= Date.now() && <p className="mt-1 text-xs text-state-danger">Đã đến hạn nhận</p>}</div> : <span className="text-muted">Không áp dụng</span> },
-    { key: 'type', header: 'Hình thức', render: row => <ExpiryTypeBadge type={row.type} /> },
-    { key: 'status', header: 'Trạng thái', render: row => <Badge variant={row.status === 'Completed' ? 'success' : 'warning'}>{expiryLabel(row)}</Badge> },
-    { key: 'progress', header: 'Sản phẩm', render: row => <div><p className="font-semibold">{row.products.filter(p => p.status !== 'Expired').length}/{row.products.length} đã xử lý</p><p className="mt-1 text-xs text-muted">{row.products.filter(p => p.status === 'Expired').length} món còn chờ</p></div> },
-    { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: row => <TableDetailButton onClick={() => { if (linkedId) closeLinked(); setSelectedId(row.id); setDetail(row); }} /> },
+    {
+      key: 'contract',
+      header: 'Hợp đồng',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap',
+      render: row => <span className="font-bold text-brand-highlight">{row.contractNumber}</span>,
+    },
+    {
+      key: 'customer',
+      header: 'Khách hàng',
+      headerClassName: 'whitespace-nowrap',
+      render: row => <span className="font-semibold text-ink">{row.customerName || 'Khách ký gửi'}</span>,
+    },
+    {
+      key: 'phone',
+      header: 'SĐT',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap tabular-nums',
+      render: row => (
+        <span className={row.customerPhone ? 'text-ink' : 'text-muted'}>
+          {row.customerPhone || '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'endsAt',
+      header: 'Ngày hết hạn',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap tabular-nums',
+      render: row => (
+        <span className={row.endsAt ? 'text-ink' : 'text-muted'}>
+          {row.endsAt ? expiryDate(row.endsAt) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'deadline',
+      header: 'Hạn nhận hàng',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap tabular-nums',
+      render: row => {
+        if (row.type !== 'Return') return <span className="text-muted">Không áp dụng</span>;
+        if (!row.collectionDeadline) return <span className="text-muted">{expiryDate(null)}</span>;
+        const urgent = isUrgentCollectionDeadline(row);
+        return (
+          <span className={urgent ? 'font-semibold text-state-danger' : 'text-ink'}>
+            {expiryDate(row.collectionDeadline)}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'type',
+      header: 'Hình thức',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap',
+      render: row => <ExpiryTypeBadge type={row.type} />,
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap',
+      render: row => <Badge variant={row.status === 'Completed' ? 'success' : 'warning'}>{expiryLabel(row)}</Badge>,
+    },
+    {
+      key: 'progress',
+      header: 'Sản phẩm',
+      headerClassName: 'whitespace-nowrap',
+      cellClassName: 'whitespace-nowrap tabular-nums',
+      render: row => (
+        <span className="font-semibold text-ink">
+          {row.products.filter(p => p.status !== 'Expired').length}/{row.products.length} đã xử lý
+        </span>
+      ),
+    },
+    {
+      key: 'action',
+      header: 'Thao tác',
+      headerClassName: 'w-28 text-center whitespace-nowrap',
+      cellClassName: 'text-center whitespace-nowrap',
+      render: row => <TableDetailButton onClick={() => { if (linkedId) closeLinked(); setSelectedId(row.id); setDetail(row); }} />,
+    },
   ];
   return <section className="space-y-5 text-ink">
     <PageHeaderCard icon={<CalendarClock size={24} aria-hidden="true" />} title="Xử lý hàng ký gửi hết hạn" description="Theo dõi hàng cần trả khách hoặc bàn giao quyên góp." />
@@ -111,7 +218,7 @@ export function ExpiryProcessingPage() {
         <ListFilterChips filters={chips} onReset={() => resetFilters()} />
         <p className="mt-3 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem bảng</p>
       </div>
-      {loading ? <SkeletonLoading variant="table" columns={7} count={5} className="p-5" label="Đang tải danh sách hàng hết hạn..." /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setRefresh(x => x + 1)} /> : !rows.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title="Không có phiếu phù hợp" description="Thử thay đổi hoặc xóa bộ lọc." /> : <><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-card'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} onRowDoubleClick={row => { if (linkedId) closeLinked(); setSelectedId(row.id); setDetail(row); }} />{total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}</>}
+      {loading ? <SkeletonLoading variant="table" columns={9} count={5} className="p-5" label="Đang tải danh sách hàng hết hạn..." /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setRefresh(x => x + 1)} /> : !rows.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title="Không có phiếu phù hợp" description="Thử thay đổi hoặc xóa bộ lọc." /> : <><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-card'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} onRowDoubleClick={row => { if (linkedId) closeLinked(); setSelectedId(row.id); setDetail(row); }} />{total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}</>}
     </DataTableCard>
     {detail && <ExpiryDetailsModal key={detail.id} item={detail} onClose={() => setDetail(null)} onUpdated={() => setRefresh(x => x + 1)} />}
     {linkedId && (linked.record ? <ExpiryDetailsModal key={linkedId} item={linked.record} onClose={closeLinked} onUpdated={() => setRefresh(x => x + 1)} /> : <Modal open title="Chi tiết hàng hết hạn" onClose={closeLinked}>{linked.error ? <ErrorState title="Không thể mở phiếu" description={linked.error} onRetry={linked.retry} /> : <SkeletonLoading variant="cards" count={2} />}</Modal>)}

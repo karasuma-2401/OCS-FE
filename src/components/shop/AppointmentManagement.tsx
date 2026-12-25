@@ -117,7 +117,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
     <DetailSplitLayout open={Boolean(selected)}>
       <DataTableCard className="min-w-0 overflow-hidden !bg-white">
         <div className="border-b border-border px-4 py-5 sm:px-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-bold text-brand-ink">Lịch tiếp nhận</h2><p className="mt-0.5 text-xs text-text-secondary">Mặc định hiển thị lịch từ hôm nay trở đi.</p></div><Button variant="outline" size="sm" disabled={loading} startIcon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => setRefresh(value => value + 1)}>Làm mới</Button></div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold text-brand-ink">Lịch tiếp nhận</h2><Button variant="outline" size="sm" disabled={loading} startIcon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => setRefresh(value => value + 1)}>Làm mới</Button></div>
         <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); }}>
           <div className="min-w-52 flex-1"><Input variant="filter" id="appointment-search" label="Tìm lịch hẹn" placeholder="Tên, số điện thoại hoặc mã hẹn" value={search} onChange={event => setSearch(event.target.value)} maxLength={200} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
           <div className="w-full sm:w-52"><Combobox label="Thời gian" value={dateMode} onChange={value => setDateMode(value as typeof dateMode)} options={[{ value: 'upcoming', label: 'Tất cả ngày sắp tới' }, { value: 'today', label: 'Hôm nay' }, { value: 'date', label: 'Chọn ngày cụ thể' }]} /></div>

@@ -67,7 +67,8 @@ test('customer directory selects rows without opening details and only opens fro
     },
   });
   const html = renderToStaticMarkup(React.createElement(CustomerManagement));
-  assert.match(html, /Nguyen Test/); assert.match(html, /0912345678/); assert.match(html, /100.000/);
+  assert.match(html, /Nguyen Test/); assert.match(html, /0912345678/); assert.match(html, /2 hợp đồng/); assert.match(html, />5</); assert.match(html, /100.000/);
+  assert.doesNotMatch(html, /test@example\.com|hàng ký gửi đang bán|sản phẩm tiếp nhận/);
   assert.deepEqual(updates, [[6, 'customer-1']]);
   openDetails();
   assert.deepEqual(updates, [[6, 'customer-1'], [6, 'customer-1'], [7, 'customer-1']]);
