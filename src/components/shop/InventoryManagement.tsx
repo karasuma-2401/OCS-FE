@@ -662,7 +662,7 @@ export function InventoryManagement() {
       <PageHeaderCard
         titleId="inventory-title"
         icon={<PackageSearch size={24} aria-hidden="true" />}
-        title="Sản phẩm & kho"
+        title="Sản phẩm và kho"
         description={<span className="block text-balance">Theo dõi trạng thái, xếp vị trí kệ kho, mở bán và in tem&nbsp;barcode.</span>}
         actions={
           <>

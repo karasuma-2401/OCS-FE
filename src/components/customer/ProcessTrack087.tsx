@@ -16,8 +16,9 @@ export interface ProcessTrack087Props {
   active: boolean;
 }
 
-const STEP_INTERVAL_MS = 1500;
-const DRIVE_DURATION_MS = 1000;
+const STEP_INTERVAL_MS = 500;
+const DRIVE_DURATION_MS = 500;
+const LOOP_PAUSE_MS = 2000;
 
 export function ProcessTrack087({ steps, active }: ProcessTrack087Props) {
   const lineRef = useRef<HTMLSpanElement>(null);
@@ -56,32 +57,49 @@ export function ProcessTrack087({ steps, active }: ProcessTrack087Props) {
       return;
     }
 
-    setHasStarted(true);
-    setActiveStep(0);
-    setIsMoving(false);
-    setIsDone(false);
+    let cancelled = false;
+    const timers = new Set<number>();
 
-    const timers: number[] = [];
+    const schedule = (fn: () => void, delay: number) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        if (!cancelled) fn();
+      }, delay);
+      timers.add(id);
+    };
 
-    for (let step = 1; step < steps.length; step++) {
-      timers.push(
-        window.setTimeout(() => {
+    const runCycle = () => {
+      setHasStarted(true);
+      setActiveStep(0);
+      setIsMoving(false);
+      setIsDone(false);
+
+      if (steps.length <= 1) {
+        setIsDone(true);
+        return;
+      }
+
+      for (let step = 1; step < steps.length; step++) {
+        schedule(() => {
           setActiveStep(step);
           setIsMoving(true);
-          timers.push(
-            window.setTimeout(() => {
-              setIsMoving(false);
-              if (step === steps.length - 1) {
-                setIsDone(true);
-              }
-            }, DRIVE_DURATION_MS),
-          );
-        }, step * STEP_INTERVAL_MS),
-      );
-    }
+          schedule(() => {
+            setIsMoving(false);
+            if (step === steps.length - 1) {
+              setIsDone(true);
+              schedule(runCycle, LOOP_PAUSE_MS);
+            }
+          }, DRIVE_DURATION_MS);
+        }, step * STEP_INTERVAL_MS);
+      }
+    };
+
+    runCycle();
 
     return () => {
+      cancelled = true;
       timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
     };
   }, [active, steps.length]);
 

@@ -152,7 +152,7 @@ export function BarcodeTemplateModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Cấu hình mẫu in barcode & thông tin sản phẩm"
+      title="Cấu hình mẫu in barcode và thông tin sản phẩm"
       description="Tùy chỉnh kích thước, cỡ chữ và số cột nhãn barcode khổ A4 dùng trong toàn hệ thống."
       error={error}
       disabled={saving}

@@ -75,10 +75,10 @@ export const AUDIT_ACTOR_TYPE_OPTIONS: ComboboxOption[] = [
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
   all: 'Tất cả sự kiện',
-  finance: 'Giao dịch & Tài chính',
-  security: 'Cấu hình & Phân quyền',
+  finance: 'Giao dịch và Tài chính',
+  security: 'Cấu hình và Phân quyền',
   operations: 'Nghiệp vụ cửa hàng',
-  system: 'Hệ thống & Thông báo',
+  system: 'Hệ thống và Thông báo',
 };
 
 export function getEntityLabel(entityType: string): string {
@@ -183,10 +183,10 @@ const SOURCE_CONTROLLER_LABELS: Record<string, string> = {
   SystemConfig: 'Cấu hình hệ thống',
   SystemConfigController: 'Cấu hình hệ thống',
   RolePermissions: 'Phân quyền',
-  Roles: 'Vai trò & quyền',
+  Roles: 'Vai trò và quyền',
   Accounts: 'Quản lý tài khoản',
   Profile: 'Hồ sơ cá nhân',
-  Auth: 'Xác thực & phiên',
+  Auth: 'Xác thực và phiên',
   Buyouts: 'Thu mua đứt',
   Settlements: 'Quyết toán',
   Payouts: 'Lệnh chi',

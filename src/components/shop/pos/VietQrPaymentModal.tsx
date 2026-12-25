@@ -426,7 +426,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                   onClick={onClose}
                   startIcon={<Check className="size-3.5" aria-hidden="true" />}
                 >
-                  Hoàn tất & Đóng
+                  Hoàn tất và Đóng
                 </Button>
               ) : (
                 <Button variant="ghost" size="sm" onClick={onClose} className="text-muted enabled:hover:text-ink">
@@ -498,7 +498,7 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
                   </Badge>
                 ) : (
                   <Badge variant="warning" loading>
-                    Chờ khách quét mã & chuyển khoản
+                    Chờ khách quét mã và chuyển khoản
                   </Badge>
                 )}
               </div>

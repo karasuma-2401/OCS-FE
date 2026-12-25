@@ -814,7 +814,7 @@ export function BarcodePrintPage() {
                       <th scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>Sản phẩm</th>
                       <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-32 text-right font-semibold whitespace-nowrap`}>Giá niêm yết</th>
                       <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-32 text-center font-semibold whitespace-nowrap`}>Trạng thái</th>
-                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-52 text-right font-semibold whitespace-nowrap`}>Bản sao & In</th>
+                      <th scope="col" className={`${DATA_TABLE_HEADER_CELL} w-52 text-right font-semibold whitespace-nowrap`}>Bản sao và In</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">

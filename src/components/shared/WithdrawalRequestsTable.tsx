@@ -75,8 +75,8 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
   const paymentLabels: Record<string, string> = { Unpaid: 'Chưa thu phí', Partial: 'Đã thu một phần', Paid: 'Đã xử lý phí' };
   const summaryCards: ShopSummaryCard[] = [
     { id: 'all', label: 'Tổng yêu cầu', value: summary?.totalCount, hint: customer ? 'Tất cả yêu cầu của bạn' : 'Tất cả yêu cầu rút hàng', icon: FileText, tone: 'bg-brand-pink-light text-brand-highlight' },
-    { id: 'Pending', label: 'Chờ duyệt', value: summary?.pendingCount, hint: 'Cần kiểm tra & xét duyệt', icon: Clock3, tone: 'bg-state-warning-soft text-state-warning' },
-    { id: 'Approved', label: 'Đang xử lý', value: summary?.approvedCount, hint: 'Thu phí & bàn giao hàng', icon: PackageMinus, tone: 'bg-state-info-soft text-state-info' },
+    { id: 'Pending', label: 'Chờ duyệt', value: summary?.pendingCount, hint: 'Cần kiểm tra và xét duyệt', icon: Clock3, tone: 'bg-state-warning-soft text-state-warning' },
+    { id: 'Approved', label: 'Đang xử lý', value: summary?.approvedCount, hint: 'Thu phí và bàn giao hàng', icon: PackageMinus, tone: 'bg-state-info-soft text-state-info' },
     { id: 'Completed', label: 'Đã bàn giao', value: summary?.completedCount, hint: 'Đã giao đủ hàng cho khách', icon: CheckCircle2, tone: 'bg-state-success-soft text-state-success' },
     { id: 'Rejected', label: 'Đã từ chối', value: summary?.rejectedCount, hint: 'Đã ghi nhận lý do từ chối', icon: CircleX, tone: 'bg-state-danger-soft text-state-danger' },
   ];

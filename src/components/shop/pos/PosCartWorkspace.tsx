@@ -1954,7 +1954,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                             ? 'Chọn sản phẩm để thanh toán'
                             : !isCashSufficient
                               ? `Nhập thêm ${formatVndCurrency(totalAmount - cashGiven)} để thanh toán`
-                              : 'Xác nhận thanh toán & xuất bill'}
+                              : 'Xác nhận thanh toán và xuất bill'}
                       </span>
                       {cart.length > 0 && isCashSufficient && !isCheckingOut && (
                         <kbd className="hidden xl:inline-flex items-center rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
@@ -1975,7 +1975,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                           ? 'Đang tạo mã VietQR...'
                           : cart.length === 0
                             ? 'Chọn sản phẩm để tạo VietQR'
-                            : 'Tạo mã VietQR & thanh toán'}
+                            : 'Tạo mã VietQR và thanh toán'}
                       </span>
                       {cart.length > 0 && !isCheckingOut && (
                         <kbd className="hidden xl:inline-flex items-center rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">

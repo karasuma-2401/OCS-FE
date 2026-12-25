@@ -24,14 +24,9 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  padding: 26px 24px 24px;
-  border-radius: 30px;
-  background: var(--ux-surface);
-  box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -36px var(--ux-shadow-strong);
   color: var(--ux-ink);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  overflow: hidden;
 }
 
 .u087,
@@ -77,7 +72,7 @@
   background: linear-gradient(90deg, var(--ux-accent-2), var(--ux-accent));
   transform-origin: 0 50%;
   transform: scaleX(var(--p, 0));
-  transition: transform 1s cubic-bezier(.5, 0, .2, 1);
+  transition: transform 0.5s cubic-bezier(.5, 0, .2, 1);
 }
 
 .u087-truck {
@@ -89,7 +84,7 @@
   height: 34px;
   margin-left: -22px;
   transform: translateX(var(--x, 0px));
-  transition: transform 1s cubic-bezier(.5, 0, .2, 1);
+  transition: transform 0.5s cubic-bezier(.5, 0, .2, 1);
 }
 
 .u087-truck svg {
@@ -162,7 +157,7 @@
   background: var(--ux-surface);
   color: var(--ux-ink-3);
   box-shadow: inset 0 0 0 2px var(--ux-surface-3);
-  transition: box-shadow .4s .6s, background-color .4s .6s, color .4s .6s;
+  transition: box-shadow .25s .25s, background-color .25s .25s, color .25s .25s;
 }
 
 .u087-dot.is-first {
@@ -189,7 +184,7 @@
   color: var(--ux-accent-ink);
   font-size: .54rem;
   font-weight: 700;
-  transition: background-color .4s .6s;
+  transition: background-color .25s .25s;
 }
 
 .u087-dot.is-first .u087-dot-num {
@@ -225,7 +220,7 @@
 }
 
 .u087-step.new {
-  animation: u087-in .55s var(--ux-spring) both;
+  animation: u087-in .4s var(--ux-spring) both;
 }
 
 @keyframes u087-in {
@@ -255,11 +250,6 @@
 }
 
 @media (max-width: 700px) {
-  .u087 {
-    padding: 20px 18px;
-    border-radius: 22px;
-  }
-
   .u087-road {
     right: 22px;
   }

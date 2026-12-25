@@ -246,7 +246,7 @@ export function AuditLogsPanel() {
         },
         {
           id: 'finance' as const,
-          label: 'Giao dịch & Tài chính',
+          label: 'Giao dịch và Tài chính',
           value: summary?.financeCount,
           hint: 'VietQR, lệnh chi, mua đứt',
           icon: Banknote,
@@ -254,7 +254,7 @@ export function AuditLogsPanel() {
         },
         {
           id: 'security' as const,
-          label: 'Cấu hình & Phân quyền',
+          label: 'Cấu hình và Phân quyền',
           value: summary?.securityCount,
           hint: 'Tham số, vai trò, tài khoản',
           icon: ShieldCheck,
@@ -446,7 +446,7 @@ export function AuditLogsPanel() {
       },
       {
         key: 'entity',
-        header: 'Đối tượng & Mô tả',
+        header: 'Đối tượng và Mô tả',
         render: row => (
           <div className="max-w-[300px] text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -467,7 +467,7 @@ export function AuditLogsPanel() {
       },
       {
         key: 'source',
-        header: 'Nguồn & IP',
+        header: 'Nguồn và IP',
         render: row => (
           <div className="max-w-[240px] text-xs">
             <p className="truncate font-medium text-ink" title={row.source}>

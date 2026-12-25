@@ -277,7 +277,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         <SkeletonLoading variant="cards" count={2} label="Đang tải cấu hình hệ thống..." />
       ) : draft ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="!bg-surface-default !p-5" title="Thời hạn & Thanh toán">
+          <Card className="!bg-surface-default !p-5" title="Thời hạn và Thanh toán">
             <div className="space-y-4">
               <Input
                 type="number"

@@ -97,7 +97,7 @@ export function InventoryLocationDrawer({
     <Modal
       open={open}
       onClose={resetAndClose}
-      title="Sơ đồ kệ & Vị trí kho"
+      title="Sơ đồ kệ và Vị trí kho"
       description={`${locations.length} vị trí đang hoạt động · ${totalOnShelves.toLocaleString("vi-VN")} món đang lưu trên kệ`}
       error={error}
       disabled={saving}

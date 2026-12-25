@@ -333,7 +333,7 @@ export const PosThermalReceipt: React.FC<PosThermalReceiptProps> = ({
             </p>
             <p>Quý khách vui lòng kiểm tra kỹ sản phẩm trước khi rời quầy.</p>
             <p className="font-bold text-ink pt-0.5">
-              Xin cảm ơn & Hẹn gặp lại Quý khách!
+              Xin cảm ơn và Hẹn gặp lại Quý khách!
             </p>
           </footer>
 

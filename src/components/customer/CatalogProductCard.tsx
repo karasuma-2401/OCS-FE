@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Shirt } from 'lucide-react';
+import { ArrowRight, Shirt } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { formatVndPrice, type PublicProduct } from '@/api/products';
 
@@ -69,7 +69,7 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
             product-card__arrow absolute right-3 bottom-3 grid size-8 place-items-center rounded-full
             bg-paper/95 text-brand-ink transition-colors duration-150 group-hover/product:text-brand-highlight
           `} aria-hidden="true">
-            <ArrowUpRight size={16} strokeWidth={1.5} />
+            <ArrowRight size={16} strokeWidth={1.5} />
           </span>
         </div>
         <div className={`

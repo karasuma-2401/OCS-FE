@@ -742,7 +742,7 @@ export function ContractListPage() {
                   const next = new URLSearchParams(current);
                   next.set('contractId', activeDetail.id);
                   return next;
-                })} startIcon={<FileText size={14} aria-hidden="true" />}>Xem &amp; In A4</Button>
+                })} startIcon={<FileText size={14} aria-hidden="true" />}>Xem và In A4</Button>
               </>}
             >
               <div className="space-y-4 text-sm">
@@ -972,7 +972,7 @@ export function ContractPdfPage() {
 
   return (
     <ContractPageLayout
-      title="Chi tiết & In hợp đồng"
+      title="Chi tiết và In hợp đồng"
       description="Xem và in hợp đồng ký gửi thời trang trực tiếp qua giao diện web chuẩn khổ giấy A4."
       backTo={canManage ? '/shop/contracts' : '/shop/consignment'}
       backLabel={canManage ? 'Quản lý hợp đồng' : 'Tiếp nhận ký gửi'}

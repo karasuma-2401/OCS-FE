@@ -711,7 +711,7 @@ export const NotificationsPage: React.FC = () => {
                 className="ml-auto inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-brand-highlight/50 bg-brand-pink-surface px-2.5 py-1 text-xs font-semibold text-brand-ink transition hover:bg-brand-pink-light"
               >
                 <span>
-                  Nhóm: {summaryPreset === 'ops' ? 'Lịch hẹn & Ký gửi' : 'Thu mua & Thanh toán'}
+                  Nhóm: {summaryPreset === 'ops' ? 'Lịch hẹn và Ký gửi' : 'Thu mua và Thanh toán'}
                 </span>
                 <X size={12} aria-hidden="true" />
               </button>

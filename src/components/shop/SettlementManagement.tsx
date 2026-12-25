@@ -738,7 +738,7 @@ export function SettlementManagement() {
     <section className="space-y-5" aria-labelledby="settlements-heading">
       <PageHeaderCard
         icon={<Banknote size={24} />}
-        title="Quyết toán & giải ngân"
+        title="Quyết toán và giải ngân"
         titleId="settlements-heading"
         description="Thống kê nguồn tiền hợp đồng, giải thích điều kiện lập quyết toán, duyệt lệnh chi và lưu chứng từ chuyển khoản."
       />
@@ -759,7 +759,7 @@ export function SettlementManagement() {
       {/* File Folder Tab Navigation (White & Pink Style) */}
       <div>
         <FolderTabs ariaLabel="Chức năng quyết toán" value={view} onChange={setView} tabs={[
-          { id: 'contracts', label: 'Hợp đồng & lập quyết toán' }, { id: 'payouts', label: 'Danh sách lệnh chi' },
+          { id: 'contracts', label: 'Hợp đồng và lập quyết toán' }, { id: 'payouts', label: 'Danh sách lệnh chi' },
         ]} />
 
         <Card className="!rounded-tl-none !bg-surface-default">
@@ -1122,7 +1122,7 @@ export function SettlementManagement() {
                 <p>Chủ tài khoản: {selected.bankAccountHolder || 'Chưa có'}</p>
               </div>
               <div className="space-y-1 rounded-card border border-border bg-surface-dashboard p-4 text-sm text-ink">
-                <h3 className="mb-2 font-bold">Phê duyệt & giải ngân</h3>
+                <h3 className="mb-2 font-bold">Phê duyệt và giải ngân</h3>
                 <p>Người duyệt: {selected.approvedByName || '—'}</p>
                 <p>Duyệt lúc: {dateTime(selected.approvedAt)}</p>
                 <p>Chuyển lúc: {dateTime(selected.transferredAt)}</p>
