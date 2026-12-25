@@ -286,7 +286,7 @@ export default function ShopNavBar({
     <>
       <div
         aria-hidden="true"
-        className={`hidden lg:block lg:shrink-0 transition-[width] duration-[600ms] ease-[cubic-bezier(.3,1.3,.45,1)] motion-reduce:transition-none print:hidden ${
+        className={`hidden lg:block lg:shrink-0 transition-[width] duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none print:hidden ${
           collapsed ? "lg:w-16" : "lg:w-64"
         }`}
       />

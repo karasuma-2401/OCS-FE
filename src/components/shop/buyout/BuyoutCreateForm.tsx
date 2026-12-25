@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, ClipboardCheck } from 'lucide-react';
 import { buyoutsApi, type Buyout, type BuyoutApprovalConfig, type BuyoutInspection } from '@/api/buyouts';
 import type { BrandOption, CategoryOption } from '@/api/consignmentApi';
@@ -13,7 +13,7 @@ import { Badge, Button, Card, Combobox, ErrorState, Input, SkeletonLoading } fro
 import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
 import { dispatchGlobalToast } from '@/context/ToastContext';
 
-interface Props { canInspect: boolean; initialInspection?: boolean; onBusyChange: (busy: boolean) => void; onCreated: (buyout: Buyout) => void }
+interface Props { canInspect: boolean; initialInspection?: boolean; onBusyChange: (busy: boolean) => void; onCreated: (buyout: Buyout) => void; switchAction?: ReactNode }
 const errorText = (error: unknown) => { const problem = parseProblemDetails(error); return problem.detail || problem.title || 'Không thể hoàn tất thao tác.'; };
 const moneyAmount = (value: string) => Number(value.replace(',', '.'));
 const validMoney = (value: string) => /^\d+(?:,\d{1,2})?$/.test(value) && moneyAmount(value) > 0 && Number.isSafeInteger(Math.round(moneyAmount(value) * 100));
@@ -55,7 +55,7 @@ function MoneyInput({ label, value, onChange, error }: { label: string; value: s
   />;
 }
 
-export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusyChange, onCreated }: Props) {
+export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusyChange, onCreated, switchAction }: Props) {
   const [inspections, setInspections] = useState<BuyoutInspection[]>([]);
   const [brands, setBrands] = useState<BrandOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
@@ -212,7 +212,7 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
             onCreate={canReadCustomer ? () => { setCustomerId(''); setCustomerProfile(null); setSavedCustomer(null); setNewCustomer({ fullName: '', phoneNumber: /^0\d{9}$/.test(customerQuery.trim()) ? customerQuery.trim() : '', email: '', identityNumber: '', address: '', bankCode: '', bankAccountNumber: '', bankAccountHolderName: '' }); } : undefined} />
           {(customerProfile || newCustomer) && <ReceptionCustomerFields value={(customerProfile || newCustomer)!} isNew={Boolean(newCustomer)} canEdit={canUpdateCustomer} dirty={customerDirty} saving={busy} onSave={() => void saveCustomer()} onChange={(field, value) => { if (newCustomer) setNewCustomer(current => current ? { ...current, [field]: value } : null); else setCustomerProfile(current => current ? { ...current, [field]: value } : null); }} />}
         </Card>
-        <Card className="!bg-white" title="Sản phẩm tiếp nhận" actions={<Badge variant="info">1 sản phẩm</Badge>}>
+        <Card className="!bg-white" title="Sản phẩm tiếp nhận" actions={<div className="flex flex-wrap items-center gap-3"><Badge variant="info">1 sản phẩm</Badge>{switchAction}</div>}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input variant="filter" label="Tên sản phẩm" value={name} onChange={event => setName(event.target.value)} maxLength={200} required />
             <CatalogTextCombobox type="sizes" label="Kích cỡ" value={size} onChange={setSize} />
