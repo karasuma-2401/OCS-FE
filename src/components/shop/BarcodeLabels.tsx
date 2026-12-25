@@ -271,7 +271,7 @@ export function BarcodePrintDialog({
       <Modal
         open={open}
         onClose={onClose}
-        title="In tem nhãn & Barcode sản phẩm"
+        title="In tem nhãn và Barcode sản phẩm"
         description={descriptionText}
         className="max-w-6xl"
         footerClassName="print:hidden"

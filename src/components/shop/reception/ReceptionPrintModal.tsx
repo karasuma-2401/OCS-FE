@@ -19,7 +19,7 @@ export interface StoreContactInfo {
 
 export const DEFAULT_STORE_CONTACT: StoreContactInfo = {
   name: 'CỬA HÀNG OLD CLOTHES STORE (OCS)',
-  slogan: 'Chuỗi Cửa Hàng & Ký Gửi Thời Trang Tuyển Chọn',
+  slogan: 'Chuỗi Cửa Hàng và Ký Gửi Thời Trang Tuyển Chọn',
   address: '123 Đường Thời Trang, Quận 1, TP. Hồ Chí Minh',
   hotline: '1900 6868',
   website: 'ocs.fashion.vn',
@@ -72,7 +72,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
   storeInfo = DEFAULT_STORE_CONTACT,
   employee,
   customerDetails,
-  title = 'Phiếu tiếp nhận & Hợp đồng',
+  title = 'Phiếu tiếp nhận và Hợp đồng',
   referenceNotice,
   template,
 }) => {

@@ -1,12 +1,13 @@
-import { ArrowRight, ArrowUpRight, Recycle, Shirt } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
+import { FeaturedLightbox061 } from '@/components/customer/FeaturedLightbox061';
 import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
 import { LandingProcess } from '@/components/customer/LandingProcess';
+import { LandingDiscoverCards } from '@/components/customer/LandingDiscoverCards';
 import { SkeletonLoading } from '@/components/shared';
 import { getPublicProducts, type PublicProduct } from '@/api/products';
 import fashionHero from '@/assets/images/fashion-campaign.jpg';
@@ -36,12 +37,12 @@ export function HomePage() {
     setIsLoading(true);
     setError(null);
 
-    getPublicProducts({ page: 1, pageSize: 6, sort: 'newest' }, controller.signal)
+    getPublicProducts({ page: 1, pageSize: 12, sort: 'newest' }, controller.signal)
       .then((res) => {
-        // Ưu tiên hiển thị các sản phẩm có ảnh bìa đầy đủ trên trang chủ
+        // Chỉ ưu tiên hiển thị tối đa 3 sản phẩm có ảnh bìa đầy đủ trên trang chủ
         const withCover = res.items.filter((p) => Boolean(p.coverImageUrl));
-        const withoutCover = res.items.filter((p) => !p.coverImageUrl);
-        setFeaturedProducts([...withCover, ...withoutCover].slice(0, 3));
+        const selected = withCover.length > 0 ? withCover.slice(0, 3) : res.items.slice(0, 3);
+        setFeaturedProducts(selected);
       })
       .catch(() => {
         if (controller.signal.aborted) return;
@@ -87,7 +88,7 @@ export function HomePage() {
                 py-[.8rem] text-[.8rem] font-bold text-[#332832] transition-[background,transform] duration-200
                 hover:-translate-y-px hover:bg-button-pastel-hover
               `}>Khám phá sản phẩm <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link to="/consign" className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]">Tìm hiểu ký gửi <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <Link to="/consign" className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]">Tìm hiểu ký gửi <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
           </div>
           <div className={`
@@ -99,21 +100,26 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="landing-discover py-[90px] max-[600px]:py-16 landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]" id="kham-pha">
-          <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start"><div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">EXPLORE OCS</span><h2>Mặc đẹp theo cách riêng.</h2></div><Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem danh mục <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
-          <div className="landing-discover__grid grid grid-cols-2 gap-4 max-[600px]:grid-cols-1">
-            <Link className={`
-              landing-discover__card relative flex min-h-[220px] flex-col items-start justify-between gap-6
-              rounded-[10px] p-6 text-[#504249] transition-transform duration-200 hover:-translate-y-[3px]
-              max-[600px]:min-h-[190px] [&_h3]:m-0 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_p]:mt-[.45rem]
-              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#5E545B] landing-discover__card--one bg-[#f0e4e7]
-            `} to="/catalog"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#7A465B]">01 / KHÁM PHÁ</span><Shirt size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Tìm món đồ hợp bạn</h3><p>Những lựa chọn cho phong cách mỗi ngày.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
-            <Link className={`
-              landing-discover__card relative flex min-h-[220px] flex-col items-start justify-between gap-6
-              rounded-[10px] p-6 text-[#504249] transition-transform duration-200 hover:-translate-y-[3px]
-              max-[600px]:min-h-[190px] [&_h3]:m-0 [&_h3]:text-[.95rem] [&_h3]:font-bold [&_p]:mt-[.45rem]
-              [&_p]:text-[.77rem] [&_p]:leading-[1.6] [&_p]:text-[#5E545B] landing-discover__card--two bg-[#e9e7e6]
-            `} to="/consign"><span className="landing-discover__number text-[.6rem] font-bold tracking-[.1em] text-[#7A465B]">02 / KÝ GỬI</span><Recycle size={31} strokeWidth={1.2} aria-hidden="true" /><div><h3>Trao đồ thêm hành trình</h3><p>Để những món đồ cũ tiếp tục được yêu thích.</p></div><ArrowUpRight className="landing-discover__arrow absolute right-6 bottom-6" size={19} aria-hidden="true" /></Link>
+        <section className="landing-discover bg-[#FAF8F7] py-[90px] max-[600px]:py-16" id="kham-pha">
+          <div className="landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]">
+            <div className="landing-section-heading mb-9 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start">
+              <div>
+                <span className="inline-block text-[.68rem] font-bold uppercase tracking-[.16em] text-[#6D4C53]">
+                  EXPLORE OCS
+                </span>
+                <h2 className="mt-2 font-serif text-[clamp(1.85rem,3.2vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#0F172A]">
+                  Mặc đẹp theo cách riêng.
+                </h2>
+              </div>
+              <Link
+                className="inline-flex items-center gap-2 rounded-full border border-[#0F172A]/15 bg-white/60 px-5 py-2.5 text-[.8rem] font-semibold text-[#0F172A] backdrop-blur-sm transition-all duration-200 hover:border-[#6D4C53]/40 hover:bg-white hover:text-[#6D4C53]"
+                to="/catalog"
+              >
+                Xem danh mục <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <LandingDiscoverCards />
           </div>
         </section>
 
@@ -125,7 +131,12 @@ export function HomePage() {
         `} aria-labelledby="landing-featured-title">
           <div className="landing-section-heading mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start">
             <div><span className="landing-eyebrow inline-flex items-center gap-2 text-[.65rem] font-bold tracking-[.13em] text-[#7A465B] [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-[#dfa0b5]">THE OCS EDIT</span><h2 id="landing-featured-title">Một chút cảm hứng cho bạn.</h2><p>Những món đồ nhỏ, thêm nhiều cách thể hiện chính mình.</p></div>
-            <Link className="landing-text-link inline-flex items-center gap-2 text-[.8rem] font-bold text-[#39333c] hover:text-[#ae6580]" to="/catalog">Xem tất cả <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link
+              className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-4 rounded-[7px] bg-button-pastel px-5 py-[.8rem] text-[13px] font-semibold text-brand-ink transition-[background-color,transform] duration-150 hover:bg-button-pastel-hover active:scale-[0.98]"
+              to="/catalog"
+            >
+              Xem tất cả <ArrowRight size={16} className="transition-transform duration-[450ms] ease-[cubic-bezier(.3,1.8,.5,1)] group-hover:translate-x-[3px]" aria-hidden="true" />
+            </Link>
           </div>
           {isLoading ? (
             <SkeletonLoading variant="products" label="Đang tải sản phẩm nổi bật..." />
@@ -145,15 +156,10 @@ export function HomePage() {
               `}>Khám phá danh mục</Link>
             </div>
           ) : (
-            <div className="catalog-grid grid grid-cols-3 gap-[1.15rem] max-[850px]:grid-cols-2 max-[600px]:gap-[.65rem]">
-              {featuredProducts.map((product) => (
-                <CatalogProductCard
-                  key={product.id}
-                  product={product}
-                  onSelect={handleSelectProduct}
-                />
-              ))}
-            </div>
+            <FeaturedLightbox061
+              products={featuredProducts}
+              onSelectProduct={handleSelectProduct}
+            />
           )}
         </section>
 

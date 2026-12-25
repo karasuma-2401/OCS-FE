@@ -374,7 +374,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
             disabled={submitting || uploadingItemId !== null}
             className="rounded-2xl bg-button-pastel px-5 py-2.5 text-xs font-bold text-brand-ink shadow-sm transition enabled:hover:bg-button-pastel-hover enabled:active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
           >
-            <Sparkles size={15} /> Lập hợp đồng & Cấp Barcode
+            <Sparkles size={15} /> Lập hợp đồng và Cấp Barcode
           </button>
         </div>
       </div>
@@ -390,7 +390,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
       <div className="rounded-3xl border border-surface-default/80 bg-surface-default/95 backdrop-blur-sm p-6 shadow-sm space-y-4">
         <h3 className="font-extrabold text-ink text-sm flex items-center gap-2">
           <ShoppingBag size={16} className="text-brand-rose" />
-          Thông tin khách hàng & Phiếu tiếp nhận
+          Thông tin khách hàng và Phiếu tiếp nhận
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -1062,7 +1062,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
             disabled={submitting || uploadingItemId !== null}
             className="rounded-2xl bg-button-pastel py-3 px-6 text-xs font-extrabold text-brand-ink shadow-sm transition enabled:hover:bg-button-pastel-hover enabled:active:scale-95 disabled:opacity-50 flex items-center gap-2"
           >
-            <Sparkles size={16} /> Lập hợp đồng & Cấp Barcode
+            <Sparkles size={16} /> Lập hợp đồng và Cấp Barcode
           </button>
         </div>
       </div>
@@ -1072,7 +1072,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
         <Modal
           open={previewModalOpen}
           onClose={() => setPreviewModalOpen(false)}
-          title="Biên Bản Tiếp Nhận & Kiểm Định Ký Gửi"
+          title="Biên Bản Tiếp Nhận và Kiểm Định Ký Gửi"
           description="Kiểm tra thông tin chi tiết cùng khách hàng trước khi lưu chính thức vào hệ thống"
           footer={
             <div className="flex justify-end gap-2">
@@ -1112,7 +1112,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               </div>
 
               <div>
-                <span className="text-muted block text-[11px]">Phương thức hết hạn & Kỳ hạn:</span>
+                <span className="text-muted block text-[11px]">Phương thức hết hạn và Kỳ hạn:</span>
                 <p className="font-bold text-sm text-ink">
                   {expiryHandling === 'Return' ? 'Nhận lại đồ khi hết hạn' : 'Quyên góp từ thiện'}
                 </p>
@@ -1221,7 +1221,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                 onClick={() => window.print()}
                 className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-surface flex items-center gap-1.5"
               >
-                <Printer size={14} /> In nhãn Barcode & Biên bản
+                <Printer size={14} /> In nhãn Barcode và Biên bản
               </button>
               <button
                 type="button"

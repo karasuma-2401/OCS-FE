@@ -235,7 +235,7 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
               </p>
             ) : (
               <p className="text-[11px] font-semibold text-text-secondary">
-                Chuỗi Ký Gửi & Thời Trang Tuyển Chọn
+                Chuỗi Ký Gửi và Thời Trang Tuyển Chọn
               </p>
             )}
             <p className="text-xs font-bold text-ink mt-1">
@@ -390,7 +390,7 @@ export const UnifiedContractSheet: React.FC<UnifiedContractSheetProps> = ({
                   <th className="border border-border print:!border-gray-500 px-2 py-2 text-center font-semibold w-8">STT</th>
                   <th className="border border-border print:!border-gray-500 px-2.5 py-2 font-semibold">Tên sản phẩm</th>
                   <th className="border border-border print:!border-gray-500 px-2 py-2 text-center font-semibold w-28">Mã vạch</th>
-                  <th className="border border-border print:!border-gray-500 px-2 py-2 font-semibold">Phân loại & Hiệu</th>
+                  <th className="border border-border print:!border-gray-500 px-2 py-2 font-semibold">Phân loại và Hiệu</th>
                   <th className="border border-border print:!border-gray-500 px-1.5 py-2 text-center font-semibold w-14">Size / Vải</th>
                   <th className="border border-border print:!border-gray-500 px-1.5 py-2 text-center font-semibold w-14">Độ mới</th>
                   <th className="border border-border print:!border-gray-500 px-2 py-2 text-right font-semibold w-24">Giá niêm yết</th>

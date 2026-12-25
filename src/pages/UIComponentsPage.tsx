@@ -64,7 +64,7 @@ const DEMO_NOTIFICATIONS: Notification[] = [
   },
   {
     id: 'demo-4',
-    title: 'Ưu đãi ký gửi Local Brand & Luxury cuối tuần',
+    title: 'Ưu đãi ký gửi Local Brand và Luxury cuối tuần',
     content:
       'Giảm 5% phí hoa hồng cho hợp đồng mới từ 5 sản phẩm trở lên trong tháng này.',
     type: 2,
@@ -108,10 +108,10 @@ export const UIComponentsPage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-text-secondary">
-              OCS / UI Kit & Notification Design System
+              OCS / UI Kit và Notification Design System
             </p>
             <h1 className="mt-2 text-3xl font-extrabold text-ink">
-              Component & Hệ Thống Thông Báo Dùng Chung
+              Component và Hệ Thống Thông Báo Dùng Chung
             </h1>
             <p className="mt-2 text-sm text-muted">
               Phong cách Quiet Editorial (Sonner × Aesop): tối giản, viền hairline 1px, icon nét mảnh, Stacked Toast Deck và Editorial Timeline.
@@ -174,7 +174,7 @@ export const UIComponentsPage: React.FC = () => {
                 variant="brand"
                 className="md:col-span-2"
                 title="Chiến dịch Ký Gửi Mùa Lễ Hội OCS"
-                description="Ưu đãi giảm 5% phí hoa hồng cho các mặt hàng Local Brand & Luxury được tiếp nhận trong tuần này."
+                description="Ưu đãi giảm 5% phí hoa hồng cho các mặt hàng Local Brand và Luxury được tiếp nhận trong tuần này."
                 action={{
                   label: 'Kích hoạt thông báo nổi',
                   onClick: () =>
@@ -189,7 +189,7 @@ export const UIComponentsPage: React.FC = () => {
           </Card>
 
           <Card
-            title="Tầng 3: Floating Toast & Stacked Deck (Sonner Style)"
+            title="Tầng 3: Floating Toast và Stacked Deck (Sonner Style)"
             description="Nền trắng sạch, viền hairline 1px, icon nét mảnh; tự động xếp lớp khi có 2+ thông báo, rê chuột để mở rộng"
           >
             <div className="flex flex-wrap gap-2">
@@ -254,7 +254,7 @@ export const UIComponentsPage: React.FC = () => {
                   toast.brand('Chào mừng đến với OCS Boutique', {
                     tag: 'OCS Boutique',
                     description:
-                      'Giao diện giấy kem thanh lịch, đồng bộ cho Khách hàng & Cửa hàng.',
+                      'Giao diện giấy kem thanh lịch, đồng bộ cho Khách hàng và Cửa hàng.',
                   })
                 }
               >
@@ -265,7 +265,7 @@ export const UIComponentsPage: React.FC = () => {
 
           <Card
             title="Tầng 4: Phân Loại Nghiệp Vụ (Notification Taxonomy)"
-            description="6 nhóm nghiệp vụ chuẩn hiển thị trong Chuông thông báo & Trang Lịch sử"
+            description="6 nhóm nghiệp vụ chuẩn hiển thị trong Chuông thông báo và Trang Lịch sử"
           >
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {categoryList.map((cat) => (
@@ -298,8 +298,8 @@ export const UIComponentsPage: React.FC = () => {
 
           {/* Live Editorial Timeline & Highlight Chips Preview */}
           <Card
-            title="Tầng 4B: Editorial Timeline & Highlight Chips (Preview trực tiếp)"
-            description="Gom nhóm Hôm nay / Hôm qua / Trước đó kèm trích xuất tự động mã phiếu & số tiền dạng Mono Pill"
+            title="Tầng 4B: Editorial Timeline và Highlight Chips (Preview trực tiếp)"
+            description="Gom nhóm Hôm nay / Hôm qua / Trước đó kèm trích xuất tự động mã phiếu và số tiền dạng Mono Pill"
             className="md:col-span-2"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
@@ -468,7 +468,7 @@ export const UIComponentsPage: React.FC = () => {
             <DatePicker label="Ngày vào làm" value={exampleDate} onChange={setExampleDate} helperText="Định dạng ngày/tháng/năm." />
           </Card>
 
-          <Card title="Input & Combobox" description="Nhãn, trợ giúp và validation lỗi (Tầng 1: Inline Error)">
+          <Card title="Input và Combobox" description="Nhãn, trợ giúp và validation lỗi (Tầng 1: Inline Error)">
             <div className="space-y-4">
               <Input
                 label="Tên sản phẩm"
@@ -498,7 +498,7 @@ export const UIComponentsPage: React.FC = () => {
             </Form>
           </Card>
 
-          <Card title="Badge & Toast Card" description="Trạng thái phản hồi">
+          <Card title="Badge và Toast Card" description="Trạng thái phản hồi">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="success">Đã hoàn tất</Badge>
               <Badge variant="warning">Đang xử lý</Badge>
@@ -531,7 +531,7 @@ export const UIComponentsPage: React.FC = () => {
             <Button onClick={() => setShowModal(true)}>Mở modal</Button>
           </Card>
 
-          <Card title="Loading & Empty State">
+          <Card title="Loading và Empty State">
             <Loading label="Đang tải danh sách..." />
             <SkeletonLoading variant="list" count={2} label="Đang tải danh sách..." className="mt-4" />
             <EmptyState
@@ -553,7 +553,7 @@ export const UIComponentsPage: React.FC = () => {
             />
           </Card>
 
-          <Card title="Table & Pagination" className="md:col-span-2">
+          <Card title="Table và Pagination" className="md:col-span-2">
             <Table
               rowKey="id"
               columns={[

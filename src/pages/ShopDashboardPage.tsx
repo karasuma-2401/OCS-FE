@@ -36,7 +36,7 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
     desc: 'Tạo đơn hàng nhanh chóng, quét mã vạch sản phẩm và in hóa đơn bán lẻ tại quầy.',
   },
   inventory: {
-    title: 'Quản Lý Kho Hàng & Sản Phẩm',
+    title: 'Quản Lý Kho Hàng và Sản Phẩm',
     desc: 'Quản lý danh sách sản phẩm, in nhãn barcode và cập nhật tình trạng hàng hóa.',
   },
   catalogs: {
@@ -56,11 +56,11 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
     desc: 'Lập hợp đồng ký gửi mới, phân loại đồ cũ và tính toán mức hoa hồng thỏa thuận với khách hàng.',
   },
   customers: {
-    title: 'Danh Sách Khách Hàng & Người Ký Gửi',
+    title: 'Danh Sách Khách Hàng và Người Ký Gửi',
     desc: 'Tra cứu thông tin hồ sơ khách hàng, lịch sử mua sắm và các hợp đồng ký gửi liên quan.',
   },
   incidents: {
-    title: 'Sự cố & bồi thường',
+    title: 'Sự cố và bồi thường',
     desc: 'Lập, tra cứu biên bản sự cố hàng ký gửi và theo dõi phê duyệt, bồi thường.',
   },
   settlement: {
@@ -68,7 +68,7 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
     desc: 'Tổng hợp doanh số bán hàng từ đồ ký gửi và lập lệnh chi trả cho người gửi đồ định kỳ.',
   },
   reports: {
-    title: 'Báo Cáo & Thống Kê Kinh Doanh',
+    title: 'Báo Cáo và Thống Kê Kinh Doanh',
     desc: 'Biểu đồ doanh thu theo ngày/tháng, tỷ lệ hàng bán thành công và phân tích sản phẩm bán chạy.',
   },
   settings: {
