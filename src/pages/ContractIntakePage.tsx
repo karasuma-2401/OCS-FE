@@ -516,7 +516,7 @@ export function ContractIntakePage() {
             title="Không thể mở trang lập hợp đồng"
             description={error || 'Vui lòng chọn lịch hẹn hoặc tiếp nhận khách trực tiếp.'}
             onRetry={error ? () => setLoadAttempt(value => value + 1) : undefined}
-            className="!bg-white"
+            className="rounded-card border border-brand-lavender/60 bg-white"
           />
         ) : (
           <Card className="!bg-white">
@@ -715,7 +715,6 @@ export function ContractIntakePage() {
                       <EmptyState
                         title="Chưa có sản phẩm nào"
                         description="Chọn “Thêm sản phẩm” để cấp barcode và nhập thông tin món đồ ký gửi."
-                        className="!bg-surface-dashboard/40 py-8 shadow-none"
                       />
                     ) : (
                       <div className="space-y-4">

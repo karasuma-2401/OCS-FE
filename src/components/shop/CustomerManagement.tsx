@@ -9,6 +9,7 @@ import { ShopSummaryStrip, type ShopSummaryCard } from './ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 import { accountStatuses, date, money, statusTone } from './customers/customerPresentation';
 import { positivePage } from './customers/customerNavigation';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 export function CustomerManagement() {
   const { hasPermission } = useAuth();
@@ -18,6 +19,8 @@ export function CustomerManagement() {
   const permitted = hasPermission('customers.read');
   const [search, setSearch] = useState(params.get('draft') ?? params.get('q') ?? '');
   const [filter, setFilter] = useState({ query: params.get('q') ?? '', status: params.get('status') ?? '', page: positivePage(params.get('page')), activeContract: params.get('activeContract') === '1' });
+  const applyQuery = (query: string) => setFilter(v => ({ ...v, query, page: 1 }));
+  useAutoSearch(search, filter.query, applyQuery);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<CustomerDirectory | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,22 +67,21 @@ export function CustomerManagement() {
   if (!permitted) return <ErrorState title="Chưa có quyền xem khách hàng" description="Tài khoản cần được cấp quyền xem hồ sơ khách hàng." />;
   return <div className="space-y-5">
     <PageHeaderCard icon={<Users size={24} aria-hidden="true" />} title="Khách hàng" description="Tra cứu hồ sơ, sản phẩm và lịch sử giao dịch của từng khách hàng." />
-    <ShopSummaryStrip cards={summaryCards} loading={loading} gridClassName="grid-cols-1 sm:grid-cols-3" activeQuickFilter={filter.query ? null : filter.activeContract ? 'consigning' : filter.status === 'Active' ? 'active' : filter.status ? null : 'all'} onSelectQuickFilter={value => {
+    <ShopSummaryStrip cards={summaryCards} loading={loading && !result} gridClassName="grid-cols-1 sm:grid-cols-3" activeQuickFilter={filter.query ? null : filter.activeContract ? 'consigning' : filter.status === 'Active' ? 'active' : filter.status ? null : 'all'} onSelectQuickFilter={value => {
       setSearch(''); setSelected(null);
       setFilter({ query: '', status: value === 'active' ? 'Active' : '', page: 1, activeContract: value === 'consigning' });
     }} ariaLabel="Thống kê nhanh khách hàng" loadingLabel="Đang tải thống kê khách hàng…" />
     <DataTableCard className="overflow-hidden !bg-white !p-0">
       <div className="border-b border-border p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-ink">Danh sách khách hàng</h2>{loading ? <ListCountSkeleton /> : !error && <p className="mt-1 text-xs text-muted">{result?.customers.totalCount.toLocaleString('vi-VN')} khách hàng phù hợp</p>}</div><Button variant="outline" size="sm" disabled={loading} startIcon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => setAttempt(v => v + 1)}>Làm mới</Button></div>
-        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setFilter(v => ({ ...v, query: search.trim(), page: 1 })); }}>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-ink">Danh sách khách hàng</h2>{loading && !result ? <ListCountSkeleton /> : !error && <p className="mt-1 text-xs text-muted">{result?.customers.totalCount.toLocaleString('vi-VN')} khách hàng phù hợp</p>}</div><Button variant="outline" size="sm" disabled={loading} startIcon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => setAttempt(v => v + 1)}>Làm mới</Button></div>
+        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applyQuery(search.trim()); }}>
           <div className="min-w-52 flex-1"><Input variant="filter" label="Tìm khách hàng" placeholder="Họ tên, số điện thoại hoặc email…" value={search} onChange={e => setSearch(e.target.value)} maxLength={200} startAdornment={<Search size={17} aria-hidden="true" />} /></div>
           <div className="w-full sm:w-52"><Combobox label="Trạng thái" value={filter.status} onChange={status => setFilter(v => ({ ...v, status, page: 1, activeContract: false }))} options={[{ value: '', label: 'Tất cả trạng thái' }, ...Object.entries(accountStatuses).map(([value, label]) => ({ value, label }))]} /></div>
-          <Button type="submit">Tìm kiếm</Button>
         </form>
         <ListFilterChips filters={chips} onReset={() => { setSearch(''); setFilter({ query: '', status: '', page: 1, activeContract: false }); }} />
       </div>
-      {loading ? <SkeletonLoading variant="table" columns={8} count={5} label="Đang tải danh sách khách hàng…" /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải danh sách" description={error} onRetry={() => setAttempt(v => v + 1)} /> : <>
-        <Table columns={columns} data={result?.customers.items || []} rowKey="id" selectedRowKey={selected} selectionAppearance="accent" onRowClick={row => setSelected(row.id)} onRowDoubleClick={row => { setSelected(row.id); setDetailId(row.id); }} className="!rounded-none !border-0 !bg-white" emptyTitle="Không tìm thấy khách hàng" emptyMessage="Thử thay đổi từ khóa hoặc trạng thái." />
+      {loading && !result ? <SkeletonLoading variant="table" columns={8} count={5} label="Đang tải danh sách khách hàng…" /> : error ? <ErrorState title="Không thể tải danh sách" description={error} onRetry={() => setAttempt(v => v + 1)} /> : <>
+        <Table columns={columns} data={result?.customers.items || []} rowKey="id" selectedRowKey={selected} selectionAppearance="accent" onRowClick={row => setSelected(row.id)} onRowDoubleClick={row => { setSelected(row.id); setDetailId(row.id); }} className={`!rounded-none !border-0 !bg-white transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`} emptyTitle="Không tìm thấy khách hàng" emptyMessage="Thử thay đổi từ khóa hoặc trạng thái." />
       </>}
       {result && !error && result.customers.totalCount > 0 && <div className="border-t border-border p-4"><Pagination page={filter.page} totalPages={Math.ceil(result.customers.totalCount / result.customers.pageSize)} loading={loading} onPageChange={page => setFilter(v => ({ ...v, page }))} /></div>}
     </DataTableCard>

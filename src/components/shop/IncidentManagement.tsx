@@ -13,6 +13,7 @@ import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilt
 import type { PagedResponse } from '@/api/products';
 import { Pagination } from '@/components/shared';
 import { getActionPresentation, getActorTypeLabel, parseAuditChanges } from '@/components/shop/audit-logs/auditLogLabels';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value) + ' ₫';
 const dateTime = (value: string | null) => value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(value)) : '—';
@@ -275,11 +276,8 @@ export function IncidentManagement() {
   const [recheckReason, setRecheckReason] = useState('');
   const [resubmissionDescription, setResubmissionDescription] = useState('');
 
-  useEffect(() => {
-    if (search.trim() === query) return;
-    const timer = window.setTimeout(() => { setPage(1); setQuery(search.trim()); }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, query]);
+  const applyQuery = (next: string) => { setQuery(next); setPage(1); setSelectedRowId(null); };
+  useAutoSearch(search, query, applyQuery);
 
   const load = useCallback(async () => {
     const request = ++listRequest.current;
@@ -442,11 +440,11 @@ export function IncidentManagement() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-brand-ink">Danh sách biên bản</h2>
-            {loading ? <ListCountSkeleton /> : !listError && data && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span> biên bản{query || status !== 'all' ? ' phù hợp bộ lọc' : ''}</p>}
+            {loading && !data ? <ListCountSkeleton /> : !listError && data && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span> biên bản{query || status !== 'all' ? ' phù hợp bộ lọc' : ''}</p>}
           </div>
           <Button variant="outline" size="sm" disabled={loading} onClick={() => { void load(); void loadCounts(); }} startIcon={<RefreshCw size={14} className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
         </div>
-        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedRowId(null); }}>
+        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applyQuery(search.trim()); }}>
           <div className="min-w-52 flex-1"><Input variant="filter" id="incident-search" label="Tìm biên bản sự cố" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={clearSearch} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} placeholder="Barcode, sản phẩm, hợp đồng, khách hàng…" /></div>
         <div className="w-full sm:w-52"><Combobox
           label="Trạng thái biên bản"
@@ -460,13 +458,12 @@ export function IncidentManagement() {
             { value: 'Compensated', label: 'Đã duyệt chi' },
           ]}
         /></div>
-        <Button type="submit">Tìm kiếm</Button>
       </form>
       <ListFilterChips filters={filterChips} onReset={resetFilters} />
     </div>
-      {loading ? <SkeletonLoading variant="table" columns={5} count={4} label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
+      {loading && !data ? <SkeletonLoading variant="table" columns={5} count={4} label="Đang tải biên bản..." /> : listError ? <ErrorState title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
         <Table
-          className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
+          className={`!rounded-t-none !rounded-b-card !border-0 !bg-white transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`}
           rowKey="id"
           data={data?.items ?? []}
           selectedRowKey={selectedRowId}
