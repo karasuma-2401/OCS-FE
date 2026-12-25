@@ -81,7 +81,7 @@ export function ContractPageLayout({
             icon={icon ?? <FileText size={22} aria-hidden="true" />}
             title={headerTitleSuffix ? <span className="inline-flex flex-wrap items-center gap-3"><span>{title}</span>{headerTitleSuffix}</span> : title}
             description={description ?? ''}
-            actions={<>{backTo && <Link to={backTo} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-lavender bg-paper px-4 py-3 text-sm font-bold text-brand-ink transition hover:border-brand-pink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus"><ArrowLeft size={16} aria-hidden="true" />{backLabel}</Link>}{headerActions}</>}
+            actions={<>{backTo && <Link to={backTo} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-[color:color-mix(in_srgb,var(--color-brand-lavender)_60%,var(--color-border))] bg-paper px-4 py-3 text-sm font-semibold leading-tight text-brand-ink transition hover:border-brand-pink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus"><ArrowLeft size={16} aria-hidden="true" />{backLabel}</Link>}{headerActions}</>}
           />
         </div>
       )}

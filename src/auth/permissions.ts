@@ -90,3 +90,12 @@ export function firstAllowedScreen(permissions: readonly string[]) {
   const screen = screenOrder.find(id => id !== 'dashboard' && canAccessScreen(permissions, id));
   return screen ? screenPaths[screen] : null;
 }
+
+const INTERNAL_SHOP_ROLES = new Set(['Admin', 'Manager', 'Staff']);
+
+export function getPostLoginPath(roles: readonly string[], permissions: readonly string[]): string {
+  if (roles.some(role => INTERNAL_SHOP_ROLES.has(role))) {
+    return screenPaths.dashboard;
+  }
+  return firstAllowedScreen(permissions) ?? '/';
+}

@@ -482,10 +482,9 @@ export function IncidentManagement() {
                   headerClassName: 'text-right',
                   cellClassName: 'text-right whitespace-nowrap',
                   render: item => (
-                    <div>
-                      <strong className="tabular-nums text-brand-ink">{item.compensationAmount > 0 ? money(item.compensationAmount) : 'Chưa duyệt'}</strong>
-                      <p className="text-xs text-muted">Giá thỏa thuận: {money(item.agreedPrice)}</p>
-                    </div>
+                    <strong className="tabular-nums text-brand-ink">
+                      {item.compensationAmount > 0 ? money(item.compensationAmount) : 'Chưa duyệt'}
+                    </strong>
                   ),
                 },
                 {
@@ -493,7 +492,7 @@ export function IncidentManagement() {
                   header: 'Trạng thái',
                   render: item => {
                     const badge = resolveIncidentBadge(item);
-                    return <div className="space-y-1.5"><Badge variant={badge.variant}>{badge.label}</Badge>{item.payoutNumber && (canViewSettlement && item.payoutId ? <button type="button" onClick={event => { event.stopPropagation(); navigate(`${screenPaths.settlement}?payout=${encodeURIComponent(item.payoutId!)}`); }} className="block max-w-44 truncate text-left text-xs font-semibold text-brand-ink hover:underline" title={`Xem lệnh chi ${item.payoutNumber}`}>{item.payoutNumber}</button> : <p className="max-w-44 truncate text-xs text-muted" title={item.payoutNumber}>{item.payoutNumber}</p>)}</div>;
+                    return <Badge variant={badge.variant}>{badge.label}</Badge>;
                   },
                 },
                 {

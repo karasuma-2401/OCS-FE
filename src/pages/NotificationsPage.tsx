@@ -27,7 +27,7 @@ import {
   SkeletonLoading,
 } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
-import { firstAllowedScreen } from '@/auth/permissions';
+import { screenPaths } from '@/auth/permissions';
 import { useAuth } from '@/context/AuthContext';
 import { useNotificationCenter } from '@/context/NotificationContext';
 import { useToast } from '@/context/ToastContext';
@@ -58,7 +58,7 @@ type ReadFilterKey = 'all' | 'unread' | 'today_unread' | 'read';
 type ViewMode = 'split' | 'list';
 
 export const NotificationsPage: React.FC = () => {
-  const { user, isStaffOrAdmin } = useAuth();
+  const { isStaffOrAdmin } = useAuth();
   const center = useNotificationCenter();
   const toast = useToast();
   const navigate = useNavigate();
@@ -1197,7 +1197,7 @@ export const NotificationsPage: React.FC = () => {
   );
 
   if (isStaffOrAdmin) {
-    const fallbackWorkspace = firstAllowedScreen(user?.permissions ?? []) ?? '/';
+    const fallbackWorkspace = screenPaths.dashboard;
     return (
       <ContractPageLayout
         activeItem={null}
