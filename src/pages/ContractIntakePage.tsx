@@ -47,6 +47,7 @@ import type { ContractTermsRequest } from '@/api/contractTerms';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { useAuth } from '@/context/AuthContext';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
+import { printContractSheet } from '@/components/shop/printContractSheet';
 import { LinkedContractModal } from '@/components/shop/customers/LinkedContractModal';
 import type { Appointment } from '@/types';
 
@@ -1111,7 +1112,7 @@ export function ContractIntakePage() {
             <div className="flex w-full flex-wrap items-center justify-between gap-2">
               <Button
                 variant="outline"
-                onClick={() => window.print()}
+                onClick={() => void printContractSheet('contract-preview-sheet')}
                 startIcon={<Printer size={16} aria-hidden="true" />}
               >
                 In bản xem trước
@@ -1130,6 +1131,7 @@ export function ContractIntakePage() {
               organizationName={template?.organizationName}
               headerText={template?.headerText}
               footerText={template?.footerText}
+              layout={template?.layout}
               signedAt={signedAt}
               endsAt={endsAt}
               expiryHandling={expiryHandling}

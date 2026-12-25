@@ -1,301 +1,133 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AlertBanner, Button, Card, Combobox, ErrorState, Input, SkeletonLoading } from '@/components/shared';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FileCog, Plus, RefreshCw } from 'lucide-react';
+import { AlertBanner, Badge, Button, Card, DataTableCard, ErrorState, ListCountSkeleton, Modal, SkeletonLoading, Table, type TableColumn } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
-import { getManagedTemplate, previewManagedTemplate, saveManagedTemplate, type ContractTemplate } from '@/api/contracts';
-import { ContractTermsRichText } from '@/components/shop/ContractTermsRichText';
-import { useAuth } from '@/context/AuthContext';
-import { FileCog } from 'lucide-react';
+import { ContractTemplateEditor } from '@/components/shop/contract-template/ContractTemplateEditor';
+import { actionColors } from '@/components/shop/CatalogManagement';
+import { applyContractTemplate, deleteContractTemplate, getStandardTemplate, listContractTemplates, type ContractTemplate } from '@/api/contracts';
+import { contractLoadError } from '@/api/contractErrors';
+import { parseProblemDetails } from '@/api/auth';
+import { useToast } from '@/context/ToastContext';
 
-const DEFAULT_TERMS_FALLBACK = `1. BÊN A cam kết bảo quản sản phẩm ký gửi của BÊN B trong điều kiện tốt nhất, phù hợp với tiêu chuẩn bảo quản hàng thời trang.
-2. BÊN B cam kết các sản phẩm ký gửi thuộc quyền sở hữu hợp pháp của mình, có nguồn gốc xuất xứ rõ ràng và tình trạng đúng như mô tả.
-3. Khi sản phẩm được bán thành công, BÊN A sẽ quyết toán và thanh toán cho BÊN B sau khi trừ tỷ lệ hoa hồng dịch vụ đã thỏa thuận trong hợp đồng.
-4. Trường hợp hết hạn hợp đồng mà sản phẩm chưa bán được, hai bên sẽ xử lý theo hình thức đã thỏa thuận (Trả lại khách hàng hoặc Quyên góp theo chính sách bảo vệ môi trường).
-5. Mọi tranh chấp phát sinh sẽ được hai bên ưu tiên giải quyết thông qua thương lượng trên tinh thần hợp tác và tôn trọng lẫn nhau.`;
-
-const EXPIRY_HANDLING_OPTIONS = [
-  { value: 'Return', label: 'Trả lại khách hàng khi hết hạn' },
-  { value: 'Donate', label: 'Quyên góp từ thiện theo chính sách' },
-];
-
-const ContractPdfPreview = lazy(async () => ({ default: (await import('@/components/shop/ContractPdfPreview')).ContractPdfPreview }));
+const NEW = 'moi';
+const errorText = (error: unknown) => {
+  const problem = parseProblemDetails(error);
+  return problem.detail || problem.title || 'Không thể thực hiện. Vui lòng thử lại.';
+};
+const updatedAt = (value: string | null) => value ? new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Chưa lưu lần nào';
 
 export function ContractTemplatePage() {
-  const { hasRole } = useAuth();
-  const canEdit = hasRole('Admin') || hasRole('Manager');
-
-  const [template, setTemplate] = useState<ContractTemplate | null>(null);
+  const toast = useToast();
+  // ?mau=<mã> mở mẫu để sửa; ?mau=moi tạo mẫu mới, thêm &tu=<mã> để nhân bản.
+  const [params, setParams] = useSearchParams();
+  const [templates, setTemplates] = useState<ContractTemplate[] | null>(null);
+  const [standard, setStandard] = useState<ContractTemplate | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const [retry, setRetry] = useState(0);
-  const [previewUrl, setPreviewUrl] = useState('');
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewError, setPreviewError] = useState('');
-  const previewUrlRef = useRef('');
+  const [loadError, setLoadError] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [editorKey, setEditorKey] = useState(0);
+  const [confirming, setConfirming] = useState<{ action: 'apply' | 'delete'; template: ContractTemplate } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setError('');
-
-    getManagedTemplate()
-      .then(data => {
-        if (!active) return;
-        setTemplate({
-          ...data,
-          title: data.title || 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG',
-          organizationName: data.organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)',
-          headerText: data.headerText || 'Hôm nay, hai bên thống nhất ký kết hợp đồng dịch vụ ký gửi hàng hóa với các điều khoản cụ thể sau:',
-          defaultTerms: data.defaultTerms || DEFAULT_TERMS_FALLBACK,
-          footerText: data.footerText || 'Hợp đồng này được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản để thực hiện.',
-          defaultTermDays: data.defaultTermDays ?? 60,
-          defaultExpiryHandling: data.defaultExpiryHandling || 'Return',
-        });
-      })
-      .catch(err => {
-        if (!active) return;
-        const msg = err instanceof Error ? err.message : 'Không thể tải cấu hình mẫu hợp đồng.';
-        setError(msg);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
+    setLoadError('');
+    Promise.all([listContractTemplates(), getStandardTemplate()])
+      .then(([list, base]) => { if (active) { setTemplates(list); setStandard(base); setEditorKey(key => key + 1); } })
+      .catch(error => { if (active) setLoadError(contractLoadError('mẫu hợp đồng', error)); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [retry]);
+  }, [refresh]);
 
-  useEffect(() => {
-    if (!template) return;
-    if (!template.title.trim() || !template.organizationName.trim() || !template.defaultTerms.trim() || template.defaultTerms.length > 5800) {
-      setPreviewError('Hoàn thiện các trường bắt buộc và giữ điều khoản trong giới hạn 5.800 ký tự để xem PDF.');
-      setPreviewLoading(false);
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = '';
-      setPreviewUrl('');
-      return;
-    }
-    let active = true;
-    setPreviewLoading(true);
-    setPreviewError('');
-    const timer = window.setTimeout(() => {
-      void previewManagedTemplate(template).then(blob => {
-        if (!active) return;
-        const nextUrl = URL.createObjectURL(blob);
-        if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-        previewUrlRef.current = nextUrl;
-        setPreviewUrl(nextUrl);
-      }).catch(err => {
-        if (!active) return;
-        setPreviewError(err instanceof Error ? err.message : 'Không thể tạo bản xem trước PDF.');
-      }).finally(() => { if (active) setPreviewLoading(false); });
-    }, 650);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [template]);
+  const selected = params.get('mau');
+  const isNew = selected === NEW;
+  const open = (id: number | typeof NEW, from?: number) => setParams(from === undefined ? { mau: String(id) } : { mau: String(id), tu: String(from) });
+  const backToList = () => setParams({});
+  const editing = !templates || !selected ? null
+    : !isNew ? templates.find(item => String(item.id) === selected) ?? null
+    : copyOf(templates.find(item => String(item.id) === params.get('tu')), standard);
 
-  useEffect(() => () => { if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current); }, []);
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canEdit || !template) return;
-
-    if (!template.title.trim()) {
-      setError('Tiêu đề hợp đồng không được để trống.');
-      return;
-    }
-    if (!template.organizationName.trim()) {
-      setError('Tên đơn vị / cửa hàng không được để trống.');
-      return;
-    }
-    if (!template.defaultTerms.trim() || template.defaultTerms.length > 5800) {
-      setError('Điều khoản không được để trống và tối đa 5.800 ký tự.');
-      return;
-    }
-    const termDays = Number(template.defaultTermDays);
-    if (!Number.isInteger(termDays) || termDays < 1 || termDays > 60) {
-      setError('Thời hạn ký gửi mặc định phải từ 1 đến 60 ngày.');
-      return;
-    }
-
-    setSaving(true);
-    setError('');
-    setSuccess('');
-
+  const confirm = (action: 'apply' | 'delete', template: ContractTemplate) => { setActionError(''); setConfirming({ action, template }); };
+  const run = async () => {
+    if (!confirming) return;
+    const { action, template } = confirming;
+    setBusy(true);
+    setActionError('');
     try {
-      const saved = await saveManagedTemplate({
-        ...template,
-        defaultTermDays: termDays,
-        defaultExpiryHandling: template.defaultExpiryHandling || 'Return',
-      });
-      setTemplate({
-        ...saved,
-        defaultTermDays: saved.defaultTermDays ?? template.defaultTermDays ?? 60,
-        defaultExpiryHandling: saved.defaultExpiryHandling || template.defaultExpiryHandling || 'Return',
-      });
-      setSuccess('Đã lưu mẫu hợp đồng thành công! Mẫu này sẽ tự động áp dụng đồng nhất cho các hợp đồng tiếp nhận mới.');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể lưu mẫu hợp đồng.';
-      setError(msg);
+      if (action === 'apply') {
+        await applyContractTemplate(template);
+        setTemplates(list => list?.map(item => ({ ...item, isActive: item.id === template.id })) ?? list);
+        toast.success(`Hợp đồng mới sẽ dùng mẫu "${template.name}".`);
+      } else {
+        await deleteContractTemplate(template.id);
+        setTemplates(list => list?.filter(item => item.id !== template.id) ?? list);
+        backToList();
+        toast.success(`Đã xóa mẫu "${template.name}".`);
+      }
+      setConfirming(null);
+    } catch (error) {
+      setActionError(errorText(error));
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   };
 
-  return (
-    <ContractPageLayout
-      title="Quản lý mẫu hợp đồng"
-      description="Cấu hình tiêu đề, đơn vị, thời hạn và điều khoản mẫu hợp đồng duy nhất áp dụng trên toàn hệ thống."
-      icon={<FileCog size={22} aria-hidden="true" />}
-      backTo="/shop/contracts"
-      backLabel="Quản lý hợp đồng"
-    >
-      <div className="space-y-5">
-        {!canEdit && (
-          <AlertBanner
-            variant="warning"
-            title="Chế độ xem chỉ đọc"
-            description="Chỉ người quản lý (Manager / Admin) mới có quyền chỉnh sửa điều khoản và thông tin mẫu hợp đồng. Nhân viên chỉ xem cấu hình hiện hành."
-          />
-        )}
+  const columns: TableColumn<ContractTemplate>[] = [
+    { key: 'name', header: 'Tên mẫu', headerClassName: 'text-left', cellClassName: 'break-words', render: item => <>
+      <strong className="text-sm text-brand-ink">{item.name}</strong>
+      <p className="text-xs text-muted">{item.title}</p>
+    </> },
+    { key: 'updatedAt', header: 'Cập nhật', headerClassName: 'text-left xl:w-[16%]', render: item => updatedAt(item.updatedAt) },
+    { key: 'status', header: 'Trạng thái', headerClassName: 'text-left xl:w-[13%]', render: item => <Badge variant={item.isActive ? 'success' : 'neutral'}>{item.isActive ? 'Đang áp dụng' : 'Đã lưu'}</Badge> },
+    { key: 'action', header: 'Thao tác', headerClassName: 'text-left xl:w-[30%]', render: item => <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="outline" className={actionColors.edit} aria-label={`Sửa ${item.name}`} onClick={() => open(item.id)}>Sửa</Button>
+      <Button size="sm" variant="outline" aria-label={`Nhân bản ${item.name}`} onClick={() => open(NEW, item.id)}>Nhân bản</Button>
+      {!item.isActive && <Button size="sm" variant="outline" className={actionColors.reuse} aria-label={`Áp dụng ${item.name}`} onClick={() => confirm('apply', item)}>Áp dụng</Button>}
+    </div> },
+  ];
 
-        {template && error && (
-          <AlertBanner
-            variant="error"
-            description={error}
-            onClose={() => setError('')}
-          />
-        )}
-
-        {success && (
-          <AlertBanner
-            variant="success"
-            description={success}
-            onClose={() => setSuccess('')}
-          />
-        )}
-
-        {loading ? (
-          <Card className="!bg-white">
-            <SkeletonLoading variant="detail" label="Đang tải mẫu hợp đồng..." />
-          </Card>
-        ) : !template ? (
-          <ErrorState
-            title="Không thể tải mẫu hợp đồng"
-            description={error || 'Không thể tải cấu hình mẫu hợp đồng.'}
-            onRetry={() => setRetry(value => value + 1)}
-            className="!bg-white"
-          />
-        ) : (
-          <div className="grid gap-6 2xl:grid-cols-12">
-            {/* Form chỉnh sửa mẫu hợp đồng */}
-            <form onSubmit={e => void handleSave(e)} className="space-y-4 2xl:col-span-4">
-              <Card
-                className="!bg-white"
-                title="Thông tin cấu hình mẫu hợp đồng"
-                description="Thiết lập các trường nội dung mẫu áp dụng cho tất cả các hợp đồng mới."
-                actions={
-                  canEdit && (
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      loading={saving}
-                      disabled={saving}
-                    >
-                      Lưu mẫu hợp đồng
-                    </Button>
-                  )
-                }
-              >
-                <div className="space-y-4">
-                  <Input
-                    label="Tiêu đề hợp đồng *"
-                    required
-                    disabled={!canEdit || saving}
-                    value={template.title}
-                    onChange={e => setTemplate({ ...template, title: e.target.value })}
-                    helperText="Ví dụ: HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG"
-                  />
-
-                  <Input
-                    label="Tên đơn vị / Cửa hàng (Bên A) *"
-                    required
-                    disabled={!canEdit || saving}
-                    value={template.organizationName}
-                    onChange={e => setTemplate({ ...template, organizationName: e.target.value })}
-                    helperText="Ví dụ: CỬA HÀNG OLD CLOTHES STORE (OCS)"
-                  />
-
-                  <Input
-                    label="Lời mở đầu / Căn cứ ký kết"
-                    disabled={!canEdit || saving}
-                    value={template.headerText}
-                    onChange={e => setTemplate({ ...template, headerText: e.target.value })}
-                    helperText="Đoạn văn mở đầu dưới phần thông tin cửa hàng"
-                  />
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Input
-                      label="Thời hạn ký gửi mặc định (ngày) *"
-                      type="number"
-                      min={1}
-                      max={60}
-                      required
-                      disabled={!canEdit || saving}
-                      value={template.defaultTermDays || ''}
-                      onChange={e => setTemplate({ ...template, defaultTermDays: Number(e.target.value) })}
-                      helperText="Thời hạn hiệu lực tiêu chuẩn (tối đa 60 ngày)"
-                    />
-
-                    <Combobox
-                      label="Phương thức hoàn trả mặc định *"
-                      disabled={!canEdit || saving}
-                      value={template.defaultExpiryHandling || 'Return'}
-                      options={EXPIRY_HANDLING_OPTIONS}
-                      onChange={value => setTemplate({ ...template, defaultExpiryHandling: value as 'Return' | 'Donate' })}
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="contract-default-terms" className="block text-xs font-semibold text-brand-ink">
-                      Điều khoản hợp đồng mặc định *
-                    </label>
-                    <ContractTermsRichText value={template.defaultTerms} onChange={value => setTemplate(current => current ? { ...current, defaultTerms: value } : current)} disabled={!canEdit || saving} />
-                    <p className="mt-1.5 text-xs text-muted">
-                      Chọn đoạn chữ để in đậm, in nghiêng, gạch chân hoặc tạo danh sách. Nội dung này áp dụng cho hợp đồng mới. {template.defaultTerms.length.toLocaleString('vi-VN')} / 5.800 ký tự.
-                    </p>
-                  </div>
-
-                  <Input
-                    label="Lưu ý / Chân trang hợp đồng"
-                    disabled={!canEdit || saving}
-                    value={template.footerText}
-                    onChange={e => setTemplate({ ...template, footerText: e.target.value })}
-                    helperText="Ví dụ: Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau..."
-                  />
-
-                  {template.updatedAt && (
-                    <p className="pt-2 text-right text-xs text-muted">
-                      Cập nhật lần cuối: {new Date(template.updatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
-                    </p>
-                  )}
-                </div>
-              </Card>
-            </form>
-
-            <div className="min-w-0 2xl:col-span-8 2xl:self-start">
-              <Card
-                className="!bg-white"
-                title="Xem trước PDF hợp đồng mẫu"
-                description={previewLoading ? 'Đang cập nhật PDF theo nội dung vừa nhập…' : 'PDF được tạo từ chính mẫu hợp đồng hiện tại.'}
-              >
-                {previewError && <AlertBanner variant="error" description={previewError} className="mb-3" />}
-                {previewUrl ? <Suspense fallback={<SkeletonLoading variant="detail" label="Đang hiển thị PDF…" />}><ContractPdfPreview url={previewUrl} /></Suspense>
-                  : previewLoading ? <SkeletonLoading variant="detail" label="Đang tạo PDF xem trước…" /> : null}
-              </Card>
-            </div>
+  return <ContractPageLayout title="Quản lý mẫu hợp đồng" description="Hợp đồng mới dùng mẫu đang áp dụng; hợp đồng đã ký không đổi."
+    icon={<FileCog size={22} aria-hidden="true" />} backTo={selected ? undefined : '/shop/contracts'} backLabel="Quản lý hợp đồng">
+    {selected && loading && !templates ? <Card className="!bg-white"><SkeletonLoading variant="detail" label="Đang tải mẫu hợp đồng…" /></Card>
+      : editing ? <ContractTemplateEditor key={editorKey} source={editing} isNew={isNew} isActive={!isNew && editing.isActive}
+        onBack={backToList} onApply={template => confirm('apply', template)} onDelete={template => confirm('delete', template)} onReload={() => setRefresh(count => count + 1)}
+        onSaved={saved => {
+          setTemplates(list => list?.some(item => item.id === saved.id) ? list.map(item => item.id === saved.id ? saved : item) : [...(list ?? []).filter(item => item.id !== 0), saved]);
+          if (String(saved.id) !== selected) setParams({ mau: String(saved.id) }, { replace: true });
+        }} />
+      : <DataTableCard className="min-w-0 !bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-5 sm:px-6">
+          <div>
+            <h2 className="text-base font-bold text-brand-ink">Danh sách mẫu</h2>
+            {templates ? <p className="mt-0.5 text-xs text-muted">{templates.length.toLocaleString('vi-VN')} mẫu</p> : loading && <ListCountSkeleton />}
           </div>
-        )}
-      </div>
-    </ContractPageLayout>
-  );
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={loading} onClick={() => setRefresh(count => count + 1)}
+              startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
+            <Button size="sm" disabled={!standard} onClick={() => open(NEW)} startIcon={<Plus size={14} aria-hidden="true" />}>Tạo mẫu mới</Button>
+          </div>
+        </div>
+        {selected && templates && <div className="px-4 pt-4 sm:px-6"><AlertBanner variant="warning" description="Không tìm thấy mẫu cần mở. Mẫu có thể đã bị xóa." onClose={backToList} /></div>}
+        {loadError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải mẫu hợp đồng" description={loadError} onRetry={() => setRefresh(count => count + 1)} />
+          : !templates ? <div className="p-4 sm:p-6"><SkeletonLoading variant="table" columns={columns.length} count={3} label="Đang tải danh sách mẫu…" /></div>
+          : <Table className="!rounded-t-none !border-0 !bg-white [&_td:first-child]:sm:!pl-6 [&_th:first-child]:sm:!pl-6 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed" columns={columns} data={templates} rowKey="id" emptyTitle="Chưa có mẫu hợp đồng" emptyMessage="Bấm Tạo mẫu mới để bắt đầu." />}
+      </DataTableCard>}
+
+    {confirming && <Modal open title={confirming.action === 'apply' ? 'Áp dụng mẫu này?' : 'Xóa mẫu này?'} onClose={() => setConfirming(null)} disabled={busy} error={actionError || undefined} className="max-w-lg"
+      footer={<><Button variant="outline" disabled={busy} onClick={() => setConfirming(null)}>Quay lại</Button>
+        <Button variant={confirming.action === 'apply' ? 'primary' : 'danger'} loading={busy} onClick={() => void run()}>{confirming.action === 'apply' ? 'Áp dụng' : 'Xóa mẫu'}</Button></>}>
+      <p className="text-sm text-ink">{confirming.action === 'apply'
+        ? <>Hợp đồng tạo từ lúc này sẽ dùng mẫu <strong>{confirming.template.name}</strong>. Hợp đồng đã tạo không thay đổi.</>
+        : <>Mẫu <strong>{confirming.template.name}</strong> sẽ bị xóa và không khôi phục được. Hợp đồng đã tạo từ mẫu này không thay đổi.</>}</p>
+    </Modal>}
+  </ContractPageLayout>;
+}
+
+/** Nội dung khởi đầu của mẫu mới: bản sao của một mẫu, hoặc mẫu chuẩn. */
+function copyOf(source: ContractTemplate | undefined, standard: ContractTemplate | null): ContractTemplate | null {
+  if (source) return { ...source, id: 0, isActive: false, updatedAt: null, name: `${source.name.slice(0, 90)} (bản sao)` };
+  return standard && { ...standard, id: 0, isActive: false, updatedAt: null, name: '' };
 }

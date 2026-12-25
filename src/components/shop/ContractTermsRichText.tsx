@@ -48,11 +48,16 @@ function safeNode(node: Node, key: number): ReactNode {
   return allowed.includes(tag) ? createElement(tag, { key }, ...children) : createElement('span', { key }, ...children);
 }
 
+/** Điều khoản trên tờ hợp đồng: khoảng cách đoạn và thụt dòng lấy từ UnifiedContractSheet. */
 export function ContractTermsView({ value }: { value: string }) {
-  if (!isRich(value)) return <div className="whitespace-pre-wrap">{value}</div>;
-  const parsed = new DOMParser().parseFromString(value.slice(RICH_TERMS_PREFIX.length), 'text/html');
-  return <div className="space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">{Array.from(parsed.body.childNodes).map((node, index) => safeNode(node, index))}</div>;
+  const blocks = isRich(value)
+    ? Array.from(new DOMParser().parseFromString(value.slice(RICH_TERMS_PREFIX.length), 'text/html').body.childNodes).map((node, index) => safeNode(node, index))
+    : value.split(/\r?\n/).filter(line => line.trim()).map((line, index) => <p key={index}>{line.trim()}</p>);
+  return <div className="space-y-[var(--sheet-gap)] break-words [&_li+li]:mt-[var(--sheet-gap)] [&_ol]:list-inside [&_ol]:list-decimal [&_ul]:list-inside [&_ul]:list-disc">{blocks}</div>;
 }
+
+/** Hệ thống thay cụm này bằng tỷ lệ của từng hợp đồng. */
+export const FEE_RATE_TOKEN = '[Tỷ lệ phí rút sớm]';
 
 export function ContractTermsRichText({ value, onChange, disabled }: { value: string; onChange: (value: string) => void; disabled?: boolean }) {
   const editorRef = useRef<HTMLDivElement>(null);
@@ -83,6 +88,7 @@ export function ContractTermsRichText({ value, onChange, disabled }: { value: st
   return <div className="mt-1.5 overflow-hidden rounded-xl border border-border bg-white focus-within:border-brand-pink-focus focus-within:ring-2 focus-within:ring-brand-pink/25">
     <div role="toolbar" aria-label="Định dạng điều khoản" className="flex flex-wrap gap-1 border-b border-border bg-surface-dashboard/70 p-1.5">
       {tools.map(({ command, label, Icon }) => <button key={command} type="button" title={label} aria-label={label} disabled={disabled} onMouseDown={event => event.preventDefault()} onClick={() => { editorRef.current?.focus(); document.execCommand(command); update(); }} className="rounded-lg p-2 text-brand-ink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-brand-highlight disabled:opacity-40"><Icon size={16} aria-hidden="true" /></button>)}
+      <button type="button" disabled={disabled} onMouseDown={event => event.preventDefault()} onClick={() => { editorRef.current?.focus(); document.execCommand('insertText', false, `${FEE_RATE_TOKEN}%`); update(); }} className="ml-auto rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-ink hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-brand-highlight disabled:opacity-40">Chèn tỷ lệ phí rút sớm</button>
     </div>
     <div ref={editorRef} role="textbox" aria-label="Điều khoản hợp đồng mặc định" aria-multiline="true" contentEditable={!disabled} suppressContentEditableWarning onInput={update} className="min-h-60 p-3.5 text-sm leading-relaxed text-ink focus:outline-none [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_p]:mb-2" />
   </div>;

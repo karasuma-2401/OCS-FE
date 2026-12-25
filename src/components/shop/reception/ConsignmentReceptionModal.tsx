@@ -1873,7 +1873,7 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           organizationName={receptionTemplate?.organizationName || 'CỬA HÀNG OLD CLOTHES STORE (OCS)'}
           headerText={receptionTemplate?.headerText}
           footerText={receptionTemplate?.footerText}
-          contractNumber="[TẠO MỚI KHI LƯU]"
+          layout={receptionTemplate?.layout}
           signedAt={signedDateObj.toISOString()}
           endsAt={endDate.toISOString()}
           expiryHandling={expiryHandling}

@@ -17,7 +17,7 @@ const statusOptions = [
   { value: 'all', label: 'Tất cả trạng thái' }, { value: 'active', label: 'Đang dùng' }, { value: 'inactive', label: 'Ngưng dùng' },
 ];
 const tierOptions = Object.entries(brandTierLabels).map(([value, label]) => ({ value, label }));
-const actionColors = {
+export const actionColors = {
   edit: 'border-state-info-border bg-state-info-soft text-state-info enabled:hover:border-state-info-icon enabled:hover:bg-state-info-muted',
   stop: 'border-state-danger-border bg-state-danger-soft text-state-danger enabled:hover:border-state-danger-icon enabled:hover:bg-state-danger-border/50',
   reuse: 'border-state-success-border bg-state-success-soft text-state-success enabled:hover:border-state-success-icon enabled:hover:bg-state-success-muted',

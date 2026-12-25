@@ -2,15 +2,13 @@
 export async function printContractSheet(printableId: string, contractNumber?: string | null) {
   const sheet = document.getElementById(printableId);
   if (!sheet) return;
+  // Lề, phông và số trang do UnifiedContractSheet ghi theo mẫu của hợp đồng.
+  const { pageMargin = '20mm 15mm 20mm 30mm', pageFont = '"Times New Roman", serif', pageNumber } = sheet.dataset;
 
   const images = Array.from(sheet.querySelectorAll<HTMLImageElement>('img'));
   await Promise.race([
     Promise.all(images.map(image => image.decode().catch(() => {}))),
     new Promise(resolve => setTimeout(resolve, 800)),
-  ]);
-  await Promise.race([
-    document.fonts.ready.catch(() => {}),
-    new Promise(resolve => setTimeout(resolve, 500)),
   ]);
 
   const iframe = document.createElement('iframe');
@@ -28,29 +26,24 @@ export async function printContractSheet(printableId: string, contractNumber?: s
       .join('\n');
     frameDoc.open();
     frameDoc.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8" />
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-      <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       ${styleSheets}
       <style>
-        @page { size: A4 portrait; margin: 8mm 10mm; }
+        @page { size: A4 portrait; margin: ${pageMargin};
+          ${pageNumber ? `@top-center { content: counter(page); font: ${pageNumber} ${pageFont}; color: black; }` : ''} }
+        @page :first { @top-center { content: none; } }
         *, *::before, *::after { box-sizing: border-box; }
-        html, body { margin: 0 !important; padding: 0 !important; background: var(--color-surface-default, white) !important;
-          color: black !important; font-family: var(--font-sans, "Be Vietnam Pro", system-ui, sans-serif) !important;
-          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        html, body { margin: 0 !important; padding: 0 !important; background: white !important; color: black !important; }
         body > div { position: static !important; width: 100% !important; max-width: 100% !important;
           margin: 0 !important; padding: 0 !important; border: 0 !important;
           border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
         table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto; }
+        p, li { orphans: 2; widows: 2; }
+        p:has(> strong:only-child) { break-after: avoid; }
         tr, .signature-block { break-inside: avoid !important; page-break-inside: avoid !important; }
       </style></head><body>${sheet.outerHTML}</body></html>`);
     frameDoc.close();
     frameDoc.title = `Hợp đồng ký gửi - #${contractNumber || 'OCS'}`;
     await new Promise(resolve => setTimeout(resolve, 300));
-    await Promise.race([
-      frameDoc.fonts.ready.catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, 800)),
-    ]);
     frame.focus();
     frame.print();
   } finally {
