@@ -10,6 +10,7 @@ import {
   Loader2,
   RefreshCw,
 } from 'lucide-react';
+import { Button } from '@/components/shared';
 import { storageApi } from '@/api/storageApi';
 
 interface ItemPhotoModalProps {
@@ -83,6 +84,18 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
     }
     return () => stopCamera();
   }, [open, activeTab]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !uploading) {
+        stopCamera();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, uploading, onClose]);
 
   if (!open) return null;
 
@@ -184,7 +197,18 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
   };
 
   const content = (
-    <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-5 bg-ink/50 backdrop-blur-sm animate-in fade-in duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Ảnh sản phẩm tiếp nhận: ${itemName || 'Sản phẩm'}`}
+      className="fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-5 bg-ink/50 backdrop-blur-sm animate-in fade-in duration-150"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !uploading) {
+          stopCamera();
+          onClose();
+        }
+      }}
+    >
       <div className="animate-inv-modal-in relative w-full max-w-2xl flex flex-col rounded-3xl bg-surface-default shadow-2xl border border-border/80 overflow-hidden text-text-primary">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border/70 bg-surface-dashboard/70">
           <div className="flex items-center gap-3">
@@ -204,6 +228,7 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
           <button
             type="button"
             disabled={uploading}
+            aria-label="Đóng cửa sổ ảnh"
             onClick={() => {
               stopCamera();
               onClose();
@@ -242,7 +267,7 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
 
         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
           {errorMsg && (
-            <div className="flex items-center gap-2.5 rounded-2xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-700 font-medium">
+            <div role="alert" className="flex items-center gap-2.5 rounded-2xl bg-state-danger-soft border border-state-danger-border p-3.5 text-xs text-state-danger font-medium">
               <AlertCircle size={16} className="shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -368,7 +393,7 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
                     />
 
                     {index === 0 ? (
-                      <span className="absolute top-1.5 left-1.5 rounded-md bg-brand-pink px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                      <span className="absolute top-1.5 left-1.5 rounded-md bg-brand-pink px-2 py-0.5 text-[10px] font-bold text-brand-ink shadow-xs">
                         Ảnh bìa
                       </span>
                     ) : (
@@ -376,7 +401,7 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
                         type="button"
                         onClick={() => handleSetCoverImage(index)}
                         disabled={uploading}
-                        className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 hover:bg-brand-pink px-2 py-0.5 text-[10px] font-bold text-white transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 shadow-xs disabled:cursor-not-allowed disabled:opacity-50"
+                        className="absolute bottom-1.5 left-1.5 rounded-md bg-ink/75 hover:bg-brand-pink px-2 py-0.5 text-[10px] font-bold text-white hover:text-brand-ink transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 shadow-xs disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Đặt ảnh bìa
                       </button>
@@ -386,7 +411,8 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
                       type="button"
                       onClick={() => handleRemoveImage(index)}
                       disabled={uploading}
-                      className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-red-600/90 hover:bg-red-700 text-white transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                      aria-label={`Xóa ảnh ${index + 1}`}
+                      className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-state-danger/90 hover:bg-state-danger-strong text-white transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
                       title="Xóa ảnh"
                     >
                       <Trash2 size={12} />
@@ -403,18 +429,17 @@ export const ItemPhotoModal: React.FC<ItemPhotoModalProps> = ({
             {images.length > 0 ? `Đã lưu ${images.length} ảnh cho món đồ này.` : 'Bạn có thể chụp thêm ảnh bất cứ lúc nào.'}
           </div>
 
-          <button
-            type="button"
+          <Button
+            size="sm"
             disabled={uploading}
             onClick={() => {
               stopCamera();
               onClose();
             }}
-            style={{ color: '#FFFFFF' }}
-            className="flex items-center gap-1.5 px-6 py-2.5 rounded-2xl bg-brand-pink hover:bg-brand-pink-hover !text-white font-extrabold text-xs shadow-sm transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            startIcon={<Check size={16} aria-hidden="true" />}
           >
-            <Check size={16} /> Xong
-          </button>
+            Xong
+          </Button>
         </div>
       </div>
     </div>

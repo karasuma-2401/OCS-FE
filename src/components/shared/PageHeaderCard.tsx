@@ -16,7 +16,11 @@ export function PageHeaderCard({ title, description, actions, titleId }: PageHea
           <h1 id={titleId} className="text-2xl font-semibold leading-tight text-brand-ink sm:text-[1.75rem]">{title}</h1>
           <p className="text-sm leading-normal text-muted">{description}</p>
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap gap-2 self-start sm:self-auto">{actions}</div>}
+        {actions && (
+          <div className="flex shrink-0 flex-wrap gap-2 self-start sm:self-auto [&>.ocs-button--outline]:border-brand-lavender [&>.ocs-button--outline]:bg-white [&>.ocs-button--outline:enabled:hover]:border-brand-highlight">
+            {actions}
+          </div>
+        )}
       </div>
     </header>
   );

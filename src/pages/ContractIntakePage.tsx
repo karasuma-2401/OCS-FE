@@ -22,7 +22,9 @@ import {
   type GuestCustomer,
 } from '@/api/contracts';
 import { ContractSignature } from '@/components/shop/ContractSignature';
+import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
 import { ContractMoneyInput } from '@/components/shop/ContractMoneyInput';
+import { LocationCombobox } from '@/components/shop/inventory/LocationCombobox';
 import { prepareCameraPhoto } from '@/components/shop/contractCamera';
 import { Camera, Check, Eye, FilePlus2, Images, Plus, Printer, RefreshCw, Search, Trash2, Undo2 } from 'lucide-react';
 import { barcodeApi } from '@/api/barcode';
@@ -66,6 +68,7 @@ const emptyProduct = (barcode: string): ContractProduct => ({
   name: '',
   barcode,
   size: '',
+  material: '',
   description: '',
   conditionPercentage: 100,
   listedPrice: null,
@@ -280,6 +283,12 @@ export function ContractIntakePage() {
     }
   };
 
+  /** Tải lại để có tỷ lệ hoa hồng theo cấu hình; nếu lỗi thì vẫn thêm mục mới vào danh sách đang có. */
+  const refreshOptions = async (type: 'brands' | 'categories', created: { id: string; name: string }) => {
+    const next = await getContractOptions().catch(() => null);
+    setOptions(current => next ?? (current && { ...current, [type]: [...current[type], { id: created.id, name: created.name, commissionRate: null }] }));
+    return next;
+  };
   const updateProduct = (index: number, values: Partial<ContractProduct>) =>
     setProducts(current => current.map((item, i) => (i === index ? { ...item, ...values } : item)));
 
@@ -769,27 +778,44 @@ export function ContractIntakePage() {
                                   </div>
                                 </div>
 
-                                <Input
+                                <CatalogTextCombobox
+                                  type="sizes"
                                   label="Kích thước *"
-                                  required
-                                  maxLength={30}
                                   value={item.size}
-                                  onChange={e => updateProduct(index, { size: e.target.value })}
+                                  onChange={size => updateProduct(index, { size })}
                                 />
 
-                                <Combobox
+                                <CatalogTextCombobox
+                                  type="materials"
+                                  label="Chất liệu"
+                                  value={item.material}
+                                  onChange={material => updateProduct(index, { material })}
+                                />
+
+                                <CatalogCombobox
+                                  type="categories"
                                   label="Danh mục *"
-                                  placeholder="Chọn danh mục"
                                   value={item.categoryId}
-                                  options={options.categories.map(x => ({ value: x.id, label: x.name }))}
+                                  items={options.categories}
                                   onChange={val => updateProduct(index, { categoryId: val })}
+                                  onCreated={async created => {
+                                    await refreshOptions('categories', created);
+                                    updateProduct(index, { categoryId: created.id });
+                                  }}
                                 />
 
-                                <Combobox
+                                <CatalogCombobox
+                                  type="brands"
                                   label="Thương hiệu *"
-                                  placeholder="Chọn thương hiệu"
                                   value={item.brandId}
-                                  options={options.brands.map(x => ({ value: x.id, label: x.name }))}
+                                  items={options.brands}
+                                  onCreated={async created => {
+                                    const catalog = await refreshOptions('brands', created);
+                                    updateProduct(index, {
+                                      brandId: created.id,
+                                      agreedCommissionRate: catalog?.brands.find(x => x.id === created.id)?.commissionRate ?? null,
+                                    });
+                                  }}
                                   onChange={val =>
                                     updateProduct(index, {
                                       brandId: val,
@@ -839,14 +865,16 @@ export function ContractIntakePage() {
                                   </p>
                                 </div>
 
-                                <Combobox
+                                <LocationCombobox
                                   label="Vị trí kho"
                                   value={item.storageLocationId || ''}
-                                  options={[
-                                    { value: '', label: 'Chưa xếp kho' },
-                                    ...options.locations.map(x => ({ value: x.id, label: x.name })),
-                                  ]}
+                                  locations={options.locations}
+                                  emptyLabel="Chưa xếp kho"
                                   onChange={val => updateProduct(index, { storageLocationId: val || null })}
+                                  onCreated={location => {
+                                    setOptions(current => current && { ...current, locations: [...current.locations, { id: location.id, name: location.name, commissionRate: null }] });
+                                    updateProduct(index, { storageLocationId: location.id });
+                                  }}
                                 />
 
                                 <label className="block text-xs font-semibold text-brand-ink sm:col-span-2 lg:col-span-3">

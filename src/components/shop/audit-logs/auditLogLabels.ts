@@ -39,6 +39,8 @@ export const ENTITY_META: Record<string, EntityMeta> = {
   ExpiryProcessingItem: { label: 'Món xử lý hết hạn', category: 'operations' },
   Brand: { label: 'Thương hiệu', category: 'operations' },
   Category: { label: 'Danh mục sản phẩm', category: 'operations' },
+  ProductSize: { label: 'Kích thước', category: 'operations' },
+  ProductMaterial: { label: 'Chất liệu', category: 'operations' },
   StorageLocation: { label: 'Vị trí lưu kho', category: 'operations' },
   CustomerProfile: { label: 'Hồ sơ khách hàng', category: 'operations' },
 

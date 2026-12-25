@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { inventoryApi, type InventoryLocation, type InventoryProduct, type StoreItem, type StoreOptions, type StockCountItem } from '@/api/inventory';
-import { Button, Input, Modal, SkeletonLoading } from '@/components/shared';
+import { catalogApi } from '@/api/catalogs';
+import { Button, ImagePicker, Input, Modal, Skeleton } from '@/components/shared';
+import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
+import { useAuth } from '@/context/AuthContext';
+import { ContractMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { inventoryErrorText } from './inventoryHelpers';
-import { downloadCount, downloadTemplate, parseWorkbook } from './storeWorkbook';
-
-const selectStyle = 'mt-1 block w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm';
-const fieldStyle = 'text-sm font-semibold text-brand-ink';
+import { LocationCombobox } from './LocationCombobox';
+import { downloadCount, downloadTemplate, MissingCatalogError, parseWorkbook } from './storeWorkbook';
 
 function readImage(file: File) {
   return new Promise<{ contentType: string; data: string }>((resolve, reject) => {
@@ -16,21 +18,73 @@ function readImage(file: File) {
   });
 }
 
+/** Giữ cùng lưới và chiều cao với form để nội dung không nhảy khi tải xong. */
+function StoreIntakeSkeleton({ excel }: { excel: boolean }) {
+  const input = (key: number | string) => <div key={key} className="flex flex-col gap-2">
+    <div className="flex h-[18px] items-center"><Skeleton className="h-3 w-28" /></div>
+    <Skeleton className="h-[43px] w-full rounded-control" />
+  </div>;
+  const combobox = (key: number | string) => <div key={key}>
+    <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-24" /></div>
+    <Skeleton className="h-[42px] w-full rounded-xl" />
+  </div>;
+  return <div role="status" aria-busy="true">
+    <span className="sr-only">Đang tải danh mục sản phẩm…</span>
+    {excel ? <div aria-hidden="true" className="space-y-3">
+      <Skeleton className="h-11 w-36 rounded-control" />
+      <Skeleton className="h-4 w-full" />
+      {input('file')}
+    </div> : <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2">
+      {input('name')}
+      {['size', 'category', 'brand'].map(combobox)}
+      {input('color')}
+      {combobox('material')}
+      {['condition', 'quantity'].map(input)}
+      {['cost', 'price', 'location'].map(combobox)}
+      {input('description')}
+      <div className="sm:col-span-2">
+        <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-28" /></div>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-paper p-3">
+          <Skeleton className="h-9 w-28 rounded-control" />
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="h-3 w-64 max-w-full" />
+        </div>
+      </div>
+    </div>}
+  </div>;
+}
+
 type IntakeProps = {
   locations: InventoryLocation[];
   canOffer: boolean;
   onClose: () => void;
   onCreated: (items: InventoryProduct[]) => void;
+  /** Bỏ trống khi tài khoản không được xếp vị trí. */
+  onLocationCreated?: (location: InventoryLocation) => void;
 };
 
-export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: IntakeProps) {
+export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLocationCreated }: IntakeProps) {
+  const canCreateCatalog = useAuth().hasPermission('catalogs.manage');
   const [options, setOptions] = useState<StoreOptions>();
   const [batch, setBatch] = useState<StoreItem[]>([]);
   const [excel, setExcel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const workbook = useRef<ArrayBuffer | null>(null);
+  const [missingNames, setMissingNames] = useState<MissingCatalogError | null>(null);
+  const [size, setSize] = useState('');
+  const [material, setMaterial] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [brandId, setBrandId] = useState('');
+  const [locationId, setLocationId] = useState('');
+  const [purchasePrice, setPurchasePrice] = useState<number | null>(null);
+  const [listedPrice, setListedPrice] = useState<number | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'size' | 'category' | 'brand' | 'cost' | 'price' | 'location', string>>>({});
+  const formId = useId();
   const [requestId] = useState(() => crypto.randomUUID());
   const submitting = useRef(false);
+  const clearError = (field: keyof typeof fieldErrors) => setFieldErrors(current => ({ ...current, [field]: undefined }));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,28 +94,69 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
     return () => controller.abort();
   }, []);
 
+  function readWorkbook(data: ArrayBuffer, current: StoreOptions) {
+    try { setBatch(parseWorkbook(data, current, locations)); setMissingNames(null); }
+    catch (err) {
+      setMissingNames(err instanceof MissingCatalogError ? err : null);
+      if (!(err instanceof MissingCatalogError)) setError(err instanceof Error ? err.message : 'Không đọc được tệp.');
+    }
+  }
+
+  async function addMissingNames() {
+    if (!options || !missingNames || !workbook.current) return;
+    setBusy(true); setError('');
+    let next = options;
+    let failure = '';
+    try {
+      for (const type of ['brands', 'categories'] as const) {
+        for (const name of missingNames[type]) {
+          const item = await catalogApi.create(type, { name });
+          next = { ...next, [type]: [...next[type], item] };
+        }
+      }
+    } catch (err) { failure = inventoryErrorText(err); }
+    setOptions(next);
+    readWorkbook(workbook.current, next);
+    if (failure) setError(failure);
+    setBusy(false);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || !options) return;
+    const offer = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'offer';
+    if (!excel) {
+      const missing = {
+        ...(!size && { size: 'Chọn kích thước.' }),
+        ...(!categoryId && { category: 'Chọn danh mục.' }),
+        ...(!brandId && { brand: 'Chọn thương hiệu.' }),
+        ...(purchasePrice === null && { cost: 'Nhập giá vốn.' }),
+        ...(!listedPrice && { price: 'Giá bán phải lớn hơn 0.' }),
+        ...(offer && !locationId && { location: 'Chọn vị trí kho trước khi mở bán.' }),
+      };
+      setFieldErrors(missing);
+      const [first] = Object.keys(missing);
+      if (first) {
+        setError('');
+        document.getElementById(`${formId}-${first}`)?.focus();
+        return;
+      }
+    }
     submitting.current = true;
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
     const value = (key: string) => String(form.get(key) ?? '').trim();
-    const offer = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'offer';
     try {
       let items = batch;
       if (!excel) {
-        const files = form.getAll('images').filter((f): f is File => f instanceof File && f.size > 0);
-        if (files.length > 5 || files.some(file => file.size > 2 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(file.type)))
-          throw new Error('Chọn tối đa 5 ảnh JPEG hoặc PNG, mỗi ảnh không quá 2 MB.');
         if (files.reduce((total, file) => total + file.size, 0) * Number(value('quantity')) > 8 * 1024 * 1024)
           throw new Error('Tổng ảnh sau khi nhân số lượng không được vượt quá 8 MB.');
         items = [{
-          name: value('name'), size: value('size'), color: value('color'), material: value('material'),
-          description: value('description'), categoryId: value('category'), brandId: value('brand'),
-          conditionPercentage: Number(value('condition')), locationId: value('location') || null,
-          purchasePrice: Number(value('cost')), listedPrice: Number(value('price')), quantity: Number(value('quantity')),
+          name: value('name'), size, color: value('color'), material,
+          description: value('description'), categoryId, brandId,
+          conditionPercentage: Number(value('condition')), locationId: locationId || null,
+          purchasePrice: purchasePrice ?? 0, listedPrice: listedPrice ?? 0, quantity: Number(value('quantity')),
           images: await Promise.all(files.map(readImage)),
         }];
       }
@@ -76,64 +171,70 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated }: In
   }
 
   return <Modal open title="Thêm hàng cửa hàng" description="Mỗi món được cấp một barcode riêng. Giá vốn không tạo phiếu chi."
-    onClose={onClose} disabled={busy} error={error} className="max-w-3xl">
-    <form onSubmit={submit} className="space-y-5">
+    onClose={onClose} disabled={busy} error={error} className="max-w-3xl"
+    footer={<>
+      <Button variant="outline" disabled={busy} onClick={onClose}>Đóng</Button>
+      <Button type="submit" form={formId} variant={canOffer ? 'outline' : 'primary'} disabled={busy || !options || (excel && !batch.length)}>Lưu vào kho</Button>
+      {canOffer && <Button type="submit" form={formId} value="offer" disabled={busy || !options || (excel && !batch.length)}>Lưu và đưa lên bán</Button>}
+    </>}>
+    <form id={formId} onSubmit={submit} className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant={excel ? 'outline' : 'primary'} disabled={busy} onClick={() => { setExcel(false); setError(''); }}>Nhập trực tiếp</Button>
-        <Button variant={excel ? 'excel' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }} className={!excel ? 'border-excel-border text-excel enabled:hover:border-excel enabled:hover:bg-excel-surface focus-visible:outline-excel' : undefined}>Nhập Excel</Button>
+        <Button variant={excel ? 'excel' : 'outline'} disabled={busy} onClick={() => { setExcel(true); setError(''); }} className={excel ? 'bg-excel-surface' : 'border-2 border-excel-border text-excel enabled:hover:border-excel enabled:hover:bg-excel-surface focus-visible:outline-excel'}>Nhập Excel</Button>
       </div>
-      {!options ? !error && <SkeletonLoading variant="cards" count={2} label="Đang tải danh mục sản phẩm…" /> : <>
+      {!options ? !error && <StoreIntakeSkeleton excel={excel} /> : <>
         <fieldset disabled={excel || busy} className={excel ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>
           <Input label="Tên sản phẩm" name="name" required maxLength={200} />
-          <Input label="Kích thước" name="size" required maxLength={30} />
-          <label className={fieldStyle}>Danh mục
-            <select name="category" required className={selectStyle}><option value="">Chọn danh mục</option>
-              {options.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-          </label>
-          <label className={fieldStyle}>Thương hiệu
-            <select name="brand" required className={selectStyle}><option value="">Chọn thương hiệu</option>
-              {options.brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
-          </label>
+          <CatalogTextCombobox type="sizes" id={`${formId}-size`} label="Kích thước" value={size} error={fieldErrors.size}
+            onChange={name => { setSize(name); clearError('size'); }} />
+          <CatalogCombobox type="categories" id={`${formId}-category`} label="Danh mục" value={categoryId} error={fieldErrors.category}
+            items={options.categories} onChange={id => { setCategoryId(id); clearError('category'); }}
+            onCreated={item => { setOptions(current => current && { ...current, categories: [...current.categories, item] }); setCategoryId(item.id); clearError('category'); }} />
+          <CatalogCombobox type="brands" id={`${formId}-brand`} label="Thương hiệu" value={brandId} error={fieldErrors.brand}
+            items={options.brands} onChange={id => { setBrandId(id); clearError('brand'); }}
+            onCreated={item => { setOptions(current => current && { ...current, brands: [...current.brands, item] }); setBrandId(item.id); clearError('brand'); }} />
           <Input label="Màu sắc" name="color" maxLength={100} />
-          <Input label="Chất liệu" name="material" maxLength={100} />
+          <CatalogTextCombobox type="materials" label="Chất liệu" value={material} onChange={setMaterial} />
           <Input label="Độ mới (%)" name="condition" type="number" min={0} max={100} defaultValue={100} required />
           <Input label="Số lượng" name="quantity" type="number" min={1} max={100} defaultValue={1} required />
-          <Input label="Giá vốn mỗi món (đ)" name="cost" type="number" min={0} max={Number.MAX_SAFE_INTEGER} required />
-          <Input label="Giá bán mỗi món (đ)" name="price" type="number" min={1} max={Number.MAX_SAFE_INTEGER} required />
-          <label className={fieldStyle}>Vị trí kho
-            <select name="location" className={selectStyle}><option value="">Chưa xếp vị trí</option>
-              {locations.map(l => <option key={l.id} value={l.id}>{l.code} · {l.name}</option>)}</select>
-          </label>
+          <ContractMoneyInput id={`${formId}-cost`} label="Giá vốn mỗi món (đ)" placeholder="Nhập giá vốn" required value={purchasePrice} error={fieldErrors.cost}
+            onChange={amount => { setPurchasePrice(amount); clearError('cost'); }} />
+          <ContractMoneyInput id={`${formId}-price`} label="Giá bán mỗi món (đ)" placeholder="Nhập giá bán" required value={listedPrice} error={fieldErrors.price}
+            onChange={amount => { setListedPrice(amount); clearError('price'); }} />
+          <LocationCombobox id={`${formId}-location`} label="Vị trí kho" value={locationId} error={fieldErrors.location}
+            locations={locations} emptyLabel="Chưa xếp vị trí" onChange={id => { setLocationId(id); clearError('location'); }}
+            onCreated={onLocationCreated && (location => { onLocationCreated(location); setLocationId(location.id); clearError('location'); })} />
           <Input label="Mô tả" name="description" maxLength={2000} />
-          <label className={fieldStyle + ' sm:col-span-2'}>Ảnh sản phẩm · Ảnh đầu tiên làm ảnh bìa
-            <input className={selectStyle} name="images" type="file" multiple accept="image/jpeg,image/png" />
-            <span className="text-xs font-normal text-muted">Tối đa 5 ảnh, 2 MB/ảnh và 8 MB cho cả lô.</span>
-          </label>
+          <ImagePicker className="sm:col-span-2" label="Ảnh sản phẩm" value={files} onChange={setFiles} disabled={busy}
+            helperText="JPEG hoặc PNG, tối đa 2 MB/ảnh và 8 MB cho cả lô." />
         </fieldset>
         {excel && <section className="space-y-3">
           <Button variant="excel" onClick={() => downloadTemplate(options, locations)}>Tải mẫu Excel</Button>
-          <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu tên thương hiệu, danh mục và mã vị trí ở trang thứ hai. Tối đa 100 món.</p>
-          <input aria-label="Chọn tệp nhập hàng" type="file" accept=".xlsx" className={selectStyle} disabled={busy}
+          <p className="text-sm text-muted">Điền 8 cột đầu của mẫu. Đối chiếu mã vị trí ở trang thứ hai; thương hiệu và danh mục chưa có sẽ được hỏi để thêm. Tối đa 100 món.</p>
+          <Input label="Tệp nhập hàng" type="file" accept=".xlsx" disabled={busy}
             onChange={async e => {
               const file = e.target.files?.[0];
-              setBatch([]); setError('');
+              setBatch([]); setMissingNames(null); setError('');
               if (!file) return;
               setBusy(true);
-              try { setBatch(parseWorkbook(await file.arrayBuffer(), options, locations)); }
-              catch (err) { setError(err instanceof Error ? err.message : 'Không đọc được tệp.'); }
+              try { workbook.current = await file.arrayBuffer(); readWorkbook(workbook.current, options); }
+              catch { setError('Không đọc được tệp.'); }
               finally { setBusy(false); }
             }} />
+          {missingNames && <div role="status" className="space-y-3 rounded-xl border border-state-warning/40 bg-state-warning-soft p-4 text-sm text-ink">
+            <p className="font-semibold">Tệp có mục chưa có trong hệ thống:</p>
+            {missingNames.brands.length > 0 && <p>Thương hiệu: {missingNames.brands.join(', ')}</p>}
+            {missingNames.categories.length > 0 && <p>Danh mục: {missingNames.categories.join(', ')}</p>}
+            {canCreateCatalog
+              ? <Button size="sm" loading={busy} onClick={() => void addMissingNames()}>Thêm các mục này và đọc lại tệp</Button>
+              : <p>Hãy sửa tên trong tệp hoặc nhờ người có quyền Quản lý danh mục thêm trước.</p>}
+          </div>}
           {!!batch.length && <div className="max-h-52 overflow-auto rounded-xl border border-border p-3 text-sm">
             <strong>{batch.reduce((n, item) => n + item.quantity, 0)} món</strong>
             {batch.map((item, i) => <p key={i}>{item.quantity} × {item.name} · {item.size} · Giá bán {item.listedPrice.toLocaleString('vi-VN')} đ</p>)}
           </div>}
         </section>}
       </>}
-      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-        <Button variant="outline" disabled={busy} onClick={onClose}>Đóng</Button>
-        <Button type="submit" variant={canOffer ? 'outline' : 'primary'} disabled={busy || !options || (excel && !batch.length)}>Lưu vào kho</Button>
-        {canOffer && <Button type="submit" value="offer" disabled={busy || !options || (excel && !batch.length)}>Lưu và đưa lên bán</Button>}
-      </div>
     </form>
   </Modal>;
 }

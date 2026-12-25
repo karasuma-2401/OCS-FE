@@ -37,7 +37,10 @@ const { InventoryDetailPanel } = compile('../src/components/shop/inventory/Inven
   './InventoryImageLightbox': { InventoryImageLightbox: () => null },
   './inventoryHelpers': helpers,
 });
-const { InventoryEditModal } = compile('../src/components/shop/InventoryEditModal.tsx');
+const { InventoryEditModal } = compile('../src/components/shop/InventoryEditModal.tsx', {
+  '@/components/shop/catalog/CatalogCombobox': { CatalogTextCombobox: () => null },
+  '@/components/shop/inventory/LocationCombobox': { LocationCombobox: () => null },
+});
 const product = {
   id: 'p1', barcode: 'KG-001', name: 'Áo', size: 'M', conditionPercentage: 90,
   brand: 'Brand', category: 'Áo', listedPrice: 150000, sourceType: 'Consignment',

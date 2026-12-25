@@ -73,7 +73,6 @@ export function ContractPageLayout({
         }}
       />
       <main className={`${SHOP_MAIN_CLASS} print:m-0 print:p-0 print:w-full print:max-w-none`}>
-      {title && <h1 className="sr-only">{title}</h1>}
       <CustomerReturnButton />
       {title && (
         <div className="mb-5 print:hidden">
