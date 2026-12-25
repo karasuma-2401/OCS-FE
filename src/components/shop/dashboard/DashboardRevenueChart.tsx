@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { OverviewSeriesPoint } from '@/api/reports';
 import { EmptyState } from '@/components/shared';
 import { formatCompactVnd, formatMoney } from './dashboardData';
@@ -71,7 +71,19 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
   const activeKey = hoveredKey ?? selectedKey ?? peakPoint?.bucketKey ?? null;
   const activePoint = series.find(point => point.bucketKey === activeKey) ?? peakPoint;
 
-  if (series.length === 0 || maxValue === 0) {
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [plotWidth, setPlotWidth] = useState(0);
+  const hasRevenue = maxValue > 0;
+
+  useEffect(() => {
+    const plot = plotRef.current;
+    if (!plot) return;
+    const observer = new ResizeObserver(([entry]) => setPlotWidth(entry.contentRect.width));
+    observer.observe(plot);
+    return () => observer.disconnect();
+  }, [hasRevenue]);
+
+  if (!hasRevenue) {
     return (
       <EmptyState
         className="min-h-56 border-0 py-10"
@@ -89,7 +101,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
   const niceMax = maxValue > 0 ? maxValue : 1;
   const vbWidth = 640;
   const colStep = vbWidth / Math.max(series.length, 1);
-  const barWidth = Math.min(28, Math.max(7, colStep * 0.42));
+  const barWidth = Math.min(28, colStep * 0.42);
 
   const nodes = series.map((point, index) => {
     const cx = colStep * index + colStep / 2;
@@ -124,7 +136,9 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
       ? `${linePath} L ${nodes[nodes.length - 1].cx.toFixed(2)},${baseY} L ${nodes[0].cx.toFixed(2)},${baseY} Z`
       : '';
 
-  const labelStep = series.length <= 10 ? 1 : Math.ceil(series.length / 7);
+  const lastIndex = series.length - 1;
+  const minLabelSpacing = 56;
+  const labelStep = Math.ceil((minLabelSpacing * series.length) / Math.max(plotWidth, 1));
   const activeNode = nodes.find(node => node.point.bucketKey === activePoint?.bucketKey) ?? nodes[0];
   const isPeakActive = Boolean(peakPoint && activePoint && peakPoint.bucketKey === activePoint.bucketKey);
 
@@ -214,10 +228,9 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
         </div>
 
         {/* SVG + Interactive overlay */}
-        <div className="min-w-0 flex-1 overflow-x-auto pb-1">
+        <div ref={plotRef} className="min-w-0 flex-1 pb-1">
           <div
             className="relative"
-            style={{ minWidth: series.length > 14 ? `${series.length * 30}px` : undefined }}
             onMouseLeave={() => setHoveredKey(null)}
           >
             <svg
@@ -383,8 +396,10 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
             >
               {series.map((point, index) => {
                 const isActive = point.bucketKey === activePoint?.bucketKey;
-                const showLabel =
-                  index % labelStep === 0 || index === series.length - 1;
+                const showLabel = index === 0 || index === lastIndex ||
+                  (index % labelStep === 0 && lastIndex - index >= labelStep);
+                const edgeAlign = labelStep === 1 || lastIndex === 0 ? '' :
+                  index === 0 ? 'self-start' : index === lastIndex ? 'self-end' : '';
                 return (
                   <button
                     key={point.bucketKey}
@@ -394,10 +409,10 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                     onClick={() => setSelectedKey(point.bucketKey)}
                     aria-pressed={isActive}
                     aria-label={`${point.label}: ${formatMoney(point.posTotalRevenue)}`}
-                    className="group flex flex-1 cursor-pointer flex-col items-center justify-end rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight"
+                    className="group flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight"
                   >
                     <span
-                      className={`mt-auto pt-2 text-[11px] leading-none tabular-nums transition-colors ${
+                      className={`mt-auto whitespace-nowrap pt-2 text-[11px] leading-none tabular-nums transition-colors ${edgeAlign} ${
                         isActive
                           ? 'font-bold text-brand-ink-deep'
                           : 'font-medium text-brand-subtle group-hover:text-brand-highlight'
