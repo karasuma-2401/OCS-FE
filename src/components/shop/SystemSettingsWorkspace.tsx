@@ -38,7 +38,7 @@ export const SystemSettingsWorkspace: React.FC = () => {
 
   if (availableTabs.length === 0) {
     return (
-      <Card className="!bg-surface-active p-6">
+      <Card className="!bg-surface-default p-6">
         <p role="alert" className="text-sm text-state-danger">
           Bạn chưa được cấp quyền truy cập khu vực cấu hình hệ thống.
         </p>
@@ -277,7 +277,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         <SkeletonLoading variant="cards" count={2} label="Đang tải cấu hình hệ thống..." />
       ) : draft ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="!bg-surface-active !p-5" title="Thời hạn & Thanh toán">
+          <Card className="!bg-surface-default !p-5" title="Thời hạn & Thanh toán">
             <div className="space-y-4">
               <Input
                 type="number"
@@ -313,7 +313,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
             </div>
           </Card>
 
-          <Card className="!bg-surface-active !p-5" title="Hoa hồng mặc định theo hạng thương hiệu (%)">
+          <Card className="!bg-surface-default !p-5" title="Hoa hồng mặc định theo hạng thương hiệu (%)">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
                 type="number"

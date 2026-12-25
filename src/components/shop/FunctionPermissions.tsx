@@ -134,7 +134,7 @@ export function FunctionPermissions() {
   }
 
   if (loading) return <SkeletonLoading variant="permissions" label="Đang tải phân quyền..." />;
-  if (error && roles.length === 0) return <Card><ErrorState title="Không thể tải phân quyền" description={error} onRetry={() => void load()} /></Card>;
+  if (error && roles.length === 0) return <Card className="!bg-surface-default"><ErrorState title="Không thể tải phân quyền" description={error} onRetry={() => void load()} /></Card>;
 
   return (
     <div className="space-y-5">
@@ -160,9 +160,9 @@ export function FunctionPermissions() {
         />
       )}
 
-      {roles.length === 0 ? <Card><EmptyState title="Chưa có vai trò" description="Chưa có vai trò nào để thiết lập quyền." /></Card> : (
+      {roles.length === 0 ? <Card className="!bg-surface-default"><EmptyState title="Chưa có vai trò" description="Chưa có vai trò nào để thiết lập quyền." /></Card> : (
         <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <Card title="Vai trò" description="Chọn một vai trò để xem và chỉnh quyền." className="!bg-surface-active lg:sticky lg:top-5">
+          <Card title="Vai trò" description="Chọn một vai trò để xem và chỉnh quyền." className="!bg-surface-default lg:sticky lg:top-5">
             <div className="space-y-2" aria-label="Danh sách vai trò">
               {roles.map(role => (
                 <button
@@ -170,7 +170,7 @@ export function FunctionPermissions() {
                   type="button"
                   aria-pressed={role.id === activeRoleId}
                   onClick={() => selectRole(role.id)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-brand-pink-focus ${role.id === activeRoleId ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-surface-active text-ink hover:border-brand-lavender hover:bg-brand-pink-surface/40'}`}
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-brand-pink-focus ${role.id === activeRoleId ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-surface-default text-ink hover:border-brand-lavender hover:bg-brand-pink-surface/40'}`}
                 >
                   <span><strong className="block text-sm">{role.name}</strong><span className="text-xs text-muted">{role.code}</span></span>
                   <Badge variant="info">{role.permissionCodes.length} quyền</Badge>
@@ -179,7 +179,7 @@ export function FunctionPermissions() {
             </div>
           </Card>
 
-          {activeRole && <Card className="min-w-0 !bg-surface-active">
+          {activeRole && <Card className="min-w-0 !bg-surface-default">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">Thiết lập quyền</p>
