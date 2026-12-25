@@ -977,47 +977,6 @@ export function ContractPdfPage() {
       backTo={canManage ? '/shop/contracts' : '/shop/consignment'}
       backLabel={canManage ? 'Quản lý hợp đồng' : 'Tiếp nhận ký gửi'}
     >
-      {/* CSS @media print chuyên dụng cho văn bản hợp đồng chuẩn A4 */}
-      <style>{`
-        @media print {
-          @page {
-            size: A4 portrait;
-            margin: 12mm 15mm;
-          }
-          body {
-            background: white !important;
-            color: black !important;
-          }
-          body * {
-            visibility: hidden !important;
-          }
-          #contract-printable-sheet, #contract-printable-sheet * {
-            visibility: visible !important;
-          }
-          #contract-printable-sheet {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: white !important;
-            border: none !important;
-            box-shadow: none !important;
-            overflow: visible !important;
-          }
-          #contract-printable-sheet tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-          #contract-printable-sheet .signature-block {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-        }
-      `}</style>
-
       {loading ? (
         <Card className="!bg-white">
           <SkeletonLoading variant="detail" label="Đang tải chi tiết hợp đồng..." />
@@ -1089,6 +1048,7 @@ export function ContractPdfPage() {
             organizationName={contract.organizationName}
             headerText={contract.headerText}
             footerText={contract.footerText}
+            layout={contract.layout}
             signedAt={contract.signedAt}
             endsAt={contract.endsAt}
             expiryHandling={contract.expiryHandling}

@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import axios from 'axios';
+import type { ContractLayout } from '@/utils/contractLayout';
 
 export interface CreateContractRequest {
   appointmentId?: string;
@@ -76,9 +77,16 @@ export interface ContractDetail {
   organizationName?: string | null;
   headerText?: string | null;
   footerText?: string | null;
+  /** Hợp đồng tạo trước khi có cách trình bày thì để trống. */
+  layout?: ContractLayout | null;
 }
 export interface ContractPdfFieldMapping { field: string; page: number; x: number; y: number; width: number; height: number }
 export interface ContractTemplate {
+  /** 0 là mẫu chuẩn chưa lưu lần nào. */
+  id: number;
+  name: string;
+  isActive: boolean;
+  layout?: ContractLayout | null;
   title: string;
   organizationName: string;
   headerText: string;
@@ -97,6 +105,24 @@ export async function getIntakeTemplate(): Promise<ContractTemplate> {
 }
 export async function getManagedTemplate(): Promise<ContractTemplate> {
   return (await apiClient.get<ContractTemplate>('/contract-template')).data;
+}
+export async function listContractTemplates(): Promise<ContractTemplate[]> {
+  return (await apiClient.get<ContractTemplate[]>('/contract-template/all')).data;
+}
+export async function getStandardTemplate(): Promise<ContractTemplate> {
+  return (await apiClient.get<ContractTemplate>('/contract-template/standard')).data;
+}
+export async function createContractTemplate(template: ContractTemplate): Promise<ContractTemplate> {
+  return (await apiClient.post<ContractTemplate>('/contract-template', template)).data;
+}
+export async function updateContractTemplate(template: ContractTemplate): Promise<ContractTemplate> {
+  return (await apiClient.put<ContractTemplate>(`/contract-template/${template.id}`, template)).data;
+}
+export async function applyContractTemplate({ id, version }: Pick<ContractTemplate, 'id' | 'version'>): Promise<ContractTemplate> {
+  return (await apiClient.post<ContractTemplate>(`/contract-template/${id}/apply`, { version })).data;
+}
+export async function deleteContractTemplate(id: number): Promise<void> {
+  await apiClient.delete(`/contract-template/${id}`);
 }
 export async function getSampleContractBackground(): Promise<Blob> {
   return (await apiClient.get<Blob>('/contract-template/sample-background', { responseType: 'blob' })).data;
@@ -146,6 +172,7 @@ export async function getContractDetail(id: string): Promise<ContractDetail> {
       organizationName: raw.organizationName || raw.OrganizationName || raw.organizationNameSnapshot || raw.OrganizationNameSnapshot || raw.template?.organizationName || raw.Template?.OrganizationName || null,
       headerText: raw.headerText || raw.HeaderText || raw.headerTextSnapshot || raw.HeaderTextSnapshot || raw.template?.headerText || raw.Template?.HeaderText || null,
       footerText: raw.footerText || raw.FooterText || raw.footerTextSnapshot || raw.FooterTextSnapshot || raw.template?.footerText || raw.Template?.FooterText || null,
+      layout: raw.layout || raw.Layout || null,
       products: Array.isArray(productsRaw) ? productsRaw.map((p: any) => ({
         id: p.id || p.Id || '',
         name: p.name || p.Name || '',

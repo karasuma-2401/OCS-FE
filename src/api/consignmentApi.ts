@@ -1,5 +1,6 @@
 import { apiClient, resolveImageUrl } from './client';
 import type { CommissionTierRates } from './systemConfig';
+import type { ContractLayout } from '@/utils/contractLayout';
 import type {
   CreateReceptionRequest,
   ReceptionContractResult,
@@ -143,6 +144,7 @@ export function getTierDefaultCommissionRate(tier?: BrandTierType, tiers?: Commi
 }
 
 export interface ReceptionTemplate {
+  layout?: ContractLayout | null;
   title: string;
   organizationName: string;
   headerText: string;
