@@ -20,6 +20,8 @@ export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { Form } from "./Form";
 export type { FormProps } from "./Form";
+export { ImageLightboxModal } from "./ImageLightboxModal";
+export type { ImageLightboxModalProps } from "./ImageLightboxModal";
 export { InlineError } from "./InlineError";
 export { Input } from "./Input";
 export type { InputProps } from "./Input";

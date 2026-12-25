@@ -745,14 +745,14 @@ export function BarcodePrintPage() {
                                 e.stopPropagation();
                                 handleCopyBarcode(item);
                               }}
-                              title="Nhấn để sao chép mã barcode"
-                              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-ink transition hover:border-brand-highlight"
+                              title={`Nhấn để sao chép mã barcode: ${item.barcode}`}
+                              className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border bg-white px-2 py-0.5 text-left font-mono text-xs font-bold tracking-wider text-ink transition hover:border-brand-highlight"
                             >
-                              <span>{item.barcode}</span>
+                              <span className="min-w-0 break-all">{item.barcode}</span>
                               {isCopied ? (
-                                <Check size={12} className="text-state-success" aria-hidden="true" />
+                                <Check size={12} className="shrink-0 text-state-success" aria-hidden="true" />
                               ) : (
-                                <Copy size={12} className="text-muted" aria-hidden="true" />
+                                <Copy size={12} className="shrink-0 text-muted" aria-hidden="true" />
                               )}
                             </button>
 
@@ -859,14 +859,14 @@ export function BarcodePrintPage() {
                             <button
                               type="button"
                               onClick={() => handleCopyBarcode(item)}
-                              title="Nhấn để sao chép mã barcode"
-                              className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-white px-2 py-1 font-mono text-xs font-bold tracking-wider text-ink transition hover:border-brand-highlight"
+                              title={`Nhấn để sao chép mã barcode: ${item.barcode}`}
+                              className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border/80 bg-white px-2 py-1 text-left font-mono text-xs font-bold tracking-wider text-ink transition hover:border-brand-highlight"
                             >
-                              <span>{item.barcode}</span>
+                              <span className="min-w-0 break-all">{item.barcode}</span>
                               {isCopied ? (
-                                <Check size={12} className="text-state-success" aria-hidden="true" />
+                                <Check size={12} className="shrink-0 text-state-success" aria-hidden="true" />
                               ) : (
-                                <Copy size={12} className="text-muted" aria-hidden="true" />
+                                <Copy size={12} className="shrink-0 text-muted" aria-hidden="true" />
                               )}
                             </button>
                           </td>

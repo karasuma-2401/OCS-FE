@@ -522,7 +522,7 @@ export function AuditLogsPanel() {
                   : 'Ẩn log thông báo cũ'}
             </Button>
             <Button
-              variant="outline"
+              variant="excel"
               size="sm"
               loading={exporting}
               loadingText="Đang xuất..."

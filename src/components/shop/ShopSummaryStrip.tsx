@@ -154,10 +154,10 @@ export function ShopSummaryStrip<T extends string>({
       aria-busy={loading}
       aria-label={ariaLabel}
     >
-      {/* Viền trượt mượt theo thẻ KPI đang chọn */}
+      {/* Viền trượt mượt theo thẻ KPI đang chọn (chỉ vẽ viền, không phủ nền đè lên chữ) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-10 rounded-2xl border border-brand-highlight/60 bg-brand-pink-surface/25 shadow-xs transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] will-change-transform motion-reduce:transition-none"
+        className="pointer-events-none absolute left-0 top-0 z-10 rounded-card border-[1.5px] border-brand-highlight/75 shadow-xs transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] will-change-transform motion-reduce:transition-none"
         style={{
           width: `${indicator.width}px`,
           height: `${indicator.height}px`,
@@ -190,7 +190,7 @@ export function ShopSummaryStrip<T extends string>({
             <Card
               className={`flex h-full w-full flex-col justify-between !p-4 transition-all duration-200 ${
                 active
-                  ? "!border-transparent !bg-white shadow-xs"
+                  ? "!border-transparent !bg-brand-pink-surface/45 shadow-xs"
                   : "!bg-white hover:!border-brand-pink-focus hover:-translate-y-1 hover:shadow-md"
               }`}
             >

@@ -76,6 +76,9 @@ test('shared button preserves button type, loading and disabled behavior', () =>
   assert.match(html, /disabled=""/);
   assert.match(html, /ocs-button--primary/);
   assert.match(html, /Đang lưu/);
+  const excelHtml = renderToStaticMarkup(React.createElement(Button, { variant: 'excel' }, 'Xuất Excel'));
+  assert.match(excelHtml, /bg-excel/);
+  assert.match(excelHtml, /text-white/);
 });
 
 test('table renders rows and empty state; legacy ui exports the same components', () => {
@@ -166,4 +169,29 @@ test('AlertBanner and Toast support semantic variants, actions, and accessibilit
   );
   assert.match(dismissibleBanner, /-my-1\.5/);
   assert.match(dismissibleToast, /-my-1\.5/);
+});
+
+test('image lightbox modal renders close button, image and download link', () => {
+  const { ImageLightboxModal } = loadComponent('ImageLightboxModal');
+  const originalDocument = globalThis.document;
+  globalThis.document = { body: {} };
+  try {
+    const html = renderToStaticMarkup(
+      React.createElement(ImageLightboxModal, {
+        open: true,
+        src: 'blob:https://ocs.test/proof-1',
+        alt: 'Chứng từ giải ngân',
+        title: 'Chứng từ giải ngân',
+        downloadName: 'chung-tu.png',
+        onClose() {},
+      }),
+    );
+    assert.match(html, /role="dialog"/);
+    assert.match(html, /aria-label="Đóng xem ảnh"/);
+    assert.match(html, /src="blob:https:\/\/ocs\.test\/proof-1"/);
+    assert.match(html, /download="chung-tu\.png"/);
+    assert.match(html, /Đóng/);
+  } finally {
+    globalThis.document = originalDocument;
+  }
 });

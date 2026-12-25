@@ -1141,22 +1141,22 @@ export function InventoryManagement() {
                             <p className="mt-1 truncate text-xs text-text-secondary">
                               {item.brand} · Size {item.size} · {item.category}
                             </p>
-                            <div className="mt-2 flex items-center gap-1.5">
+                            <div className="mt-2 flex min-w-0 items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   copyBarcode(item.barcode, item.id);
                                 }}
-                                title="Sao chép mã barcode"
+                                title={`Sao chép mã barcode: ${item.barcode}`}
                                 aria-label={`Sao chép mã barcode ${item.barcode}`}
-                                className="inline-flex items-center gap-1 rounded-md bg-surface-dashboard px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
+                                className="inline-flex max-w-full items-center gap-1 rounded-md bg-surface-dashboard px-1.5 py-0.5 text-left font-mono text-[11px] font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
                               >
-                                {item.barcode}
+                                <span className="min-w-0 truncate">{item.barcode}</span>
                                 {copiedId === item.id ? (
-                                  <Check size={11} className="animate-inv-pop text-state-success" aria-hidden="true" />
+                                  <Check size={11} className="shrink-0 animate-inv-pop text-state-success" aria-hidden="true" />
                                 ) : (
-                                  <Copy size={10} className="text-muted" aria-hidden="true" />
+                                  <Copy size={10} className="shrink-0 text-muted" aria-hidden="true" />
                                 )}
                               </button>
                               {copiedId === item.id && (
@@ -1319,21 +1319,21 @@ export function InventoryManagement() {
                                           copyBarcode(item.barcode, item.id);
                                         }}
                                         onDoubleClick={(e) => e.stopPropagation()}
-                                        title="Sao chép mã barcode"
+                                        title={`Sao chép mã barcode: ${item.barcode}`}
                                         aria-label={`Sao chép mã barcode ${item.barcode}`}
-                                        className="inline-flex items-center gap-1 rounded bg-surface-dashboard px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
+                                        className="inline-flex max-w-full items-center gap-1 rounded bg-surface-dashboard px-1.5 py-0.5 text-left font-mono text-[11px] font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
                                       >
-                                        <span>{item.barcode}</span>
+                                        <span className="min-w-0 break-all">{item.barcode}</span>
                                         {copiedId === item.id ? (
                                           <Check
                                             size={11}
-                                            className="animate-inv-pop text-state-success"
+                                            className="shrink-0 animate-inv-pop text-state-success"
                                             aria-hidden="true"
                                           />
                                         ) : (
                                           <Copy
                                             size={10}
-                                            className="text-muted"
+                                            className="shrink-0 text-muted"
                                             aria-hidden="true"
                                           />
                                         )}

@@ -23,6 +23,7 @@ import {
   DetailSplitLayout,
   EmptyState,
   Input,
+  PageHeaderCard,
   SkeletonLoading,
 } from '@/components/shared';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
@@ -471,7 +472,7 @@ export const NotificationsPage: React.FC = () => {
       {unreadCount > 0 && (
         <Button
           size="sm"
-          variant="secondary"
+          variant="primary"
           onClick={() => void center?.markAllAsRead()}
           startIcon={<CheckCheck size={14} aria-hidden="true" />}
         >
@@ -489,12 +490,13 @@ export const NotificationsPage: React.FC = () => {
         unreadCount={unreadCount}
         opsCount={opsCount}
         financeCount={financeCount}
+        loading={loading && notifications.length === 0}
         activeFilter={activeSummaryCard}
         onSelectFilter={handleSummaryCardSelect}
       />
 
       {/* Unified Inbox Toolbar */}
-      <Card>
+      <Card className="!border-border !bg-white shadow-xs">
         <div className="flex flex-col gap-3">
           {/* Hàng 1: Tìm kiếm rộng + Làm mới + Chế độ xem (cùng chiều cao ~42px, không bị rớt dòng lửng) */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -535,7 +537,7 @@ export const NotificationsPage: React.FC = () => {
               <div
                 role="group"
                 aria-label="Chế độ hiển thị"
-                className="relative hidden lg:grid grid-cols-2 rounded-xl border border-border bg-surface p-1"
+                className="relative hidden lg:grid grid-cols-2 rounded-xl border border-border bg-surface-dashboard p-1"
               >
                 <div
                   aria-hidden="true"
@@ -584,7 +586,7 @@ export const NotificationsPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div
               ref={tabTrackRef}
-              className="relative inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-surface p-1 [scrollbar-width:none]"
+              className="relative inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border/70 bg-surface-dashboard p-1 [scrollbar-width:none]"
             >
               {sliderStyle.ready && (
                 <div
@@ -625,8 +627,8 @@ export const NotificationsPage: React.FC = () => {
                         isActive
                           ? tab.key === 'unread' || tab.key === 'today_unread'
                             ? 'bg-brand-pink-light text-brand-highlight'
-                            : 'bg-surface text-ink'
-                          : 'bg-paper/80 text-muted'
+                            : 'bg-surface-dashboard text-brand-ink'
+                          : 'bg-white/90 text-muted'
                       }`}
                     >
                       {tab.count}
@@ -677,8 +679,8 @@ export const NotificationsPage: React.FC = () => {
                   }}
                   className={`inline-flex min-h-8 shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                     active
-                      ? 'border-ink bg-ink text-paper shadow-2xs'
-                      : 'border-border bg-white text-text-secondary hover:border-brand-highlight/60 hover:bg-brand-pink-surface/50 hover:text-ink'
+                      ? 'border-brand-pink/70 bg-brand-pink-light text-brand-highlight shadow-2xs'
+                      : 'border-border bg-white text-text-secondary hover:border-brand-pink/60 hover:bg-brand-pink-surface/60 hover:text-brand-ink'
                   }`}
                 >
                   {icon}
@@ -692,8 +694,8 @@ export const NotificationsPage: React.FC = () => {
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                       active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-surface text-text-muted'
+                        ? 'bg-white/85 text-brand-highlight'
+                        : 'bg-surface-dashboard text-text-muted'
                     }`}
                   >
                     {count}
@@ -733,7 +735,7 @@ export const NotificationsPage: React.FC = () => {
 
       {/* Smart Split-Pane Inbox: Flat Divided List + Right Quick Preview Panel */}
       <DetailSplitLayout open={splitOpen}>
-        <Card className="overflow-hidden !bg-white !p-0">
+        <Card className="overflow-hidden !border-border !bg-white !p-0 shadow-xs">
           <div className="h-0.5 w-full overflow-hidden bg-transparent" aria-hidden="true">
             {loading && notifications.length > 0 && (
               <div className="animate-inv-progress-indeterminate h-full w-1/3 bg-brand-highlight" />
@@ -854,7 +856,7 @@ export const NotificationsPage: React.FC = () => {
                                   splitOpen ? 'truncate' : 'line-clamp-2 sm:text-[13px]'
                                 }`}
                               >
-                                {splitOpen
+                                {splitOpen && highlights.length === 0
                                   ? formatNotificationCompactSummary(item.title, item.content)
                                   : item.content}
                               </p>
@@ -971,7 +973,7 @@ export const NotificationsPage: React.FC = () => {
               formatNotificationRelativeTime(selectedNotification.sentAt)
             }
             onClose={() => setInspectorDismissed(true)}
-            className="animate-inv-panel-in border border-border shadow-sm"
+            className="animate-inv-panel-in border border-border shadow-xs"
           >
             <div className="flex min-h-[25rem] flex-col justify-between p-5">
               <div className="space-y-4">
@@ -1212,23 +1214,13 @@ export const NotificationsPage: React.FC = () => {
   }
 
   return (
-    <div className="mx-auto w-[min(calc(100%_-_2.5rem),1180px)] py-8 sm:py-12">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-pink-surface text-brand-highlight">
-            <Bell size={23} aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-highlight">
-              TRUNG TÂM THÔNG BÁO OCS
-            </p>
-            <h1 className="mt-0.5 text-2xl font-extrabold text-brand-ink">
-              Thông báo của bạn
-            </h1>
-          </div>
-        </div>
-        {headerControls}
-      </div>
+    <div className="landing-container mx-auto w-[min(calc(100%_-_5rem),1320px)] max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)] space-y-5 py-8 sm:py-12 [&_h2]:!mt-0 [&_h2]:!text-lg [&_h2]:!tracking-normal">
+      <PageHeaderCard
+        icon={<Bell size={22} aria-hidden="true" />}
+        title="Thông báo của bạn"
+        description="Theo dõi lịch hẹn ký gửi, hợp đồng, thu mua và thanh toán theo thời gian thực."
+        actions={headerControls}
+      />
       {content}
     </div>
   );

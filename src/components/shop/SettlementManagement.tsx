@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Banknote, Check, CheckCircle2, Clock3, FileCheck2, RefreshCw, Search, Send, Wallet, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, Banknote, Check, CheckCircle2, Clock3, FileCheck2, Maximize2, RefreshCw, Search, Send, Wallet, X } from 'lucide-react';
 import { settlementsApi, type Payout, type PayoutHistory, type SettlementContract, type SettlementLine, type SettlementPreview } from '@/api/settlements';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, ImageLightboxModal, Input, Modal, PageHeaderCard, Pagination, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { DecimalMoneyInput, parseDecimalMoney, toDecimalMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
@@ -114,18 +114,43 @@ const resolveEligibilityFactors = (item: {
 function PayoutProof({ payoutId, uploadedUrl }: { payoutId?: string; uploadedUrl?: string }) {
   const [src, setSrc] = useState('');
   const [failed, setFailed] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   useEffect(() => {
     let objectUrl = '';
     let active = true;
     setSrc('');
     setFailed(false);
+    setLightboxOpen(false);
     const load = payoutId ? settlementsApi.readProof(payoutId) : uploadedUrl ? settlementsApi.readUploadedProof(uploadedUrl) : Promise.reject(new Error('Missing proof'));
     void load.then(blob => { objectUrl = URL.createObjectURL(blob); if (active) setSrc(objectUrl); }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [payoutId, uploadedUrl]);
-  return src
-    ? <a href={src} target="_blank" rel="noreferrer"><img src={src} alt="Chứng từ giải ngân" className="max-h-64 rounded-card border border-border object-contain" /></a>
-    : <span className="text-xs text-muted">{failed ? 'Không tải được chứng từ giải ngân.' : 'Đang tải chứng từ…'}</span>;
+  return src ? (
+    <>
+      <button
+        type="button"
+        onClick={() => setLightboxOpen(true)}
+        aria-label="Phóng to ảnh chứng từ giải ngân"
+        className="group relative inline-flex max-w-full overflow-hidden rounded-card border border-border bg-white focus-visible:outline-2 focus-visible:outline-brand-highlight"
+      >
+        <img src={src} alt="Chứng từ giải ngân" className="max-h-64 object-contain" />
+        <span className="absolute inset-0 flex items-center justify-center gap-1.5 bg-ink/40 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <Maximize2 size={15} aria-hidden="true" />
+          Phóng to ảnh
+        </span>
+      </button>
+      <ImageLightboxModal
+        open={lightboxOpen}
+        src={src}
+        alt="Chứng từ giải ngân"
+        title="Chứng từ giải ngân"
+        downloadName={payoutId ? `chung-tu-${payoutId}.png` : 'chung-tu-giai-ngan.png'}
+        onClose={() => setLightboxOpen(false)}
+      />
+    </>
+  ) : (
+    <span className="text-xs text-muted">{failed ? 'Không tải được chứng từ giải ngân.' : 'Đang tải chứng từ…'}</span>
+  );
 }
 
 function SettlementLines({ lines, emptyText = 'Chưa có khoản tiền đủ điều kiện quyết toán.' }: { lines: SettlementLine[]; emptyText?: string }) {
