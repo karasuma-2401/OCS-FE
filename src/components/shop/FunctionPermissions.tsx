@@ -10,6 +10,7 @@ const groupNames: Record<string, string> = {
   appointments: 'Lịch hẹn',
   customers: 'Khách hàng',
   products: 'Kho hàng',
+  catalogs: 'Danh mục',
   sales: 'Bán hàng',
   reports: 'Báo cáo',
   settings: 'Cấu hình',

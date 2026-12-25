@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ChevronDown, ChevronUp, ClipboardCheck } from 'lucide-react';
 import { buyoutsApi, type Buyout, type BuyoutApprovalConfig, type BuyoutInspection } from '@/api/buyouts';
-import { COMMON_SIZES, type BrandOption, type CategoryOption } from '@/api/consignmentApi';
+import type { BrandOption, CategoryOption } from '@/api/consignmentApi';
 import { parseProblemDetails } from '@/api/auth';
 import { getContractCustomer, updateContractCustomer, type ContractCustomer, type GuestCustomer } from '@/api/contracts';
 import { useAuth } from '@/context/AuthContext';
@@ -10,6 +10,7 @@ import type { BuyoutCustomer } from '@/api/buyouts';
 import { ReceptionTimeline } from '@/components/shop/reception/ReceptionTimeline';
 import { ReceptionCustomerLookup } from '@/components/shop/reception/ReceptionCustomerLookup';
 import { Badge, Button, Card, Combobox, ErrorState, Input, SkeletonLoading } from '@/components/shared';
+import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
 import { dispatchGlobalToast } from '@/context/ToastContext';
 
 interface Props { canInspect: boolean; initialInspection?: boolean; onBusyChange: (busy: boolean) => void; onCreated: (buyout: Buyout) => void }
@@ -80,6 +81,7 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
   const [newCustomer, setNewCustomer] = useState<GuestCustomer | null>(null);
   const [name, setName] = useState('');
   const [size, setSize] = useState('');
+  const [material, setMaterial] = useState('');
   const [description, setDescription] = useState('');
   const [condition, setCondition] = useState('100');
   const [brandId, setBrandId] = useState('');
@@ -171,7 +173,7 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
     if (missing.length) { setError(`Vui lòng bổ sung: ${missing.join(', ')}.`); return; }
     setWorking(true); setError('');
     try {
-      const item = await buyoutsApi.inspect({ customerId: customerId.trim(), name: name.trim(), size: size.trim(), description: description.trim() || null, conditionPercentage: Number(condition), brandId, categoryId, inspectionNotes: notes.trim(), passed: true });
+      const item = await buyoutsApi.inspect({ customerId: customerId.trim(), name: name.trim(), size: size.trim(), material: material.trim() || null, description: description.trim() || null, conditionPercentage: Number(condition), brandId, categoryId, inspectionNotes: notes.trim(), passed: true });
       setInspections(current => [item, ...current.filter(record => record.id !== item.id)]); setInspectionId(item.id); setShowInspection(false); setActiveStep(1); setMessage('Đã ghi nhận kiểm định. Nhập giá để lập phiếu.');
     } catch (err) {
       const problem = parseProblemDetails(err);
@@ -213,13 +215,16 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
         <Card className="!bg-white" title="Sản phẩm tiếp nhận" actions={<Badge variant="info">1 sản phẩm</Badge>}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input variant="filter" label="Tên sản phẩm" value={name} onChange={event => setName(event.target.value)} maxLength={200} required />
-            <Combobox label="Kích cỡ" value={size} onChange={setSize} placeholder="Chọn kích thước" options={COMMON_SIZES.map(value => ({ value, label: value }))} />
-            <Combobox label="Thương hiệu" value={brandId} onChange={setBrandId} placeholder="Chọn thương hiệu" options={brands.map(item => ({ value: item.id, label: item.name }))} />
-            <Combobox label="Danh mục" value={categoryId} onChange={setCategoryId} placeholder="Chọn danh mục" options={categories.map(item => ({ value: item.id, label: item.name }))} />
+            <CatalogTextCombobox type="sizes" label="Kích cỡ" value={size} onChange={setSize} />
+            <CatalogCombobox type="brands" label="Thương hiệu" value={brandId} onChange={setBrandId} items={brands}
+              onCreated={item => { setBrands(current => [...current, { id: item.id, name: item.name, tier: item.tier ?? 'NoBrand', defaultCommissionRate: item.commissionRate ?? 0 }]); setBrandId(item.id); }} />
+            <CatalogCombobox type="categories" label="Danh mục" value={categoryId} onChange={setCategoryId} items={categories}
+              onCreated={item => { setCategories(current => [...current, item]); setCategoryId(item.id); }} />
+            <CatalogTextCombobox type="materials" label="Chất liệu" value={material} onChange={setMaterial} />
             <Input variant="filter" label="Tình trạng (%)" type="number" min="0" max="100" step="1" value={condition} onChange={event => setCondition(event.target.value)} required />
-            <Input variant="filter" label="Mô tả sản phẩm" value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} />
+            <div className="sm:col-span-2"><Input variant="filter" label="Mô tả sản phẩm" value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} /></div>
           </div>
-          <div className="mt-4"><Input variant="filter" label="Ghi chú kiểm định" placeholder="Chất liệu, dấu hiệu sử dụng, lỗi đã kiểm tra…" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1000} required /></div>
+          <div className="mt-4"><Input variant="filter" label="Ghi chú kiểm định" placeholder="Dấu hiệu sử dụng, lỗi đã kiểm tra…" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1000} required /></div>
           <label className={`mt-4 flex items-start gap-2 rounded-xl border p-4 text-sm text-ink ${confirmationError ? 'border-state-danger-border bg-state-danger-soft' : 'border-transparent bg-brand-pink-surface'}`}><input type="checkbox" checked={passed} aria-invalid={confirmationError || undefined} onChange={event => { setPassed(event.target.checked); if (event.target.checked) { setConfirmationError(false); setError(''); } }} className="mt-1 accent-brand-highlight" />Tôi đã kiểm tra và xác nhận sản phẩm đạt yêu cầu thu mua. <span className="text-state-danger" aria-hidden="true">*</span></label>
         </Card>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-5">
@@ -233,7 +238,7 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
         <Card className="!bg-white" title="Thông tin đề nghị thu mua" actions={canInspect && <Button variant="outline" size="sm" onClick={() => { setShowInspection(true); setActiveStep(0); setMessage(''); setError(''); }}>Kiểm định món mới</Button>}>
           <Combobox label="Sản phẩm đã kiểm định" value={inspectionId} onChange={value => { setInspectionId(value); setPurchasePrice(''); setListedPrice(''); }} placeholder="Chọn bản kiểm định khả dụng" options={available.map(item => ({ value: item.id, label: `${item.name} · ${item.size} · ${item.customerName} · ${new Date(item.createdAt).toLocaleDateString('vi-VN')}` }))} />
           {available.length === 0 && <p className="mt-3 text-sm text-muted">Chưa có bản kiểm định khả dụng.{canInspect ? ' Chọn Kiểm định món mới để bắt đầu tiếp nhận.' : ' Nhờ nhân viên có quyền tiếp nhận ghi nhận kiểm định.'}</p>}
-          {selected && <div className="mt-4 rounded-xl bg-brand-pink-surface p-4"><dl className="grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-muted">Khách hàng</dt><dd className="mt-1 font-semibold text-brand-ink">{selected.customerName}</dd></div><div><dt className="text-muted">Sản phẩm</dt><dd className="mt-1 font-semibold text-brand-ink">{selected.name}</dd></div><div><dt className="text-muted">Thương hiệu · danh mục</dt><dd className="mt-1">{selected.brandName} · {selected.categoryName}</dd></div><div><dt className="text-muted">Kích cỡ · tình trạng</dt><dd className="mt-1">{selected.size} · {selected.conditionPercentage}%</dd></div></dl><p className="mt-4 border-t border-border pt-3 text-sm text-muted">Kiểm định: {selected.inspectionNotes}</p></div>}
+          {selected && <div className="mt-4 rounded-xl bg-brand-pink-surface p-4"><dl className="grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-muted">Khách hàng</dt><dd className="mt-1 font-semibold text-brand-ink">{selected.customerName}</dd></div><div><dt className="text-muted">Sản phẩm</dt><dd className="mt-1 font-semibold text-brand-ink">{selected.name}</dd></div><div><dt className="text-muted">Thương hiệu · danh mục</dt><dd className="mt-1">{selected.brandName} · {selected.categoryName}</dd></div><div><dt className="text-muted">Kích cỡ · chất liệu · tình trạng</dt><dd className="mt-1">{[selected.size, selected.material, `${selected.conditionPercentage}%`].filter(Boolean).join(' · ')}</dd></div></dl><p className="mt-4 border-t border-border pt-3 text-sm text-muted">Kiểm định: {selected.inspectionNotes}</p></div>}
         </Card>
         <Card className="!bg-white" title="Giá mua và giá bán dự kiến">
           <p className="mb-4 rounded-xl bg-brand-pink-surface p-3 text-sm text-text-secondary">{configUnavailable ? 'Không thể tải cấu hình tự duyệt. Kết quả xét duyệt sẽ được xác định khi gửi phiếu.' : !approvalConfig ? 'Đang tải cấu hình tự duyệt…' : approvalConfig.enabled && approvalConfig.threshold !== null ? `Ngưỡng tự duyệt hiện tại: ${formatCurrency(approvalConfig.threshold)}. Cấu hình có thể thay đổi trước khi gửi phiếu.` : 'Tính năng tự duyệt đang tắt. Mọi phiếu mua đứt đều yêu cầu quản lý duyệt.'}</p>

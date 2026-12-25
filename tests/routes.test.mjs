@@ -23,6 +23,7 @@ test('shop navigation resolves English paths to the right screens and keeps perm
   }
   assert.equal(permissions.firstAllowedScreen(['screens.inventory']), '/shop/inventory');
   assert.equal(permissions.firstAllowedScreen(['screens.consignment']), null);
+  assert.equal(permissions.firstAllowedScreen(['catalogs.manage']), '/shop/catalogs');
   assert.equal(permissions.firstAllowedScreen(['screens.consignment', 'appointments.staff.read']), '/shop/consignment');
   assert.equal(permissions.getPostLoginPath(['Admin'], ['screens.reports', 'reports.read']), '/shop/dashboard');
   assert.equal(permissions.getPostLoginPath(['Manager'], ['screens.reports', 'reports.read']), '/shop/dashboard');

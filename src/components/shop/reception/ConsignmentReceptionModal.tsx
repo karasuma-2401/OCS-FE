@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { dispatchGlobalToast } from '@/context/ToastContext';
 import { Badge, Button, Card, Combobox, DatePicker, EmptyState, Input, Modal, Table, type TableColumn } from '@/components/shared';
 import { ContractSignature } from '@/components/shop/ContractSignature';
+import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
 import { SafeMoneyInput, validReceptionPrice } from '@/components/shop/ContractMoneyInput';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
 import { ReceptionTimeline } from './ReceptionTimeline';
@@ -37,8 +38,6 @@ import { ItemPhotoModal } from './ItemPhotoModal';
 import { ReceptionPrintModal, BUYOUT_RECEPTION_TERMS } from './ReceptionPrintModal';
 import {
   DEFAULT_BRANDS,
-  COMMON_MATERIALS,
-  COMMON_SIZES,
   consignmentApi,
   getTierDefaultCommissionRate,
   type CategoryOption,
@@ -471,6 +470,17 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
       cancelled = true;
     };
   }, [open, initialAppointment]);
+
+  const selectItemBrand = (brand: BrandOption) => {
+    const rate = brand.defaultCommissionRate > 0 ? brand.defaultCommissionRate : getTierDefaultCommissionRate(brand.tier, tierRates);
+    setItemForm(prev => ({ ...prev, brandId: brand.id, brand: brand.name, commissionRate: rate, commissionRateInput: String(rate) }));
+    clearItemFormError('brandId');
+    clearItemFormError('commissionRate');
+  };
+  const selectItemCategory = (categoryId: string, category = '') => {
+    setItemForm(prev => ({ ...prev, categoryId, category }));
+    clearItemFormError('categoryId');
+  };
 
   const [submitting, setSubmitting] = useState(false);
   const stats = useMemo(() => {
@@ -1393,67 +1403,55 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
             />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Combobox
+              <CatalogCombobox
+                type="brands"
                 label="Thương hiệu *"
                 value={itemForm.brandId}
-                placeholder="Chọn thương hiệu"
                 error={itemFormErrors.brandId}
                 menuClassName="max-h-48"
-                options={brands.map(brand => ({ value: brand.id, label: brand.name }))}
+                items={brands}
                 onChange={value => {
                   const brand = brands.find(b => b.id === value);
-                  if (brand) {
-                    const rate = brand.defaultCommissionRate > 0 ? brand.defaultCommissionRate : getTierDefaultCommissionRate(brand.tier, tierRates);
-                    setItemForm(prev => ({
-                      ...prev,
-                      brandId: brand.id,
-                      brand: brand.name,
-                      commissionRate: rate,
-                      commissionRateInput: String(rate),
-                    }));
-                    clearItemFormError('brandId');
-                    clearItemFormError('commissionRate');
-                  }
+                  if (brand) selectItemBrand(brand);
+                  else setItemForm(prev => ({ ...prev, brandId: '', brand: '' }));
+                }}
+                onCreated={item => {
+                  const brand: BrandOption = { id: item.id, name: item.name, tier: item.tier ?? 'NoBrand', defaultCommissionRate: item.commissionRate ?? 0 };
+                  setBrands(current => [...current, brand]);
+                  selectItemBrand(brand);
                 }}
               />
-              <Combobox
+              <CatalogCombobox
+                type="categories"
                 label="Danh mục *"
                 value={itemForm.categoryId}
-                placeholder="Chọn danh mục"
                 error={itemFormErrors.categoryId}
                 menuClassName="max-h-48"
-                options={categories.map(category => ({ value: category.id, label: category.name }))}
-                onChange={value => {
-                  const cat = categories.find(c => c.id === value);
-                  setItemForm(prev => ({
-                    ...prev,
-                    categoryId: value,
-                    category: cat?.name || '',
-                  }));
-                  clearItemFormError('categoryId');
+                items={categories}
+                onChange={value => selectItemCategory(value, categories.find(c => c.id === value)?.name)}
+                onCreated={item => {
+                  setCategories(current => [...current, item]);
+                  selectItemCategory(item.id, item.name);
                 }}
               />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Combobox
+              <CatalogTextCombobox
+                type="sizes"
                 label="Kích thước *"
                 value={itemForm.size}
-                placeholder="Chọn kích thước"
                 error={itemFormErrors.size}
-                menuClassName="max-h-48"
-                options={COMMON_SIZES.map(value => ({ value, label: value }))}
                 onChange={value => {
                   setItemForm(prev => ({ ...prev, size: value }));
                   clearItemFormError('size');
                 }}
               />
-              <Combobox
+              <CatalogTextCombobox
+                type="materials"
                 label="Chất liệu"
                 value={itemForm.material || ''}
-                placeholder="Chọn chất liệu"
                 menuClassName="max-h-48"
-                options={COMMON_MATERIALS.map(value => ({ value, label: value }))}
                 onChange={value => setItemForm(prev => ({ ...prev, material: value }))}
               />
             </div>

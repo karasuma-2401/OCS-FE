@@ -25,6 +25,7 @@ new Function('require', 'module', 'exports', compiled)(name => {
   if (name === './buyout/BuyoutCreateForm') return { BuyoutCreateForm: wrapper };
   if (name === './ShopSummaryStrip') return { ShopSummaryStrip: () => null };
   if (name === './ListFilterChips') return { ListFilterChips: () => null };
+  if (name === '@/components/shop/inventory/LocationCombobox') return { LocationCombobox: () => null };
   if (name.startsWith('@/api/')) return {};
   return require(name);
 }, moduleObject, moduleObject.exports);

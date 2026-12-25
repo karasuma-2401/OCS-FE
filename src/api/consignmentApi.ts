@@ -164,10 +164,13 @@ export const consignmentApi = {
   },
 
   async getBrands(): Promise<BrandOption[]> {
-      const response = await apiClient.get<PagedBrandsResponse>('/brands', {
-        params: { page: 1, pageSize: 100 },
-      });
-      const fetched: BrandOption[] = (response.data.items || [])
+      const rows: RawBrandResponse[] = [];
+      for (let page = 1, totalPages = 1; page <= totalPages; page++) {
+        const { data } = await apiClient.get<PagedBrandsResponse>('/brands', { params: { page, pageSize: 100 } });
+        rows.push(...(data.items || []));
+        totalPages = Math.ceil(data.totalCount / data.pageSize);
+      }
+      const fetched: BrandOption[] = rows
         .filter((b) => b.isActive)
         .map((b) => ({
           id: b.id,

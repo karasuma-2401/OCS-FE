@@ -2,7 +2,7 @@ import { apiClient } from './client';
 import type { CategoryOption, BrandOption } from './consignmentApi';
 
 export interface BuyoutInspection {
-  id: string; customerId: string; name: string; size: string; description: string | null;
+  id: string; customerId: string; name: string; size: string; material?: string | null; description: string | null;
   conditionPercentage: number; brandId: string; categoryId: string; inspectionNotes: string;
   inspectedByEmployeeId: string; createdAt: string; available: boolean; customerName: string; brandName: string; categoryName: string;
 }
@@ -19,7 +19,7 @@ export interface Buyout {
   approvalConfigurationVersion?: string | null; approvalDecidedAt?: string | null;
 }
 export interface InspectionRequest {
-  customerId: string; name: string; size: string; description: string | null; conditionPercentage: number;
+  customerId: string; name: string; size: string; material?: string | null; description: string | null; conditionPercentage: number;
   brandId: string; categoryId: string; inspectionNotes: string; passed: true;
 }
 export interface PaymentRequest {

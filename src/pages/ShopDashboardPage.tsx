@@ -13,6 +13,7 @@ const AppointmentManagement = React.lazy(() => import('@/components/shop/Appoint
 const AccountManagement = React.lazy(() => import('@/components/shop/AccountManagement').then((m) => ({ default: m.AccountManagement })));
 const SystemSettingsWorkspace = React.lazy(() => import('@/components/shop/SystemSettingsWorkspace').then((m) => ({ default: m.SystemSettingsWorkspace })));
 const InventoryManagement = React.lazy(() => import('@/components/shop/InventoryManagement').then((m) => ({ default: m.InventoryManagement })));
+const CatalogManagement = React.lazy(() => import('@/components/shop/CatalogManagement').then((m) => ({ default: m.CatalogManagement })));
 const ExpiryProcessingPage = React.lazy(() => import('@/pages/ExpiryProcessingPage').then((m) => ({ default: m.ExpiryProcessingPage })));
 const StaffEarlyWithdrawalsPage = React.lazy(() => import('@/pages/EarlyWithdrawalsPage').then((m) => ({ default: m.StaffEarlyWithdrawalsPage })));
 const BuyoutManagement = React.lazy(() => import('@/components/shop/BuyoutManagement').then((m) => ({ default: m.BuyoutManagement })));
@@ -37,6 +38,10 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
   inventory: {
     title: 'Quản Lý Kho Hàng & Sản Phẩm',
     desc: 'Quản lý danh sách sản phẩm, in nhãn barcode và cập nhật tình trạng hàng hóa.',
+  },
+  catalogs: {
+    title: 'Quản lý danh mục',
+    desc: 'Danh mục, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm.',
   },
   expiry: {
     title: 'Xử Lý Hàng Ký Gửi Hết Hạn',
@@ -160,7 +165,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
             />
           }
         >
-        {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
+        {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'catalogs' ? <CatalogManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
           <PageHeaderCard
             icon={activeTab === 'customers' ? <Users size={24} aria-hidden="true" /> : <BarChart3 size={24} aria-hidden="true" />}
             title={currentTabInfo.title}
