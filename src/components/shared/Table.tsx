@@ -100,8 +100,8 @@ export function Table<T>({
     content = (
       <SkeletonLoading
         variant="table"
+        columns={columns.length}
         label="Đang tải dữ liệu..."
-        className="p-4"
       />
     );
   } else if (data.length === 0) {
