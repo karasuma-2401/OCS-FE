@@ -7,6 +7,7 @@ import { appointmentApi } from '@/api/appointmentApi';
 import { AlertBanner, Badge, Button, DataTableCard, Combobox, DatePicker, ErrorState, DetailPanel, DetailSplitLayout, Input, Modal, PageHeaderCard, Table, TableDetailButton, Toast, type TableColumn } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import type { Appointment, AppointmentStatus } from '@/types';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 const labels: Record<AppointmentStatus, string> = { Scheduled: 'Đã đặt lịch', CheckedIn: 'Đã đến quầy', Completed: 'Đã tiếp nhận', NoShow: 'Không đến', Cancelled: 'Đã hủy' };
 const localDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
@@ -25,6 +26,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  useAutoSearch(search, query, setQuery);
   const [items, setItems] = useState<Appointment[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,11 +125,10 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
           <div className="w-full sm:w-52"><Combobox label="Thời gian" value={dateMode} onChange={value => setDateMode(value as typeof dateMode)} options={[{ value: 'upcoming', label: 'Tất cả ngày sắp tới' }, { value: 'today', label: 'Hôm nay' }, { value: 'date', label: 'Chọn ngày cụ thể' }]} /></div>
           {dateMode === 'date' && <div className="w-full sm:w-52"><DatePicker label="Ngày hẹn" value={date} onChange={setDate} /></div>}
           <div className="w-full sm:w-52"><Combobox label="Trạng thái" value={status} onChange={setStatus} options={[{ value: '', label: 'Tất cả trạng thái' }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))]} /></div>
-          <Button type="submit">Tìm kiếm</Button>
         </form>
         <ListFilterChips filters={filterChips} onReset={resetFilters} />
         </div>
-        {error && !loading ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush className="!bg-white" columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={selectAppointment} onRowDoubleClick={openAppointmentDetail} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
+        {error && !loading ? <ErrorState title="Không thể tải lịch hẹn" description={error} onRetry={() => setRefresh(value => value + 1)} /> : <Table flush className="!bg-white" columns={columns} data={filtered} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={selectAppointment} onRowDoubleClick={openAppointmentDetail} loading={loading} emptyTitle="Không có lịch hẹn phù hợp" emptyMessage={dateMode === 'date' && !date ? 'Chọn ngày hẹn để xem lịch.' : 'Thử thay đổi bộ lọc để xem lịch hẹn khác.'} />}
       </DataTableCard>
       {selected && <DetailPanel panelRef={detailRef} title="Chi tiết lịch hẹn" description="Thông tin và thao tác theo quyền của bạn" disabled={busy} onClose={() => { setSelectedId(null); document.getElementById('appointment-search')?.focus(); }}>
         <div className="p-5">

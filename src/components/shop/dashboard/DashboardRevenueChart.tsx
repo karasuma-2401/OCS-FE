@@ -86,7 +86,7 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
   if (!hasRevenue) {
     return (
       <EmptyState
-        className="min-h-56 border-0 py-10"
+        className="min-h-56"
         title="Chưa có doanh thu trong kỳ"
         description="Biểu đồ sẽ tự động hiển thị ngay khi cửa hàng có giao dịch POS thành công."
       />

@@ -5,6 +5,7 @@ import { AlertBanner, Badge, Button, DataTableCard, Combobox, EmptyState, ErrorS
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { WithdrawalStatusBadge } from './WithdrawalStatusBadge';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { withdrawalDate, withdrawalError, withdrawalMoney, withdrawalLabels, withdrawalFeeState } from '@/utils/earlyWithdrawals';
 
 function RequestProducts({ row }: { row: EarlyWithdrawal }) {
@@ -31,7 +32,7 @@ const PAGE_SIZE = 20;
 export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
   customer: boolean; refresh: number; onSelect: (item: EarlyWithdrawal) => void;
 }) {
-  const [rows, setRows] = useState<EarlyWithdrawal[]>([]);
+  const [rows, setRows] = useState<EarlyWithdrawal[] | null>(null);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -70,6 +71,8 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
     return () => { window.clearInterval(interval); window.removeEventListener('focus', update); };
   }, []);
   const setFilter = (key: keyof typeof filters, value: string) => { setFilters(current => ({ ...current, [key]: value })); setPage(1); setSelectedId(null); };
+  const applyQuery = (next: string) => { setQuery(next); setPage(1); setSelectedId(null); };
+  useAutoSearch(search, query, applyQuery);
   const clearQuery = () => { setSearch(''); setQuery(''); setPage(1); setSelectedId(null); };
   const resetFilters = (status = '') => { clearQuery(); setFilters({ status, paymentStatus: '', sort: 'newest' }); };
   const paymentLabels: Record<string, string> = { Unpaid: 'Chưa thu phí', Partial: 'Đã thu một phần', Paid: 'Đã xử lý phí' };
@@ -101,12 +104,11 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
     <DataTableCard aria-label={customer ? 'Yêu cầu rút hàng của tôi' : 'Danh sách yêu cầu rút hàng'} className="min-w-0 !bg-white !p-0">
     <div className="border-b border-border px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="!mt-0 !text-base !tracking-normal font-bold text-brand-ink">{customer ? 'Theo dõi yêu cầu đã gửi' : 'Danh sách yêu cầu rút hàng'}</h2>{loading ? <ListCountSkeleton /> : !error && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{rows.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{total.toLocaleString('vi-VN')}</span> yêu cầu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
+        <div><h2 className="!mt-0 !text-base !tracking-normal font-bold text-brand-ink">{customer ? 'Theo dõi yêu cầu đã gửi' : 'Danh sách yêu cầu rút hàng'}</h2>{loading && !rows ? <ListCountSkeleton /> : !error && rows && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{rows.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{total.toLocaleString('vi-VN')}</span> yêu cầu{chips.length ? ' phù hợp bộ lọc' : ''}</p>}</div>
         <Button size="sm" variant="outline" aria-label="Làm mới danh sách rút hàng" startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />} disabled={loading} onClick={() => setRetry(x => x + 1)}>Làm mới</Button>
       </div>
-      <form className="mt-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedId(null); }}>
+      <form className="mt-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); applyQuery(search.trim()); }}>
         <div className="min-w-[220px] flex-1"><Input aria-label="Tìm yêu cầu rút hàng" placeholder={customer ? 'Mã yêu cầu, tên món, barcode hoặc hợp đồng…' : 'Mã yêu cầu, sản phẩm, hợp đồng hoặc khách hàng…'} maxLength={200} value={search} autoComplete="off" onChange={e => setSearch(e.target.value)} startAdornment={<Search size={18} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={clearQuery} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} /></div>
-        <Button type="submit" size="md">Tìm kiếm</Button>
       </form>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Combobox label="Trạng thái yêu cầu" value={filters.status} onChange={value => setFilter('status', value)} options={[{ value: '', label: 'Tất cả trạng thái' }, ...Object.entries(withdrawalLabels).map(([value, label]) => ({ value, label }))]} />
@@ -115,10 +117,10 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
       </div>
       <ListFilterChips filters={chips} onReset={() => resetFilters()} />
     </div>
-    {loading ? <SkeletonLoading variant="table" columns={columns.length} count={4} label="Đang tải yêu cầu rút hàng..." />
-      : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải yêu cầu" description={error} onRetry={() => setRetry(x => x + 1)} />
-      : !rows.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title={chips.length ? 'Không có yêu cầu phù hợp' : 'Chưa có yêu cầu rút hàng'} description={chips.length ? 'Thử thay đổi hoặc xóa bộ lọc để xem kết quả.' : customer ? 'Yêu cầu và kết quả xử lý của cửa hàng sẽ xuất hiện ở đây.' : 'Các yêu cầu khách gửi sẽ xuất hiện ở đây để duyệt và bàn giao.'} />
-      : <>
+    {loading && !rows ? <SkeletonLoading variant="table" columns={columns.length} count={4} label="Đang tải yêu cầu rút hàng..." />
+      : error ? <ErrorState title="Không thể tải yêu cầu" description={error} onRetry={() => setRetry(x => x + 1)} />
+      : !rows?.length ? <EmptyState title={chips.length ? 'Không có yêu cầu phù hợp' : 'Chưa có yêu cầu rút hàng'} description={chips.length ? 'Thử thay đổi hoặc xóa bộ lọc để xem kết quả.' : customer ? 'Yêu cầu và kết quả xử lý của cửa hàng sẽ xuất hiện ở đây.' : 'Các yêu cầu khách gửi sẽ xuất hiện ở đây để duyệt và bàn giao.'} />
+      : <div className={`transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`}>
         <div className="hidden lg:block"><Table className={`!rounded-t-none ${total > PAGE_SIZE ? '!rounded-b-none' : '!rounded-b-card'} !border-0 !bg-white`} columns={columns} data={rows} rowKey="id" selectedRowKey={selectedId} selectionAppearance="accent" onRowClick={row => setSelectedId(row.id)} onRowDoubleClick={openDetail} /></div>
         <ul className={`divide-y divide-border lg:hidden ${total > PAGE_SIZE ? '' : 'overflow-hidden rounded-b-2xl'}`} aria-label="Danh sách yêu cầu rút hàng">{rows.map(row => <li key={row.id} className="space-y-3 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-brand-highlight">#{row.id.slice(0, 8).toUpperCase()}</p><p className="mt-1 text-xs text-muted">Gửi {withdrawalDate(row.requestedAt)}</p></div><TableDetailButton onClick={() => openDetail(row)} /></div>
@@ -126,7 +128,7 @@ export function WithdrawalRequestsTable({ customer, refresh, onSelect }: {
           <RequestProducts row={row} />
           <div className="flex flex-wrap items-center justify-between gap-3"><WithdrawalStatusBadge status={row.status} /><div className="text-right"><RequestFee row={row} /></div></div>
         </li>)}</ul>
-      </>}
+      </div>}
     {!error && total > PAGE_SIZE && <div className="border-t border-border p-4"><Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onPageChange={next => { setPage(next); setSelectedId(null); }} /></div>}
     </DataTableCard>
   </div>;

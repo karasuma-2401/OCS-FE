@@ -57,6 +57,7 @@ import {
 } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { useAutoSearch } from "@/hooks/useAutoSearch";
 import { StoreIntakeModal, StockCountModal } from "./inventory/StoreInventoryModals";
 import { InventoryEditModal } from "@/components/shop/InventoryEditModal";
 import { PosBarcodeScannerModal } from "@/components/shop/pos/PosBarcodeScannerModal";
@@ -211,16 +212,11 @@ export function InventoryManagement() {
     query || status || locationFilter || sourceType,
   );
 
-  // Debounce live search nhẹ 300ms khi gõ
-  useEffect(() => {
-    const trimmed = search.trim();
-    if (trimmed === query) return;
-    const timer = window.setTimeout(() => {
-      setPage(1);
-      setQuery(trimmed);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, query]);
+  const applyQuery = (next: string) => {
+    setPage(1);
+    setQuery(next);
+  };
+  useAutoSearch(search, query, applyQuery);
 
   // Tải thống kê KPI & danh sách vị trí (chỉ reload khi mở trang hoặc có thay đổi dữ liệu)
   useEffect(() => {
@@ -486,8 +482,7 @@ export function InventoryManagement() {
 
   function submitSearch(event: FormEvent) {
     event.preventDefault();
-    setPage(1);
-    setQuery(search.trim());
+    applyQuery(search.trim());
   }
 
   function handleQuickFilter(filter: InventoryQuickFilter) {
@@ -826,9 +821,6 @@ export function InventoryManagement() {
               >
                 Quét mã
               </Button>
-              <Button type="submit" size="md">
-                Tìm kiếm
-              </Button>
             </form>
 
             {/* Bộ lọc 4 cột */}
@@ -1000,14 +992,14 @@ export function InventoryManagement() {
               className={viewMode === "grid" ? "p-5 sm:p-6" : ""}
             />
           ) : loadError && !data ? (
-            <ErrorState className="!rounded-none !border-0 !bg-white"
+            <ErrorState 
                   title="Không thể tải danh sách"
                 description={loadError}
                 onRetry={() => setRefresh((current) => current + 1)}
               />
           ) : !data?.items.length ? (
             <EmptyState
-              className="rounded-none border-0 !bg-white"
+              
               icon={<PackageSearch size={24} aria-hidden="true" />}
               title={
                 hasFilters

@@ -5,6 +5,7 @@ import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
 import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
 import { Button, Combobox, EmptyState, ErrorState, SearchAutocomplete, SkeletonLoading, type SearchSuggestion } from '@/components/shared';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import {
   CATEGORY_NAMES,
   CATEGORY_SEED_MAP,
@@ -93,19 +94,10 @@ export function CatalogPage() {
 
   // Sync search input if URL changes externally
   useEffect(() => {
-    setSearchInput(urlQ);
+    setSearchInput(current => current.trim() === urlQ ? current : urlQ);
   }, [urlQ]);
 
-  // Debounce search input into URL query
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const trimmed = searchInput.trim();
-      if (trimmed !== urlQ) {
-        updateUrlParams({ q: trimmed || undefined, page: 1 });
-      }
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
+  useAutoSearch(searchInput, urlQ, query => updateUrlParams({ q: query || undefined, page: 1 }));
 
   // Catalog data state
   const [data, setData] = useState<PagedResponse<PublicProduct>>({

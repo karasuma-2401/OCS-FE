@@ -33,6 +33,7 @@ import { screenPaths } from '@/auth/permissions';
 import { useAuth } from '@/context/AuthContext';
 import { useNotificationCenter } from '@/context/NotificationContext';
 import { useToast } from '@/context/ToastContext';
+import { useSearchQuery } from '@/hooks/useAutoSearch';
 import type { Notification, NotificationCategory } from '@/types';
 import { NotificationPushPopover } from '@/components/notifications/NotificationPushPopover';
 import {
@@ -70,6 +71,7 @@ export const NotificationsPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | NotificationCategory>('ALL');
   const [summaryPreset, setSummaryPreset] = useState<NotificationSummaryFilter | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const appliedSearch = useSearchQuery(searchQuery);
   const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorDismissed, setInspectorDismissed] = useState(false);
@@ -176,7 +178,7 @@ export const NotificationsPage: React.FC = () => {
   }, [statusScopedNotifications]);
 
   const filteredNotifications = useMemo(() => {
-    const keyword = searchQuery.trim().toLowerCase();
+    const keyword = appliedSearch.toLowerCase();
     return statusScopedNotifications.filter((item) => {
       const cat = resolveNotificationCategory(item);
       if (summaryPreset === 'ops' && cat !== 'Appointment' && cat !== 'Consignment') {
@@ -192,7 +194,7 @@ export const NotificationsPage: React.FC = () => {
       }
       return true;
     });
-  }, [statusScopedNotifications, summaryPreset, categoryFilter, searchQuery]);
+  }, [statusScopedNotifications, summaryPreset, categoryFilter, appliedSearch]);
 
   const groupedNotifications = useMemo(
     () => groupNotificationsByTime(filteredNotifications),
@@ -721,7 +723,6 @@ export const NotificationsPage: React.FC = () => {
             </div>
           ) : groupedNotifications.length === 0 ? (
             <EmptyState
-              className="!rounded-none !border-0"
               title={emptyStateCopy.title}
               description={emptyStateCopy.description}
               action={

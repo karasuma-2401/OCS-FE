@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
+const autoSearch = { useAutoSearch: () => {}, useSearchQuery: text => text.trim() };
 
 function compile(path, deps = {}) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -14,7 +15,7 @@ function compile(path, deps = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)(name => deps[name] ?? require(name), module, module.exports);
+  new Function('require', 'module', 'exports', code)(name => deps[name] ?? (name === '@/hooks/useAutoSearch' ? autoSearch : require(name)), module, module.exports);
   return module.exports;
 }
 
@@ -93,7 +94,7 @@ const sampleReports = [
 function renderIncidentList({ loading = false, pathname = '/shop/incidents' } = {}) {
   let cursor = 0;
   const slots = [
-    { items: sampleReports, totalCount: 3, page: 1, pageSize: 20, totalPages: 1 },
+    loading ? null : { items: sampleReports, totalCount: 3, page: 1, pageSize: 20, totalPages: 1 },
     { all: 3, Pending: 1, NeedsRecheck: 0, Approved: 1, Compensated: 1 },
     false,
     null,
