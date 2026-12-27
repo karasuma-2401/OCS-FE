@@ -17,7 +17,6 @@ const source = readFileSync(new URL('../src/components/layout/shop/ShopNavBar.ts
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 const module = { exports: {} };
 const localRequire = name => {
-  if (name === '@/assets/images/mascot-logo.png') return '/logo.png';
   if (name === '@/auth/permissions') return permissions;
   if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
   if (name.endsWith('.css')) return {};
