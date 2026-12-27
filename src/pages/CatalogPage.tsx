@@ -298,8 +298,9 @@ export function CatalogPage() {
           })}
         </div>
 
-        <div className="catalog-toolbar flex items-stretch justify-between gap-4 rounded-card border border-border/70 bg-paper p-3 max-[1100px]:flex-col">
+        <div className="catalog-toolbar flex items-stretch gap-3 rounded-card border border-border/70 bg-paper p-3 max-[1100px]:flex-col">
           <SearchAutocomplete
+            className="min-w-0 flex-1"
             value={searchInput}
             onChange={setSearchInput}
             suggestions={searchSuggestions}
@@ -314,30 +315,30 @@ export function CatalogPage() {
               }
             }}
           />
-          <div className="catalog-selects grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:flex-wrap">
+          <div className="catalog-selects grid shrink-0 grid-cols-[150px_165px_190px_170px] gap-2 max-[1100px]:grid-cols-4 max-[600px]:grid-cols-2">
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Size"
               value={urlSize}
               onChange={handleSizeChange}
               options={SIZE_OPTIONS}
             />
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Tình trạng"
               value={urlCondition}
               onChange={handleConditionChange}
               options={CONDITION_OPTIONS}
             />
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Khoảng giá"
               value={urlPrice}
               onChange={handlePriceChange}
               options={PRICE_OPTIONS}
             />
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Sắp xếp sản phẩm"
               value={urlSort}
               onChange={handleSortChange}
