@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient, resolveApiAssetUrl } from './client';
 import { storageApi } from './storageApi';
 import type { PagedResponse } from './products';
 
@@ -7,6 +7,7 @@ export type IncidentType = 'Lost' | 'Damaged' | 'TagSwapped';
 export interface IncidentProduct {
   id: string; barcode: string; name: string; status: string; listedPrice: number;
   contractNumber: string | null; customerName: string | null; images: string[];
+  sourceType: 'Consignment' | 'Buyout' | 'StoreOwned'; canReport: boolean; blockReason: string | null;
 }
 export interface IncidentAuditEvent {
   id: string; action: string; actorAccountId: string | null; actorType: string;
@@ -29,9 +30,15 @@ const prepareEvidence = (urls: string[]) => {
   return paths as string[];
 };
 
+const withImageUrls = (product: IncidentProduct): IncidentProduct =>
+  ({ ...product, images: product.images.map(url => resolveApiAssetUrl(url) ?? url) });
+
 export const incidentsApi = {
   async findProduct(barcode: string) {
-    return (await apiClient.get<IncidentProduct>('/incidents/products/by-barcode', { params: { barcode } })).data;
+    return withImageUrls((await apiClient.get<IncidentProduct>('/incidents/products/by-barcode', { params: { barcode } })).data);
+  },
+  async searchProducts(q: string, signal?: AbortSignal) {
+    return (await apiClient.get<IncidentProduct[]>('/incidents/products', { params: { q: q || undefined }, signal })).data.map(withImageUrls);
   },
   async list(params: { page?: number; pageSize?: number; q?: string; status?: string } = {}) {
     return (await apiClient.get<PagedResponse<IncidentReport>>('/incidents', { params })).data;

@@ -21,7 +21,6 @@ import {
   type InventoryProduct,
 } from "@/api/inventory";
 import { formatVndPrice } from "@/api/products";
-import { screenPaths } from "@/auth/permissions";
 import {
   Badge,
   Button,
@@ -37,6 +36,11 @@ import {
   InventoryImageLightbox,
   type LightboxImage,
 } from "./InventoryImageLightbox";
+import {
+  canReportProductIncident,
+  incidentReportOptions,
+  incidentReportPath,
+} from "./ReportIncidentButton";
 import {
   parseDetailsDiff,
   sourceLabels,
@@ -150,7 +154,7 @@ export function InventoryDetailPanel({
     product &&
     (product.status === "PendingProcessing" || product.status === "OnSale");
   const showEditAction = Boolean(canEditActive && (canCreate || canEditLocation));
-  const showIncidentAction = product?.status === "OnSale" && product.sourceType === "Consignment" && canReportIncident;
+  const showIncidentAction = Boolean(product && canReportProductIncident(product) && canReportIncident);
 
   return (
     <>
@@ -278,9 +282,7 @@ export function InventoryDetailPanel({
                       className="hidden @[320px]:block"
                       startIcon={<AlertTriangle size={14} className="shrink-0" aria-hidden="true" />}
                       onClick={() =>
-                        navigate(
-                          `${screenPaths.incidents}/new?barcode=${encodeURIComponent(product.barcode)}`,
-                        )
+                        navigate(incidentReportPath(product.barcode), incidentReportOptions(product))
                       }
                     >
                       Sự cố
@@ -329,7 +331,7 @@ export function InventoryDetailPanel({
                           onClick={(event) => {
                             const disclosure = event.currentTarget.closest("details");
                             if (disclosure) disclosure.open = false;
-                            navigate(`${screenPaths.incidents}/new?barcode=${encodeURIComponent(product.barcode)}`);
+                            navigate(incidentReportPath(product.barcode), incidentReportOptions(product));
                           }}
                         >
                           Báo cáo sự cố

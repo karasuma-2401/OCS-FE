@@ -64,6 +64,7 @@ import { PosBarcodeScannerModal } from "@/components/shop/pos/PosBarcodeScannerM
 import { InventoryDetailPanel } from "@/components/shop/inventory/InventoryDetailPanel";
 import { InventoryLocationDrawer } from "@/components/shop/inventory/InventoryLocationDrawer";
 import { InventoryCheckbox } from "@/components/shop/inventory/InventoryCheckbox";
+import { ReportIncidentButton } from "@/components/shop/inventory/ReportIncidentButton";
 import {
   InventorySummaryStrip,
   type InventoryQuickFilter,
@@ -193,6 +194,7 @@ export function InventoryManagement() {
   const canRead = hasPermission("products.read");
   const canEditLocation = hasPermission("products.location.update");
   const canOffer = hasPermission("products.offer");
+  const canReportIncident = hasPermission("incidents.read") && hasPermission("incidents.create");
   const canManageLocations = hasPermission("products.locations.manage");
   const addLocation = (location: InventoryLocation) => setLocations((current) => [...current, location]);
 
@@ -1153,6 +1155,9 @@ export function InventoryManagement() {
                                     <MapPin size={12} aria-hidden="true" />
                                     {item.location?.code ?? "Chưa xếp"}
                                   </span>
+                                  {canReportIncident && (
+                                    <ReportIncidentButton product={item} disabled={busy} />
+                                  )}
                                   <button
                                     type="button"
                                     disabled={busy}
@@ -1271,7 +1276,7 @@ export function InventoryManagement() {
                                   <ProductThumb url={item.coverImageUrl} />
                                   <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <span className="truncate font-bold text-brand-ink">
+                                      <span className="min-w-0 break-words font-bold text-brand-ink">
                                         {item.name}
                                       </span>
                                       <span className="rounded-md bg-surface-dashboard px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
@@ -1356,11 +1361,16 @@ export function InventoryManagement() {
                                 onClick={(e) => e.stopPropagation()}
                                 onDoubleClick={(e) => e.stopPropagation()}
                               >
-                                <TableDetailButton
-                                  disabled={busy}
-                                  ariaLabel={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
-                                  onClick={() => selectProduct(item)}
-                                />
+                                <div className="inline-flex items-center gap-1.5">
+                                  <TableDetailButton
+                                    disabled={busy}
+                                    ariaLabel={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
+                                    onClick={() => selectProduct(item)}
+                                  />
+                                  {canReportIncident && (
+                                    <ReportIncidentButton product={item} disabled={busy} />
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           );
@@ -1467,9 +1477,7 @@ export function InventoryManagement() {
             canOffer={canOffer}
             canEditLocation={canEditLocation}
             canUpdatePrice={hasPermission("products.price.update")}
-            canReportIncident={
-              hasPermission("incidents.read") && hasPermission("incidents.create")
-            }
+            canReportIncident={canReportIncident}
             panelClassName={
               panelClosing ? "animate-inv-panel-out" : "animate-inv-panel-in"
             }
