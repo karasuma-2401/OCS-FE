@@ -53,12 +53,12 @@ self.addEventListener('push', (event) => {
   const icon =
     notificationData.icon ||
     customData.icon ||
-    '/mascot-logo.png';
+    undefined;
 
   const badge =
     notificationData.badge ||
     customData.badge ||
-    '/mascot-logo.png';
+    undefined;
 
   const targetUrl =
     customData.url ||
