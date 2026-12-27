@@ -1,6 +1,5 @@
 import { useState, useId, type MouseEvent } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
-import mascotLogo from "../../../assets/images/mascot-logo.png";
 
 export type MenuId = "home" | "explore" | "consign" | "booking" | "login";
 
@@ -33,7 +32,7 @@ const bookingButtonClasses = "inline-flex min-h-11 cursor-pointer items-center j
 export default function CusNavBar({
   initialActive = "home",
   activeItem,
-  logoSrc = mascotLogo,
+  logoSrc,
   onNavigate,
   onBooking,
   bookingDisabled = false,
