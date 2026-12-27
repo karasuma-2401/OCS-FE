@@ -150,6 +150,7 @@ function renderIncidentList({ loading = false, pathname = '/shop/incidents' } = 
       toDecimalMoneyInput: value => String(value ?? ''),
     },
     '@/components/shop/ShopSummaryStrip': { ShopSummaryStrip: () => null },
+    '@/components/shop/incidents/IncidentProductPicker': { IncidentProductPicker: () => null, IncidentProductThumb: () => null },
     '@/components/shop/ListFilterChips': { ListFilterChips: () => null },
     '@/components/shop/audit-logs/auditLogLabels': {
       getActionPresentation: () => ({ label: '' }),

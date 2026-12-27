@@ -30,12 +30,17 @@ function compile(path, mocks = {}) {
   return module.exports;
 }
 const helpers = compile('../src/components/shop/inventory/inventoryHelpers.ts');
+const reportIncident = compile('../src/components/shop/inventory/ReportIncidentButton.tsx', {
+  'react-router-dom': { useNavigate: () => () => {} },
+  '@/auth/permissions': { screenPaths: { incidents: '/shop/incidents', inventory: '/shop/inventory' } },
+});
 const { InventoryDetailPanel } = compile('../src/components/shop/inventory/InventoryDetailPanel.tsx', {
   'react-router-dom': { useNavigate: () => () => {} },
   '@/api/products': { formatVndPrice: value => `${value} đ` },
   '@/auth/permissions': { screenPaths: {} },
   './InventoryImageLightbox': { InventoryImageLightbox: () => null },
   './inventoryHelpers': helpers,
+  './ReportIncidentButton': reportIncident,
 });
 const { InventoryEditModal } = compile('../src/components/shop/InventoryEditModal.tsx', {
   '@/components/shop/catalog/CatalogCombobox': { CatalogTextCombobox: () => null },
@@ -115,4 +120,14 @@ test('store stock labels, cost controls and incident actions respect permissions
   assert.match(manager, /Đổi giá bán/);
   assert.match(manager, /Ghi giảm do thất lạc/);
   assert.doesNotMatch(renderPanel({ ...store, status: 'Sold' }, true, { canManageStore: true }), /Ghi giảm/);
+});
+
+test('product rows link straight to the incident popup only for consigned products on sale', () => {
+  const render = overrides => renderToStaticMarkup(React.createElement(reportIncident.ReportIncidentButton, { product: { ...product, status: 'OnSale', ...overrides } }));
+  assert.match(render(), /aria-label="Báo cáo sự cố Áo, barcode KG-001"/);
+  assert.doesNotMatch(render(), /disabled=""/);
+  assert.match(render({ sourceType: 'StoreOwned' }), /disabled=""/);
+  assert.match(render({ status: 'Sold' }), /disabled=""/);
+  assert.equal(reportIncident.incidentReportPath('KG 001'), '/shop/incidents/new?barcode=KG%20001');
+  assert.equal(reportIncident.incidentReportOptions(product).state.returnTo, '/shop/inventory?q=KG-001&productId=p1');
 });
