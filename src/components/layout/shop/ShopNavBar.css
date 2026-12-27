@@ -117,6 +117,40 @@
   gap: 10px;
 }
 
+/* Không đặt position ở nhóm: vị trí nền mục đang chọn tính theo .u417-nav. */
+.u417-gl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.u417-gh {
+  margin: 0;
+  padding: 0 12px 4px;
+  color: var(--color-muted, #56655C);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .u417.is-rail .u417-gh {
+    height: 1px;
+    margin: 0 8px 8px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--ux-line);
+  }
+
+  .u417.is-rail .u417-gh span {
+    opacity: 0;
+  }
+}
+
 .u417-pl {
   position: absolute;
   left: 0;
@@ -250,7 +284,7 @@
 
 @media (min-width: 1024px) and (min-height: 900px) {
   .u417-nav {
-    gap: 12px;
+    gap: 14px;
   }
 }
 
@@ -283,6 +317,16 @@
 
   .u417-nav {
     gap: 8px;
+  }
+
+  .u417-gl {
+    gap: 1px;
+  }
+
+  .u417-gh {
+    padding-bottom: 1px;
+    font-size: 11px;
+    line-height: 14px;
   }
 
   .u417-pl,
