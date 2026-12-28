@@ -146,7 +146,7 @@ const ui = {
   AlertBanner: ({ message }) => React.createElement('div', { role: 'alert' }, message),
 };
 const { DashboardRevenueChart } = compile('../src/components/shop/dashboard/DashboardRevenueChart.tsx', {
-  '@/components/shared': ui, './dashboardData': helpers,
+  '@/components/shared': ui, './dashboardData': helpers, './DashboardRevenueChart.css': {},
 });
 const { InventoryHealthMeter } = compile('../src/components/shop/dashboard/InventoryHealthMeter.tsx', {
   'react-router-dom': {

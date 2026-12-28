@@ -516,10 +516,7 @@ export function ShopOverviewDashboard() {
                       />
                     ) : overview ? (
                       <div className={reportLoading ? 'opacity-60 transition-opacity' : ''}>
-                        <DashboardRevenueChart
-                          key={`${range.from}-${range.to}`}
-                          series={overview.series}
-                        />
+                        <DashboardRevenueChart series={overview.series} />
                       </div>
                     ) : null}
                   </div>
