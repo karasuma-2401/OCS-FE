@@ -271,13 +271,13 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
           ) : (
             <Camera className="size-5" aria-hidden="true" />
           )}
-          <span className="font-extrabold text-ink">Máy quét mã vạch Barcode</span>
+          <span className="font-extrabold text-ink">Quét mã vạch Barcode</span>
         </div>
       }
       description={
-        mode === 'phone'
-          ? 'Quét mã QR bằng điện thoại để biến điện thoại thành máy bắn mã không dây cho màn hình này.'
-          : 'Hướng camera vào mã vạch (Barcode / QR) trên tem mác sản phẩm để tự động nhận diện.'
+        mode === 'camera'
+          ? 'Hướng camera vào mã vạch (Barcode / QR) trên tem mác sản phẩm để tự động nhận diện.'
+          : undefined
       }
       className="max-w-md"
       footer={
