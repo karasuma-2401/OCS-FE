@@ -33,7 +33,11 @@ export function CreateWithdrawalModal({ items, onClose, onCreated, onStale, onTr
     event.preventDefault();
     if (guard.current || stale || !reason.trim() || reason.trim().length > 1000 || items.length === 0 || items.length > 100) return;
     guard.current = true; setBusy(true); setError('');
-    try { onCreated(await earlyWithdrawalsApi.create(items.map(p => p.productId), reason.trim())); }
+    try {
+      const created = await earlyWithdrawalsApi.create(items.map(p => p.productId), reason.trim());
+      window.dispatchEvent(new CustomEvent('ocs:notification:refresh'));
+      onCreated(created);
+    }
     catch (err) {
       setError(withdrawalError(err));
       const status = (err as { response?: { status?: number } }).response?.status;
