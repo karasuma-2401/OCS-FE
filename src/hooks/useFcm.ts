@@ -94,22 +94,24 @@ export function useFcm(options: UseFcmOptions = {}) {
 
   const unregister = useCallback(async () => {
     const token = registration?.token || localStorage.getItem('ocs_active_fcm_token');
-    if (userId) {
-      localStorage.setItem(`ocs_fcm_opted_out_${userId}`, '1');
-    }
     setLoading(true);
     setError(null);
     try {
       if (token) await notificationApi.unregisterFcmToken(token);
+      if (userId) {
+        localStorage.setItem(`ocs_fcm_opted_out_${userId}`, '1');
+      }
+      await clearFirebaseRegistration();
+      if (currentUserRef.current === userId) {
+        setRegistration(null);
+      }
     } catch (err: unknown) {
       if (currentUserRef.current === userId) {
         setError(err instanceof Error ? err.message : 'Không thể tắt thông báo đẩy trên thiết bị.');
       }
       throw err;
     } finally {
-      await clearFirebaseRegistration();
       if (currentUserRef.current === userId) {
-        setRegistration(null);
         setLoading(false);
       }
       await refreshStatus();

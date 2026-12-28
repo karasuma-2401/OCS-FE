@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { BarChart3, Users } from 'lucide-react';
 import ShopNavBar, { type ShopNavItem } from '@/components/layout/shop/ShopNavBar';
@@ -87,18 +87,15 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
   const { user, logout, hasPermission, hasRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const getTabFromPath = (): ShopNavId => screenByPath[location.pathname] ?? initialTab;
+  const normalizedPathname = location.pathname.length > 1
+    ? location.pathname.replace(/\/+$/, '')
+    : location.pathname;
+  const activeTab: ShopNavId = screenByPath[normalizedPathname] ?? initialTab;
 
-  const [activeTab, setActiveTab] = useState<ShopNavId>(getTabFromPath());
   const [logoutError, setLogoutError] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  useEffect(() => {
-    setActiveTab(getTabFromPath());
-  }, [location.pathname]);
-
   const handleNavigate = (item: ShopNavItem) => {
-    setActiveTab(item.id);
     navigate(item.href);
   };
 
@@ -111,11 +108,11 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
   };
   const allowedItems = screenOrder.filter(canOpenScreen);
   const defaultScreen = allowedItems.length > 0 ? screenPaths[allowedItems[0]] : '/unauthorized';
-  if (!Object.hasOwn(screenByPath, location.pathname)) {
+  if (!Object.hasOwn(screenByPath, normalizedPathname)) {
     return <Navigate to="/unauthorized" replace />;
   }
   if (!canOpenScreen(activeTab)) {
-    return <Navigate to={location.pathname === '/admin' ? defaultScreen : '/unauthorized'} replace />;
+    return <Navigate to={normalizedPathname === '/admin' ? defaultScreen : '/unauthorized'} replace />;
   }
 
   return (

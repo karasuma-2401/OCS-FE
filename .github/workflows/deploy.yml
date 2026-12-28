@@ -1,14 +1,6 @@
 name: Deploy Frontend to VPS
 
 on:
-  workflow_run:
-    workflows:
-      - Publish Frontend Image
-    types:
-      - completed
-    branches:
-      - dev
-      - main
   workflow_dispatch:
     inputs:
       target_env:
@@ -32,9 +24,6 @@ permissions:
 jobs:
   deploy:
     name: Deploy via SSH
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Verify required deployment secrets

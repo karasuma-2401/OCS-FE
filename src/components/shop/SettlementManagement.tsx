@@ -44,6 +44,8 @@ const auditLabel: Record<string, string> = {
 const auditActionLabel: Record<string, string> = {
   PayoutCreated: 'Lập lệnh chi', PayoutUpdated: 'Cập nhật lệnh chi',
   UpdatePayment: 'Đổi tài khoản nhận', UpdateServiceFee: 'Điều chỉnh phí dịch vụ',
+  ConfirmReceived: 'Khách xác nhận nhận tiền', SubmitDispute: 'Khách gửi khiếu nại',
+  ResolveDispute: 'Giải quyết khiếu nại', RejectDispute: 'Từ chối khiếu nại',
 };
 const fileClass = 'mt-2 block w-full rounded-control border border-border bg-paper px-3 py-2 text-xs text-ink file:mr-3 file:rounded-control file:border-0 file:bg-brand-pink-surface file:px-3 file:py-2 file:font-semibold file:text-brand-ink';
 const textareaClass = 'mt-2 w-full rounded-control border border-border bg-paper px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
@@ -214,7 +216,7 @@ function HistoryChanges({ changes }: { changes: string }) {
   ) : null;
 }
 
-type Action = 'details' | 'approve' | 'payment' | 'fee' | 'reject' | 'transfer';
+type Action = 'details' | 'approve' | 'payment' | 'fee' | 'reject' | 'transfer' | 'dispute';
 
 export function SettlementManagement() {
   const { hasPermission } = useAuth();
@@ -254,6 +256,8 @@ export function SettlementManagement() {
   const [rejectReason, setRejectReason] = useState('');
   const [proof, setProof] = useState('');
   const [reference, setReference] = useState('');
+  const [disputeResolution, setDisputeResolution] = useState<'Resolved' | 'Rejected'>('Resolved');
+  const [disputeNote, setDisputeNote] = useState('');
 
   useEffect(() => {
     if (error && !preview && !selected) {
@@ -289,6 +293,7 @@ export function SettlementManagement() {
       const feeLine = payout.lines.find(line => line.type === 'ServiceFee');
       setFee(feeLine && feeLine.amount < 0 ? toDecimalMoneyInput(-feeLine.amount) : ''); setFeeDescription(feeLine?.description ?? '');
       setChangeReason(''); setRejectReason(''); setProof(''); setReference('');
+      setDisputeResolution('Resolved'); setDisputeNote('');
     } catch (cause) { setError(errorText(cause)); }
     finally { setBusy(false); }
   }, []);
@@ -365,6 +370,14 @@ export function SettlementManagement() {
   };
   const submitTransfer = (event: FormEvent) => {
     event.preventDefault(); if (selected) void runAction(() => settlementsApi.transfer(selected.id, proof, reference), 'Đã lưu giao dịch và chứng từ giải ngân.');
+  };
+  const submitDisputeResolution = (event: FormEvent) => {
+    event.preventDefault();
+    if (!selected) return;
+    void runAction(
+      () => settlementsApi.resolveDispute(selected.id, disputeResolution, disputeNote),
+      disputeResolution === 'Resolved' ? 'Đã ghi nhận giải quyết khiếu nại của khách hàng.' : 'Đã ghi nhận từ chối khiếu nại của khách hàng.',
+    );
   };
 
   const feeAmount = fee ? (parseDecimalMoney(fee) ?? 0) : 0;
@@ -444,6 +457,8 @@ export function SettlementManagement() {
         if (payout.status !== 'Pending' && payout.status !== 'Approved' && payout.status !== 'Transferred') return false;
       } else if (payoutStatusFilter === 'inFlight') {
         if (payout.status !== 'Approved' && payout.status !== 'Transferred') return false;
+      } else if (payoutStatusFilter === 'Disputed') {
+        if (payout.disputeStatus !== 'Open') return false;
       } else if (payoutStatusFilter !== 'all' && payout.status !== payoutStatusFilter) {
         return false;
       }
@@ -688,12 +703,17 @@ export function SettlementManagement() {
       header: 'Trạng thái',
       headerClassName: 'text-left xl:w-[12%]',
       render: p => (
-        <Badge
-          variant={stateVariant[p.status]}
-          className={p.status === 'Transferred' ? 'whitespace-nowrap' : undefined}
-        >
-          {stateLabel[p.status]}
-        </Badge>
+        <div className="flex flex-col items-start gap-1">
+          <Badge
+            variant={stateVariant[p.status]}
+            className={p.status === 'Transferred' ? 'whitespace-nowrap' : undefined}
+          >
+            {stateLabel[p.status]}
+          </Badge>
+          {p.disputeStatus === 'Open' && (
+            <Badge variant="danger" className="whitespace-nowrap">Đang khiếu nại</Badge>
+          )}
+        </div>
       ),
     },
     {
@@ -718,7 +738,8 @@ export function SettlementManagement() {
   const payoutFilterOptions = [
     { value: 'all', label: 'Tất cả trạng thái' }, { value: 'active', label: 'Đang xử lý' },
     { value: 'Pending', label: 'Chờ duyệt' }, { value: 'Approved', label: 'Đã duyệt · chờ chuyển' },
-    { value: 'Transferred', label: 'Chờ xác nhận' }, { value: 'Completed', label: 'Hoàn tất' },
+    { value: 'Transferred', label: 'Chờ xác nhận' }, { value: 'Disputed', label: 'Đang khiếu nại' },
+    { value: 'Completed', label: 'Hoàn tất' },
     ...(summaryStats.rejectedCount > 0 ? [{ value: 'Rejected', label: 'Từ chối' }] : []),
   ];
   const currentQuery = view === 'contracts' ? appliedContractQuery : appliedPayoutQuery;
@@ -1024,14 +1045,18 @@ export function SettlementManagement() {
         error={error || undefined}
         disabled={busy}
         className="!w-[calc(100vw-2rem)] !max-w-3xl !rounded-card [&>header]:!rounded-t-card"
-        footer={selected && canManage && (selected.status === 'Pending' || selected.status === 'Approved') ? (
+        footer={selected && canManage && (selected.status === 'Pending' || selected.status === 'Approved' || (selected.status === 'Transferred' && selected.disputeStatus === 'Open')) ? (
           action === 'details' ? (
             selected.status === 'Pending' ? <>
               <Button variant="outline" onClick={() => setAction('fee')}>Sửa phí dịch vụ</Button>
               <Button variant="outline" onClick={() => setAction('payment')}>Sửa tài khoản nhận</Button>
               <Button variant="outline" onClick={() => setAction('reject')} startIcon={<X size={16} />}>Từ chối</Button>
               <Button onClick={() => setAction('approve')} startIcon={<Check size={16} />}>Duyệt lệnh chi</Button>
-            </> : <Button onClick={() => setAction('transfer')} startIcon={<Send size={16} />}>Ghi nhận giải ngân</Button>
+            </> : selected.status === 'Approved' ? (
+              <Button onClick={() => setAction('transfer')} startIcon={<Send size={16} />}>Ghi nhận giải ngân</Button>
+            ) : (
+              <Button onClick={() => setAction('dispute')} startIcon={<AlertCircle size={16} />}>Xử lý khiếu nại</Button>
+            )
           ) : <>
             <Button variant="outline" onClick={() => setAction('details')}>Quay lại</Button>
             {action === 'approve' ? <Button
@@ -1046,10 +1071,10 @@ export function SettlementManagement() {
             >Xác nhận duyệt</Button> : <Button
               type="submit"
               form={`payout-${action}-form`}
-              variant={action === 'reject' ? 'danger' : 'primary'}
+              variant={action === 'reject' || (action === 'dispute' && disputeResolution === 'Rejected') ? 'danger' : 'primary'}
               disabled={action === 'transfer' && !proof}
               loading={busy}
-            >{action === 'payment' ? 'Lưu tài khoản' : action === 'fee' ? 'Lưu phí' : action === 'reject' ? 'Xác nhận từ chối' : 'Lưu chứng từ và chuyển khoản'}</Button>}
+            >{action === 'payment' ? 'Lưu tài khoản' : action === 'fee' ? 'Lưu phí' : action === 'reject' ? 'Xác nhận từ chối' : action === 'dispute' ? 'Lưu kết quả khiếu nại' : 'Lưu chứng từ và chuyển khoản'}</Button>}
           </>
         ) : undefined}
       >
@@ -1104,6 +1129,35 @@ export function SettlementManagement() {
                 <Input label="Mã giao dịch ngân hàng" value={reference} onChange={event => setReference(event.target.value)} maxLength={100} required />
               </form>
             )}
+            {action === 'dispute' && selected.status === 'Transferred' && selected.disputeStatus === 'Open' && (
+              <form id="payout-dispute-form" onSubmit={submitDisputeResolution} className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
+                <h3 className="font-bold text-ink">Xử lý khiếu nại quyết toán</h3>
+                {selected.disputeReason && (
+                  <AlertBanner variant="warning" title={`Nội dung khách khiếu nại (${dateTime(selected.disputedAt ?? null)})`} message={selected.disputeReason} />
+                )}
+                <Combobox
+                  label="Kết quả xử lý"
+                  value={disputeResolution}
+                  onChange={val => setDisputeResolution(val === 'Rejected' ? 'Rejected' : 'Resolved')}
+                  options={[
+                    { value: 'Resolved', label: 'Đã giải quyết khiếu nại' },
+                    { value: 'Rejected', label: 'Từ chối khiếu nại' },
+                  ]}
+                />
+                <label className="block text-xs font-bold uppercase tracking-wide text-ink">
+                  Ghi chú phản hồi gửi khách hàng
+                  <textarea
+                    className={textareaClass}
+                    value={disputeNote}
+                    onChange={event => setDisputeNote(event.target.value)}
+                    maxLength={1000}
+                    rows={3}
+                    placeholder="Nhập kết quả đối soát hoặc lý do xử lý khiếu nại..."
+                    required
+                  />
+                </label>
+              </form>
+            )}
             {action === 'details' && <>
             <div className="rounded-card border border-border bg-surface-dashboard p-3.5 text-xs text-text-secondary sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               <div>
@@ -1151,6 +1205,21 @@ export function SettlementManagement() {
               )}
               <div className="mt-3 flex items-center justify-between gap-3 rounded-card border border-brand-pink/40 bg-brand-pink-surface p-4 font-bold text-ink"><span>Thực trả</span><span className="text-lg tabular-nums text-brand-highlight">{money(selected.totalAmount)}</span></div>
             </div>
+            {selected.disputeStatus === 'Open' && (
+              <AlertBanner
+                variant="error"
+                icon={<AlertCircle size={17} />}
+                title={`Khách hàng đang khiếu nại (gửi lúc ${dateTime(selected.disputedAt ?? null)})`}
+                message={`${selected.disputeReason || 'Không có nội dung chi tiết.'} · Tự động hoàn tất đang tạm dừng cho tới khi khiếu nại được xử lý.`}
+              />
+            )}
+            {(selected.disputeStatus === 'Resolved' || selected.disputeStatus === 'Rejected') && (
+              <AlertBanner
+                variant={selected.disputeStatus === 'Resolved' ? 'success' : 'warning'}
+                title={selected.disputeStatus === 'Resolved' ? 'Khiếu nại đã được giải quyết' : 'Khiếu nại đã bị từ chối'}
+                message={`${selected.disputeResolutionNote || 'Đã xử lý.'}${selected.disputeResolvedByName ? ` · Xử lý bởi ${selected.disputeResolvedByName}` : ''}${selected.disputeResolvedAt ? ` lúc ${dateTime(selected.disputeResolvedAt)}` : ''}.`}
+              />
+            )}
             {selected.rejectionReason && <AlertBanner variant="warning" message={'Từ chối bởi ' + (selected.rejectedByName || 'quản lý') + ' lúc ' + dateTime(selected.rejectedAt) + ': ' + selected.rejectionReason} />}
             {selected.proofUrl && <div><h3 className="mb-2 text-sm font-bold text-ink">Chứng từ giải ngân</h3><PayoutProof payoutId={selected.id} /></div>}
             {selected.status === 'Transferred' && (

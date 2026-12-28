@@ -62,6 +62,13 @@ export interface Payout {
   lines: SettlementLine[]; createdByEmployeeId: string | null; approvedByEmployeeId: string | null;
   rejectedByEmployeeId: string | null; rejectedAt: string | null; rejectionReason: string | null;
   createdByName: string | null; approvedByName: string | null; rejectedByName: string | null;
+  disputedAt?: string | null;
+  disputeReason?: string | null;
+  disputeStatus?: 'Open' | 'Resolved' | 'Rejected' | null;
+  disputeResolvedAt?: string | null;
+  disputeResolutionNote?: string | null;
+  disputeResolvedByEmployeeId?: string | null;
+  disputeResolvedByName?: string | null;
 }
 
 export interface PayoutHistory {
@@ -89,6 +96,12 @@ export const settlementsApi = {
     const proofPath = storageApi.privateInspectionPath(proofUrl);
     if (!proofPath) throw new Error('Ảnh chứng từ phải được tải lên khu vực riêng tư.');
     return (await apiClient.post<Payout>(`/settlements/payouts/${encodeURIComponent(id)}/transfer`, { proofUrl: proofPath, bankTransactionReference })).data;
+  },
+  async resolveDispute(id: string, resolution: 'Resolved' | 'Rejected', note?: string) {
+    return (await apiClient.post<Payout>(`/settlements/payouts/${encodeURIComponent(id)}/resolve-dispute`, {
+      resolution,
+      note: note?.trim() || null,
+    })).data;
   },
   async readProof(payoutId: string, customer = false) {
     const path = customer ? `/customer/payouts/${encodeURIComponent(payoutId)}/proof` : `/settlements/payouts/${encodeURIComponent(payoutId)}/proof`;

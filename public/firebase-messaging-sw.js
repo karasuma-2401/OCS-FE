@@ -102,7 +102,10 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   const notiData = event.notification.data || {};
-  const rawTargetUrl = notiData.url || notiData.link || '/';
+  let rawTargetUrl = notiData.url || notiData.link || '/';
+  if (typeof rawTargetUrl === 'string' && (rawTargetUrl.startsWith('/my-payouts') || rawTargetUrl.startsWith('/my-settlements'))) {
+    rawTargetUrl = '/my-consignments';
+  }
   let targetUrl = rawTargetUrl;
   try {
     targetUrl = new URL(rawTargetUrl, self.location.origin).href;

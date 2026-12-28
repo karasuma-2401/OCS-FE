@@ -375,44 +375,6 @@ export const NotificationsPage: React.FC = () => {
     };
   }, []);
 
-  if (isStaffOrAdmin && location.pathname === '/notifications') {
-    return <Navigate to="/shop/notifications" replace />;
-  }
-
-  const hasFilterOverride = Boolean(
-    searchQuery.trim() || categoryFilter !== 'ALL' || readFilter !== 'all' || summaryPreset,
-  );
-
-  const handleTogglePush = async (enable: boolean) => {
-    if (!fcm) return;
-    setTogglingPush(true);
-    try {
-      if (enable) {
-        const token = await fcm.requestPermissionAndRegister();
-        if (token) toast.success('Đã bật thông báo đẩy trên trình duyệt này.');
-      } else {
-        await fcm.unregister();
-        toast.success('Đã tắt thông báo đẩy trên thiết bị này.');
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái thông báo đẩy.');
-    } finally {
-      setTogglingPush(false);
-    }
-  };
-
-  const handleCopyValue = async (key: string, value: string) => {
-    try {
-      await navigator.clipboard?.writeText(value);
-      setCopiedKey(key);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopiedKey(null), 1500);
-      toast.success(`Đã sao chép ${value}`);
-    } catch {
-      toast.error('Không thể sao chép vào clipboard.');
-    }
-  };
-
   const emptyStateCopy = useMemo(() => {
     if (searchQuery.trim() || categoryFilter !== 'ALL' || summaryPreset) {
       return {
@@ -453,6 +415,44 @@ export const NotificationsPage: React.FC = () => {
       showReset: false,
     };
   }, [searchQuery, categoryFilter, summaryPreset, readFilter, unreadCount]);
+
+  if (isStaffOrAdmin && location.pathname === '/notifications') {
+    return <Navigate to="/shop/notifications" replace />;
+  }
+
+  const hasFilterOverride = Boolean(
+    searchQuery.trim() || categoryFilter !== 'ALL' || readFilter !== 'all' || summaryPreset,
+  );
+
+  const handleTogglePush = async (enable: boolean) => {
+    if (!fcm) return;
+    setTogglingPush(true);
+    try {
+      if (enable) {
+        const token = await fcm.requestPermissionAndRegister();
+        if (token) toast.success('Đã bật thông báo đẩy trên trình duyệt này.');
+      } else {
+        await fcm.unregister();
+        toast.success('Đã tắt thông báo đẩy trên thiết bị này.');
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái thông báo đẩy.');
+    } finally {
+      setTogglingPush(false);
+    }
+  };
+
+  const handleCopyValue = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard?.writeText(value);
+      setCopiedKey(key);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedKey(null), 1500);
+      toast.success(`Đã sao chép ${value}`);
+    } catch {
+      toast.error('Không thể sao chép vào clipboard.');
+    }
+  };
 
   const splitOpen = viewMode === 'split' && selectedNotification !== null;
 

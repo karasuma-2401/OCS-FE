@@ -177,3 +177,24 @@ for (const clientCount of [0, 1, 2]) {
     for (const message of messages) { assert.equal(message.type, 'ocs:push'); assert.equal(message.payload, payload); }
   });
 }
+
+test('worker notificationclick rewrites legacy /my-payouts links to /my-consignments', async () => {
+  const handlers = {}, opened = [];
+  const self = {
+    location: { origin: 'https://ocs.example' },
+    addEventListener: (type, fn) => { handlers[type] = fn; },
+    clients: {
+      matchAll: async () => [],
+      openWindow: async url => { opened.push(url); },
+    },
+    registration: { showNotification: async () => {} },
+  };
+  vm.runInNewContext(readFileSync(new URL('../../public/firebase-messaging-sw.js', import.meta.url), 'utf8'), { self, URL });
+  let pending;
+  handlers.notificationclick({
+    notification: { close() {}, data: { url: '/my-payouts?id=abc-123' } },
+    waitUntil: task => { pending = task; },
+  });
+  await pending;
+  assert.deepEqual(opened, ['https://ocs.example/my-consignments']);
+});

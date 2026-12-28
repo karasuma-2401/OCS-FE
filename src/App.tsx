@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
+import { Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
@@ -92,6 +92,7 @@ export default function App() {
         <Route path="/consign" element={<Suspense fallback={<SkeletonLoading variant="consign" label="Đang tải trang ký gửi..." />}><ConsignPage /></Suspense>} />
         <Route path="/appointments" element={<ProtectedRoute allowedRoles={['Customer']}><AppointmentsPage /></ProtectedRoute>} />
         <Route path="/my-consignments" element={<ProtectedRoute allowedRoles={['Customer']}><ConsignmentTrackingPage /></ProtectedRoute>} />
+        <Route path="/my-payouts" element={<ProtectedRoute allowedRoles={['Customer']}><Navigate to="/my-consignments" replace /></ProtectedRoute>} />
         <Route path="/my-withdrawals" element={<ProtectedRoute allowedRoles={['Customer']}><CustomerEarlyWithdrawalsPage /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

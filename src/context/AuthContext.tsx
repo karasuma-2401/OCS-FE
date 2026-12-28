@@ -95,6 +95,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Hook into apiClient 401 interceptor
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      localStorage.removeItem('ocs_active_fcm_token');
+      void clearFirebaseRegistration();
       setUser(null);
       setExpiresAt(null);
       setStatus('anonymous');
@@ -114,6 +116,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       channel = new BroadcastChannel(AUTH_SYNC_CHANNEL);
       channel.onmessage = (event: MessageEvent<string>) => {
         if (event.data === 'LOGOUT') {
+          localStorage.removeItem('ocs_active_fcm_token');
+          void clearFirebaseRegistration();
           setUser(null);
           setExpiresAt(null);
           setStatus('anonymous');
@@ -197,17 +201,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Logout action
   const logout = useCallback(async (onBeforeClear?: () => void): Promise<void> => {
     const activeFcmToken = localStorage.getItem('ocs_active_fcm_token');
-    localStorage.removeItem('ocs_active_fcm_token');
 
     if (activeFcmToken) {
       await Promise.race([
         notificationApi.unregisterFcmToken(activeFcmToken).catch(() => {}),
-        new Promise<void>(resolve => window.setTimeout(resolve, 1200)),
+        new Promise<void>(resolve => window.setTimeout(resolve, 1500)),
       ]);
     }
-
-    // Cleanup Firebase / Service Worker in background so sign-out never hangs on FCM servers
-    void clearFirebaseRegistration();
 
     try {
       await apiLogout();
@@ -215,6 +215,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Password changes and deactivation already revoke the current session.
       if ((error as { response?: { status?: number } }).response?.status !== 401) throw error;
     }
+
+    localStorage.removeItem('ocs_active_fcm_token');
+    await Promise.race([
+      clearFirebaseRegistration().catch(() => {}),
+      new Promise<void>(resolve => window.setTimeout(resolve, 1500)),
+    ]);
+
     // Navigate away in the same batch before clearing auth state so ProtectedRoute
     // does not hijack an intentional logout into /login?from=<previous-route>.
     onBeforeClear?.();
