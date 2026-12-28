@@ -20,6 +20,7 @@ import {
   LayoutGrid,
   List,
   PauseCircle,
+  Wifi,
 } from 'lucide-react';
 import {
   Badge,
@@ -57,6 +58,8 @@ import { formatVndInWords } from '@/utils/currencyWords';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useAutoSearch } from '@/hooks/useAutoSearch';
+import { useRemoteScannerSession } from '@/hooks/useRemoteScannerSession';
+import { posAudio } from './posAudio';
 import { animateFlyToCart } from './flyToCart';
 import {
   MAX_HELD_ORDERS,
@@ -567,6 +570,18 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
     },
     [cart]
   );
+
+  const handleRemotePhoneScan = useCallback(
+    (code: string) => {
+      posAudio.playScanBeep();
+      void handleCameraScanSuccess(code);
+    },
+    [handleCameraScanSuccess]
+  );
+
+  const remoteScanner = useRemoteScannerSession({
+    onScan: handleRemotePhoneScan,
+  });
 
   // Click on a product from the real API catalog to add to cart
   // Optimistic UI on button: flips to "Đã trong giỏ" immediately (0ms).
@@ -1231,12 +1246,37 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  startIcon={<Camera className="size-3.5 text-white" aria-hidden="true" />}
+                  startIcon={
+                    remoteScanner.status === 'connected' ? (
+                      <Wifi className="size-3.5 text-emerald-300" aria-hidden="true" />
+                    ) : (
+                      <Camera className="size-3.5 text-white" aria-hidden="true" />
+                    )
+                  }
                   onClick={() => setIsCameraScannerOpen(true)}
-                  title="Mở máy quét mã vạch bằng camera"
-                  className="bg-brand-ink enabled:hover:bg-brand-ink/90 enabled:active:bg-brand-ink text-white font-bold border-brand-ink shadow-xs py-2 px-3 shrink-0"
+                  title={
+                    remoteScanner.status === 'connected'
+                      ? 'Điện thoại đang kết nối — bấm để xem mã QR hoặc ngắt kết nối'
+                      : 'Mở máy quét mã vạch bằng điện thoại hoặc camera'
+                  }
+                  className={
+                    remoteScanner.status === 'connected'
+                      ? 'bg-emerald-700 enabled:hover:bg-emerald-800 enabled:active:bg-emerald-800 text-white font-bold border-emerald-700 shadow-xs py-2 px-3 shrink-0'
+                      : 'bg-brand-ink enabled:hover:bg-brand-ink/90 enabled:active:bg-brand-ink text-white font-bold border-brand-ink shadow-xs py-2 px-3 shrink-0'
+                  }
                 >
-                  Quét Barcode
+                  {remoteScanner.status === 'connected' ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span>Đã nối ĐT</span>
+                      {remoteScanner.scanCount > 0 && (
+                        <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[10px] tabular-nums">
+                          {remoteScanner.scanCount}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    'Quét Barcode'
+                  )}
                 </Button>
 
                 {/* Hidden submit button to allow Enter key to submit form */}
@@ -2212,6 +2252,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
         open={isCameraScannerOpen}
         onClose={() => setIsCameraScannerOpen(false)}
         onScanSuccess={handleCameraScanSuccess}
+        externalRemoteSession={remoteScanner}
       />
 
       {/* Clear Cart Confirmation Modal */}
