@@ -581,6 +581,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
 
   const remoteScanner = useRemoteScannerSession({
     onScan: handleRemotePhoneScan,
+    persistKey: 'ocs:pos-remote-scanner',
   });
 
   // Click on a product from the real API catalog to add to cart
