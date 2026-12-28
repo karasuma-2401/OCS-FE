@@ -19,7 +19,6 @@ import { useNotificationCenter } from '@/context/NotificationContext';
 import {
   formatNotificationCompactSummary,
   formatNotificationRelativeTime,
-  getNotificationCategoryMeta,
   groupNotificationsByTime,
   resolveNotificationTargetLink,
 } from './notificationMeta';
@@ -190,9 +189,6 @@ export function NotificationBell({
   const isPushUnavailable =
     !fcm.isFirebaseClientConfigured || (fcm.status && !fcm.isServerConfigured);
   const needsPushBanner = !fcm.isPushActive || Boolean(fcm.error);
-  const pushActiveTitle = fcm.status?.registeredDeviceCount
-    ? `Đã bật thông báo đẩy (${fcm.status.registeredDeviceCount} thiết bị)`
-    : 'Đã bật thông báo đẩy';
 
   return (
     <div className={`relative ${showLabel ? 'w-full' : 'inline-block'}`} ref={dropdownRef}>
@@ -269,18 +265,7 @@ export function NotificationBell({
           {/* Compact Header */}
           <div className="shrink-0 border-b border-border/80 bg-white px-3.5 pt-3 pb-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <h3 className="text-sm font-bold text-brand-ink">Thông báo</h3>
-                {fcm.isPushActive && !isPushUnavailable && (
-                  <span
-                    title={pushActiveTitle}
-                    aria-label={pushActiveTitle}
-                    className="inline-flex size-5 items-center justify-center rounded-full bg-state-success-soft text-state-success"
-                  >
-                    <Smartphone size={11} aria-hidden="true" />
-                  </span>
-                )}
-              </div>
+              <h3 className="text-sm font-bold text-brand-ink">Thông báo</h3>
 
               <div className="flex items-center gap-1">
                 {unreadCount > 0 && (
@@ -436,7 +421,6 @@ export function NotificationBell({
                     </div>
                     <div className="divide-y divide-border/50">
                       {group.items.map((n) => {
-                        const meta = getNotificationCategoryMeta(n);
                         const targetLink = resolveNotificationTargetLink(n, isStaffOrAdmin);
                         const compactSummary = formatNotificationCompactSummary(n.title, n.content);
 
@@ -457,21 +441,16 @@ export function NotificationBell({
                                 navigate(targetLink);
                               }}
                               title={n.content}
-                              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-3.5 py-2.5 text-left focus:outline-none focus-visible:bg-brand-pink-surface"
+                              className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 px-3.5 py-2.5 text-left focus:outline-none focus-visible:bg-brand-pink-surface"
                             >
-                              <div
-                                className={`relative flex size-7 shrink-0 items-center justify-center rounded-lg ${meta.iconBgClass}`}
-                              >
-                                {meta.renderIcon(14)}
-                                {!n.isRead && (
-                                  <span
-                                    className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-brand-highlight ring-2 ring-white"
-                                    title="Chưa đọc"
-                                  >
-                                    <span className="sr-only">Chưa đọc</span>
-                                  </span>
-                                )}
-                              </div>
+                              {!n.isRead && (
+                                <span
+                                  className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-highlight"
+                                  title="Chưa đọc"
+                                >
+                                  <span className="sr-only">Chưa đọc</span>
+                                </span>
+                              )}
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-2">
