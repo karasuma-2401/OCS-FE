@@ -18,9 +18,8 @@ import {
   formatCameraErrorMessage,
   renderQrCodeSvgMarkup,
   setCameraTorch,
-  startLiveBarcodeScanner,
-  type LiveScannerHandle,
 } from '@/utils/barcodeReader';
+import { startLiveBarcodeScanner, type LiveScannerHandle } from '@/utils/liveBarcodeScanner';
 import { posAudio } from './posAudio';
 
 export type ScannerInputMode = 'phone' | 'camera';

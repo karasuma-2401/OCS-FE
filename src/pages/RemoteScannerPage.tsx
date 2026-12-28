@@ -20,10 +20,9 @@ import {
   formatCameraErrorMessage,
   setCameraTorch,
   setCameraZoom,
-  startLiveBarcodeScanner,
   type CameraZoomCapabilities,
-  type LiveScannerHandle,
 } from '@/utils/barcodeReader';
+import { startLiveBarcodeScanner, type LiveScannerHandle } from '@/utils/liveBarcodeScanner';
 
 interface ScannedHistoryItem {
   id: string;
@@ -60,7 +59,7 @@ export const RemoteScannerPage: React.FC = () => {
     max: 1,
     current: 1,
   });
-  const [zoomed, setZoomed] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState<number>(1);
 
   const [manualInput, setManualInput] = useState('');
   const [flashBanner, setFlashBanner] = useState<{ code: string; key: number } | null>(null);
@@ -193,7 +192,7 @@ export const RemoteScannerPage: React.FC = () => {
   const stopCamera = useCallback(() => {
     setTorchEnabled(false);
     setTorchAvailable(false);
-    setZoomed(false);
+    setZoomLevel(1);
     setZoomCaps({ supported: false, min: 1, max: 1, current: 1 });
     if (scannerHandleRef.current) {
       scannerHandleRef.current.stop();
@@ -221,6 +220,16 @@ export const RemoteScannerPage: React.FC = () => {
         setSelectedDeviceId(handle.activeDeviceId);
         setTorchAvailable(handle.torchSupported);
         setZoomCaps(handle.zoom);
+
+        // Auto-apply gentle 1.5x zoom on rear phone camera so clothing tags & screen barcodes fill the frame crisply
+        if (handle.zoom.supported && handle.zoom.max >= 1.5) {
+          const initialZoom = Math.min(1.5, handle.zoom.max);
+          const applied = await setCameraZoom(videoRef.current, initialZoom);
+          setZoomLevel(applied ? initialZoom : 1);
+        } else {
+          setZoomLevel(1);
+        }
+
         setCameraLoading(false);
       } catch (err) {
         setCameraLoading(false);
@@ -252,11 +261,15 @@ export const RemoteScannerPage: React.FC = () => {
 
   const handleToggleZoom = async () => {
     if (!zoomCaps.supported) return;
-    const nextZoomed = !zoomed;
-    const targetZoom = nextZoomed ? Math.min(2, zoomCaps.max) : Math.max(1, zoomCaps.min);
+    const targetZoom =
+      zoomLevel < 1.4
+        ? Math.min(1.5, zoomCaps.max)
+        : zoomLevel < 1.9 && zoomCaps.max >= 2
+          ? Math.min(2, zoomCaps.max)
+          : Math.max(1, zoomCaps.min);
     const ok = await setCameraZoom(videoRef.current, targetZoom);
     if (ok) {
-      setZoomed(nextZoomed);
+      setZoomLevel(targetZoom);
     }
   };
 
@@ -398,14 +411,14 @@ export const RemoteScannerPage: React.FC = () => {
                         type="button"
                         onClick={() => void handleToggleZoom()}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold backdrop-blur-sm transition-colors cursor-pointer ${
-                          zoomed
+                          zoomLevel > 1.1
                             ? 'bg-accent text-ink'
                             : 'bg-black/55 text-white border border-white/20'
                         }`}
-                        aria-label="Phóng to 2x để quét mã nhỏ"
+                        aria-label="Đổi mức phóng to 1x / 1.5x / 2x"
                       >
                         <ZoomIn className="size-3.5" aria-hidden="true" />
-                        <span>{zoomed ? '2x' : '1x'}</span>
+                        <span>{zoomLevel >= 1.9 ? '2x' : zoomLevel >= 1.4 ? '1.5x' : '1x'}</span>
                       </button>
                     )}
 
