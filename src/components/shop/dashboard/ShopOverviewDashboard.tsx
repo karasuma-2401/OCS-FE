@@ -550,7 +550,7 @@ export function ShopOverviewDashboard() {
                     <div className="border-b border-brand-border-soft p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
-                          Sức khỏe kho hàng
+                          Tình trạng kho hàng
                         </h3>
                         <Link to={screenPaths.inventory} className={linkClass}>
                           Quản lý kho <ArrowUpRight size={13} aria-hidden="true" />

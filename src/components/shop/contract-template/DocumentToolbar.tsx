@@ -137,7 +137,7 @@ export function BlockToolbar({ editor, disabled }: { editor: Editor; disabled: b
       </> : state.block === 'signatureBlock' ? <>
         <strong className="mr-1">Chữ ký</strong>
         {(['store', 'customer'] as const).map(side => <input key={`${side}-${signatureTitle(state.blockAttrs, side)}`} type="text" maxLength={60} disabled={disabled} aria-label={side === 'store' ? 'Tên bên cửa hàng' : 'Tên bên khách hàng'}
-          className="h-9 w-36 rounded-control border border-border bg-paper px-2.5 outline-none focus:border-brand-pink-focus focus:ring-2 focus:ring-brand-pink/25"
+          className="h-9 w-36 rounded-control border border-border bg-white px-2.5 outline-none focus:border-brand-pink-focus focus:ring-2 focus:ring-brand-pink/25"
           defaultValue={signatureTitle(state.blockAttrs, side)} onBlur={event => { if (event.target.value.trim() !== signatureTitle(state.blockAttrs, side)) setNode({ [`${side}Title`]: event.target.value.trim() || null }); }} />)}
         <Combobox size="sm" className="w-40" ariaLabel="Thứ tự chữ ký" disabled={disabled} value={String(state.blockAttrs.order)} onChange={value => setNode({ order: value })}
           options={[{ value: 'storeFirst', label: 'Cửa hàng bên trái' }, { value: 'customerFirst', label: 'Khách bên trái' }]} />

@@ -387,7 +387,7 @@ export const PosProductDetailModal: React.FC<PosProductDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyBarcode}
-                    className="p-1 rounded text-muted hover:text-brand-highlight hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
+                    className="p-1 rounded text-muted hover:text-brand-highlight hover:bg-brand-pink-surface transition-colors cursor-pointer shrink-0"
                     title="Sao chép Barcode"
                   >
                     {copiedBarcode ? (

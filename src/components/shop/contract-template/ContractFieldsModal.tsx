@@ -137,7 +137,7 @@ export function ContractFieldsModal({ fields, usedKeys, onChange, onClose }: { f
             <Plus size={16} aria-hidden="true" />Thêm trường</button>
         </> : <KeyValueTable label="Dữ liệu mẫu của trường tự động" valueHeader="Dữ liệu mẫu">
           {[...new Set(automatic.map(field => field.group))].map(group => <tbody key={group} className="divide-y divide-border border-b border-border last:border-b-0">
-            <tr><th scope="rowgroup" colSpan={3} className="bg-surface-subtle px-3 py-2 text-xs font-semibold text-ink">{group}</th></tr>
+            <tr><th scope="rowgroup" colSpan={3} className="bg-surface-dashboard px-3 py-2 text-xs font-semibold text-ink">{group}</th></tr>
             {automatic.filter(field => field.group === group).map(field => <tr key={field.key}>
               <th scope="row" className="border-r border-border px-3 text-sm font-normal text-ink">{field.label}</th>
               <td colSpan={2}><Cell label={`Dữ liệu mẫu ${field.label}`} placeholder="Để trống" maxLength={500} disabled={busy} value={samples[field.key] ?? ''} onChange={value => setSamples(current => ({ ...current, [field.key]: value }))} /></td>

@@ -98,7 +98,6 @@ test('posPaymentsApi.getVietQrStatus and listPendingInvoices forward AbortSignal
 
   await posPaymentsApi.getVietQrStatus('tx-uuid-99', controller.signal);
   await posPaymentsApi.listPendingInvoices(controller.signal);
-  await posPaymentsApi.simulateVietQrWebhook('tx-uuid-99');
 
   assert.deepEqual(requests, [
     {
@@ -110,11 +109,6 @@ test('posPaymentsApi.getVietQrStatus and listPendingInvoices forward AbortSignal
       method: 'GET',
       path: '/pos/payments/vietqr/pending-invoices',
       config: { signal: controller.signal },
-    },
-    {
-      method: 'POST',
-      path: '/pos/payments/vietqr/tx-uuid-99/simulate-webhook',
-      body: undefined,
     },
   ]);
 });
@@ -140,9 +134,9 @@ test('VietQrPaymentModal enforces read-only status checking and prohibits manual
     /không thể tự bấm xác nhận đã nhận chuyển khoản/,
   );
 
-  // Must not expose any manual confirmation endpoint or button
+  // Must not expose any manual confirmation or sandbox simulation endpoint/button
   assert.doesNotMatch(
     modalSource,
-    /confirmPayment|markAsPaid|Xác nhận đã nhận tiền/i,
+    /confirmPayment|markAsPaid|Xác nhận đã nhận tiền|simulateVietQrWebhook|Giả lập tiền về/i,
   );
 });

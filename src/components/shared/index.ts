@@ -26,6 +26,8 @@ export { Form } from "./Form";
 export type { FormProps } from "./Form";
 export { ImageLightboxModal } from "./ImageLightboxModal";
 export type { ImageLightboxModalProps } from "./ImageLightboxModal";
+export { PreviewDialog, PdfPreviewDialog, formatPreviewFileSize } from "./PreviewDialog";
+export type { PreviewDialogProps, PdfPreviewDialogProps } from "./PreviewDialog";
 export { ImagePicker } from "./ImagePicker";
 export type { ImagePickerProps } from "./ImagePicker";
 export { InlineError } from "./InlineError";

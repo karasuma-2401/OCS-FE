@@ -1626,7 +1626,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               e.stopPropagation();
                               handleOpenProductDetail(item);
                             }}
-                            className="p-1 text-muted hover:text-brand-highlight hover:bg-surface-subtle rounded transition-colors opacity-65 group-hover:opacity-100 cursor-pointer shrink-0"
+                            className="p-1 text-muted hover:text-brand-highlight hover:bg-brand-pink-surface rounded transition-colors opacity-65 group-hover:opacity-100 cursor-pointer shrink-0"
                             title="Xem chi tiết món này"
                             aria-label={`Xem chi tiết ${item.name}`}
                           >

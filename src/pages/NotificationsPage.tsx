@@ -516,7 +516,7 @@ export const NotificationsPage: React.FC = () => {
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="Xóa từ khóa tìm kiếm"
-                      className="rounded p-0.5 text-muted transition hover:bg-surface-subtle hover:text-ink"
+                      className="rounded p-0.5 text-muted transition hover:bg-brand-pink-surface hover:text-brand-highlight"
                     >
                       <X size={14} aria-hidden="true" />
                     </button>
