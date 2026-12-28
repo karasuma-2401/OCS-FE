@@ -11,8 +11,7 @@ const MAX_DAYS = 365;
 /** Giá trị điền sẵn khi lập hợp đồng ký gửi; dùng chung cho mọi mẫu hợp đồng. */
 export function ContractDefaultsPanel() {
   const toast = useToast();
-  // Thời hạn cũng là tham số hệ thống nên theo quyền sửa cấu hình hệ thống.
-  const canEditDays = useAuth().hasPermission('settings.update');
+  const canEditDays = useAuth().hasPermission('contracts.default-duration.update');
   const [saved, setSaved] = useState<ContractDefaults | null>(null);
   const [days, setDays] = useState('');
   const [expiry, setExpiry] = useState<ExpiryHandling>('Return');
@@ -59,7 +58,7 @@ export function ContractDefaultsPanel() {
         {error && <AlertBanner variant="error" description={error} onClose={() => setError('')} />}
         <div className="grid max-w-2xl items-start gap-4 sm:grid-cols-2">
           <Input variant="filter" label="Thời hạn ký gửi (ngày) *" type="number" min={1} max={MAX_DAYS} disabled={saving || !canEditDays} value={days} onChange={event => setDays(event.target.value)}
-            error={validDays ? undefined : `Nhập số ngày từ 1 đến ${MAX_DAYS}.`} helperText={canEditDays ? undefined : 'Chỉ người có quyền sửa cấu hình hệ thống đổi được.'} />
+            error={validDays ? undefined : `Nhập số ngày từ 1 đến ${MAX_DAYS}.`} helperText={canEditDays ? undefined : 'Cần quyền "Sửa thời hạn ký gửi mặc định" để đổi.'} />
           <Combobox label="Khi hết hạn *" value={expiry} disabled={saving} options={EXPIRY_OPTIONS} onChange={value => setExpiry(value as ExpiryHandling)} />
         </div>
         <Button type="submit" loading={saving} disabled={!dirty || !validDays}>Lưu thay đổi</Button>
