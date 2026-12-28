@@ -180,7 +180,7 @@ const samplePayouts = [
   },
 ];
 
-function renderSettlement({ view = 'contracts', loading = false, preview = null, selected = null, permissions = null } = {}) {
+function renderSettlement({ view = 'contracts', loading = false, preview = null, selected = null, permissions = null, error = '' } = {}) {
   let cursor = 0;
   const slots = [
     sampleContracts,
@@ -202,7 +202,7 @@ function renderSettlement({ view = 'contracts', loading = false, preview = null,
     true,
     '',
     false,
-    '',
+    error,
     '',
     '',
     '',
@@ -252,7 +252,7 @@ function renderSettlement({ view = 'contracts', loading = false, preview = null,
       Combobox: () => null,
       ErrorState: () => null,
       Input: () => null,
-      Modal: ({ open, children, footer }) => open ? React.createElement('div', null, children, footer) : null,
+      Modal: ({ open, error: modalError, children, footer }) => open ? React.createElement('div', null, modalError, children, footer) : null,
       FolderTabs: () => null,
       PageHeaderCard: () => null,
       Pagination: () => null,
@@ -370,6 +370,12 @@ test('staff creates payouts for finished contracts only and cannot enter a servi
     assert.match(html, createButton);
     assert.match(html, /Phí dịch vụ do quản lý nhập/);
   }
+});
+
+test('payout creation errors show once, between the total and the create button', () => {
+  const html = renderSettlement({ preview: finishedPreview, permissions: staff, error: 'Bạn không có quyền thực hiện thao tác này.' }).html;
+  assert.equal(html.split('Bạn không có quyền').length, 2);
+  assert.match(html, /Thực trả dự kiến.*Bạn không có quyền.*Lập lệnh chi<\/button>/s);
 });
 
 test('only managers see approve, reject and disbursement actions', () => {
