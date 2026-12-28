@@ -765,7 +765,7 @@ export function SettlementManagement() {
           { id: 'contracts', label: 'Hợp đồng và lập quyết toán' }, { id: 'payouts', label: 'Danh sách lệnh chi' },
         ]} />
 
-        <Card className="shop-list-card !rounded-tl-none !bg-surface-default">
+        <Card className="!rounded-tl-none !bg-surface-default">
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold text-brand-ink">{view === 'contracts' ? 'Danh sách hợp đồng' : 'Danh sách lệnh chi'}</h2>
