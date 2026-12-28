@@ -1096,9 +1096,11 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                 <Package className="size-4 text-brand-highlight" aria-hidden="true" />
                 <h3 className="text-sm font-bold text-ink">Hàng có sẵn</h3>
                 <Badge variant="info">
-                  {totalProductsCount > availableProducts.length
-                    ? `${availableProducts.length}/${totalProductsCount} sản phẩm`
-                    : `${totalProductsCount || availableProducts.length} sản phẩm`}
+                  {loadingProducts && availableProducts.length === 0
+                    ? 'Đang tải...'
+                    : totalProductsCount > availableProducts.length
+                      ? `${availableProducts.length}/${totalProductsCount} sản phẩm`
+                      : `${totalProductsCount || availableProducts.length} sản phẩm`}
                 </Badge>
               </div>
 
@@ -1327,8 +1329,8 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
             {/* Product Grid / Compact List */}
             <div className="mt-2 flex-1 min-h-0 flex flex-col overflow-hidden">
               {loadingProducts && availableProducts.length === 0 ? (
-                <div className="min-h-0 flex-1 overflow-hidden pr-4">
-                  <SkeletonLoading variant="pos-products" />
+                <div className="min-h-0 flex-1 overflow-hidden pr-1">
+                  <SkeletonLoading variant={viewMode === 'list' ? 'rows' : 'pos-products'} count={viewMode === 'list' ? 8 : 12} />
                 </div>
               ) : productsError ? (
                 <div className="my-auto rounded-xl border border-state-danger-border bg-state-danger-soft p-4 text-center">

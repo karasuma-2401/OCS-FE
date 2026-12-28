@@ -138,7 +138,7 @@ function PosBody() {
       <div className="mt-6 flex shrink-0 flex-wrap gap-2">{[62, 77, 86, 101, 70].map(width => <Skeleton key={width} className="h-6" style={{ width }} />)}</div>
       <div className="mt-2 flex shrink-0 gap-1.5">{[112, 128, 95].map(width => <Skeleton key={width} className="h-7" style={{ width }} />)}</div>
       <div className="mt-6 flex shrink-0 gap-2"><Skeleton className="h-9 flex-1 rounded-control" /><Skeleton className="h-9 w-32 rounded-control" /></div>
-      <div className="mt-6 min-h-0 flex-1 overflow-hidden pr-4"><SkeletonLoading variant="pos-products" /></div>
+      <div className="mt-6 min-h-0 flex-1 overflow-hidden pr-1"><SkeletonLoading variant="pos-products" /></div>
     </Card></div>
     <div className={`${column} xl:col-span-5`}><Card className="h-full min-h-0 !gap-0 overflow-hidden !bg-white !p-3.5 sm:!p-4">
       <div className="space-y-2 border-b border-border/70 pb-2"><div className="flex items-center gap-2"><Skeleton className="size-8" /><Skeleton className="h-5 w-16" /></div><div className="flex gap-2"><Skeleton className="h-6 w-16" /><Skeleton className="h-6 w-24" /></div></div>

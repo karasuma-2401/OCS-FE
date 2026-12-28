@@ -64,7 +64,7 @@ function TableShape({ columns, rows, media, totals }: { columns: number; rows: n
 
 /** Layout-aware placeholder for content that is being fetched. */
 export function SkeletonLoading({ variant = 'list', label = 'Đang tải dữ liệu...', count, columns = 4, media = false, totals = 0, className = '' }: SkeletonLoadingProps) {
-  const items = Array.from({ length: count ?? (variant === 'products' || variant === 'catalog' ? 6 : variant === 'slots' || variant === 'pos-products' ? 6 : 4) });
+  const items = Array.from({ length: count ?? (variant === 'products' || variant === 'catalog' ? 6 : variant === 'pos-products' ? 12 : variant === 'slots' ? 6 : 4) });
   const lines = <div className="space-y-3"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" /></div>;
 
   return <div role="status" aria-live="polite" aria-busy="true" className={className}>
@@ -97,7 +97,7 @@ export function SkeletonLoading({ variant = 'list', label = 'Đang tải dữ li
       <div className="flex gap-4"><Skeleton className="h-3 w-20" /><Skeleton className="h-3 w-20" /><Skeleton className="h-3 w-28" /></div>
     </div>}
     {variant === 'breakdown' && <div aria-hidden="true"><Skeleton className="h-2 w-full rounded-full" /><div className="mt-3.5 space-y-2.5">{items.map((_, i) => <div key={i} className="flex justify-between"><Skeleton className="h-4 w-28" /><Skeleton className="h-4 w-20" /></div>)}</div></div>}
-    {variant === 'pos-products' && <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4" aria-hidden="true">{items.map((_, i) => <div key={i} className="flex flex-col rounded-xl border border-border/80 bg-surface-default p-2.5"><Skeleton className="aspect-square w-full" /><Skeleton className="mt-2.5 h-2.5 w-2/5" /><Skeleton className="mt-2 h-3 w-full" /><Skeleton className="mt-1.5 h-3 w-3/5" /><Skeleton className="mt-2.5 h-4 w-1/2" /><Skeleton className="mt-2.5 h-7 w-full rounded-control" /></div>)}</div>}
+    {variant === 'pos-products' && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4" aria-hidden="true">{items.map((_, i) => <div key={i} className="flex flex-col rounded-xl border border-border/80 bg-surface-default p-2.5"><Skeleton className="aspect-square w-full" /><Skeleton className="mt-2.5 h-2.5 w-2/5" /><Skeleton className="mt-2 h-3 w-full" /><Skeleton className="mt-1.5 h-3 w-3/5" /><Skeleton className="mt-2.5 h-4 w-1/2" /><Skeleton className="mt-2.5 h-7 w-full rounded-control" /></div>)}</div>}
     {variant === 'report' && <div className="space-y-4" aria-hidden="true">
       <div className="rounded-card border border-brand-lavender/60 bg-white p-5 shadow-[var(--shadow-card)] md:h-[130px]"><Skeleton className="h-5 w-32" /><div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <div key={i} className="space-y-2"><Skeleton className="h-4 w-28 max-w-full" /><Skeleton className="h-4 w-16" /></div>)}</div></div>
       <div className="grid gap-4 lg:grid-cols-3">
