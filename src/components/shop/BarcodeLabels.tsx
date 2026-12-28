@@ -17,11 +17,18 @@ import { Minus, Plus, Printer, Tag } from 'lucide-react';
 
 function drawBarcode(svg: SVGSVGElement, value: string) {
   JsBarcode(svg, value, barcodeOptions);
-  const width = Number(svg.getAttribute('width'));
-  const height = Number(svg.getAttribute('height'));
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const existingViewBox = svg.getAttribute('viewBox');
+  if (!existingViewBox) {
+    const width = Number.parseFloat(svg.getAttribute('width') || '');
+    const height = Number.parseFloat(svg.getAttribute('height') || '');
+    if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    }
+  }
   svg.setAttribute('preserveAspectRatio', 'none');
-  svg.removeAttribute('width'); svg.removeAttribute('height');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.removeAttribute('width');
+  svg.removeAttribute('height');
 }
 
 export function BarcodeSymbol({ value, className = '' }: { value: string; className?: string }) {
