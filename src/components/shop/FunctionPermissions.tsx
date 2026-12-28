@@ -215,25 +215,27 @@ export function FunctionPermissions() {
                 </section>;
               })}
             </div>
-
-            <div
-              role="region"
-              aria-label="Lưu thay đổi phân quyền"
-              className={`sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 backdrop-blur-md transition-colors ${
-                changed
-                  ? 'border-brand-pink bg-white/95 shadow-[var(--shadow-panel)]'
-                  : 'border-border bg-white/95 shadow-sm'
-              }`}
-            >
-              <p className={`text-xs font-medium ${changed ? 'text-brand-highlight' : 'text-muted'}`}>
-                {changed ? `Có thay đổi chưa lưu cho vai trò ${activeRole.name}.` : 'Các quyền đã được lưu.'}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" disabled={!changed} onClick={() => setDraft(activeRole.permissionCodes)} startIcon={<RotateCcw size={16} />}>Hoàn tác</Button>
-                <Button disabled={!changed} onClick={() => setConfirmSave(true)}>Lưu phân quyền</Button>
-              </div>
-            </div>
           </Card>}
+        </div>
+      )}
+
+      {roles.length > 0 && activeRole && (
+        <div
+          role="region"
+          aria-label="Lưu thay đổi phân quyền"
+          className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-card border px-5 py-3.5 backdrop-blur-md transition-colors ${
+            changed
+              ? 'border-brand-pink bg-white/95 shadow-[var(--shadow-panel)]'
+              : 'border-brand-lavender/60 bg-white/95 shadow-[var(--shadow-card)]'
+          }`}
+        >
+          <p className={`text-xs font-medium ${changed ? 'text-brand-highlight' : 'text-muted'}`}>
+            {changed ? `Có thay đổi chưa lưu cho vai trò ${activeRole.name}.` : 'Các quyền đã được lưu.'}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={!changed} onClick={() => setDraft(activeRole.permissionCodes)} startIcon={<RotateCcw size={16} />}>Hoàn tác</Button>
+            <Button disabled={!changed} onClick={() => setConfirmSave(true)}>Lưu phân quyền</Button>
+          </div>
         </div>
       )}
 
