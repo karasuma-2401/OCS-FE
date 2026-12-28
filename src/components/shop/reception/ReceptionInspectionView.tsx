@@ -337,7 +337,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
   };
 
   return (
-    <div className="w-full space-y-5 pb-16">
+    <div className="w-full space-y-5">
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">

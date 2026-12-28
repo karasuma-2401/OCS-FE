@@ -153,7 +153,7 @@ export function CatalogManagement() {
       description="Danh mục sản phẩm, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm." />
     <div>
       <FolderTabs tabs={tabs} value={type} onChange={changeType} ariaLabel="Loại danh mục" />
-      <Card className="!rounded-tl-none !bg-surface-default">
+      <Card className="shop-list-card !rounded-tl-none !bg-surface-default">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold text-brand-ink">Danh sách {noun}</h2>
           <div className="flex gap-2">
