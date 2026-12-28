@@ -5,7 +5,6 @@ import {
   FileText,
   ShieldCheck,
   ShoppingBag,
-  Tag,
 } from 'lucide-react';
 import type { Notification, NotificationCategory } from '@/types';
 import type { BadgeVariant } from '@/components/shared/Badge';
@@ -61,15 +60,6 @@ export const NOTIFICATION_CATEGORIES: Record<
     iconTextClass: 'text-state-payment',
     renderIcon: (size = 16) => <CreditCard size={size} aria-hidden="true" />,
   },
-  Promotion: {
-    key: 'Promotion',
-    label: 'Ưu đãi',
-    badgeVariant: 'brand',
-    toastVariant: 'brand',
-    iconBgClass: 'bg-brand-pink-light text-brand-highlight',
-    iconTextClass: 'text-brand-highlight',
-    renderIcon: (size = 16) => <Tag size={size} strokeWidth={1.5} aria-hidden="true" />,
-  },
   System: {
     key: 'System',
     label: 'Hệ thống',
@@ -90,7 +80,6 @@ export const NOTIFICATION_FILTER_TABS: Array<{
   { key: 'Consignment', label: 'Ký gửi' },
   { key: 'Buyout', label: 'Thu mua' },
   { key: 'Payment', label: 'Thanh toán' },
-  { key: 'Promotion', label: 'Ưu đãi' },
   { key: 'System', label: 'Hệ thống' },
 ];
 
@@ -104,14 +93,6 @@ export function resolveNotificationCategory(
 
   const combined = `${notification.title ?? ''} ${notification.content ?? ''}`.toLowerCase();
 
-  if (
-    notification.type === 2 ||
-    notification.type === 'Promotion' ||
-    combined.includes('ưu đãi') ||
-    combined.includes('khuyến mãi')
-  ) {
-    return 'Promotion';
-  }
   if (combined.includes('thu mua') || combined.includes('buyout')) {
     return 'Buyout';
   }
@@ -187,8 +168,6 @@ export function resolveNotificationTargetLink(
     case 'Buyout':
     case 'Payment':
       return '/my-consignments';
-    case 'Promotion':
-      return '/catalog';
     default:
       return '/notifications';
   }
@@ -499,8 +478,6 @@ export function getNotificationActionLabel(
     case 'Buyout':
     case 'Payment':
       return 'Theo dõi ký gửi';
-    case 'Promotion':
-      return 'Khám phá sản phẩm';
     default:
       return 'Xem chi tiết';
   }

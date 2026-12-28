@@ -64,11 +64,11 @@ const DEMO_NOTIFICATIONS: Notification[] = [
   },
   {
     id: 'demo-4',
-    title: 'Ưu đãi ký gửi Local Brand và Luxury cuối tuần',
+    title: 'Cập nhật trạng thái hợp đồng ký gửi',
     content:
-      'Giảm 5% phí hoa hồng cho hợp đồng mới từ 5 sản phẩm trở lên trong tháng này.',
-    type: 2,
-    category: 'Promotion',
+      'Hợp đồng #CN-2026-089 đã hoàn tất kiểm định và niêm yết 6 sản phẩm tại cửa hàng.',
+    type: 0,
+    category: 'Consignment',
     sentAt: new Date(nowMs - 4 * 24 * 60 * 60 * 1000).toISOString(),
     isRead: true,
   },
@@ -173,15 +173,15 @@ export const UIComponentsPage: React.FC = () => {
                 live={false}
                 variant="brand"
                 className="md:col-span-2"
-                title="Chiến dịch Ký Gửi Mùa Lễ Hội OCS"
-                description="Ưu đãi giảm 5% phí hoa hồng cho các mặt hàng Local Brand và Luxury được tiếp nhận trong tuần này."
+                title="Hệ thống Thông báo OCS"
+                description="Cập nhật tức thời lịch hẹn ký gửi, hợp đồng, thu mua đứt và đối soát thanh toán VietQR."
                 action={{
                   label: 'Kích hoạt thông báo nổi',
                   onClick: () =>
-                    toast.brand('Đã kích hoạt thông báo chiến dịch!', {
-                      tag: 'Ưu đãi',
+                    toast.brand('Đã kích hoạt thông báo thương hiệu!', {
+                      tag: 'OCS Boutique',
                       description:
-                        'Thông báo ưu đãi đã được gửi thử nghiệm lên góc màn hình.',
+                        'Thông báo thương hiệu đã được gửi thử nghiệm lên góc màn hình.',
                     }),
                 }}
               />
@@ -504,7 +504,7 @@ export const UIComponentsPage: React.FC = () => {
               <Badge variant="warning">Đang xử lý</Badge>
               <Badge variant="danger">Thất bại</Badge>
               <Badge variant="info">Thông tin</Badge>
-              <Badge variant="brand">Ưu đãi</Badge>
+              <Badge variant="brand">OCS</Badge>
               <Badge variant="payment">Thanh toán</Badge>
               <Badge loading>Đang đồng bộ</Badge>
             </div>

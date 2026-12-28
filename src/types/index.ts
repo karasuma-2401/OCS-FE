@@ -171,8 +171,7 @@ export type NotificationCategory =
   | 'Appointment'
   | 'Consignment'
   | 'Buyout'
-  | 'Payment'
-  | 'Promotion';
+  | 'Payment';
 
 export interface Notification {
   id: string;
