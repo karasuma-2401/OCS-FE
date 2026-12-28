@@ -879,7 +879,6 @@ export function SettlementManagement() {
         onClose={() => { setPreview(null); setError(''); }}
         title="Bảng kê quyết toán"
         description={preview ? preview.contractNumber + ' · ' + (preview.customerName || 'Khách ký gửi') : undefined}
-        error={error || undefined}
         disabled={busy}
         className="!w-[calc(100vw-2rem)] !max-w-3xl !rounded-card [&>header]:!rounded-t-card"
       >
@@ -999,6 +998,7 @@ export function SettlementManagement() {
               <span>{preview.blockReason ? 'Tổng khoản đang ghi nhận / chờ cuối đợt' : 'Thực trả dự kiến'}</span>
               <span className="tabular-nums">{money(preview.blockReason ? preview.totalAmount : netAmount)}</span>
             </div>
+            {error && <AlertBanner variant="error" message={error} />}
             {canCreatePreview && (
               <Button
                 className="w-full"
