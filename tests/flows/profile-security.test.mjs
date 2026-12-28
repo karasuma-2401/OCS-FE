@@ -44,6 +44,41 @@ test('profile editing validates input, prevents duplicate saves and updates auth
   }
 });
 
+test('profile name and phone are read-only without a focus style until editing starts', () => {
+  const twMerge = { twMerge: require('tailwind-merge').twMerge };
+  const joinClasses = compile('../../src/components/shared/joinClasses.ts');
+  const { Input } = compile('../../src/components/shared/Input.tsx', {
+    'lucide-react': { LoaderCircle: () => null }, 'tailwind-merge': twMerge, './joinClasses': joinClasses, './InlineError': { InlineError: () => null },
+  });
+  const Wrap = ({ actions, children }) => React.createElement('div', null, actions, children);
+  const inputs = editing => {
+    const slots = [editing, 'Lan', '0987654321', false, '', false];
+    let cursor = 0;
+    const { ProfileInformation } = compile('../../src/components/customer/profile/ProfileFeatures.tsx', {
+      'lucide-react': new Proxy({}, { get: () => () => null }),
+      react: { ...React, useRef: () => ({ current: false }), useState: () => [slots[cursor++], () => {}] },
+      '@/context/AuthContext': { useAuth: () => ({ user: { fullName: 'Lan', phoneNumber: '0987654321', email: 'lan@example.com', username: 'lan' } }) },
+      '@/api/profile': { profileApi: {} },
+      '@/components/shared': { AlertBanner: () => null, Badge: Wrap, Button: Wrap, Card: Wrap, Form: Wrap, Input },
+    });
+    return renderToStaticMarkup(React.createElement(ProfileInformation)).match(/<input[^>]*>/g);
+  };
+
+  const [viewName, viewPhone, email, username] = inputs(false);
+  for (const field of [viewName, viewPhone]) {
+    assert.match(field, /readOnly=""/i);
+    assert.match(field, /tabindex="-1"/i);
+    assert.match(field, /focus:ring-0/);
+    assert.doesNotMatch(field, /focus:ring-2|focus:border-brand-pink-focus/);
+  }
+  const [editName, editPhone, editEmail, editUsername] = inputs(true);
+  for (const field of [editName, editPhone]) {
+    assert.doesNotMatch(field, /readOnly|tabindex/i);
+    assert.match(field, /focus:border-brand-pink-focus/);
+  }
+  for (const field of [email, username, editEmail, editUsername]) assert.match(field, / disabled=""/);
+});
+
 function securityForm(component, initial) {
   const slots = [...initial];
   const guard = { current: false };
