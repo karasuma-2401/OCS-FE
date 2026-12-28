@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CheckCircle2, Printer, PlusCircle, Receipt, Download } from 'lucide-react';
 import { Button, Modal } from '@/components/shared';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import {
   posApi,
   type PosCashPaymentResponse,
@@ -36,6 +37,8 @@ export const PosInvoiceSuccessModal: React.FC<PosInvoiceSuccessModalProps> = ({
   onClose,
   onNewOrder,
 }) => {
+  const documentName = invoice ? `Hóa đơn ${invoice.invoiceNumber}` : 'Hóa đơn tạm tính';
+  useDocumentTitle(open ? documentName : null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [printStage, setPrintStage] = useState<'printing' | 'settling' | 'settled'>('printing');
@@ -93,8 +96,7 @@ export const PosInvoiceSuccessModal: React.FC<PosInvoiceSuccessModalProps> = ({
   const isCompleted = Boolean(invoice);
 
   const handleBrowserPrint = () => {
-    const title = invoice ? `Hoa-don-${invoice.invoiceNumber}` : 'Bill-tam-tinh-OCS';
-    printThermalReceiptElement(receiptContainerRef.current, title);
+    printThermalReceiptElement(receiptContainerRef.current);
   };
 
   const handleDownloadPdf = async () => {
@@ -122,7 +124,7 @@ export const PosInvoiceSuccessModal: React.FC<PosInvoiceSuccessModalProps> = ({
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `hoa-don-${invoice.invoiceNumber}.pdf`;
+      link.download = `${documentName}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

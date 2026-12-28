@@ -13,7 +13,7 @@ function load(path, dependencies) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)(name => dependencies[name] ?? (name === '@/hooks/useAutoSearch' ? autoSearch : require(name)), module, module.exports);
+  new Function('require', 'module', 'exports', code)(name => dependencies[name] ?? (name === '@/hooks/useAutoSearch' ? autoSearch : name === '@/hooks/useDocumentTitle' ? { useDocumentTitle: () => {} } : require(name)), module, module.exports);
   return module.exports;
 }
 function hooks() {

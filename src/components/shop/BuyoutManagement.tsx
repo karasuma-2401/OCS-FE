@@ -10,6 +10,7 @@ import { Badge, Button, DataTableCard, Combobox, EmptyState, ErrorState, Input, 
 import { ShopSummaryStrip, type ShopSummaryCard } from './ShopSummaryStrip';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 import { useAuth } from '@/context/AuthContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 const PAGE_SIZE = 10;
@@ -216,5 +217,6 @@ function BuyoutDetails({ item }: { item: Buyout }) {
 }
 
 function BuyoutPrint({ receipt, onBack }: { receipt: BuyoutReceipt; onBack: () => void }) {
+  useDocumentTitle(`Phiếu ghi nhận chi thu mua - ${receipt.buyoutNumber}`);
   return <div className="space-y-4"><style>{`@media print { body * { visibility: hidden !important; } #buyout-print, #buyout-print * { visibility: visible !important; } #buyout-print { position: absolute; inset: 0; width: 100%; background: white; color: black; padding: 12mm; } .buyout-print-actions { display: none !important; } }`}</style><div id="buyout-print" className="space-y-4 rounded-xl border border-border bg-white p-6"><h3 className="text-center text-xl font-bold text-ink">PHIẾU GHI NHẬN CHI THU MUA</h3><p className="text-center text-sm text-muted">{receipt.buyoutNumber} · Đã chi tiền</p><dl className="grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2"><div><dt className="text-muted">Khách hàng</dt><dd className="font-semibold">{receipt.customerName}</dd></div><div><dt className="text-muted">Sản phẩm</dt><dd className="font-semibold">{receipt.productName} · {receipt.size} · {receipt.conditionPercentage}%</dd></div><div><dt className="text-muted">Số tiền đã chi / giá vốn</dt><dd className="font-bold">{money(receipt.purchasePrice)}</dd></div><div><dt className="text-muted">Hình thức</dt><dd>{receipt.paymentMethod === 'Cash' ? 'Tiền mặt' : 'Chuyển khoản'}</dd></div><div><dt className="text-muted">Mã giao dịch ngân hàng</dt><dd className="break-all">{receipt.bankTransactionReference || '—'}</dd></div><div><dt className="text-muted">Mã giao dịch hệ thống</dt><dd className="break-all">{receipt.transactionId}</dd></div><div><dt className="text-muted">Thời điểm ghi nhận</dt><dd>{dateTime(receipt.paidAt)}</dd></div><div><dt className="text-muted">Nhân viên ghi nhận</dt><dd>{receipt.paidByEmployeeName}</dd></div><div><dt className="text-muted">Mã sản phẩm</dt><dd>{receipt.productBarcode || '—'}</dd></div></dl><p className="text-xs text-muted">Thông tin được ghi nhận trong hệ thống sau khi nhân viên xác nhận đã chi tiền.</p></div><div className="buyout-print-actions flex justify-end gap-2"><Button variant="outline" onClick={onBack}>Quay lại</Button><Button onClick={() => window.print()} startIcon={<Printer size={16} />}>In chứng từ</Button></div></div>;
 }

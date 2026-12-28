@@ -24,6 +24,7 @@ function loadComponent(name) {
     if (dependency === 'lucide-react') return icons;
     if (dependency === 'react-dom') return { createPortal: element => element };
     if (dependency.endsWith('.css')) return {};
+    if (dependency === '@/hooks/useDocumentTitle') return { useDocumentTitle: () => {} };
     if (dependency.startsWith('./')) return loadComponent(dependency.slice(2));
     return require(dependency);
   };

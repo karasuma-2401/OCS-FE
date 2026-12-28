@@ -14,7 +14,7 @@ export function LinkedContractModal({ id, onClose }: { id: string; onClose: () =
     className="!max-w-5xl"
     contentClassName="!bg-white"
     footer={record && <Button
-        onClick={() => void printContractSheet('contract-modal-sheet', record.contractNumber)}
+        onClick={() => void printContractSheet('contract-modal-sheet')}
         startIcon={<Printer size={16} aria-hidden="true" />}
       >
         In hợp đồng (Khổ A4)

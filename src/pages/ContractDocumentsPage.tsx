@@ -948,7 +948,7 @@ export function ContractPdfPage() {
 
   if (!permitted) return <Navigate to="/unauthorized" replace />;
 
-  const handlePrint = () => printContractSheet('contract-printable-sheet', contract?.contractNumber);
+  const handlePrint = () => printContractSheet('contract-printable-sheet');
 
   const handleOpenLabels = () => {
     if (contract && contract.products.length > 0) {

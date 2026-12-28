@@ -29,7 +29,8 @@ const loadDocumentModule = (path, mocks) => {
 };
 const contractDocument = loadDocumentModule('../../src/utils/contractDocument.ts', {});
 const documentBody = loadDocumentModule('../../src/components/shop/contract-document/ContractDocumentBody.tsx', { '@/utils/contractDocument': contractDocument, '@/utils/contractLayout': layoutModule.exports });
-new Function('require', 'module', 'exports', sheetCompiled)(name => name === '@/utils/contractDocument' ? contractDocument : name === '@/components/shop/contract-document/ContractDocumentBody' ? documentBody : name === 'lucide-react' ? icons : name === '@/components/shop/ContractTermsRichText' ? termsModule.exports : name === '@/utils/contractLayout' ? layoutModule.exports : require(name), sheetModule, sheetModule.exports);
+let documentName;
+new Function('require', 'module', 'exports', sheetCompiled)(name => name === '@/hooks/useDocumentTitle' ? { useDocumentTitle: value => { documentName = value; } } : name === '@/utils/contractDocument' ? contractDocument : name === '@/components/shop/contract-document/ContractDocumentBody' ? documentBody : name === 'lucide-react' ? icons : name === '@/components/shop/ContractTermsRichText' ? termsModule.exports : name === '@/utils/contractLayout' ? layoutModule.exports : require(name), sheetModule, sheetModule.exports);
 
 new Function('require', 'module', 'exports', compiled)(name => {
   if (name === 'lucide-react') return icons;
@@ -60,6 +61,15 @@ test('signed web contract retains product details, notes, photos and signature',
   for (const value of ['Nhãn đã chốt', 'Linen', '90%', 'Điều khoản đã ký', 'Ghi chú đã ký', 'https://example.test/ao.png', 'data:image/png;base64,AAAA']) assert.ok(html.includes(value), value);
   assert.doesNotMatch(html, /95% Like New/);
   assert.match(html, /<footer><button[^>]*>In \/ lưu PDF<\/button><\/footer>/);
+});
+
+test('printed contract file is named after the document, not the website', () => {
+  const nameOf = (component, props) => { renderToStaticMarkup(React.createElement(component, props)); return documentName; };
+  const print = { open: true, onClose() {}, contract, items };
+  assert.equal(nameOf(ReceptionPrintModal, print), 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG - HD-01');
+  assert.equal(nameOf(ReceptionPrintModal, { ...print, template: { title: 'HỢP ĐỒNG KÝ GỬI ÁO DÀI' } }), 'HỢP ĐỒNG KÝ GỬI ÁO DÀI - HD-01');
+  assert.equal(nameOf(ReceptionPrintModal, { ...print, contract: { ...contract, intakeType: 'Buyout', contractNumber: 'BO-01' } }), 'BIÊN BẢN THU MUA ĐỨT HÀNG HÓA - BO-01');
+  assert.equal(nameOf(UnifiedContractSheet, { isDraftPreview: true }), 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG - Bản xem trước');
 });
 
 test('incomplete historical contract is marked as reference and cannot be printed as signed', () => {

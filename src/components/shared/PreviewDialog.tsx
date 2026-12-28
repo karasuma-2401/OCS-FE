@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { twMerge } from "tailwind-merge";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "./Button";
 
 type PreviewWindowPreset = "compact" | "standard" | "wide";
@@ -679,6 +680,8 @@ export function PdfPreviewDialog({
   externalUrl,
   downloadName,
 }: PdfPreviewDialogProps) {
+  useDocumentTitle(open && previewUrl ? fileName : null);
+
   if (!open || !previewUrl) return null;
 
   const resolvedTitle = fileName || "Xem trước tài liệu PDF";

@@ -73,7 +73,7 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
   const handlePrint = async () => {
     setPrinting(true);
     try {
-      await printContractSheet('reception-printable-sheet', contract.contractNumber);
+      await printContractSheet('reception-printable-sheet');
     } catch {
       dispatchGlobalToast({ variant: 'error', message: 'Không thể mở hộp thoại in. Vui lòng thử lại.' });
     } finally {

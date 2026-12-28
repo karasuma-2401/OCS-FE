@@ -1,5 +1,5 @@
 /** In riêng tờ hợp đồng để các lớp popup và thanh công cụ không lọt vào bản in. */
-export async function printContractSheet(printableId: string, contractNumber?: string | null) {
+export async function printContractSheet(printableId: string) {
   const sheet = document.getElementById(printableId);
   if (!sheet) return;
   // Lề, phông và số trang do UnifiedContractSheet ghi theo mẫu của hợp đồng.
@@ -42,7 +42,7 @@ export async function printContractSheet(printableId: string, contractNumber?: s
         tr, .signature-block { break-inside: avoid !important; page-break-inside: avoid !important; }
       </style></head><body>${sheet.outerHTML}</body></html>`);
     frameDoc.close();
-    frameDoc.title = `Hợp đồng ký gửi - #${contractNumber || 'OCS'}`;
+    frameDoc.title = document.title;
     await new Promise(resolve => setTimeout(resolve, 300));
     frame.focus();
     frame.print();
