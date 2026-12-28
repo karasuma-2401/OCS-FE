@@ -3,6 +3,7 @@ import { ContractTermsView } from '@/components/shop/ContractTermsRichText';
 import { ContractDocumentBody, documentStyle } from '@/components/shop/contract-document/ContractDocumentBody';
 import { contractFontStack, resolveContractLayout, type ContractLayout } from '@/utils/contractLayout';
 import { contractFieldValues, type ContractNode } from '@/utils/contractDocument';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 export interface UnifiedContractProduct {
   id?: string;
@@ -88,6 +89,7 @@ const joinText = (...values: (string | null | undefined)[]) => values.map(value 
 
 const NUMERALS = ['I', 'II', 'III'];
 const COLUMN_WIDTHS = ['7.5%', '35.5%', '10%', '9%', '14.5%', '9%', '14.5%'];
+const DEFAULT_TITLE = 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG';
 const CELL = 'border border-black px-1.5 py-1 align-top';
 
 /** Tờ hợp đồng A4 dựng theo cách trình bày của mẫu; bố cục giữ khớp với ContractPdfDocument ở backend. */
@@ -125,6 +127,7 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
   className = '',
   isDraftPreview = false,
 }) => {
+  useDocumentTitle(joinText(title || DEFAULT_TITLE, contractNumber || (isDraftPreview ? 'Bản xem trước' : null)));
   const layout = resolveContractLayout(savedLayout);
   const { fontSize } = layout;
   const font = contractFontStack(layout.fontFamily);
@@ -323,7 +326,7 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
         </div>}
 
         <div className="text-center" style={{ marginTop: `${fontSize * 0.9}pt` }}>
-          <h2 className="break-after-avoid font-bold uppercase" style={{ fontSize: `${fontSize + 1}pt` }}>{title || 'HỢP ĐỒNG DỊCH VỤ KÝ GỬI THỜI TRANG'}</h2>
+          <h2 className="break-after-avoid font-bold uppercase" style={{ fontSize: `${fontSize + 1}pt` }}>{title || DEFAULT_TITLE}</h2>
           {layout.numberPosition === 'title' && <p>{number}</p>}
           {isDraftPreview && <p className="italic" style={{ fontSize: `${fontSize - 1}pt` }}>(Bản xem trước, chưa lưu hợp đồng)</p>}
         </div>

@@ -2,10 +2,7 @@
  * Prints the rendered thermal receipt DOM node inside an isolated hidden iframe
  * configured for 80mm thermal paper, avoiding modal overflow/scroll clipping.
  */
-export function printThermalReceiptElement(
-  containerOrReceipt: HTMLElement | null,
-  documentTitle = 'Hoa-don-ban-le-OCS',
-): boolean {
+export function printThermalReceiptElement(containerOrReceipt: HTMLElement | null): boolean {
   if (typeof document === 'undefined' || !containerOrReceipt) {
     window.print();
     return false;
@@ -182,12 +179,12 @@ export function printThermalReceiptElement(
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
-  <title>${documentTitle.replace(/[<>&"]/g, '')}</title>
   <style>${printStyles}</style>
 </head>
 <body></body>
 </html>`);
   frameDoc.close();
+  frameDoc.title = document.title;
 
   frameDoc.body.appendChild(cloned);
 

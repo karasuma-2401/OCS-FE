@@ -14,6 +14,7 @@ import {
   expandBarcodeItems,
 } from './barcodeGeometry';
 import { Minus, Plus, Printer, Tag } from 'lucide-react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 function drawBarcode(svg: SVGSVGElement, value: string) {
   JsBarcode(svg, value, barcodeOptions);
@@ -133,6 +134,7 @@ export function BarcodePrintDialog({
   onCopiesChange,
   templateOverride,
 }: BarcodePrintDialogProps) {
+  useDocumentTitle(open ? `Tem nhãn - ${items.length === 1 ? items[0].barcode : `${items.length} sản phẩm`}` : null);
   const [template, setTemplate] = useState<BarcodeLabelTemplate>(templateOverride || DEFAULT_BARCODE_TEMPLATE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

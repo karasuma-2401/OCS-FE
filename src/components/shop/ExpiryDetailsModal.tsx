@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Barcode, ChevronDown, HeartHandshake, History, Printer } from 'lucide-react';
 import { expiryApi, type DonationReceipt, type ExpiryProcessing, type ExpiryProduct } from '@/api/expiry';
 import { useAuth } from '@/context/AuthContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { AlertBanner, Badge, Button, Combobox, ErrorState, Input, Modal, SkeletonLoading, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 
 export const expiryDate = (value: string | null) => value ? new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa có hạn nhận';
@@ -53,6 +54,7 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
   const [receiptRetry, setReceiptRetry] = useState(0);
   const [selectedReceiptId, setSelectedReceiptId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<DonationReceipt | null>(null);
+  useDocumentTitle(mode === 'print' && receipt ? `Biên nhận quyên góp - ${receipt.receiptNumber}` : null);
   useEffect(() => {
     let active = true;
     setLoading(true); setLoadError('');

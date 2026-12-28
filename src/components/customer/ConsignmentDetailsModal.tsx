@@ -10,6 +10,7 @@ import { ConsignmentProductStatus } from '@/components/customer/ConsignmentProdu
 import { ConfirmReceivedModal, DisputePayoutModal, PayoutCountdownTimer, PayoutProofViewer, PayoutStatementTable, PayoutStatusBadge } from '@/components/customer/payouts';
 import { AlertBanner, Badge, Button, Card, EmptyState, ErrorState, ImageLightboxModal, Input, Loading, Modal, Pagination, PdfPreviewDialog, Skeleton, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { useToast } from '@/context/ToastContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 const PRODUCTS_PER_PAGE = 5;
 const contractStatuses: Record<string, [string, BadgeVariant]> = {
@@ -114,11 +115,15 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
     return () => { active = false; objectUrls.forEach(URL.revokeObjectURL); };
   }, [item, mode, selectedProduct, productRetryKey]);
 
+  const documentName = item ? `Hợp đồng ${item.contractNumber}` : '';
+  useDocumentTitle(mode === 'document' ? documentName : null);
+
   if (!item) return null;
   const document = item.contractDocument;
+  const downloadName = `${documentName}${document?.fileName.match(/\.\w+$/)?.[0] ?? ''}`;
   const expiryHandling = ({ Return: 'Trả lại', Donate: 'Quyên góp' } as Record<string, string>)[item.expiryHandling] ?? (item.expiryHandling || 'Chưa có thông tin');
   return <div className="[&_h2]:!mt-0 [&_h2]:!text-lg [&_h2]:!leading-normal [&_h2]:!tracking-normal">
-    <Modal open onClose={onClose} disabled={payoutSubModalOpen} suspendFocusTrap={payoutSubModalOpen || expandedDocPreview} className="!w-full !max-w-[800px] max-h-[90dvh] overflow-y-auto [&>header]:sticky [&>header]:top-0 [&>header]:z-10" title={mode === 'document' ? `Tệp hợp đồng ${item.contractNumber}` : mode === 'product' ? `Sản phẩm ${selectedProduct?.barcode ?? ''}` : `Chi tiết hợp đồng ${item.contractNumber}`} description={mode === 'document' ? document?.fileName : mode === 'product' ? item.contractNumber : 'Theo dõi sản phẩm và khoản quyết toán của đợt ký gửi'} footer={mode === 'document' && <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" startIcon={<ArrowLeft size={16} />} onClick={() => setMode('details')}>Thông tin hợp đồng</Button>{documentUrl && document && (document.contentType === 'application/pdf' || document.contentType.startsWith('image/')) && <Button variant="outline" size="sm" startIcon={<Maximize2 size={15} />} onClick={() => setExpandedDocPreview(true)}>Mở cửa sổ xem</Button>}{documentUrl && document && <a href={documentUrl} download={document.fileName} className="inline-flex min-h-8 items-center gap-2 rounded-xl bg-button-pastel px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-button-pastel-hover"><Download size={16} aria-hidden="true" /> Tải xuống</a>}</div>}>
+    <Modal open onClose={onClose} disabled={payoutSubModalOpen} suspendFocusTrap={payoutSubModalOpen || expandedDocPreview} className="!w-full !max-w-[800px] max-h-[90dvh] overflow-y-auto [&>header]:sticky [&>header]:top-0 [&>header]:z-10" title={mode === 'document' ? `Tệp hợp đồng ${item.contractNumber}` : mode === 'product' ? `Sản phẩm ${selectedProduct?.barcode ?? ''}` : `Chi tiết hợp đồng ${item.contractNumber}`} description={mode === 'document' ? document?.fileName : mode === 'product' ? item.contractNumber : 'Theo dõi sản phẩm và khoản quyết toán của đợt ký gửi'} footer={mode === 'document' && <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" startIcon={<ArrowLeft size={16} />} onClick={() => setMode('details')}>Thông tin hợp đồng</Button>{documentUrl && document && (document.contentType === 'application/pdf' || document.contentType.startsWith('image/')) && <Button variant="outline" size="sm" startIcon={<Maximize2 size={15} />} onClick={() => setExpandedDocPreview(true)}>Mở cửa sổ xem</Button>}{documentUrl && document && <a href={documentUrl} download={downloadName} className="inline-flex min-h-8 items-center gap-2 rounded-xl bg-button-pastel px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-button-pastel-hover"><Download size={16} aria-hidden="true" /> Tải xuống</a>}</div>}>
       {mode === 'document' ? documentLoading ? <Loading label="Đang tải tệp hợp đồng..." className="min-h-48" /> : documentError ? <ErrorState title="Không thể mở hợp đồng" description="Vui lòng thử lại. Nếu lỗi tiếp diễn, hãy liên hệ OCS." onRetry={() => setRetryKey(key => key + 1)} /> : documentUrl && document ? document.contentType.startsWith('image/') ? <button type="button" onClick={() => setExpandedDocPreview(true)} className="mx-auto block cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:outline-brand-highlight" title="Nhấn để phóng to xem ảnh"><img src={documentUrl} alt={`Ảnh hợp đồng ${item.contractNumber}`} className="mx-auto max-h-[65vh] object-contain" /></button> : document.contentType === 'application/pdf' ? <iframe src={documentUrl} title={`PDF hợp đồng ${item.contractNumber}`} className="h-[65vh] w-full rounded-xl border border-brand-border-soft bg-white" /> : <div className="rounded-xl border border-brand-border-soft bg-white p-5 text-sm text-text-secondary">Hợp đồng ở định dạng Word. Chọn <strong>Tải xuống</strong> để mở tệp trên thiết bị.</div> : null : mode === 'product' && selectedProduct ? <div className="space-y-5">
         <Button variant="ghost" size="sm" startIcon={<ArrowLeft size={16} />} onClick={() => setMode('details')}>Trở về hợp đồng</Button>
         {productLoading ? <ProductDetailSkeleton /> : productError ? <ErrorState title="Không thể tải chi tiết sản phẩm" description="Vui lòng thử lại." onRetry={() => { setProductLoading(true); setProductRetryKey(key => key + 1); }} /> : productDetail ? <>
@@ -151,8 +156,8 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
         open={expandedDocPreview}
         onClose={() => setExpandedDocPreview(false)}
         previewUrl={documentUrl}
-        fileName={document.fileName || `Hợp đồng ${item.contractNumber}.pdf`}
-        downloadName={document.fileName}
+        fileName={documentName}
+        downloadName={downloadName}
       />
     )}
     {documentUrl && document && document.contentType.startsWith('image/') && (
@@ -162,7 +167,7 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
         src={documentUrl}
         alt={`Ảnh hợp đồng ${item.contractNumber}`}
         title={`Tệp hợp đồng ${item.contractNumber}`}
-        downloadName={document.fileName}
+        downloadName={downloadName}
       />
     )}
   </div>;
