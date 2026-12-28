@@ -40,7 +40,7 @@ import {
   canReportProductIncident,
   incidentReportOptions,
   incidentReportPath,
-} from "./ReportIncidentButton";
+} from "./incidentReport";
 import {
   parseDetailsDiff,
   sourceLabels,

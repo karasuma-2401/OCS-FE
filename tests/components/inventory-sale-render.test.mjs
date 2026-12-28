@@ -31,8 +31,7 @@ function compile(path, mocks = {}) {
   return module.exports;
 }
 const helpers = compile('../../src/components/shop/inventory/inventoryHelpers.ts');
-const reportIncident = compile('../../src/components/shop/inventory/ReportIncidentButton.tsx', {
-  'react-router-dom': { useNavigate: () => () => {} },
+const reportIncident = compile('../../src/components/shop/inventory/incidentReport.ts', {
   '@/auth/permissions': { screenPaths: { incidents: '/shop/incidents', inventory: '/shop/inventory' } },
 });
 const { InventoryDetailPanel } = compile('../../src/components/shop/inventory/InventoryDetailPanel.tsx', {
@@ -41,7 +40,7 @@ const { InventoryDetailPanel } = compile('../../src/components/shop/inventory/In
   '@/auth/permissions': { screenPaths: {} },
   './InventoryImageLightbox': { InventoryImageLightbox: () => null },
   './inventoryHelpers': helpers,
-  './ReportIncidentButton': reportIncident,
+  './incidentReport': reportIncident,
 });
 const { InventoryEditModal } = compile('../../src/components/shop/InventoryEditModal.tsx', {
   '@/components/shop/catalog/CatalogCombobox': { CatalogTextCombobox: () => null },
@@ -153,12 +152,11 @@ test('store stock labels, cost controls and incident actions respect permissions
   assert.doesNotMatch(renderPanel({ ...store, status: 'Sold' }, true, { canManageStore: true }), /Ghi giảm/);
 });
 
-test('product rows link straight to the incident popup only for consigned products on sale', () => {
-  const render = overrides => renderToStaticMarkup(React.createElement(reportIncident.ReportIncidentButton, { product: { ...product, status: 'OnSale', ...overrides } }));
-  assert.match(render(), /aria-label="Báo cáo sự cố Áo, barcode KG-001"/);
-  assert.doesNotMatch(render(), /disabled=""/);
-  assert.match(render({ sourceType: 'StoreOwned' }), /disabled=""/);
-  assert.match(render({ status: 'Sold' }), /disabled=""/);
+test('incident reports are offered only for consigned products on sale and return to the same product', () => {
+  const eligible = overrides => reportIncident.canReportProductIncident({ ...product, status: 'OnSale', ...overrides });
+  assert.equal(eligible(), true);
+  assert.equal(eligible({ sourceType: 'StoreOwned' }), false);
+  assert.equal(eligible({ status: 'Sold' }), false);
   assert.equal(reportIncident.incidentReportPath('KG 001'), '/shop/incidents/new?barcode=KG%20001');
   assert.equal(reportIncident.incidentReportOptions(product).state.returnTo, '/shop/inventory?q=KG-001&productId=p1');
 });
