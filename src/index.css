@@ -14,10 +14,17 @@ html,
 body {
   background-color: var(--color-paper);
   overflow-x: clip;
+  overscroll-behavior: none;
 }
 
 /* Trang có data-paper="white" dùng nền trắng chuẩn thay cho trắng vàng. */
 html:has([data-paper="white"]),
 html:has([data-paper="white"]) body {
   background-color: #ffffff;
+}
+
+/* Khớp màu nền viewport với khung shop để tránh lộ 2 mảng màu khi cuộn. */
+html:has(.u417),
+html:has(.u417) body {
+  background-color: color-mix(in srgb, var(--color-surface-dashboard) 50%, var(--color-paper));
 }

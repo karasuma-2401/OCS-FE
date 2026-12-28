@@ -381,7 +381,7 @@ export default function ShopNavBar({
 
             <nav
               aria-label="Điều hướng cửa hàng"
-              className={`w-full min-w-0 flex-1 overflow-y-auto py-0.5 ocs-thin-scroll ${mobileOpen ? "block" : "hidden lg:block"}`}
+              className={`w-full min-w-0 flex-1 overflow-y-auto overscroll-contain py-0.5 ocs-thin-scroll ${mobileOpen ? "block" : "hidden lg:block"}`}
             >
               <ul ref={navRef} className="u417-nav">
                 <li ref={pillRef} className="u417-pl" aria-hidden="true" />
