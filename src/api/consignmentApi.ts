@@ -1,5 +1,7 @@
 import { apiClient, resolveImageUrl } from './client';
 import type { CommissionTierRates } from './systemConfig';
+import type { ContractLayout } from '@/utils/contractLayout';
+import type { ContractNode } from '@/utils/contractDocument';
 import type {
   CreateReceptionRequest,
   ReceptionContractResult,
@@ -143,6 +145,8 @@ export function getTierDefaultCommissionRate(tier?: BrandTierType, tiers?: Commi
 }
 
 export interface ReceptionTemplate {
+  layout?: ContractLayout | null;
+  content?: ContractNode | null;
   title: string;
   organizationName: string;
   headerText: string;
@@ -151,8 +155,6 @@ export interface ReceptionTemplate {
   effectiveTerms?: string;
   earlyWithdrawalFeeRate?: number;
   version: string;
-  defaultTermDays?: number;
-  defaultExpiryHandling?: 'Return' | 'Donate';
 }
 export const consignmentApi = {
   async getReceptionTemplate(): Promise<ReceptionTemplate> { return (await apiClient.get<ReceptionTemplate>('/consignments/reception-template')).data; },

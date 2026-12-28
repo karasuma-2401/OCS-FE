@@ -21,7 +21,6 @@ import {
   type InventoryProduct,
 } from "@/api/inventory";
 import { formatVndPrice } from "@/api/products";
-import { screenPaths } from "@/auth/permissions";
 import {
   Badge,
   Button,
@@ -37,6 +36,11 @@ import {
   InventoryImageLightbox,
   type LightboxImage,
 } from "./InventoryImageLightbox";
+import {
+  canReportProductIncident,
+  incidentReportOptions,
+  incidentReportPath,
+} from "./ReportIncidentButton";
 import {
   parseDetailsDiff,
   sourceLabels,
@@ -150,7 +154,7 @@ export function InventoryDetailPanel({
     product &&
     (product.status === "PendingProcessing" || product.status === "OnSale");
   const showEditAction = Boolean(canEditActive && (canCreate || canEditLocation));
-  const showIncidentAction = product?.status === "OnSale" && product.sourceType === "Consignment" && canReportIncident;
+  const showIncidentAction = Boolean(product && canReportProductIncident(product) && canReportIncident);
 
   return (
     <>
@@ -278,9 +282,7 @@ export function InventoryDetailPanel({
                       className="hidden @[320px]:block"
                       startIcon={<AlertTriangle size={14} className="shrink-0" aria-hidden="true" />}
                       onClick={() =>
-                        navigate(
-                          `${screenPaths.incidents}/new?barcode=${encodeURIComponent(product.barcode)}`,
-                        )
+                        navigate(incidentReportPath(product.barcode), incidentReportOptions(product))
                       }
                     >
                       Sự cố
@@ -329,7 +331,7 @@ export function InventoryDetailPanel({
                           onClick={(event) => {
                             const disclosure = event.currentTarget.closest("details");
                             if (disclosure) disclosure.open = false;
-                            navigate(`${screenPaths.incidents}/new?barcode=${encodeURIComponent(product.barcode)}`);
+                            navigate(incidentReportPath(product.barcode), incidentReportOptions(product));
                           }}
                         >
                           Báo cáo sự cố
@@ -384,7 +386,7 @@ export function InventoryDetailPanel({
                       onChange={setQuickLocationId}
                       options={locations.map((place) => ({
                         value: place.id,
-                        label: `${place.code} — ${place.name}`,
+                        label: `${place.code} - ${place.name}`,
                       }))}
                     />
                     <Button
@@ -440,12 +442,12 @@ export function InventoryDetailPanel({
                   <dt className="text-xs text-text-secondary">Vị trí</dt>
                   <dd className="mt-0.5 break-words font-semibold text-brand-ink">
                     {product.location
-                      ? `${product.location.code} — ${product.location.name}`
+                      ? `${product.location.code} - ${product.location.name}`
                       : "Chưa xếp"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-text-secondary">Danh mục</dt>
+                  <dt className="text-xs text-text-secondary">Danh mục sản phẩm</dt>
                   <dd className="mt-0.5 font-semibold text-brand-ink">
                     {product.category}
                   </dd>
@@ -733,7 +735,7 @@ export function InventoryDetailPanel({
                 Vị trí:{" "}
                 <strong>
                   {product.location
-                    ? `${product.location.code} — ${product.location.name}`
+                    ? `${product.location.code} - ${product.location.name}`
                     : "—"}
                 </strong>
               </p>

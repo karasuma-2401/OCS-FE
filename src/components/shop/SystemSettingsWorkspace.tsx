@@ -70,6 +70,7 @@ export const SystemSettingsWorkspace: React.FC = () => {
 };
 
 interface SystemConfigDraft {
+  /** Sửa ở Quản lý hợp đồng > Dữ liệu mặc định; ở đây chỉ gửi lại giá trị đang lưu. */
   consignmentDurationDays: string;
   earlyWithdrawalFeeRate: string;
   payoutAutoConfirmHours: string;
@@ -173,9 +174,6 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
   }, [load, loadApproval]);
 
   const validateDraft = (cfg: SystemConfig): string | null => {
-    if (!Number.isInteger(cfg.consignmentDurationDays) || cfg.consignmentDurationDays < 1 || cfg.consignmentDurationDays > 365) {
-      return 'Thời hạn ký gửi mặc định phải là số nguyên từ 1 đến 365 ngày.';
-    }
     if (!Number.isInteger(cfg.payoutAutoConfirmHours) || cfg.payoutAutoConfirmHours < 1 || cfg.payoutAutoConfirmHours > 720) {
       return 'Thời gian Auto-confirm tất toán phải là số nguyên từ 1 đến 720 giờ.';
     }
@@ -277,18 +275,8 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         <SkeletonLoading variant="cards" count={2} label="Đang tải cấu hình hệ thống..." />
       ) : draft ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="!bg-surface-default !p-5" title="Thời hạn và Thanh toán">
+          <Card className="!bg-surface-default !p-5" title="Phí và Thanh toán">
             <div className="space-y-4">
-              <Input
-                type="number"
-                label="Thời hạn ký gửi mặc định (ngày)"
-                helperText="Áp dụng gợi ý khi lập hợp đồng ký gửi mới (1 – 365 ngày)."
-                min={1}
-                max={365}
-                disabled={!canUpdate || saving}
-                value={draft.consignmentDurationDays}
-                onChange={e => setDraft({ ...draft, consignmentDurationDays: e.target.value })}
-              />
               <Input
                 type="number"
                 step="0.5"

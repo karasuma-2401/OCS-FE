@@ -8,6 +8,7 @@ import { ListFilterChips } from '@/components/shop/ListFilterChips';
 import { WithdrawalRequestsTable } from '@/components/shared/WithdrawalRequestsTable';
 import { WithdrawalDetailsModal } from '@/components/shared/WithdrawalDetailsModal';
 import { CreateWithdrawalModal } from '@/components/customer/CreateWithdrawalModal';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { withdrawalDate, withdrawalError, withdrawalEstimate, withdrawalMoney } from '@/utils/earlyWithdrawals';
 
 export function CustomerEarlyWithdrawalsPage() {
@@ -37,6 +38,7 @@ export function CustomerEarlyWithdrawalsPage() {
     setParams(current => { const next = new URLSearchParams(current); next.delete('productId'); next.delete('contractId'); return next; }, { replace: true });
     setSearch(''); setQuery('');
   };
+  useAutoSearch(search, query, setQuery);
   const closeDetail = () => {
     setSelected(null);
     setParams(current => { const next = new URLSearchParams(current); next.delete('requestId'); return next; }, { replace: true });
@@ -112,13 +114,13 @@ export function CustomerEarlyWithdrawalsPage() {
     <DataTableCard className="min-w-0 !bg-white !p-0" aria-label="Chọn món đủ điều kiện rút">
       <div className="border-b border-border px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="!text-base font-bold text-brand-ink">Chọn món muốn rút</h2>{loading ? <ListCountSkeleton /> : !error && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{visible.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{products.length}</span> món đủ điều kiện</p>}</div><Button variant="outline" size="sm" disabled={loading} onClick={update} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Cập nhật</Button></div>
-        <form className="mt-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); }}><div className="min-w-[220px] flex-1"><Input aria-label="Tìm món đủ điều kiện rút" placeholder="Tên món, barcode hoặc mã hợp đồng…" autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} startAdornment={<Search size={18} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm món" onClick={() => { setSearch(''); setQuery(''); }} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} /></div><Button type="submit">Tìm kiếm</Button></form>
+        <form className="mt-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); }}><div className="min-w-[220px] flex-1"><Input aria-label="Tìm món đủ điều kiện rút" placeholder="Tên món, barcode hoặc mã hợp đồng…" autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} startAdornment={<Search size={18} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm món" onClick={() => { setSearch(''); setQuery(''); }} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} /></div></form>
         <ListFilterChips filters={query ? [{ id: 'q', label: `Từ khóa: “${query}”`, onRemove: () => { setSearch(''); setQuery(''); } }] : []} onReset={() => { setSearch(''); setQuery(''); }} />
         <p className="mt-3 text-xs text-muted">Chỉ hiển thị hàng còn bán, hợp đồng còn hạn và có tỷ lệ hoa hồng đã thỏa thuận. Món đang có yêu cầu xử lý sẽ không được chọn lại.</p>
         <p className="mt-3 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem phí từng món</p>
       </div>
-      {loading ? <SkeletonLoading variant="table" columns={5} count={4} className="p-5" label="Đang kiểm tra món đủ điều kiện..." /> : error ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể kiểm tra sản phẩm" description={error} onRetry={update} />
-        : !products.length ? <EmptyState className="!rounded-none !border-0 !bg-white" title="Chưa có món đủ điều kiện rút sớm" description="Kiểm tra yêu cầu đã gửi tại tab Theo dõi yêu cầu muốn rút, hoặc xem lại trạng thái món trong đợt ký gửi." action={<Link to="/my-consignments" className="font-semibold text-brand-highlight underline">Xem hàng ký gửi của tôi</Link>} />
+      {loading ? <SkeletonLoading variant="table" columns={5} count={4} label="Đang kiểm tra món đủ điều kiện..." /> : error ? <ErrorState title="Không thể kiểm tra sản phẩm" description={error} onRetry={update} />
+        : !products.length ? <EmptyState title="Chưa có món đủ điều kiện rút sớm" description="Kiểm tra yêu cầu đã gửi tại tab Theo dõi yêu cầu muốn rút, hoặc xem lại trạng thái món trong đợt ký gửi." action={<Link to="/my-consignments" className="font-semibold text-brand-highlight underline">Xem hàng ký gửi của tôi</Link>} />
         : <><Table className="rounded-none border-0 !bg-white" columns={columns} data={visible} rowKey="productId" emptyTitle="Không tìm thấy món phù hợp" emptyMessage="Thử tên món hoặc mã hợp đồng khác." />
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-brand-pink-surface p-4 sm:px-6"><div aria-live="polite"><p className="text-sm font-semibold">Đã chọn {selectedProducts.length}/100 món</p><p className="mt-1 text-sm text-muted">Tổng phí dự kiến <strong className="ml-1 text-lg text-brand-highlight">{withdrawalMoney(withdrawalEstimate(selectedProducts))}</strong></p></div><div className="flex flex-wrap gap-2"><Button variant="ghost" disabled={!chosen.length} onClick={() => setChosen([])}>Bỏ chọn</Button><Button disabled={loading || !selectedProducts.length || selectedProducts.length > 100} onClick={() => setDraftItems(selectedProducts)}>Tiếp tục gửi yêu cầu</Button></div></div></>}
     </DataTableCard>

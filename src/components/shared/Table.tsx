@@ -93,15 +93,14 @@ export function Table<T>({
       <ErrorState
         title="Không thể tải bảng dữ liệu"
         description={error}
-        className="rounded-none border-0 !bg-white shadow-none"
       />
     );
   } else if (loading) {
     content = (
       <SkeletonLoading
         variant="table"
+        columns={columns.length}
         label="Đang tải dữ liệu..."
-        className="p-4"
       />
     );
   } else if (data.length === 0) {
@@ -109,7 +108,6 @@ export function Table<T>({
       <EmptyState
         title={emptyTitle}
         description={emptyMessage}
-        className="rounded-none border-0 !bg-white shadow-none"
       />
     );
   } else {

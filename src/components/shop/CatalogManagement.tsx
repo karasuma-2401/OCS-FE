@@ -6,18 +6,19 @@ import { AlertBanner, Badge, Button, Card, Combobox, ErrorState, FolderTabs, Inp
 import { brandTierLabels, catalogNameLimits, catalogNouns, compareSizes, isNumberSize } from '@/components/shop/catalog/catalogHelpers';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { useToast } from '@/context/ToastContext';
+import { useSearchQuery } from '@/hooks/useAutoSearch';
 import type { BrandTierType } from '@/types';
 
 const PAGE_SIZE = 10;
 const tabs: { id: CatalogType; label: string }[] = [
-  { id: 'categories', label: 'Danh mục' }, { id: 'brands', label: 'Thương hiệu' },
+  { id: 'categories', label: 'Danh mục sản phẩm' }, { id: 'brands', label: 'Thương hiệu' },
   { id: 'sizes', label: 'Kích thước' }, { id: 'materials', label: 'Chất liệu' },
 ];
 const statusOptions = [
   { value: 'all', label: 'Tất cả trạng thái' }, { value: 'active', label: 'Đang dùng' }, { value: 'inactive', label: 'Ngưng dùng' },
 ];
 const tierOptions = Object.entries(brandTierLabels).map(([value, label]) => ({ value, label }));
-const actionColors = {
+export const actionColors = {
   edit: 'border-state-info-border bg-state-info-soft text-state-info enabled:hover:border-state-info-icon enabled:hover:bg-state-info-muted',
   stop: 'border-state-danger-border bg-state-danger-soft text-state-danger enabled:hover:border-state-danger-icon enabled:hover:bg-state-danger-border/50',
   reuse: 'border-state-success-border bg-state-success-soft text-state-success enabled:hover:border-state-success-icon enabled:hover:bg-state-success-muted',
@@ -96,11 +97,12 @@ export function CatalogManagement() {
     return () => controller.abort();
   }, [type, refresh]);
 
+  const appliedQuery = useSearchQuery(query);
   const filtered = useMemo(() => {
-    const matches = (items ?? []).filter(item => fold(item.name).includes(fold(query))
+    const matches = (items ?? []).filter(item => fold(item.name).includes(fold(appliedQuery))
       && (status === 'all' || item.isActive === (status === 'active')));
     return type === 'sizes' ? matches.sort((a, b) => compareSizes(a.name, b.name)) : matches;
-  }, [items, query, status, type]);
+  }, [items, appliedQuery, status, type]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
 
@@ -108,7 +110,7 @@ export function CatalogManagement() {
   const changeStatus = (value: string) => { setStatus(value || 'all'); setPage(1); };
   const changeType = (next: CatalogType) => { setType(next); setLoadError(''); setQuery(''); setStatus('all'); setPage(1); };
   const filterChips: ListFilterChip[] = [
-    ...(query.trim() ? [{ id: 'query', label: `Tìm: ${query.trim()}`, onRemove: () => changeQuery('') }] : []),
+    ...(appliedQuery ? [{ id: 'query', label: `Tìm: ${appliedQuery}`, onRemove: () => changeQuery('') }] : []),
     ...(status !== 'all' ? [{ id: 'status', label: `Trạng thái: ${statusOptions.find(option => option.value === status)?.label}`, onRemove: () => changeStatus('all') }] : []),
   ];
 
@@ -148,7 +150,7 @@ export function CatalogManagement() {
 
   return <section className="space-y-5" aria-labelledby="catalogs-heading">
     <PageHeaderCard icon={<Tags size={24} />} title="Quản lý danh mục" titleId="catalogs-heading"
-      description="Danh mục, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm." />
+      description="Danh mục sản phẩm, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm." />
     <div>
       <FolderTabs tabs={tabs} value={type} onChange={changeType} ariaLabel="Loại danh mục" />
       <Card className="!rounded-tl-none !bg-surface-default">
@@ -167,8 +169,8 @@ export function CatalogManagement() {
             <div className="w-full sm:w-52"><Combobox label="Trạng thái" value={status} onChange={changeStatus} options={statusOptions} /></div>
           </div>
           <ListFilterChips filters={filterChips} onReset={() => { changeQuery(''); changeStatus('all'); }} />
-          {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-surface-default sm:-mx-6" title={`Không thể tải danh sách ${noun}`} description={loadError} onRetry={() => setRefresh(count => count + 1)} />
-            : !items ? <SkeletonLoading variant="table" columns={columns.length} count={6} label={`Đang tải danh sách ${noun}…`} />
+          {loadError ? <ErrorState title={`Không thể tải danh sách ${noun}`} description={loadError} onRetry={() => setRefresh(count => count + 1)} />
+            : !items ? <SkeletonLoading variant="table" columns={columns.length} count={6} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label={`Đang tải danh sách ${noun}…`} />
             : <>
               <Table
                 className={`-mx-4 !rounded-t-none !border-x-0 !border-b-0 !bg-surface-default sm:-mx-6 [&_td:first-child]:!pl-5 [&_th:first-child]:!pl-5 xl:[&_table]:!min-w-0 xl:[&_table]:table-fixed ${totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`}

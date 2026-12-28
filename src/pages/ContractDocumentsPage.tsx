@@ -19,11 +19,12 @@ import {
 import { barcodeApi, type BarcodeLabelProduct } from '@/api/barcode';
 import { BarcodePrintDialog } from '@/components/shop/BarcodeLabels';
 import { getContractDetail, listContracts, type ContractListItem, type ContractDetail } from '@/api/contracts';
-import { ContractTermsRequestsPanel } from '@/components/shop/ContractTermsRequestsPanel';
+import { ContractDefaultsPanel } from '@/components/shop/ContractDefaultsPanel';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { formatVndPrice } from '@/components/shop/UnifiedContractSheet';
 import {
   AlertBanner,
@@ -36,6 +37,7 @@ import {
   Modal,
   EmptyState,
   ErrorState,
+  FolderTabs,
   Input,
   ListCountSkeleton,
   Pagination,
@@ -48,6 +50,7 @@ import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
 import { printContractSheet } from '@/components/shop/printContractSheet';
 
+const TABS = [{ id: 'list', label: 'Danh sách hợp đồng' }, { id: 'defaults', label: 'Dữ liệu mặc định' }] as const;
 const PAGE_SIZE = 10;
 const API_PAGE_SIZE = 20;
 const MAX_SUMMARY_PAGES = 10000;
@@ -99,6 +102,7 @@ export function ContractListPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const linkedContractId = params.get('contractId');
+  const tab = params.get('tab') === 'defaults' ? 'defaults' : 'list';
   const { hasRole, hasPermission } = useAuth();
   const permitted = hasRole('Admin') || hasRole('Manager');
   const canReceive =
@@ -135,16 +139,11 @@ export function ContractListPage() {
   const [panelLabels, setPanelLabels] = useState<BarcodeLabelProduct[] | null>(null);
   const [hasNextPage, setHasNextPage] = useState(false);
 
-  // Debounce live search 300ms giống InventoryManagement
-  useEffect(() => {
-    const trimmed = search.trim();
-    if (trimmed === query) return;
-    const timer = window.setTimeout(() => {
-      setPage(1);
-      setQuery(trimmed);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, query]);
+  const applyQuery = (next: string) => {
+    setPage(1);
+    setQuery(next);
+  };
+  useAutoSearch(search, query, applyQuery);
 
   const hasFilter = Boolean(query || status || fromDate || toDate);
 
@@ -183,8 +182,7 @@ export function ContractListPage() {
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
-    setPage(1);
-    setQuery(search.trim());
+    applyQuery(search.trim());
   };
 
   const selectContract = useCallback((contractId: string) => {
@@ -363,7 +361,6 @@ export function ContractListPage() {
     {
       key: 'contractNumber',
       header: 'Mã hợp đồng',
-      cellClassName: 'w-52',
       render: item => (
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -376,7 +373,7 @@ export function ContractListPage() {
             aria-label={`Sao chép mã hợp đồng ${item.contractNumber}`}
             className="inline-flex items-center gap-1 rounded bg-surface-dashboard px-2 py-0.5 font-mono text-xs font-semibold text-brand-ink transition hover:bg-brand-pink-light hover:text-brand-highlight focus-visible:outline-2 focus-visible:outline-brand-highlight"
           >
-            <span>{item.contractNumber}</span>
+            <span className="max-w-36 truncate" title={item.contractNumber}>{item.contractNumber}</span>
             {copiedId === item.id ? (
               <Check size={11} className="animate-inv-pop text-state-success" aria-hidden="true" />
             ) : (
@@ -403,8 +400,12 @@ export function ContractListPage() {
     {
       key: 'signedAt',
       header: 'Ngày ký',
-      cellClassName: 'w-44 whitespace-nowrap text-xs tabular-nums text-text-secondary',
-      render: item => new Date(item.signedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+      cellClassName: 'whitespace-nowrap text-xs tabular-nums text-text-secondary',
+      render: item => (
+        <span title={new Date(item.signedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}>
+          {new Date(item.signedAt).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+        </span>
+      ),
     },
     {
       key: 'endsAt',
@@ -485,7 +486,7 @@ export function ContractListPage() {
             <Button
               size="md"
               startIcon={<Plus size={16} aria-hidden="true" />}
-              onClick={() => navigate('/shop/reception/new?direct=1')}
+              onClick={() => navigate('/shop/reception/new?direct=1&from=contracts')}
             >
               Tiếp nhận ký gửi
             </Button>
@@ -514,7 +515,7 @@ export function ContractListPage() {
         <ShopSummaryStrip
           cards={summaryCards}
           loading={summaryLoading}
-          gridClassName="grid-cols-2 xl:grid-cols-4"
+          gridClassName="grid-cols-2 sm:grid-cols-4"
           activeQuickFilter={activeQuickFilter}
           onSelectQuickFilter={handleQuickFilter}
           ariaLabel="Thống kê nhanh hợp đồng"
@@ -531,7 +532,13 @@ export function ContractListPage() {
           />
         )}
 
-          <DataTableCard className="min-w-0 !bg-white !p-0">
+        <div>
+          <FolderTabs tabs={TABS} value={tab} ariaLabel="Nội dung quản lý hợp đồng" onChange={next => setParams(current => {
+            const search = new URLSearchParams(current);
+            if (next === 'list') search.delete('tab'); else search.set('tab', next);
+            return search;
+          }, { replace: true })} />
+          {tab === 'defaults' ? <ContractDefaultsPanel /> : <DataTableCard className="min-w-0 !rounded-tl-none !bg-surface-default !p-0">
             {/* Header & Bộ lọc theo chuẩn InventoryManagement */}
             <div className="border-b border-border px-4 py-5 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -603,9 +610,6 @@ export function ContractListPage() {
                     autoComplete="off"
                   />
                 </div>
-                <Button type="submit" size="md">
-                  Tìm kiếm
-                </Button>
               </form>
 
               {/* Bộ lọc 3 cột */}
@@ -664,18 +668,17 @@ export function ContractListPage() {
                 variant="table"
                 columns={7}
                 count={5}
-                className="p-5 sm:p-6"
                 label="Đang tải danh sách hợp đồng..."
               />
             ) : error && !hasLoadedOnce ? (
-              <ErrorState className="!rounded-none !border-0 !bg-white"
+              <ErrorState 
                   title="Không thể tải danh sách hợp đồng"
                   description={error}
                   onRetry={() => setRetry(value => value + 1)}
                 />
             ) : items.length === 0 ? (
               <EmptyState
-                className="rounded-none border-0 !bg-white shadow-none"
+                
                 icon={<FileText size={24} aria-hidden="true" />}
                 title={hasFilter ? 'Không tìm thấy hợp đồng phù hợp' : 'Chưa có hợp đồng nào'}
                 description={
@@ -722,7 +725,8 @@ export function ContractListPage() {
                 )}
               </div>
             )}
-          </DataTableCard>
+          </DataTableCard>}
+        </div>
 
           {selectedId && (
             <Modal
@@ -894,7 +898,6 @@ export function ContractListPage() {
             </Modal>
           )}
 
-        <ContractTermsRequestsPanel />
       </div>
 
       <BarcodePrintDialog
@@ -977,47 +980,6 @@ export function ContractPdfPage() {
       backTo={canManage ? '/shop/contracts' : '/shop/consignment'}
       backLabel={canManage ? 'Quản lý hợp đồng' : 'Tiếp nhận ký gửi'}
     >
-      {/* CSS @media print chuyên dụng cho văn bản hợp đồng chuẩn A4 */}
-      <style>{`
-        @media print {
-          @page {
-            size: A4 portrait;
-            margin: 12mm 15mm;
-          }
-          body {
-            background: white !important;
-            color: black !important;
-          }
-          body * {
-            visibility: hidden !important;
-          }
-          #contract-printable-sheet, #contract-printable-sheet * {
-            visibility: visible !important;
-          }
-          #contract-printable-sheet {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: white !important;
-            border: none !important;
-            box-shadow: none !important;
-            overflow: visible !important;
-          }
-          #contract-printable-sheet tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-          #contract-printable-sheet .signature-block {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-        }
-      `}</style>
-
       {loading ? (
         <Card className="!bg-white">
           <SkeletonLoading variant="detail" label="Đang tải chi tiết hợp đồng..." />
@@ -1027,7 +989,7 @@ export function ContractPdfPage() {
           title="Không thể tải hợp đồng"
           description={error}
           onRetry={() => setRetry(val => val + 1)}
-          className="!bg-white"
+          className="rounded-card border border-brand-lavender/60 bg-white"
         />
       ) : !contract ? (
         <Card className="!bg-white">
@@ -1035,7 +997,6 @@ export function ContractPdfPage() {
             icon={<FileText size={36} className="text-brand-highlight" aria-hidden="true" />}
             title="Không tìm thấy hợp đồng"
             description="Không tìm thấy thông tin hợp đồng theo mã yêu cầu."
-            className="border-0 !bg-white shadow-none"
           />
         </Card>
       ) : (
@@ -1089,6 +1050,9 @@ export function ContractPdfPage() {
             organizationName={contract.organizationName}
             headerText={contract.headerText}
             footerText={contract.footerText}
+            layout={contract.layout}
+            content={contract.content}
+            feeRate={contract.earlyWithdrawalFeeRate}
             signedAt={contract.signedAt}
             endsAt={contract.endsAt}
             expiryHandling={contract.expiryHandling}
@@ -1106,6 +1070,7 @@ export function ContractPdfPage() {
             products={contract.products}
             terms={contract.terms}
             signatureDataUrl={contract.customerSignatureDataUrl}
+            employeeSignatureDataUrl={contract.employeeSignatureDataUrl}
             printableId="contract-printable-sheet"
           />
 

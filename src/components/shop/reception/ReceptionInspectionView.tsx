@@ -364,7 +364,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           <button
             type="button"
             onClick={() => setPreviewModalOpen(true)}
-            className="rounded-2xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink shadow-sm transition hover:bg-surface active:scale-95 flex items-center gap-1.5"
+            className="rounded-2xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink shadow-sm transition hover:bg-brand-pink-surface active:scale-95 flex items-center gap-1.5"
           >
             <FileText size={15} /> Xem trước biên bản
           </button>
@@ -522,7 +522,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   onClick={() => setActiveItemId(item.id)}
                   className={`cursor-pointer rounded-2xl border p-3.5 transition-all shadow-sm ${isSelected
                       ? 'border-brand-pink bg-brand-pink-surface ring-2 ring-brand-pink-light'
-                      : 'border-surface-default/80 bg-surface-default/95 hover:bg-surface/80'
+                      : 'border-surface-default/80 bg-surface-default/95 hover:bg-brand-pink-surface/40'
                     }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -596,7 +596,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                     <button
                       type="button"
                       onClick={() => handleDuplicateItem(item)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface transition"
+                      className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-ink hover:bg-brand-pink-surface transition"
                       title="Nhân bản thông tin sang món mới"
                     >
                       <Copy size={13} /> Nhân bản
@@ -630,7 +630,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
 
                   <div>
                     <label className="block text-[11px] font-bold text-ink mb-1">
-                      Danh mục đồ
+                      Danh mục sản phẩm
                     </label>
                     <select
                       value={item.categoryId}
@@ -802,7 +802,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       onClick={() => updateItem(item.id, { approvalStatus: 'Approved' })}
                       className={`flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs font-bold transition shadow-sm ${isApproved
                           ? 'bg-state-success-icon text-surface-default ring-2 ring-state-success-border'
-                          : 'border border-border bg-surface-default text-ink hover:bg-surface'
+                          : 'border border-border bg-surface-default text-ink hover:bg-brand-pink-surface'
                         }`}
                     >
                       <CheckCircle2 size={16} /> Chấp nhận ký gửi (Nhận)
@@ -813,7 +813,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       onClick={() => updateItem(item.id, { approvalStatus: 'Rejected' })}
                       className={`flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs font-bold transition shadow-sm ${!isApproved
                           ? 'bg-state-danger-strong text-surface-default ring-2 ring-state-danger-border'
-                          : 'border border-border bg-surface-default text-ink hover:bg-surface'
+                          : 'border border-border bg-surface-default text-ink hover:bg-brand-pink-surface'
                         }`}
                     >
                       <XCircle size={16} /> Từ chối nhận
@@ -919,7 +919,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                     </div>
 
                     <label
-                      className={`inline-flex items-center gap-1.5 rounded-2xl bg-surface-default border border-border px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-surface shadow-sm transition ${uploadingItemId === item.id ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
+                      className={`inline-flex items-center gap-1.5 rounded-2xl bg-surface-default border border-border px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-brand-pink-surface shadow-sm transition ${uploadingItemId === item.id ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
                         }`}
                     >
                       {uploadingItemId === item.id ? (
@@ -956,7 +956,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                   )}
 
                   {item.images.length === 0 ? (
-                    <div className="rounded-2xl border-2 border-dashed border-border p-6 text-center text-xs text-muted bg-surface/50">
+                    <div className="rounded-2xl border-2 border-dashed border-brand-border-soft p-6 text-center text-xs text-muted bg-surface-dashboard/60">
                       Chưa có hình ảnh nào cho món đồ này. Nhấn "Thêm ảnh" để tải lên ảnh kiểm định.
                     </div>
                   ) : (
@@ -964,7 +964,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
                       {item.images.map((img) => (
                         <div
                           key={img.id}
-                          className="group relative rounded-2xl border border-border overflow-hidden bg-surface-subtle shadow-sm"
+                          className="group relative rounded-2xl border border-brand-border-soft overflow-hidden bg-surface-dashboard shadow-sm"
                         >
                           <img
                             src={img.previewUrl}
@@ -1052,7 +1052,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
           <button
             type="button"
             onClick={() => setPreviewModalOpen(true)}
-            className="rounded-2xl border border-border bg-surface-default px-4 py-3 text-xs font-bold text-ink hover:bg-surface transition shadow-sm"
+            className="rounded-2xl border border-border bg-surface-default px-4 py-3 text-xs font-bold text-ink hover:bg-brand-pink-surface transition shadow-sm"
           >
             Xem trước biên bản
           </button>
@@ -1079,14 +1079,14 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               <button
                 type="button"
                 onClick={() => setPreviewModalOpen(false)}
-                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-ink hover:bg-surface"
+                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-ink hover:bg-brand-pink-surface"
               >
                 Đóng
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-surface flex items-center gap-1.5"
+                className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-brand-pink-surface flex items-center gap-1.5"
               >
                 <Printer size={14} /> In biên bản
               </button>
@@ -1103,7 +1103,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
         >
           <div className="space-y-4 py-2 text-xs text-ink max-h-[70vh] overflow-y-auto">
 
-            <div className="rounded-2xl border border-border/60 bg-surface p-4 grid grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-brand-border-soft bg-surface-dashboard p-4 grid grid-cols-2 gap-4">
               <div>
                 <span className="text-muted block text-[11px]">Bên ký gửi (Khách hàng):</span>
                 <p className="font-bold text-sm text-ink">{customerName}</p>
@@ -1131,7 +1131,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-surface border-b border-border text-[11px] font-bold text-muted">
+                    <thead className="bg-surface-dashboard border-b border-brand-border-soft text-[11px] font-bold text-muted">
                       <tr>
                         <th className="p-2.5">STT</th>
                         <th className="p-2.5">Tên sản phẩm</th>
@@ -1219,7 +1219,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-surface flex items-center gap-1.5"
+                className="rounded-xl border border-border bg-surface-default px-4 py-2 text-xs font-bold text-ink hover:bg-brand-pink-surface flex items-center gap-1.5"
               >
                 <Printer size={14} /> In nhãn Barcode và Biên bản
               </button>
@@ -1245,7 +1245,7 @@ export const ReceptionInspectionView: React.FC<ReceptionInspectionViewProps> = (
               Đã tạo {createdResult.totalApprovedItems} sản phẩm được nhận ký gửi kèm mã vạch Barcode độc nhất.
             </p>
 
-            <div className="rounded-2xl border border-border bg-surface p-4 text-left space-y-2">
+            <div className="rounded-2xl border border-brand-border-soft bg-surface-dashboard p-4 text-left space-y-2">
               <p className="font-bold text-ink text-xs">Mã Barcode đã cấp cho sản phẩm:</p>
               <div className="divide-y divide-border">
                 {createdResult.createdProducts.map((p) => (

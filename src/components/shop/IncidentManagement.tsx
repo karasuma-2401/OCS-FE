@@ -13,6 +13,8 @@ import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilt
 import type { PagedResponse } from '@/api/products';
 import { Pagination } from '@/components/shared';
 import { getActionPresentation, getActorTypeLabel, parseAuditChanges } from '@/components/shop/audit-logs/auditLogLabels';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
+import { IncidentProductPicker, IncidentProductThumb } from '@/components/shop/incidents/IncidentProductPicker';
 
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value) + ' ₫';
 const dateTime = (value: string | null) => value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(value)) : '—';
@@ -150,26 +152,23 @@ async function uploadEvidenceFiles(files: File[], usedCount: number, onError: (m
 function IncidentCreateModal({ initialBarcode, onClose, onCreated }: { initialBarcode: string; onClose: () => void; onCreated: (report: IncidentReport) => void }) {
   const toast = useToast();
   const formId = useId();
-  const barcodeId = useId();
-  const [barcode, setBarcode] = useState(initialBarcode);
   const [product, setProduct] = useState<IncidentProduct | null>(null);
   const [type, setType] = useState<IncidentType>('Damaged');
   const [description, setDescription] = useState('');
   const [evidence, setEvidence] = useState<string[]>([]);
   const [busy, setBusy] = useState<'lookup' | 'upload' | 'create' | null>(null);
   const [error, setError] = useState('');
-  const canReport = product?.status === 'OnSale';
+  const canReport = Boolean(product?.canReport);
 
   const lookup = useCallback(async (code: string) => {
     setBusy('lookup'); setError(''); setProduct(null);
-    try { setProduct(await incidentsApi.findProduct(code)); setEvidence([]); setDescription(''); }
+    try { setProduct(await incidentsApi.findProduct(code)); }
     catch (cause) { setError(errorText(cause)); }
     finally { setBusy(null); }
   }, []);
   useEffect(() => {
     if (initialBarcode) void lookup(initialBarcode);
-    else document.getElementById(barcodeId)?.focus();
-  }, [initialBarcode, barcodeId, lookup]);
+  }, [initialBarcode, lookup]);
 
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []); event.target.value = '';
@@ -197,7 +196,7 @@ function IncidentCreateModal({ initialBarcode, onClose, onCreated }: { initialBa
   return <Modal
     open
     title="Lập biên bản sự cố"
-    description="Tra cứu sản phẩm ký gửi đang bán rồi ghi nhận sự cố."
+    description={product ? 'Ghi nhận tình trạng và ảnh chứng cứ.' : 'Chọn sản phẩm ký gửi đang bán để bắt đầu.'}
     onClose={onClose}
     disabled={Boolean(busy)}
     closeOnBackdrop={!product}
@@ -209,16 +208,19 @@ function IncidentCreateModal({ initialBarcode, onClose, onCreated }: { initialBa
       <Button type="submit" form={formId} loading={busy === 'create'} disabled={Boolean(busy) || !canReport || !description.trim() || !evidence.length} startIcon={<Send size={15} />}>Gửi biên bản</Button>
     </>}
   >
-    <form onSubmit={event => { event.preventDefault(); void lookup(barcode.trim()); }} className="flex flex-wrap items-end gap-2">
-      <div className="min-w-48 flex-1"><Input id={barcodeId} label="Barcode sản phẩm" value={barcode} disabled={Boolean(busy)} className="disabled:!bg-paper disabled:!opacity-100" onChange={event => { setBarcode(event.target.value); setProduct(null); }} placeholder="Quét hoặc nhập barcode" /></div>
-      <Button type="submit" loading={busy === 'lookup'} disabled={Boolean(busy) || !barcode.trim()} startIcon={<Search size={16} />}>Tra cứu</Button>
-    </form>
-    {product && <form id={formId} onSubmit={create} className="space-y-4 rounded-card border border-brand-lavender/40 bg-brand-pink-surface p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div><p className="font-bold text-brand-ink">{product.name}</p><p className="text-xs text-muted">{product.barcode} · Hợp đồng {product.contractNumber ?? '—'} · {product.customerName ?? 'Khách ký gửi'}</p><p className="mt-1 text-sm text-ink">Giá thỏa thuận: <strong>{money(product.listedPrice)}</strong></p></div>
-        <Badge variant={canReport ? 'success' : 'warning'}>{productStatusText[product.status] ?? product.status}</Badge>
+    {busy === 'lookup' ? <SkeletonLoading variant="list" count={1} label="Đang tải sản phẩm..." />
+      : !product && <IncidentProductPicker initialQuery={initialBarcode} onSelect={next => { setError(''); setProduct(next); }} />}
+    {product && <form id={formId} onSubmit={create} className="space-y-4">
+      <div className="flex items-start gap-3 rounded-card border border-border bg-surface-dashboard p-3">
+        <IncidentProductThumb product={product} className="size-16" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2"><p className="break-words font-bold text-brand-ink">{product.name}</p><Badge variant={canReport ? 'success' : 'warning'}>{productStatusText[product.status] ?? product.status}</Badge></div>
+          <p className="mt-0.5 break-words text-xs text-muted"><span className="font-mono font-semibold text-brand-ink">{product.barcode}</span>{product.sourceType === 'Consignment' && <> · Hợp đồng {product.contractNumber ?? '—'} · {product.customerName ?? 'Khách ký gửi'}</>}</p>
+          <p className="mt-1 text-sm text-ink">{product.sourceType === 'Consignment' ? 'Giá thỏa thuận' : 'Giá bán'}: <strong className="tabular-nums">{money(product.listedPrice)}</strong></p>
+        </div>
+        <Button variant="outline" size="sm" disabled={Boolean(busy)} onClick={() => { setProduct(null); setEvidence([]); setDescription(''); setError(''); }}>Đổi</Button>
       </div>
-      {!canReport ? <AlertBanner variant="warning" message={'Chỉ có thể lập biên bản cho sản phẩm ký gửi đang bán. Sản phẩm này hiện ở trạng thái “' + (productStatusText[product.status] ?? product.status) + '”.'} /> : <>
+      {!canReport ? <AlertBanner variant="warning" message={`Chỉ lập biên bản được cho hàng ký gửi đang bán. ${product.blockReason ?? ''}`.trim()} /> : <>
         <div className="grid gap-3 sm:grid-cols-2">
           <Combobox
             label="Loại sự cố"
@@ -246,6 +248,8 @@ export function IncidentManagement() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const createOpen = location.pathname === `${screenPaths.incidents}/new`;
+  // Mở từ trang sản phẩm thì khi hủy sẽ quay lại đúng sản phẩm đó.
+  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo ?? screenPaths.incidents;
   const linkedBarcode = searchParams.get('barcode')?.trim() ?? '';
   const selectedId = createOpen ? null : searchParams.get('report');
   const canCreate = hasPermission('incidents.create');
@@ -275,11 +279,8 @@ export function IncidentManagement() {
   const [recheckReason, setRecheckReason] = useState('');
   const [resubmissionDescription, setResubmissionDescription] = useState('');
 
-  useEffect(() => {
-    if (search.trim() === query) return;
-    const timer = window.setTimeout(() => { setPage(1); setQuery(search.trim()); }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, query]);
+  const applyQuery = (next: string) => { setQuery(next); setPage(1); setSelectedRowId(null); };
+  useAutoSearch(search, query, applyQuery);
 
   const load = useCallback(async () => {
     const request = ++listRequest.current;
@@ -442,11 +443,11 @@ export function IncidentManagement() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-brand-ink">Danh sách biên bản</h2>
-            {loading ? <ListCountSkeleton /> : !listError && data && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span> biên bản{query || status !== 'all' ? ' phù hợp bộ lọc' : ''}</p>}
+            {loading && !data ? <ListCountSkeleton /> : !listError && data && <p className="mt-0.5 text-xs text-text-secondary">Hiển thị <span className="font-semibold tabular-nums text-brand-ink">{data.items.length}</span> / <span className="font-semibold tabular-nums text-brand-ink">{data.totalCount.toLocaleString('vi-VN')}</span> biên bản{query || status !== 'all' ? ' phù hợp bộ lọc' : ''}</p>}
           </div>
           <Button variant="outline" size="sm" disabled={loading} onClick={() => { void load(); void loadCounts(); }} startIcon={<RefreshCw size={14} className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
         </div>
-        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(1); setSelectedRowId(null); }}>
+        <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applyQuery(search.trim()); }}>
           <div className="min-w-52 flex-1"><Input variant="filter" id="incident-search" label="Tìm biên bản sự cố" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} aria-hidden="true" />} endAdornment={search ? <button type="button" aria-label="Xóa từ khóa tìm kiếm" onClick={clearSearch} className="rounded-md p-1 text-muted hover:bg-surface-dashboard hover:text-brand-ink"><X size={15} aria-hidden="true" /></button> : undefined} placeholder="Barcode, sản phẩm, hợp đồng, khách hàng…" /></div>
         <div className="w-full sm:w-52"><Combobox
           label="Trạng thái biên bản"
@@ -460,13 +461,12 @@ export function IncidentManagement() {
             { value: 'Compensated', label: 'Đã duyệt chi' },
           ]}
         /></div>
-        <Button type="submit">Tìm kiếm</Button>
       </form>
       <ListFilterChips filters={filterChips} onReset={resetFilters} />
     </div>
-      {loading ? <SkeletonLoading variant="table" columns={5} count={4} className="p-4" label="Đang tải biên bản..." /> : listError ? <ErrorState className="!rounded-none !border-0 !bg-white" title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
+      {loading && !data ? <SkeletonLoading variant="table" columns={5} count={4} label="Đang tải biên bản..." /> : listError ? <ErrorState title="Không thể tải biên bản" description={listError} onRetry={() => void load()} /> : (
         <Table
-          className="!rounded-t-none !rounded-b-card !border-0 !bg-white"
+          className={`!rounded-t-none !rounded-b-card !border-0 !bg-white transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'}`}
           rowKey="id"
           data={data?.items ?? []}
           selectedRowKey={selectedRowId}
@@ -543,7 +543,7 @@ export function IncidentManagement() {
           : selected?.id === selectedId ? <IncidentDetail report={selected} busy={busy} canCreate={canCreate} canReview={canReview} canViewSettlement={canViewSettlement} onOpenPayout={payoutId => navigate(`${screenPaths.settlement}?payout=${encodeURIComponent(payoutId)}`)} compensation={compensation} reviewNote={reviewNote} recheckReason={recheckReason} resubmissionDescription={resubmissionDescription} onResubmissionDescription={setResubmissionDescription} onCompensation={setCompensation} onReviewNote={setReviewNote} onRecheckReason={setRecheckReason} onApprove={approve} onRequestRecheck={requestRecheck} onResubmit={resubmit} onUpload={uploadEvidence} evidence={newEvidence} onRemoveEvidence={index => setNewEvidence(current => current.filter((_, i) => i !== index))} />
           : <EmptyState title="Không tìm thấy biên bản" description="Chọn biên bản khác trong danh sách." icon={<ClipboardList size={22} />} />}
     </Modal>
-    {createOpen && <IncidentCreateModal key={linkedBarcode} initialBarcode={linkedBarcode} onClose={() => navigate(screenPaths.incidents, { replace: true })} onCreated={onCreated} />}
+    {createOpen && <IncidentCreateModal key={linkedBarcode} initialBarcode={linkedBarcode} onClose={() => navigate(returnTo, { replace: true })} onCreated={onCreated} />}
   </section>;
 }
 

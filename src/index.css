@@ -15,3 +15,9 @@ body {
   background-color: var(--color-paper);
   overflow-x: clip;
 }
+
+/* Trang có data-paper="white" dùng nền trắng chuẩn thay cho trắng vàng. */
+html:has([data-paper="white"]),
+html:has([data-paper="white"]) body {
+  background-color: #ffffff;
+}

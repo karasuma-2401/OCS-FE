@@ -9,9 +9,11 @@ interface Props {
   disabled: boolean;
   onReadingChange: (reading: boolean) => void;
   compact?: boolean;
+  signer?: 'customer' | 'employee';
 }
 
-export function ContractSignature({ value, onChange, disabled, onReadingChange, compact = false }: Props) {
+export function ContractSignature({ value, onChange, disabled, onReadingChange, compact = false, signer = 'customer' }: Props) {
+  const signerName = signer === 'employee' ? 'nhân viên lập hợp đồng' : 'khách hàng';
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [error, setError] = useState('');
@@ -140,7 +142,7 @@ export function ContractSignature({ value, onChange, disabled, onReadingChange, 
           ref={canvas}
           width={600}
           height={180}
-          aria-label="Vùng ký tên khách hàng"
+          aria-label={`Vùng ký tên ${signerName}`}
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={finish}
@@ -188,7 +190,7 @@ export function ContractSignature({ value, onChange, disabled, onReadingChange, 
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-brand-ink">Chữ ký khách hàng</h2>
+          <h2 className="text-base font-bold text-brand-ink">Chữ ký {signerName}</h2>
           <p className="mt-0.5 text-xs text-muted">
             Ký trực tiếp bằng chuột hoặc màn hình cảm ứng, hoặc tải lên ảnh chữ ký.
           </p>
@@ -200,7 +202,7 @@ export function ContractSignature({ value, onChange, disabled, onReadingChange, 
         ref={canvas}
         width={800}
         height={250}
-        aria-label="Vùng ký tên khách hàng"
+        aria-label={`Vùng ký tên ${signerName}`}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={finish}
@@ -253,7 +255,7 @@ export function ContractSignature({ value, onChange, disabled, onReadingChange, 
       )}
 
       <p className="text-xs text-muted">
-        Ảnh PNG/JPEG tối đa 512 KB. Đây là chữ ký xác nhận của khách hàng trên hợp đồng tiếp nhận.
+        Ảnh PNG/JPEG tối đa 512 KB. Đây là chữ ký xác nhận của {signerName} trên hợp đồng tiếp nhận.
       </p>
     </section>
   );

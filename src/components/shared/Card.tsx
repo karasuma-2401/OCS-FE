@@ -29,7 +29,7 @@ export function Card({
       aria-busy={loading || undefined}
       aria-disabled={disabled || undefined}
       className={joinClasses(
-        "flex flex-col gap-4 rounded-card border border-brand-lavender/60 bg-paper p-4 shadow-[var(--shadow-card)] sm:p-6",
+        "flex flex-col gap-4 rounded-card border border-brand-lavender/60 bg-white p-4 shadow-[var(--shadow-card)] sm:p-6",
         disabled && "pointer-events-none opacity-60",
         className,
       )}
@@ -49,7 +49,7 @@ export function Card({
         <ErrorState
           title="Không thể tải nội dung"
           description={error}
-          className="border-0 px-4 py-6 shadow-none"
+          className="px-4 py-6"
         />
       ) : loading ? (
         <SkeletonLoading variant="list" count={2} />
@@ -62,5 +62,6 @@ export function Card({
 
 /** Data table panels meet their header at 0px; table rows may grow with their content. */
 export function DataTableCard({ className, ...props }: CardProps) {
-  return <Card {...props} className={joinClasses("!gap-0 !p-0", className)} />;
+  // Phần cuối (bảng, khung trống, báo lỗi) có nền riêng nên phải bo theo góc dưới của Card; thanh ghim thì giữ vuông.
+  return <Card {...props} className={joinClasses("!gap-0 !p-0 [&>:last-child:not(.sticky)]:!rounded-b-card", className)} />;
 }

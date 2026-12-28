@@ -1,0 +1,72 @@
+/* Cách hiện tài liệu hợp đồng, dùng chung cho trang soạn, trang xem và bản in; số đo giữ khớp với ContractPdfDocument ở backend. */
+.contract-doc {
+  color: #000;
+  font-family: var(--doc-font);
+  font-size: calc(var(--doc-size) * 1pt);
+  line-height: calc(1.15 * var(--doc-line));
+  text-align: var(--doc-align);
+  overflow-wrap: anywhere;
+}
+.contract-doc p,
+.contract-doc h1,
+.contract-doc h2 {
+  margin: 0 0 var(--doc-gap);
+  min-height: 1lh;
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+.contract-doc p[data-indent] { text-indent: var(--doc-indent); }
+.contract-doc p { break-inside: avoid; orphans: 2; widows: 2; }
+.contract-doc h1,
+.contract-doc h2 { font-weight: 700; break-after: avoid; }
+.contract-doc h1 { padding-top: calc(var(--doc-size) * 0.9pt); font-size: calc((var(--doc-size) + 1) * 1pt); text-align: center; }
+.contract-doc h2 { padding-top: calc(var(--doc-gap) / 2); font-size: inherit; text-align: left; }
+.contract-doc strong { font-weight: 700; }
+
+/* Đường kẻ dưới Tiêu ngữ và tên cửa hàng */
+.contract-doc p[data-rule] { position: relative; width: fit-content; max-width: 100%; margin-inline: 0 auto; padding-bottom: 8pt; }
+.contract-doc p[data-rule][style*='center'] { margin-inline: auto; }
+.contract-doc p[data-rule][style*='right'] { margin-inline: auto 0; }
+.contract-doc p[data-rule]::after { content: ''; position: absolute; right: 0; bottom: 5.5pt; left: 0; border-top: 0.75pt solid #000; }
+.contract-doc p[data-rule='short']::after { right: 30%; left: 30%; }
+
+/* Danh sách: dấu đầu dòng thụt như đoạn văn, dòng sau về lề trái */
+.contract-doc ul,
+.contract-doc ol { margin: 0; padding: 0; list-style: none; }
+.contract-doc li > :is(ul, ol) { padding-left: 1.6em; }
+.contract-doc li > p:first-child { text-indent: var(--doc-indent); }
+.contract-doc ul > li > p:first-child::before { content: '- '; }
+.contract-doc ol > li > p:first-child::before { content: counter(list-item) '. '; }
+.contract-doc li > ol > li > p:first-child::before { content: counter(list-item, lower-alpha) '. '; }
+
+/* Bảng */
+.contract-doc .doc-table,
+.contract-doc .doc-products { width: 100%; margin: 0 0 var(--doc-gap); table-layout: fixed; border-collapse: collapse; text-align: left; }
+.contract-doc :is(.doc-table, .doc-products) :is(td, th) { padding: 3pt 4pt; border: 0.5pt solid #000; font-weight: 400; vertical-align: top; }
+.contract-doc :is(.doc-table, .doc-products) tr { break-inside: avoid; }
+.contract-doc .doc-table[data-border='false'] :is(td, th) { padding: 0; border: 0; }
+.contract-doc .doc-table[data-border='false'] :is(td, th):not(:last-child) { padding-right: 6pt; }
+.contract-doc .doc-table p,
+.contract-doc .doc-products { line-height: 1.265; }
+.contract-doc .doc-table p { margin-block: 0; }
+.contract-doc .doc-table li > p:first-child { text-indent: 0; }
+.contract-doc .doc-products { font-size: calc((var(--doc-size) - 2) * 1pt); }
+.contract-doc .doc-products th { font-weight: 700; text-align: center; vertical-align: middle; }
+.contract-doc .doc-products [data-align='center'] { text-align: center; }
+.contract-doc .doc-products [data-align='right'] { text-align: right; }
+
+/* Chữ ký */
+.contract-doc .doc-signature { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: calc(var(--doc-size) * 0.5pt); margin-bottom: var(--doc-gap); text-align: center; break-inside: avoid; }
+.contract-doc .doc-signature p { margin: 0; text-indent: 0; }
+.contract-doc .doc-signature .doc-signature-note { font-size: calc((var(--doc-size) - 1) * 1pt); font-style: italic; }
+.contract-doc .doc-signature .doc-signature-space { display: flex; min-height: 80pt; align-items: center; justify-content: center; }
+
+.contract-doc .doc-page-break { height: 0; margin: 0; border: 0; break-after: page; }
+
+/* Màn hình hẹp: phần đầu trang xếp dọc, bảng sản phẩm cuộn ngang trong khung riêng */
+@container contract-sheet (max-width: 30rem) {
+  .contract-doc-view .doc-table[data-border='false'] :is(tbody, tr, td, th) { display: block; width: 100%; padding: 0 0 4pt; }
+  .contract-doc-view .doc-table[data-border='false'] colgroup { display: none; }
+  .contract-doc-view .doc-products-frame { overflow-x: auto; }
+  .contract-doc-view .doc-products { min-width: 36rem; }
+}

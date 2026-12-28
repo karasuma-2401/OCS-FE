@@ -50,6 +50,7 @@ import {
 } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 const ALL_APPROVAL_OPTIONS = [...approvalStatuses, 'Rejected'] as const;
 
@@ -76,7 +77,7 @@ function CopyStepControl({
 }) {
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-lg border border-border bg-white px-1 py-0.5"
+      className="inline-flex items-center gap-1 rounded-lg border border-brand-border-soft bg-white px-1 py-0.5"
       onClick={e => e.stopPropagation()}
       onDoubleClick={e => e.stopPropagation()}
     >
@@ -85,7 +86,7 @@ function CopyStepControl({
         onClick={() => onChange(value - 1)}
         disabled={value <= 1}
         aria-label={`Giảm số bản in cho ${itemName}`}
-        className="flex h-6 w-6 items-center justify-center rounded text-muted transition hover:bg-surface-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-6 w-6 items-center justify-center rounded text-muted transition hover:bg-brand-pink-surface hover:text-brand-highlight disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Minus size={12} aria-hidden="true" />
       </button>
@@ -100,7 +101,7 @@ function CopyStepControl({
         onClick={() => onChange(value + 1)}
         disabled={value >= 50}
         aria-label={`Tăng số bản in cho ${itemName}`}
-        className="flex h-6 w-6 items-center justify-center rounded text-muted transition hover:bg-surface-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-6 w-6 items-center justify-center rounded text-muted transition hover:bg-brand-pink-surface hover:text-brand-highlight disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Plus size={12} aria-hidden="true" />
       </button>
@@ -240,7 +241,7 @@ export function BarcodePrintPage() {
     () => [
       { value: '', label: 'Tất cả vị trí kho' },
       { value: UNASSIGNED_LOCATION_VALUE, label: 'Chưa xếp vị trí' },
-      ...locations.map(loc => ({ value: loc.id, label: `${loc.code} — ${loc.name}` })),
+      ...locations.map(loc => ({ value: loc.id, label: `${loc.code} - ${loc.name}` })),
     ],
     [locations],
   );
@@ -373,10 +374,15 @@ export function BarcodePrintPage() {
     }
   };
 
+  const applyQuery = (next: string) => {
+    setQuery(next);
+    setPage(1);
+  };
+  useAutoSearch(searchInput, query, applyQuery);
+
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setQuery(searchInput.trim());
-    setPage(1);
+    applyQuery(searchInput.trim());
   };
 
   const handleScanSuccess = (scannedBarcode: string) => {
@@ -412,7 +418,6 @@ export function BarcodePrintPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
-            size="sm"
             onClick={() => setTemplateOpen(true)}
             startIcon={<FileCog size={15} aria-hidden="true" />}
             className="whitespace-nowrap shrink-0"
@@ -421,7 +426,6 @@ export function BarcodePrintPage() {
           </Button>
 
           <Button
-            size="sm"
             disabled={selectedCount === 0}
             onClick={() => handleOpenPrint()}
             startIcon={<Printer size={15} aria-hidden="true" />}
@@ -457,7 +461,7 @@ export function BarcodePrintPage() {
           </div>
 
           <form onSubmit={handleSearchSubmit} className="mt-3 grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:items-center">
-            <div className="flex items-center gap-2 lg:col-span-5">
+            <div className="flex items-center gap-2 lg:col-span-6">
               <div className="flex-1">
                 <Input
                   type="text"
@@ -478,7 +482,7 @@ export function BarcodePrintPage() {
                           }
                         }}
                         aria-label="Xóa từ khóa tìm kiếm"
-                        className="rounded p-0.5 text-muted transition hover:bg-surface-subtle hover:text-ink"
+                        className="rounded p-0.5 text-muted transition hover:bg-brand-pink-surface hover:text-brand-highlight"
                       >
                         <X size={14} aria-hidden="true" />
                       </button>
@@ -535,15 +539,6 @@ export function BarcodePrintPage() {
               />
             </div>
 
-            <div className="lg:col-span-1">
-              <Button
-                type="submit"
-                variant="outline"
-                className="w-full whitespace-nowrap"
-              >
-                Tìm
-              </Button>
-            </div>
           </form>
 
           {/* Chip hiển thị bộ lọc đang bật */}
@@ -558,7 +553,7 @@ export function BarcodePrintPage() {
                     setQuery('');
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-medium text-ink transition hover:border-brand-highlight"
+                  className="inline-flex items-center gap-1 rounded-full border border-brand-lavender/60 bg-brand-pink-surface px-2.5 py-0.5 font-medium text-brand-ink transition hover:border-brand-highlight"
                 >
                   Từ khóa: “{query}” <X size={12} aria-hidden="true" />
                 </button>
@@ -570,7 +565,7 @@ export function BarcodePrintPage() {
                     setStatus('');
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-medium text-ink transition hover:border-brand-highlight"
+                  className="inline-flex items-center gap-1 rounded-full border border-brand-lavender/60 bg-brand-pink-surface px-2.5 py-0.5 font-medium text-brand-ink transition hover:border-brand-highlight"
                 >
                   Trạng thái: {statusLabel(status)} <X size={12} aria-hidden="true" />
                 </button>
@@ -582,7 +577,7 @@ export function BarcodePrintPage() {
                     setApproval('');
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-medium text-ink transition hover:border-brand-highlight"
+                  className="inline-flex items-center gap-1 rounded-full border border-brand-lavender/60 bg-brand-pink-surface px-2.5 py-0.5 font-medium text-brand-ink transition hover:border-brand-highlight"
                 >
                   Duyệt: {statusLabel(approval)} <X size={12} aria-hidden="true" />
                 </button>
@@ -594,7 +589,7 @@ export function BarcodePrintPage() {
                     setLocationFilter('');
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-medium text-ink transition hover:border-brand-highlight"
+                  className="inline-flex items-center gap-1 rounded-full border border-brand-lavender/60 bg-brand-pink-surface px-2.5 py-0.5 font-medium text-brand-ink transition hover:border-brand-highlight"
                 >
                   Vị trí: {selectedLocationLabel || locationFilter} <X size={12} aria-hidden="true" />
                 </button>
@@ -645,27 +640,23 @@ export function BarcodePrintPage() {
               <SkeletonLoading variant="list" count={5} />
             </div>
           ) : error && !data ? (
-            <div className="p-6">
-              <ErrorState
-                description={error}
-                onRetry={() => setReloadKey(prev => prev + 1)}
-              />
-            </div>
+            <ErrorState
+              description={error}
+              onRetry={() => setReloadKey(prev => prev + 1)}
+            />
           ) : !data || data.items.length === 0 ? (
-            <div className="p-6">
-              <EmptyState
-                icon={<Tag size={22} aria-hidden="true" />}
-                title="Không có sản phẩm nào phù hợp"
-                description="Hãy thử thay đổi từ khóa, trạng thái hoặc vị trí kho để tìm sản phẩm cần in tem."
-                action={
-                  hasActiveFilters ? (
-                    <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                      Đặt lại bộ lọc
-                    </Button>
-                  ) : undefined
-                }
-              />
-            </div>
+            <EmptyState
+              icon={<Tag size={22} aria-hidden="true" />}
+              title="Không có sản phẩm nào phù hợp"
+              description="Hãy thử thay đổi từ khóa, trạng thái hoặc vị trí kho để tìm sản phẩm cần in tem."
+              action={
+                hasActiveFilters ? (
+                  <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                    Đặt lại bộ lọc
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <div className={loading ? 'opacity-60 transition-opacity duration-150' : 'transition-opacity duration-150'}>
               {error && (
@@ -678,7 +669,7 @@ export function BarcodePrintPage() {
               )}
 
               {/* Mobile header bar cho Chọn tất cả */}
-              <div className="flex items-center justify-between border-b border-border/60 bg-surface-subtle/60 px-4 py-2.5 md:hidden">
+              <div className="flex items-center justify-between border-b border-border/60 bg-surface-dashboard/70 px-4 py-2.5 md:hidden">
                 <div className="flex items-center gap-2.5">
                   <InventoryCheckbox
                     checked={allCurrentPageSelected}
@@ -708,7 +699,7 @@ export function BarcodePrintPage() {
                       className={`relative cursor-pointer border-l-[3px] p-4 transition-colors ${
                         isSelected
                           ? 'border-l-brand-highlight bg-brand-pink-surface'
-                          : 'border-l-transparent bg-paper hover:bg-surface-subtle/60'
+                          : 'border-l-transparent bg-white hover:bg-surface-active'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -884,7 +875,7 @@ export function BarcodePrintPage() {
                                 {item.conditionPercentage ? ` · Mới ${item.conditionPercentage}%` : ''}
                               </span>
                               {item.location && (
-                                <span className="inline-flex items-center gap-1 rounded bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-ink">
+                                <span className="inline-flex items-center gap-1 rounded bg-surface-dashboard px-1.5 py-0.5 text-[11px] font-medium text-ink">
                                   <MapPin size={10} className="text-brand-highlight" aria-hidden="true" />
                                   {item.location.code}
                                 </span>
@@ -953,7 +944,7 @@ export function BarcodePrintPage() {
 
         {/* Thanh tác vụ nổi (Sticky Bottom Bar) phẳng theo chuẩn OCS */}
         {selectedCount > 0 && (
-          <div className="sticky bottom-4 z-30 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-highlight/60 bg-paper/95 p-3 shadow-md backdrop-blur-sm">
+          <div className="sticky bottom-4 z-30 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-highlight/60 bg-white/95 p-3 shadow-md backdrop-blur-sm">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-highlight text-xs font-extrabold text-white">
                 {selectedCount}

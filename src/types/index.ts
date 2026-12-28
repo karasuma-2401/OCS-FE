@@ -171,8 +171,7 @@ export type NotificationCategory =
   | 'Appointment'
   | 'Consignment'
   | 'Buyout'
-  | 'Payment'
-  | 'Promotion';
+  | 'Payment';
 
 export interface Notification {
   id: string;
@@ -248,6 +247,7 @@ export interface ReceptionCustomerInfo {
 
 export interface CreateReceptionRequest {
   signature?: { contentType: string; data: string };
+  employeeSignature?: { contentType: string; data: string };
   templateVersion?: string;
   appointmentId?: string;
   intakeType?: 'Consignment' | 'Buyout';

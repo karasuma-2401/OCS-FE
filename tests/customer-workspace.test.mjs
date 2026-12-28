@@ -7,10 +7,11 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
+const autoSearch = { useAutoSearch: () => {}, useSearchQuery: text => text.trim() };
 function compile(path, mocks = {}) {
   const code = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)(name => mocks[name] ?? require(name), module, module.exports);
+  new Function('require', 'module', 'exports', code)(name => mocks[name] ?? (name === '@/hooks/useAutoSearch' ? autoSearch : require(name)), module, module.exports);
   return module.exports;
 }
 
@@ -81,10 +82,10 @@ test('customer directory selects rows without opening details and only opens fro
   slots[4] = true;
   cursor = 0;
   const loadingHtml = renderToStaticMarkup(React.createElement(CustomerManagement));
-  assert.match(loadingHtml, /Loading table rows/);
-  assert.match(loadingHtml, /Loading result count/);
+  // Khi tìm lại, danh sách cũ được giữ nguyên thay vì nháy sang khung chờ.
+  assert.doesNotMatch(loadingHtml, /Loading table rows/);
   assert.match(loadingHtml, /Danh sách khách hàng/);
-  assert.doesNotMatch(loadingHtml, /Nguyen Test/);
+  assert.match(loadingHtml, /Nguyen Test/);
   slots[3] = null; cursor = 0;
   const initialLoadingHtml = renderToStaticMarkup(React.createElement(CustomerManagement));
   assert.match(initialLoadingHtml, /<h1>Khách hàng<\/h1>/);

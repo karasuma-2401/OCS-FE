@@ -7,11 +7,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
+const autoSearch = { useAutoSearch: () => {}, useSearchQuery: text => text.trim() };
 function compile(path, deps) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)(name => deps[name] ?? require(name), module, module.exports);
+  new Function('require', 'module', 'exports', code)(name => deps[name] ?? (name === '@/hooks/useAutoSearch' ? autoSearch : require(name)), module, module.exports);
   return module.exports;
 }
 const helpers = compile('../src/utils/earlyWithdrawals.ts', {});
@@ -78,9 +79,9 @@ test('request table stays compact and leaves explanations in Details; only Detai
   const row = { ...base, status: 'Rejected', customerName: 'Khách A', customerPhone: '0901234567', decisionNote: 'Cần đối chiếu <thông tin>',
     items: [base.items[0], { ...base.items[0], productId: 'p2', name: 'Quần', contractNumber: 'KG-002' }, { ...base.items[0], productId: 'p3' }] };
   for (const customer of [true, false]) {
-    let table; let opened; const actions = [];
+    let table; let opened; const actions = []; let slot = 0;
     const component = compile('../src/components/shared/WithdrawalRequestsTable.tsx', {
-      react: { ...React, useState: value => [Array.isArray(value) ? [row] : value === true ? false : value, () => {}], useEffect: () => {} },
+      react: { ...React, useState: value => [slot++ === 0 ? [row] : value === true ? false : value, () => {}], useEffect: () => {} },
       'lucide-react': new Proxy({}, { get: () => () => null }),
       '@/api/withdrawalPayments': { withdrawalPaymentApi: () => ({}) },
     '@/components/shop/pos/VietQrPaymentModal': { VietQrPaymentModal: () => null },

@@ -17,6 +17,7 @@ export interface SystemConfig {
 
 export interface ReceptionDefaults {
   consignmentDurationDays: number;
+  expiryHandling?: 'Return' | 'Donate';
   commissionTierRates: CommissionTierRates;
 }
 

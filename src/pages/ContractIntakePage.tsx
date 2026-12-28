@@ -42,16 +42,15 @@ import {
   Modal,
   SkeletonLoading,
 } from '@/components/shared';
-import { ContractTermsSection } from '@/components/shop/ContractTermsSection';
-import type { ContractTermsRequest } from '@/api/contractTerms';
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { useAuth } from '@/context/AuthContext';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
+import { printContractSheet } from '@/components/shop/printContractSheet';
 import { LinkedContractModal } from '@/components/shop/customers/LinkedContractModal';
 import type { Appointment } from '@/types';
 
 const fieldControlClass =
-  'mt-1.5 w-full rounded-xl border border-border bg-surface-default px-3.5 py-2.5 text-sm text-ink focus:border-brand-pink-focus focus:outline-none focus:ring-2 focus:ring-brand-pink/25 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-muted';
+  'mt-1.5 w-full rounded-xl border border-border bg-surface-default px-3.5 py-2.5 text-sm text-ink focus:border-brand-pink-focus focus:outline-none focus:ring-2 focus:ring-brand-pink/25 disabled:cursor-not-allowed disabled:bg-surface-dashboard disabled:text-muted';
 
 const emptyGuest = (): GuestCustomer => ({
   fullName: '',
@@ -131,8 +130,14 @@ export function ContractIntakePage() {
   const [templateChanged, setTemplateChanged] = useState(false);
   const [signature, setSignature] = useState<ContractImage | null>(null);
   const [signatureNotice, setSignatureNotice] = useState('');
-  const signatureRef = useRef(signature);
-  signatureRef.current = signature;
+  const [employeeSignature, setEmployeeSignature] = useState<ContractImage | null>(null);
+  const signedRef = useRef(false);
+  signedRef.current = Boolean(signature || employeeSignature);
+  const clearSignatures = (notice: string) => {
+    if (signedRef.current) setSignatureNotice(notice);
+    setSignature(null);
+    setEmployeeSignature(null);
+  };
   const agreementInitialized = useRef(false);
 
   const [requestId] = useState(() => {
@@ -147,9 +152,6 @@ export function ContractIntakePage() {
     }
   });
 
-  const [termsRequest, setTermsRequest] = useState<ContractTermsRequest | null>(null);
-  const [termsReady, setTermsReady] = useState(false);
-  const lastApprovedTerms = useRef('');
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [lookingUp, setLookingUp] = useState(false);
@@ -173,11 +175,8 @@ export function ContractIntakePage() {
       agreementInitialized.current = true;
       return;
     }
-    if (signatureRef.current) {
-      setSignature(null);
-      setSignatureNotice('Thông tin hợp đồng đã thay đổi. Hãy xem lại và ký lại.');
-    }
-  }, [customer, guest, isGuest, saveCustomer, products, signedAt, endsAt, expiryHandling, template?.version, termsRequest?.id]);
+    clearSignatures('Thông tin hợp đồng đã thay đổi. Hãy xem lại và ký lại.');
+  }, [customer, guest, isGuest, saveCustomer, products, signedAt, endsAt, expiryHandling, template?.version]);
 
   useEffect(() => {
     if (!permitted) {
@@ -210,13 +209,11 @@ export function ContractIntakePage() {
             const pad = (n: number) => String(n).padStart(2, '0');
             const toLocal = (d: Date) =>
               `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-            const days = catalog.defaultTermDays ?? currentTemplate.defaultTermDays ?? 30;
+            const days = catalog.defaultTermDays ?? 30;
             const ends = new Date(now.getTime() + days * 86400000);
             setSignedAt(cur => cur || toLocal(now));
             setEndsAt(cur => cur || toLocal(ends));
-            if (currentTemplate.defaultExpiryHandling === 'Return' || currentTemplate.defaultExpiryHandling === 'Donate') {
-              setExpiryHandling(currentTemplate.defaultExpiryHandling as 'Return' | 'Donate');
-            }
+            if (catalog.defaultExpiryHandling) setExpiryHandling(catalog.defaultExpiryHandling);
           }
         }
       } catch (err) {
@@ -379,14 +376,12 @@ export function ContractIntakePage() {
       readingImages ||
       readingSignature ||
       updatingCustomer ||
-      !termsReady ||
-      termsRequest?.status === 'Pending' ||
       (!customer && !isGuest)
     ) {
       return;
     }
-    if (!isPreview && termsRequest?.status === 'Approved' && !signature) {
-      setError('Khách cần ký lại sau khi điều khoản riêng được duyệt.');
+    if (!isPreview && !employeeSignature) {
+      setError('Nhân viên lập hợp đồng cần ký trước khi tạo hợp đồng.');
       return;
     }
     const start = new Date(signedAt);
@@ -416,7 +411,7 @@ export function ContractIntakePage() {
           p.agreedCommissionRate === null,
       )
     ) {
-      setError('Vui lòng nhập đầy đủ danh mục, thương hiệu, kích thước, giá bán và hoa hồng cho từng sản phẩm.');
+      setError('Vui lòng nhập đầy đủ danh mục sản phẩm, thương hiệu, kích thước, giá bán và hoa hồng cho từng sản phẩm.');
       return;
     }
 
@@ -426,7 +421,7 @@ export function ContractIntakePage() {
     try {
       const customerDetails = customer
         ? {
-            email: customer.email || '',
+            email: customer.email || undefined,
             identityNumber: customer.identityNumber || '',
             address: customer.address || '',
             bankCode: customer.bankCode || '',
@@ -439,7 +434,7 @@ export function ContractIntakePage() {
           ? { appointmentId }
           : customer
             ? { customerId: customer.id, requestId }
-            : { guest: { ...guest, email: guest.email || '' }, saveCustomer, requestId }),
+            : { guest: { ...guest, email: guest.email || undefined }, saveCustomer, requestId }),
         customerDetails,
         signedAt: start.toISOString(),
         endsAt: end.toISOString(),
@@ -447,8 +442,8 @@ export function ContractIntakePage() {
         earlyWithdrawalFeeRate: options?.defaultEarlyWithdrawalFeeRate ?? null,
         products,
         templateVersion: template?.version,
-        termsRequestId: termsRequest?.status === 'Approved' ? termsRequest.id : undefined,
         signature: signature || undefined,
+        employeeSignature: employeeSignature || undefined,
       };
       if (isPreview) {
         const terms = await previewContractWeb(request);
@@ -485,14 +480,12 @@ export function ContractIntakePage() {
     readingImages ||
     readingSignature ||
     updatingCustomer ||
-    !termsReady ||
-    termsRequest?.status === 'Pending' ||
     (!customer && !isGuest);
 
   return (
     <ContractPageLayout
       title="Lập hợp đồng ký gửi"
-      description="Nhập thông tin, xem trước hợp đồng và xác nhận chữ ký của khách hàng."
+      description="Nhập thông tin, xem trước hợp đồng và ký xác nhận hai bên."
       icon={<FilePlus2 size={22} aria-hidden="true" />}
       backTo="/shop/consignment"
       backLabel="Tiếp nhận ký gửi"
@@ -523,7 +516,7 @@ export function ContractIntakePage() {
             title="Không thể mở trang lập hợp đồng"
             description={error || 'Vui lòng chọn lịch hẹn hoặc tiếp nhận khách trực tiếp.'}
             onRetry={error ? () => setLoadAttempt(value => value + 1) : undefined}
-            className="!bg-white"
+            className="rounded-card border border-brand-lavender/60 bg-white"
           />
         ) : (
           <Card className="!bg-white">
@@ -722,7 +715,6 @@ export function ContractIntakePage() {
                       <EmptyState
                         title="Chưa có sản phẩm nào"
                         description="Chọn “Thêm sản phẩm” để cấp barcode và nhập thông tin món đồ ký gửi."
-                        className="!bg-surface-dashboard/40 py-8 shadow-none"
                       />
                     ) : (
                       <div className="space-y-4">
@@ -794,7 +786,7 @@ export function ContractIntakePage() {
 
                                 <CatalogCombobox
                                   type="categories"
-                                  label="Danh mục *"
+                                  label="Danh mục sản phẩm *"
                                   value={item.categoryId}
                                   items={options.categories}
                                   onChange={val => updateProduct(index, { categoryId: val })}
@@ -1000,22 +992,6 @@ export function ContractIntakePage() {
                     </div>
                   </section>
 
-                  <ContractTermsSection
-                    draftKey={appointmentId || requestId}
-                    customerPhone={(customer ? customer.phoneNumber : guest.phoneNumber) || ''}
-                    onChange={(item, ready) => {
-                      setTermsRequest(item);
-                      setTermsReady(ready);
-                      if (item?.status === 'Approved' && lastApprovedTerms.current !== item.id) {
-                        lastApprovedTerms.current = item.id;
-                        if (signatureRef.current) {
-                          setSignatureNotice('Điều khoản đã thay đổi. Hãy xem lại và ký lại.');
-                        }
-                        setSignature(null);
-                      }
-                    }}
-                  />
-
                   {templateChanged && (
                     <AlertBanner
                       variant="warning"
@@ -1036,7 +1012,17 @@ export function ContractIntakePage() {
                     />
                   )}
 
-                  <div className="border-t border-border pt-6">
+                  <div className="grid gap-6 border-t border-border pt-6 lg:grid-cols-2">
+                    <ContractSignature
+                      signer="employee"
+                      value={employeeSignature}
+                      onChange={value => {
+                        setEmployeeSignature(value);
+                        if (value) setSignatureNotice('');
+                      }}
+                      disabled={saving || readingSignature}
+                      onReadingChange={setReadingSignature}
+                    />
                     <ContractSignature
                       value={signature}
                       onChange={value => {
@@ -1111,7 +1097,7 @@ export function ContractIntakePage() {
             <div className="flex w-full flex-wrap items-center justify-between gap-2">
               <Button
                 variant="outline"
-                onClick={() => window.print()}
+                onClick={() => void printContractSheet('contract-preview-sheet')}
                 startIcon={<Printer size={16} aria-hidden="true" />}
               >
                 In bản xem trước
@@ -1130,6 +1116,9 @@ export function ContractIntakePage() {
               organizationName={template?.organizationName}
               headerText={template?.headerText}
               footerText={template?.footerText}
+              layout={template?.layout}
+              content={template?.content}
+              feeRate={options?.defaultEarlyWithdrawalFeeRate}
               signedAt={signedAt}
               endsAt={endsAt}
               expiryHandling={expiryHandling}
@@ -1152,6 +1141,7 @@ export function ContractIntakePage() {
               }))}
               terms={previewTerms}
               signatureDataUrl={signature ? `data:${signature.contentType};base64,${signature.data}` : null}
+              employeeSignatureDataUrl={employeeSignature ? `data:${employeeSignature.contentType};base64,${employeeSignature.data}` : null}
             />
           )}
         </Modal>
