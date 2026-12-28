@@ -1,41 +1,43 @@
 import React, { Suspense } from 'react';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
-import { SkeletonLoading } from './components/shared';
+import { ErrorBoundary, SkeletonLoading } from './components/shared';
 import { ShopRouteSkeleton } from './components/shop/ShopPageSkeleton';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 
-const AuthLayout = React.lazy(() => import('./components/layout/AuthLayout').then((m) => ({ default: m.AuthLayout })));
+const AuthLayout = lazyWithRetry(() => import('./components/layout/AuthLayout').then((m) => ({ default: m.AuthLayout })));
 
-const CatalogPage = React.lazy(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
-const ConsignPage = React.lazy(() => import('./pages/ConsignPage').then((m) => ({ default: m.ConsignPage })));
-const UIComponentsPage = React.lazy(() => import('./pages/UIComponentsPage').then((m) => ({ default: m.UIComponentsPage })));
-const LoginPage = React.lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = React.lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
-const VerifyOtpPage = React.lazy(() => import('./pages/VerifyOtpPage').then((m) => ({ default: m.VerifyOtpPage })));
-const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
-const ShopDashboardPage = React.lazy(() => import('./pages/ShopDashboardPage').then((m) => ({ default: m.ShopDashboardPage })));
-const AppointmentSlotsPage = React.lazy(() => import('./pages/AppointmentSlotsPage').then((m) => ({ default: m.AppointmentSlotsPage })));
-const UnauthorizedPage = React.lazy(() => import('./pages/UnauthorizedPage').then((m) => ({ default: m.UnauthorizedPage })));
-const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
-const AppointmentsPage = React.lazy(() => import('./pages/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })));
-const ConsignmentTrackingPage = React.lazy(() => import('./pages/ConsignmentTrackingPage').then((m) => ({ default: m.ConsignmentTrackingPage })));
-const CustomerEarlyWithdrawalsPage = React.lazy(() => import('./pages/EarlyWithdrawalsPage').then((m) => ({ default: m.CustomerEarlyWithdrawalsPage })));
-const ProfilePage = React.lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
-const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
-const ReceptionPage = React.lazy(() => import('./pages/ReceptionPage').then((m) => ({ default: m.ReceptionPage })));
-const BuyoutReceptionPage = React.lazy(() => import('./pages/BuyoutReceptionPage').then((m) => ({ default: m.BuyoutReceptionPage })));
-const ContractIntakePage = React.lazy(() => import('./pages/ContractIntakePage').then((m) => ({ default: m.ContractIntakePage })));
-const ContractListPage = React.lazy(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractListPage })));
-const ContractPdfPage = React.lazy(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractPdfPage })));
-const ContractTemplatePage = React.lazy(() => import('./pages/ContractTemplatePage').then((m) => ({ default: m.ContractTemplatePage })));
-const BarcodePrintPage = React.lazy(() => import('./pages/BarcodePrintPage').then((m) => ({ default: m.BarcodePrintPage })));
-const RemoteScannerPage = React.lazy(() => import('./pages/RemoteScannerPage').then((m) => ({ default: m.RemoteScannerPage })));
-const ProductRailPreviewPage = React.lazy(() => import('./pages/ProductRailPreviewPage'));
+const CatalogPage = lazyWithRetry(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
+const ConsignPage = lazyWithRetry(() => import('./pages/ConsignPage').then((m) => ({ default: m.ConsignPage })));
+const UIComponentsPage = lazyWithRetry(() => import('./pages/UIComponentsPage').then((m) => ({ default: m.UIComponentsPage })));
+const LoginPage = lazyWithRetry(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazyWithRetry(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const VerifyOtpPage = lazyWithRetry(() => import('./pages/VerifyOtpPage').then((m) => ({ default: m.VerifyOtpPage })));
+const ForgotPasswordPage = lazyWithRetry(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ShopDashboardPage = lazyWithRetry(() => import('./pages/ShopDashboardPage').then((m) => ({ default: m.ShopDashboardPage })));
+const AppointmentSlotsPage = lazyWithRetry(() => import('./pages/AppointmentSlotsPage').then((m) => ({ default: m.AppointmentSlotsPage })));
+const UnauthorizedPage = lazyWithRetry(() => import('./pages/UnauthorizedPage').then((m) => ({ default: m.UnauthorizedPage })));
+const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const AppointmentsPage = lazyWithRetry(() => import('./pages/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })));
+const ConsignmentTrackingPage = lazyWithRetry(() => import('./pages/ConsignmentTrackingPage').then((m) => ({ default: m.ConsignmentTrackingPage })));
+const CustomerEarlyWithdrawalsPage = lazyWithRetry(() => import('./pages/EarlyWithdrawalsPage').then((m) => ({ default: m.CustomerEarlyWithdrawalsPage })));
+const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const NotificationsPage = lazyWithRetry(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const ReceptionPage = lazyWithRetry(() => import('./pages/ReceptionPage').then((m) => ({ default: m.ReceptionPage })));
+const BuyoutReceptionPage = lazyWithRetry(() => import('./pages/BuyoutReceptionPage').then((m) => ({ default: m.BuyoutReceptionPage })));
+const ContractIntakePage = lazyWithRetry(() => import('./pages/ContractIntakePage').then((m) => ({ default: m.ContractIntakePage })));
+const ContractListPage = lazyWithRetry(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractListPage })));
+const ContractPdfPage = lazyWithRetry(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractPdfPage })));
+const ContractTemplatePage = lazyWithRetry(() => import('./pages/ContractTemplatePage').then((m) => ({ default: m.ContractTemplatePage })));
+const BarcodePrintPage = lazyWithRetry(() => import('./pages/BarcodePrintPage').then((m) => ({ default: m.BarcodePrintPage })));
+const RemoteScannerPage = lazyWithRetry(() => import('./pages/RemoteScannerPage').then((m) => ({ default: m.RemoteScannerPage })));
+const ProductRailPreviewPage = lazyWithRetry(() => import('./pages/ProductRailPreviewPage'));
 
 const CustomerLayout: React.FC = () => {
+  const location = useLocation();
   return (
     <div className={`
       landing bg-surface-dashboard/50 font-sans text-text-primary [&_a]:no-underline [&_a:focus-visible]:outline-2
@@ -46,20 +48,27 @@ const CustomerLayout: React.FC = () => {
     `}>
       <Navbar />
       <main className="flex-1">
-        <Suspense fallback={<SkeletonLoading variant="page" label="Đang tải trang..." className="mx-auto w-[min(calc(100%_-_5rem),1320px)] py-8 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]" />}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<SkeletonLoading variant="page" label="Đang tải trang..." className="mx-auto w-[min(calc(100%_-_5rem),1320px)] py-8 max-[850px]:w-[min(calc(100%_-_2.5rem),1320px)]" />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
     </div>
   );
 };
 
-const ShopRouteSuspense: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Suspense fallback={<ShopRouteSkeleton />}>
-    {children}
-  </Suspense>
-);
+const ShopRouteSuspense: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const location = useLocation();
+  return (
+    <ErrorBoundary resetKey={location.pathname}>
+      <Suspense fallback={<ShopRouteSkeleton />}>
+        {children}
+      </Suspense>
+    </ErrorBoundary>
+  );
+};
 
 export default function App() {
   return (

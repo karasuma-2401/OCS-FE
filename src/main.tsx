@@ -2,11 +2,17 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ErrorState } from './components/shared';
+import { tryReloadForChunkError } from './utils/lazyWithRetry';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { NotificationProvider } from './context/NotificationContext';
 import App from './App';
 import './index.css';
+
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  tryReloadForChunkError();
+});
 
 // Các đường dẫn vẫn khai báo trong App; dùng data router để trang soạn hỏi lại được khi rời trang lúc chưa lưu (useBlocker).
 const router = createBrowserRouter([{
