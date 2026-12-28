@@ -8,7 +8,6 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 export interface UnifiedContractProduct {
   id?: string;
   name: string;
-  barcode?: string;
   size?: string;
   material?: string | null;
   description?: string | null;
@@ -178,7 +177,6 @@ export const UnifiedContractSheet: FC<UnifiedContractSheetProps> = ({
           <td className={`${CELL} text-center`}>{index + 1}</td>
           <td className={CELL}>
             <p>{item.name}</p>
-            <p>Mã: {item.barcode || 'chưa cấp'}</p>
             {joinText(item.categoryName, item.brandName) && <p>{joinText(item.categoryName, item.brandName)}</p>}
             {item.material && <p>Chất liệu: {item.material}</p>}
           </td>

@@ -29,11 +29,9 @@ export function ProductTable({ columns, products }: { columns: unknown; products
       case 'index': return index + 1;
       case 'name': return <>
         <div>{product.name}</div>
-        {!has('barcode') && <div>Mã: {product.barcode || 'chưa cấp'}</div>}
         <div>{[has('category') ? '' : product.categoryName, product.brandName].filter(Boolean).join(' - ')}</div>
         {product.description?.trim() && <div>Mô tả: {product.description.trim()}</div>}
       </>;
-      case 'barcode': return product.barcode;
       case 'category': return product.categoryName;
       case 'size': return product.size;
       case 'material': return product.material;
