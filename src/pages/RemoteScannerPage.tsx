@@ -127,6 +127,10 @@ export const RemoteScannerPage: React.FC = () => {
     async (rawCode: string, bypassCooldown = false) => {
       const code = rawCode.trim();
       if (!code || !sessionId || !pairToken) return;
+      // Ignore the pairing QR URL itself if camera briefly sees it on the PC screen
+      if (!bypassCooldown && code.includes('/remote-scan?') && code.includes('session=')) {
+        return;
+      }
 
       const now = Date.now();
       if (

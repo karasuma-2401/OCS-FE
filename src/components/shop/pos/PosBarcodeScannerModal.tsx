@@ -426,16 +426,21 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
 
                 {/* Persistent POS Hint & Last Scan Feedback */}
                 {remoteSession.status === 'connected' && (
-                  <div className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-emerald-700 font-semibold">
-                      <span className="flex items-center gap-1.5">
+                  <div className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs space-y-1 min-w-0 overflow-hidden">
+                    <div className="flex items-center justify-between gap-2 text-emerald-700 font-semibold min-w-0">
+                      <span className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                         <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
-                        {remoteSession.scanCount > 0
-                          ? `Đã nhận ${remoteSession.scanCount} lượt quét`
-                          : 'Hãy đưa mã vạch sản phẩm vào camera điện thoại'}
+                        <span>
+                          {remoteSession.scanCount > 0
+                            ? `Đã nhận ${remoteSession.scanCount} lượt quét`
+                            : 'Hãy đưa mã vạch sản phẩm vào camera điện thoại'}
+                        </span>
                       </span>
                       {remoteSession.lastScannedCode && (
-                        <span className="font-mono text-[11px] text-ink bg-surface-dashboard px-1.5 py-0.5 rounded">
+                        <span
+                          title={remoteSession.lastScannedCode}
+                          className="min-w-0 truncate font-mono text-[11px] text-ink bg-surface-dashboard px-1.5 py-0.5 rounded"
+                        >
                           {remoteSession.lastScannedCode}
                         </span>
                       )}
