@@ -53,7 +53,13 @@ export function Navbar() {
   async function handleLogout() {
     setLoggingOut(true);
     setLogoutError(false);
-    try { await logout(); setMenuOpen(false); setAccountOpen(false); navigate('/'); } catch { setLogoutError(true); } finally { setLoggingOut(false); }
+    try {
+      await logout(() => {
+        setMenuOpen(false);
+        setAccountOpen(false);
+        navigate('/', { replace: true });
+      });
+    } catch { setLogoutError(true); } finally { setLoggingOut(false); }
   }
 
   return (

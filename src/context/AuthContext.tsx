@@ -17,7 +17,7 @@ export interface AuthContextType {
   bootstrapError: boolean;
   setAuthenticatedUser: (user: User, expiresAt: string) => void;
   login: (credentials: LoginRequest) => Promise<LoginResponse>;
-  logout: () => Promise<void>;
+  logout: (onBeforeClear?: () => void) => Promise<void>;
   retryBootstrap: () => Promise<void>;
   revalidateSession: () => Promise<void>;
   hasRole: (role: RoleCode) => boolean;
@@ -195,7 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [setAuthenticatedUser]);
 
   // Logout action
-  const logout = useCallback(async (): Promise<void> => {
+  const logout = useCallback(async (onBeforeClear?: () => void): Promise<void> => {
     const activeFcmToken = localStorage.getItem('ocs_active_fcm_token');
     localStorage.removeItem('ocs_active_fcm_token');
 
@@ -215,6 +215,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Password changes and deactivation already revoke the current session.
       if ((error as { response?: { status?: number } }).response?.status !== 401) throw error;
     }
+    // Navigate away in the same batch before clearing auth state so ProtectedRoute
+    // does not hijack an intentional logout into /login?from=<previous-route>.
+    onBeforeClear?.();
     setUser(null);
     setExpiresAt(null);
     setStatus('anonymous');

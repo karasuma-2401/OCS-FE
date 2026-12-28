@@ -53,8 +53,9 @@ export function ProfilePage() {
   }
 
   async function finishSecurityAction(deleted: boolean) {
-    await logout();
-    navigate('/login', { replace: true, state: { sessionNotice: deleted ? 'Tài khoản đã ngừng hoạt động.' : 'Đã đổi mật khẩu thành công. Vui lòng đăng nhập lại.' } });
+    await logout(() =>
+      navigate('/login', { replace: true, state: { sessionNotice: deleted ? 'Tài khoản đã ngừng hoạt động.' : 'Đã đổi mật khẩu thành công. Vui lòng đăng nhập lại.' } }),
+    );
   }
 
   return (

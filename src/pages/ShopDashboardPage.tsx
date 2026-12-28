@@ -136,8 +136,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
           setLoggingOut(true);
           setLogoutError(false);
           try {
-            await logout();
-            navigate('/');
+            await logout(() => navigate('/', { replace: true }));
           } catch {
             setLogoutError(true);
           } finally {

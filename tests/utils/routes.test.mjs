@@ -40,3 +40,55 @@ test('shop navigation resolves English paths to the right screens and keeps perm
   assert.equal(permissions.canAccessScreen(['screens.inventory', 'products.read'], 'buyout'), true);
 });
 
+test('post-login destination falls back when the previous route belongs to another role', () => {
+  // Admin logging in after customer logged out on /appointments -> goes to /shop/dashboard, not 403
+  assert.equal(
+    permissions.resolvePostLoginDestination('/appointments', ['Admin'], ['screens.reports', 'reports.read']),
+    '/shop/dashboard',
+  );
+  assert.equal(
+    permissions.resolvePostLoginDestination('/my-consignments?tab=active', ['Manager'], ['screens.inventory']),
+    '/shop/dashboard',
+  );
+  assert.equal(
+    permissions.resolvePostLoginDestination('/my-withdrawals', ['Staff'], ['screens.pos']),
+    '/shop/dashboard',
+  );
+
+  // Customer logging in with /appointments returns there if permitted
+  assert.equal(
+    permissions.resolvePostLoginDestination('/appointments', ['Customer'], ['appointments.create']),
+    '/appointments',
+  );
+  assert.equal(
+    permissions.resolvePostLoginDestination('/appointments', ['Customer'], []),
+    '/',
+  );
+
+  // Customer logging in after internal route falls back to /
+  assert.equal(
+    permissions.resolvePostLoginDestination('/shop/inventory', ['Customer'], ['appointments.create']),
+    '/',
+  );
+
+  // Staff cannot be sent to manager-only or unpermitted screens
+  assert.equal(
+    permissions.resolvePostLoginDestination('/shop/accounts', ['Staff'], ['screens.pos']),
+    '/shop/dashboard',
+  );
+  assert.equal(
+    permissions.resolvePostLoginDestination('/shop/pos', ['Staff'], ['screens.pos']),
+    '/shop/pos',
+  );
+
+  // Auth, error, and unsafe external targets always fall back
+  assert.equal(
+    permissions.resolvePostLoginDestination('/unauthorized', ['Admin'], []),
+    '/shop/dashboard',
+  );
+  assert.equal(
+    permissions.resolvePostLoginDestination('//evil.example/steal', ['Customer'], []),
+    '/',
+  );
+});
+

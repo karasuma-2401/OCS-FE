@@ -92,10 +92,84 @@ export function firstAllowedScreen(permissions: readonly string[]) {
 }
 
 const INTERNAL_SHOP_ROLES = new Set(['Admin', 'Manager', 'Staff']);
+const MANAGER_ROLES = new Set(['Admin', 'Manager']);
+const AUTH_OR_ERROR_PATHS = new Set([
+  '/login',
+  '/register',
+  '/verify-otp',
+  '/forgot-password',
+  '/unauthorized',
+]);
+
+function normalizePathname(path: string): string {
+  const pathname = path.split(/[?#]/, 1)[0] || '/';
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+}
+
+export function canAccessPostLoginPath(
+  path: string,
+  roles: readonly string[],
+  permissions: readonly string[],
+): boolean {
+  const pathname = normalizePathname(path);
+  if (AUTH_OR_ERROR_PATHS.has(pathname)) {
+    return false;
+  }
+
+  const roleSet = new Set(roles);
+  const permSet = new Set(permissions);
+  const isCustomer = roleSet.has('Customer');
+  const isInternal = roles.some(role => INTERNAL_SHOP_ROLES.has(role));
+  const isManager = roles.some(role => MANAGER_ROLES.has(role));
+
+  if (pathname === '/appointments') {
+    return isCustomer && (permSet.has('appointments.create') || permSet.has('appointments.own.read'));
+  }
+  if (pathname === '/my-consignments' || pathname === '/my-withdrawals') {
+    return isCustomer;
+  }
+
+  if (
+    pathname === '/shop/appointment-slots' ||
+    pathname === '/shop/contracts/template' ||
+    pathname === '/shop/contracts'
+  ) {
+    return isManager;
+  }
+  if (pathname === '/shop/accounts' || pathname === '/admin/accounts') {
+    return isManager && canAccessScreen(permissions, 'accounts');
+  }
+
+  if (pathname === '/shop' || pathname.startsWith('/shop/') || pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (!isInternal) return false;
+    const screen = screenByPath[pathname];
+    if (screen && !canAccessScreen(permissions, screen)) return false;
+    return true;
+  }
+
+  return true;
+}
 
 export function getPostLoginPath(roles: readonly string[], permissions: readonly string[]): string {
   if (roles.some(role => INTERNAL_SHOP_ROLES.has(role))) {
     return screenPaths.dashboard;
   }
   return firstAllowedScreen(permissions) ?? '/';
+}
+
+export function resolvePostLoginDestination(
+  candidate: string | null | undefined,
+  roles: readonly string[],
+  permissions: readonly string[],
+): string {
+  if (
+    candidate &&
+    candidate.startsWith('/') &&
+    !candidate.startsWith('//') &&
+    !candidate.includes('\\') &&
+    canAccessPostLoginPath(candidate, roles, permissions)
+  ) {
+    return candidate;
+  }
+  return getPostLoginPath(roles, permissions);
 }

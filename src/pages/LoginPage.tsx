@@ -6,7 +6,7 @@ import { parseProblemDetails, extractFieldError } from '@/api/auth';
 import { validateEmail } from '@/utils/validation';
 import { Form, Input, PasswordInput, Button, AlertBanner } from '@/components/shared';
 import { ArrowRight } from 'lucide-react';
-import { getPostLoginPath } from '@/auth/permissions';
+import { resolvePostLoginDestination } from '@/auth/permissions';
 import type { User } from '@/types';
 
 interface FieldErrors {
@@ -25,23 +25,14 @@ export const LoginPage: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Use the current permission set to choose an accessible landing screen.
+  // Use the current role and permission set to choose an accessible landing screen.
   const getSafeDestination = (account: User): string => {
     const searchParams = new URLSearchParams(location.search);
     const fromQuery = searchParams.get('from');
     const fromState = (location.state as { from?: { pathname?: string; search?: string } })?.from;
     const candidate = fromQuery || (fromState?.pathname ? `${fromState.pathname}${fromState.search || ''}` : null);
 
-    if (
-      candidate &&
-      candidate.startsWith('/') &&
-      !candidate.startsWith('//') &&
-      !candidate.includes('\\')
-    ) {
-      return candidate;
-    }
-
-    return getPostLoginPath(account.roles ?? [], account.permissions ?? []);
+    return resolvePostLoginDestination(candidate, account.roles ?? [], account.permissions ?? []);
   };
 
   // If already authenticated, redirect
