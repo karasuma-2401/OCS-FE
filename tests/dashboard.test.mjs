@@ -148,6 +148,14 @@ const ui = {
 const { DashboardRevenueChart } = compile('../src/components/shop/dashboard/DashboardRevenueChart.tsx', {
   '@/components/shared': ui, './dashboardData': helpers,
 });
+const { InventoryHealthMeter } = compile('../src/components/shop/dashboard/InventoryHealthMeter.tsx', {
+  'react-router-dom': {
+    Link: ({ to, children, ...props }) => React.createElement('a', { href: to, ...props }, children),
+  },
+  'lucide-react': new Proxy({}, { get: () => () => null }),
+  '@/auth/permissions': permissions,
+  './InventoryHealthMeter.css': {},
+});
 const series = [{ bucketKey: '1', label: '04/12', posTotalRevenue: 900000 }];
 test('revenue chart has accessible, selectable amounts and a meaningful zero-data state', () => {
   const populated = renderToStaticMarkup(React.createElement(DashboardRevenueChart, { series }));
@@ -176,7 +184,7 @@ const { ShopOverviewDashboard } = compile('../src/components/shop/dashboard/Shop
   'lucide-react': new Proxy({}, { get: () => () => null }),
   '@/auth/permissions': permissions, '@/components/shared': ui,
   '@/context/AuthContext': { useAuth: () => ({ user: { fullName: 'Nhân viên', permissions: currentPermissions }, hasRole: () => false }) },
-  './dashboardData': helpers, './DashboardRevenueChart': { DashboardRevenueChart },
+  './dashboardData': helpers, './DashboardRevenueChart': { DashboardRevenueChart }, './InventoryHealthMeter': { InventoryHealthMeter },
 });
 
 test('overview work links open the matching inventory filters and appointment record', () => {
