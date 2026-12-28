@@ -1,9 +1,24 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+/* Lucian UX/UI Prompt #095 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#095 */
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import type { OverviewSeriesPoint } from '@/api/reports';
 import { EmptyState } from '@/components/shared';
 import { formatCompactVnd, formatMoney } from './dashboardData';
+import './DashboardRevenueChart.css';
 
 type ChartViewMode = 'total' | 'split';
+
+const MAX_BAR_SLOTS = 31;
 
 function buildMonotonePath(points: ReadonlyArray<{ x: number; y: number }>, baseY: number): string {
   if (points.length === 0) return '';
@@ -37,25 +52,58 @@ function buildMonotonePath(points: ReadonlyArray<{ x: number; y: number }>, base
   return d;
 }
 
+function niceCeiling(maxVal: number): number {
+  if (maxVal <= 0) return 3;
+  const p = Math.pow(10, Math.floor(Math.log10(maxVal / 3)));
+  const step = [1, 2, 2.5, 5, 10]
+    .map(k => k * p)
+    .find(k => k * 3 >= maxVal);
+  return (step ?? 10 * p) * 3;
+}
+
+function formatDeltaPct(curr: number, prev: number): { text: string; isDown: boolean } | null {
+  if (prev <= 0) return null;
+  const r = (curr - prev) / prev;
+  const pct = Math.abs(Math.round(r * 100));
+  return {
+    text: `${r >= 0 ? '+' : '−'}${pct}%`,
+    isDown: r < 0,
+  };
+}
+
 export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[] }) {
   const uid = useId().replace(/:/g, '');
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [mode, setMode] = useState<ChartViewMode>('total');
+  const [hoveredIdx, setHoveredIdx] = useState<number>(-1);
+  const [pinnedIdx, setPinnedIdx] = useState<number>(-1);
+  const [focusedIdx, setFocusedIdx] = useState<number>(-1);
+  const [rovingIdx, setRovingIdx] = useState<number>(Math.max(0, series.length - 1));
+  const [mounted, setMounted] = useState(false);
+
+  const chRef = useRef<HTMLDivElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const barButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [plotWidth, setPlotWidth] = useState(0);
+  const [tipPos, setTipPos] = useState<{ tx: number; ty: number }>({ tx: 0, ty: 0 });
 
   const maxValue = useMemo(
     () => Math.max(0, ...series.map(point => point.posTotalRevenue)),
     [series],
   );
+  const hasRevenue = maxValue > 0;
 
-  const peakPoint = useMemo(
-    () =>
-      series.reduce<OverviewSeriesPoint | undefined>(
-        (best, point) => (!best || point.posTotalRevenue > best.posTotalRevenue ? point : best),
-        undefined,
-      ),
-    [series],
-  );
+  const peakIndex = useMemo(() => {
+    let bestIdx = -1;
+    let bestVal = -1;
+    series.forEach((p, i) => {
+      if (p.posTotalRevenue > bestVal) {
+        bestVal = p.posTotalRevenue;
+        bestIdx = i;
+      }
+    });
+    return bestIdx;
+  }, [series]);
 
   const hasMethodBreakdown = useMemo(
     () =>
@@ -68,20 +116,195 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
     [series],
   );
 
-  const activeKey = hoveredKey ?? selectedKey ?? peakPoint?.bucketKey ?? null;
-  const activePoint = series.find(point => point.bucketKey === activeKey) ?? peakPoint;
+  // Reset hover/pin when series changes (period switched) without unmounting
+  useEffect(() => {
+    setHoveredIdx(-1);
+    setPinnedIdx(-1);
+    setFocusedIdx(-1);
+    setRovingIdx(Math.max(0, series.length - 1));
+  }, [series]);
 
-  const plotRef = useRef<HTMLDivElement>(null);
-  const [plotWidth, setPlotWidth] = useState(0);
-  const hasRevenue = maxValue > 0;
+  // Initial mount animation (bars grow from 0 -> target once; subsequent period switches morph directly)
+  useEffect(() => {
+    const rm =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm) {
+      setMounted(true);
+      return;
+    }
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setMounted(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, []);
 
   useEffect(() => {
-    const plot = plotRef.current;
-    if (!plot) return;
+    const ch = chRef.current;
+    if (!ch || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => setPlotWidth(entry.contentRect.width));
-    observer.observe(plot);
+    observer.observe(ch);
     return () => observer.disconnect();
   }, [hasRevenue]);
+
+  const activeIdx =
+    hoveredIdx >= 0 && hoveredIdx < series.length
+      ? hoveredIdx
+      : focusedIdx >= 0 && focusedIdx < series.length
+        ? focusedIdx
+        : pinnedIdx >= 0 && pinnedIdx < series.length
+          ? pinnedIdx
+          : -1;
+
+  const displayIdx = activeIdx >= 0 ? activeIdx : peakIndex >= 0 ? peakIndex : 0;
+  const displayPoint = series[displayIdx];
+  const isPeakActive = displayIdx === peakIndex && peakIndex >= 0;
+
+  // Rolling number animation for the big revenue readout
+  const targetAmount =
+    activeIdx >= 0
+      ? (series[activeIdx]?.posTotalRevenue ?? 0)
+      : series.reduce((sum, p) => sum + p.posTotalRevenue, 0);
+
+  const [shownAmount, setShownAmount] = useState(targetAmount);
+  const shownRef = useRef(targetAmount);
+
+  useEffect(() => {
+    const rm =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm || typeof requestAnimationFrame === 'undefined') {
+      shownRef.current = targetAmount;
+      setShownAmount(targetAmount);
+      return;
+    }
+
+    const from = shownRef.current;
+    if (from === targetAmount) return;
+
+    const t0 = performance.now();
+    const dur = 420;
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - k, 3);
+      const next = from + (targetAmount - from) * eased;
+      shownRef.current = next;
+      setShownAmount(next);
+      if (k < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [targetAmount]);
+
+  const niceMax = useMemo(() => niceCeiling(maxValue), [maxValue]);
+  const meanValue = useMemo(
+    () => (series.length > 0 ? series.reduce((s, p) => s + p.posTotalRevenue, 0) / series.length : 0),
+    [series],
+  );
+  const avgRatio = niceMax > 0 ? Math.min(1, Math.max(0, meanValue / niceMax)) : 0;
+
+  // Monotone spline curve + area gradient matching original chart
+  const vbWidth = 640;
+  const vbHeight = 204;
+  const splineNodes = useMemo(() => {
+    const n = series.length;
+    if (n === 0) return [];
+    const colStep = vbWidth / n;
+    return series.map((point, index) => {
+      const ratio = niceMax > 0 ? Math.min(1, Math.max(point.posTotalRevenue > 0 ? 0.025 : 0, point.posTotalRevenue / niceMax)) : 0;
+      const cx = colStep * index + colStep / 2;
+      const y = vbHeight * (1 - ratio);
+      return { point, index, cx, y, ratio };
+    });
+  }, [series, niceMax]);
+
+  const linePath = useMemo(
+    () => buildMonotonePath(splineNodes.map(n => ({ x: n.cx, y: n.y })), vbHeight),
+    [splineNodes],
+  );
+  const areaPath = useMemo(
+    () =>
+      splineNodes.length > 1
+        ? `${linePath} L ${splineNodes[splineNodes.length - 1].cx.toFixed(2)},${vbHeight} L ${splineNodes[0].cx.toFixed(2)},${vbHeight} Z`
+        : '',
+    [linePath, splineNodes],
+  );
+
+  // Position floating tooltip over the active bar
+  useLayoutEffect(() => {
+    if (activeIdx < 0 || !chRef.current || !tipRef.current) return;
+    const ch = chRef.current;
+    const barBtn = barButtonRefs.current[activeIdx];
+    const tip = tipRef.current;
+    if (!barBtn) return;
+
+    const cw = ch.clientWidth;
+    const tw = tip.offsetWidth || 96;
+    const cx = barBtn.offsetLeft + barBtn.offsetWidth / 2;
+    const hRatio = niceMax > 0 ? Math.min(1, Math.max(0, (series[activeIdx]?.posTotalRevenue ?? 0) / niceMax)) : 0;
+    const hh = hRatio * Math.max(0, ch.clientHeight - 26);
+
+    const tx = Math.max(0, Math.min(cw - tw, cx - tw / 2));
+    const ty = Math.max(-6, ch.clientHeight - 26 - hh - 36);
+    setTipPos({ tx, ty });
+  }, [activeIdx, series, niceMax, plotWidth]);
+
+  const idxAtClientX = useCallback(
+    (clientX: number) => {
+      const count = series.length;
+      if (count === 0) return -1;
+      let best = 0;
+      for (let j = 0; j < count; j++) {
+        const el = barButtonRefs.current[j];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (clientX >= rect.left) best = j;
+      }
+      return best;
+    },
+    [series.length],
+  );
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const idx = idxAtClientX(e.clientX);
+    if (idx >= 0) setHoveredIdx(idx);
+  };
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const idx = idxAtClientX(e.clientX);
+      if (idx >= 0) setHoveredIdx(idx);
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const n = series.length;
+    if (n === 0) return;
+    const current = barButtonRefs.current.indexOf(document.activeElement as HTMLButtonElement);
+    const base = current >= 0 ? current : rovingIdx;
+
+    let to: number | null = null;
+    if (e.key === 'ArrowRight') to = base + 1;
+    else if (e.key === 'ArrowLeft') to = base - 1;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = n - 1;
+    if (to === null) return;
+
+    e.preventDefault();
+    const clamped = Math.max(0, Math.min(n - 1, to));
+    setRovingIdx(clamped);
+    setFocusedIdx(clamped);
+    barButtonRefs.current[clamped]?.focus();
+  };
 
   if (!hasRevenue) {
     return (
@@ -93,91 +316,65 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
     );
   }
 
-  const chartHeight = 204;
-  const topPad = 18;
-  const bottomPad = 4;
-  const plotHeight = chartHeight - topPad - bottomPad;
-  const baseY = topPad + plotHeight;
-  const niceMax = maxValue > 0 ? maxValue : 1;
-  const vbWidth = 640;
-  const colStep = vbWidth / Math.max(series.length, 1);
-  const barWidth = Math.min(28, colStep * 0.42);
-
-  const nodes = series.map((point, index) => {
-    const cx = colStep * index + colStep / 2;
-    const totalRatio = Math.max(0, Math.min(1, point.posTotalRevenue / niceMax));
-    const totalH = point.posTotalRevenue > 0 ? Math.max(3, totalRatio * plotHeight) : 0;
-    const y = baseY - totalH;
-
-    const cashVal = Math.max(0, point.posCashRevenue ?? 0);
-    const qrVal = Math.max(0, point.posVietQrRevenue ?? 0);
-    const otherVal = Math.max(0, point.posOtherRevenue ?? 0);
-    const sumMethods = cashVal + qrVal + otherVal;
-    const methodScale = sumMethods > 0 ? totalH / sumMethods : 0;
-
-    return {
-      point,
-      index,
-      cx,
-      y,
-      totalH,
-      cashH: cashVal * methodScale,
-      qrH: qrVal * methodScale,
-      otherH: otherVal * methodScale,
-    };
-  });
-
-  const linePath = buildMonotonePath(
-    nodes.map(node => ({ x: node.cx, y: node.y })),
-    baseY,
-  );
-  const areaPath =
-    nodes.length > 1
-      ? `${linePath} L ${nodes[nodes.length - 1].cx.toFixed(2)},${baseY} L ${nodes[0].cx.toFixed(2)},${baseY} Z`
-      : '';
-
+  const slotCount = Math.max(MAX_BAR_SLOTS, series.length);
   const lastIndex = series.length - 1;
-  const minLabelSpacing = 56;
-  const labelStep = Math.ceil((minLabelSpacing * series.length) / Math.max(plotWidth, 1));
-  const activeNode = nodes.find(node => node.point.bucketKey === activePoint?.bucketKey) ?? nodes[0];
-  const isPeakActive = Boolean(peakPoint && activePoint && peakPoint.bucketKey === activePoint.bucketKey);
+  const minLabelSpacing = 44;
+  const effectivePlotWidth = Math.max(plotWidth - 48, 240);
+  const labelStep = Math.max(1, Math.ceil((minLabelSpacing * series.length) / effectivePlotWidth));
+
+  const activeDelta =
+    activeIdx > 0
+      ? formatDeltaPct(series[activeIdx].posTotalRevenue, series[activeIdx - 1].posTotalRevenue)
+      : null;
+
+  const headerLabel =
+    activeIdx >= 0
+      ? series[activeIdx]?.label
+      : `Tổng doanh thu kỳ (${series.length} mốc)`;
 
   return (
-    <div className="space-y-4">
-      {/* Unboxed inline readout & minimal mode switch */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <span className="text-xs font-semibold text-brand-muted">
-            {activePoint?.label}
-          </span>
-          <span className="text-base font-bold tracking-tight tabular-nums text-brand-ink-deep">
-            {formatMoney(activePoint?.posTotalRevenue ?? 0)}
-          </span>
-          {isPeakActive && (
-            <span className="text-[11px] font-semibold text-brand-highlight">
-              · Cao nhất kỳ
-            </span>
-          )}
-          {activePoint && hasMethodBreakdown && (
-            <div className="flex flex-wrap items-center gap-3 pl-1 text-xs text-brand-muted">
-              {(activePoint.posCashRevenue ?? 0) > 0 && (
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <span className="size-1.5 rounded-full bg-brand-blue" aria-hidden="true" />
-                  Tiền mặt {formatMoney(activePoint.posCashRevenue)}
-                </span>
-              )}
-              {(activePoint.posVietQrRevenue ?? 0) > 0 && (
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <span className="size-1.5 rounded-full bg-brand-pink" aria-hidden="true" />
-                  VietQR {formatMoney(activePoint.posVietQrRevenue)}
-                </span>
-              )}
-            </div>
-          )}
+    <div className={`u095${activeIdx >= 0 ? ' has' : ''}`}>
+      {/* Header: rolling readout, delta, breakdown & mode switch */}
+      <div className="u095-h">
+        <div className="min-w-0 flex-1" aria-live="polite" aria-atomic="true">
+          <div className="u095-top">
+            <small className="u095-lab">{headerLabel}</small>
+            {activeDelta && (
+              <span className={`u095-dl${activeDelta.isDown ? ' dn' : ''}`}>
+                {activeDelta.text} so với trước
+              </span>
+            )}
+            {activeIdx < 0 && isPeakActive && displayPoint && (
+              <span className="text-[11px] font-semibold text-brand-highlight">
+                · Cao nhất: {displayPoint.label} ({formatMoney(displayPoint.posTotalRevenue)})
+              </span>
+            )}
+            {activeIdx >= 0 && isPeakActive && (
+              <span className="text-[11px] font-semibold text-brand-highlight">
+                · Cao nhất kỳ
+              </span>
+            )}
+          </div>
+
+          <div className="u095-v">
+            <b>{formatMoney(Math.round(shownAmount))}</b>
+            {displayPoint && hasMethodBreakdown && (
+              <div className="flex flex-wrap items-center gap-3 text-xs text-brand-muted">
+                {(displayPoint.posCashRevenue ?? 0) > 0 && (
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <span className="size-1.5 rounded-full bg-brand-blue" aria-hidden="true" />
+                    Tiền mặt {formatMoney(displayPoint.posCashRevenue)}
+                  </span>
+                )}
+                {(displayPoint.posVietQrRevenue ?? 0) > 0 && (
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <span className="size-1.5 rounded-full bg-brand-pink" aria-hidden="true" />
+                    VietQR {formatMoney(displayPoint.posVietQrRevenue)}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {hasMethodBreakdown && (
@@ -214,31 +411,38 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
         )}
       </div>
 
-      {/* Plot area */}
-      <div className="flex gap-3">
-        {/* Y-axis labels */}
-        <div
-          className="flex shrink-0 flex-col justify-between pb-6 pt-3 text-right text-[11px] font-medium tabular-nums text-brand-subtle"
-          style={{ width: '38px', height: `${chartHeight + 24}px` }}
-          aria-hidden="true"
-        >
-          <span>{formatCompactVnd(niceMax)}</span>
-          <span>{formatCompactVnd(niceMax / 2)}</span>
-          <span>0</span>
+      {/* Morphing Bar Chart Canvas */}
+      <div ref={chRef} className="u095-ch">
+        {/* Y-axis gridlines */}
+        <div className="u095-grid" aria-hidden="true">
+          {[0, 1, 2, 3].map(k => {
+            const ratio = k / 3;
+            const hideLabel = Math.abs(ratio - avgRatio) < 0.07;
+            const val = (niceMax * k) / 3;
+            return (
+              <div
+                key={k}
+                className="u095-gl"
+                style={{ bottom: `${(ratio * 100).toFixed(3)}%` }}
+              >
+                <span style={{ opacity: hideLabel ? 0 : 1 }}>
+                  {val === 0 ? '0' : formatCompactVnd(val)}
+                </span>
+              </div>
+            );
+          })}
         </div>
 
-        {/* SVG + Interactive overlay */}
-        <div ref={plotRef} className="min-w-0 flex-1 pb-1">
+        {/* Monotone spline curve + area gradient (total mode) */}
+        {mode === 'total' && mounted && splineNodes.length > 0 && (
           <div
-            className="relative"
-            onMouseLeave={() => setHoveredKey(null)}
+            className="pointer-events-none absolute inset-y-0 left-0 right-12 bottom-[26px] z-[2]"
+            aria-hidden="true"
           >
             <svg
-              viewBox={`0 0 ${vbWidth} ${chartHeight}`}
+              viewBox={`0 0 ${vbWidth} ${vbHeight}`}
               preserveAspectRatio="none"
-              className="block w-full overflow-visible"
-              style={{ height: `${chartHeight}px` }}
-              aria-hidden="true"
+              className="block h-full w-full overflow-visible"
             >
               <defs>
                 <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
@@ -246,192 +450,174 @@ export function DashboardRevenueChart({ series }: { series: OverviewSeriesPoint[
                   <stop offset="100%" stopColor="var(--color-brand-highlight)" stopOpacity="0.00" />
                 </linearGradient>
               </defs>
-
-              {/* Hairline horizontal gridlines */}
-              {[0, 0.5, 1].map(step => {
-                const gy = topPad + plotHeight * step;
-                return (
-                  <line
-                    key={step}
-                    x1={0}
-                    x2={vbWidth}
-                    y1={gy}
-                    y2={gy}
-                    stroke="var(--color-brand-border-soft)"
-                    strokeOpacity={step === 1 ? 1 : 0.75}
-                    strokeDasharray={step === 1 ? undefined : '3 4'}
-                    strokeWidth={1}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                );
-              })}
-
-              {/* Vertical guide on active bucket */}
-              {activeNode && (
-                <line
-                  x1={activeNode.cx}
-                  x2={activeNode.cx}
-                  y1={topPad}
-                  y2={baseY}
+              {areaPath && <path d={areaPath} fill={`url(#${uid}-area)`} />}
+              {splineNodes.length > 1 && (
+                <path
+                  d={linePath}
+                  fill="none"
                   stroke="var(--color-brand-highlight)"
-                  strokeOpacity={0.22}
-                  strokeDasharray="2 3"
-                  strokeWidth={1}
+                  strokeWidth={2}
+                  strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
               )}
-
-              {/* Mode: Total — clean Stripe-inspired area + spline + understated bar */}
-              {mode === 'total' && (
-                <>
-                  {areaPath && <path d={areaPath} fill={`url(#${uid}-area)`} />}
-                  {nodes.map(node => {
-                    const isActive = node.point.bucketKey === activePoint?.bucketKey;
-                    if (node.totalH <= 0) return null;
-                    return (
-                      <rect
-                        key={node.point.bucketKey}
-                        x={node.cx - barWidth / 2}
-                        y={node.y}
-                        width={barWidth}
-                        height={node.totalH}
-                        rx={Math.min(4, barWidth / 2)}
-                        fill={isActive ? 'var(--color-brand-highlight)' : 'var(--color-brand-pink-light)'}
-                        fillOpacity={isActive ? 0.22 : 0.75}
-                      />
-                    );
-                  })}
-                  {nodes.length > 1 && (
-                    <path
-                      d={linePath}
-                      fill="none"
-                      stroke="var(--color-brand-highlight)"
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  )}
-                </>
-              )}
-
-              {/* Mode: Split by payment method */}
-              {mode === 'split' &&
-                nodes.map(node => {
-                  const isActive = node.point.bucketKey === activePoint?.bucketKey;
-                  if (node.totalH <= 0) return null;
-                  const x = node.cx - barWidth / 2;
-                  const cashY = baseY - node.cashH;
-                  const qrY = cashY - node.qrH;
-                  const otherY = qrY - node.otherH;
-                  return (
-                    <g key={node.point.bucketKey} opacity={isActive ? 1 : 0.72}>
-                      {node.cashH > 0 && (
-                        <rect
-                          x={x}
-                          y={cashY}
-                          width={barWidth}
-                          height={node.cashH}
-                          rx={node.qrH <= 0 && node.otherH <= 0 ? 4 : 1.5}
-                          fill="var(--color-brand-blue)"
-                        />
-                      )}
-                      {node.qrH > 0 && (
-                        <rect
-                          x={x}
-                          y={qrY}
-                          width={barWidth}
-                          height={node.qrH}
-                          rx={node.otherH <= 0 ? 4 : 1.5}
-                          fill="var(--color-brand-pink)"
-                        />
-                      )}
-                      {node.otherH > 0 && (
-                        <rect
-                          x={x}
-                          y={otherY}
-                          width={barWidth}
-                          height={node.otherH}
-                          rx={4}
-                          fill="var(--color-brand-lavender)"
-                        />
-                      )}
-                    </g>
-                  );
-                })}
             </svg>
 
-            {/* Crisp circular HTML nodes for spline points */}
-            {mode === 'total' && (
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0"
-                style={{ height: `${chartHeight}px` }}
-                aria-hidden="true"
-              >
-                {nodes.map(node => {
-                  const isActive = node.point.bucketKey === activePoint?.bucketKey;
-                  if (!isActive && node.point.posTotalRevenue <= 0) return null;
-                  const leftPct = ((node.index + 0.5) / series.length) * 100;
-                  const topPct = (node.y / chartHeight) * 100;
-                  return (
-                    <span
-                      key={`dot-${node.point.bucketKey}`}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-150 motion-reduce:transition-none ${
-                        isActive
-                          ? 'size-2.5 border-2 border-surface-default bg-brand-ink-deep ring-2 ring-brand-highlight/35'
-                          : 'size-1.5 border border-brand-highlight bg-surface-default'
-                      }`}
-                      style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Synchronized accessible interactive columns + X-axis labels */}
-            <div
-              className="absolute inset-x-0 top-0 flex"
-              style={{ height: `${chartHeight + 24}px` }}
-              role="group"
-              aria-label="Doanh thu theo thời gian"
-            >
-              {series.map((point, index) => {
-                const isActive = point.bucketKey === activePoint?.bucketKey;
-                const showLabel = index === 0 || index === lastIndex ||
-                  (index % labelStep === 0 && lastIndex - index >= labelStep);
-                const edgeAlign = labelStep === 1 || lastIndex === 0 ? '' :
-                  index === 0 ? 'self-start' : index === lastIndex ? 'self-end' : '';
-                return (
-                  <button
-                    key={point.bucketKey}
-                    type="button"
-                    onMouseEnter={() => setHoveredKey(point.bucketKey)}
-                    onFocus={() => setSelectedKey(point.bucketKey)}
-                    onClick={() => setSelectedKey(point.bucketKey)}
-                    aria-pressed={isActive}
-                    aria-label={`${point.label}: ${formatMoney(point.posTotalRevenue)}`}
-                    className="group flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-highlight"
-                  >
-                    <span
-                      className={`mt-auto whitespace-nowrap pt-2 text-[11px] leading-none tabular-nums transition-colors ${edgeAlign} ${
-                        isActive
-                          ? 'font-bold text-brand-ink-deep'
-                          : 'font-medium text-brand-subtle group-hover:text-brand-highlight'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {showLabel ? point.label : ''}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="h-6" aria-hidden="true" />
+            {splineNodes.map(node => {
+              const isDotActive = node.index === activeIdx || (activeIdx < 0 && node.index === peakIndex);
+              if (!isDotActive && node.point.posTotalRevenue <= 0) return null;
+              const leftPct = ((node.index + 0.5) / series.length) * 100;
+              const topPct = (1 - node.ratio) * 100;
+              return (
+                <span
+                  key={`dot-${node.point.bucketKey}`}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-150 motion-reduce:transition-none ${
+                    isDotActive
+                      ? 'size-2.5 border-2 border-surface-default bg-brand-ink-deep ring-2 ring-brand-highlight/35'
+                      : 'size-1.5 border border-brand-highlight bg-surface-default'
+                  }`}
+                  style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                />
+              );
+            })}
           </div>
+        )}
+
+        {/* Morphing Bars */}
+        <div
+          ref={barsRef}
+          className="u095-bars"
+          role="group"
+          aria-label="Doanh thu theo thời gian"
+          onPointerMove={handlePointerMove}
+          onPointerDown={handlePointerDown}
+          onPointerLeave={() => setHoveredIdx(-1)}
+          onKeyDown={handleKeyDown}
+          onFocusCapture={e => {
+            const idx = barButtonRefs.current.indexOf(e.target as unknown as HTMLButtonElement);
+            if (idx >= 0) setFocusedIdx(idx);
+          }}
+          onBlurCapture={e => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setFocusedIdx(-1);
+            }
+          }}
+        >
+          {Array.from({ length: slotCount }, (_, slotIdx) => {
+            const point = series[slotIdx];
+            const isOn = Boolean(point);
+            const isLast = slotIdx === lastIndex;
+            const isSelected = isOn && (slotIdx === activeIdx || (activeIdx < 0 && slotIdx === peakIndex && series.length === 1));
+            const isBarHighlighted = isOn && slotIdx === activeIdx;
+            const isPinned = isOn && slotIdx === pinnedIdx;
+
+            const heightRatio = isOn && mounted && niceMax > 0
+              ? Math.min(1, Math.max(point.posTotalRevenue > 0 ? 0.025 : 0, point.posTotalRevenue / niceMax))
+              : 0;
+
+            const showLabel =
+              isOn &&
+              (slotIdx === 0 ||
+                slotIdx === lastIndex ||
+                (slotIdx % labelStep === 0 && lastIndex - slotIdx >= labelStep));
+
+            // Split shares
+            const cashVal = Math.max(0, point?.posCashRevenue ?? 0);
+            const qrVal = Math.max(0, point?.posVietQrRevenue ?? 0);
+            const otherVal = Math.max(0, point?.posOtherRevenue ?? 0);
+            const sumMethods = cashVal + qrVal + otherVal;
+
+            return (
+              <button
+                key={slotIdx}
+                ref={el => {
+                  barButtonRefs.current[slotIdx] = el;
+                }}
+                type="button"
+                className={`u095-b${!isOn ? ' off' : ''}${isLast ? ' last' : ''}${isBarHighlighted ? ' on' : ''}${isPinned ? ' pin' : ''}${mode === 'split' ? ' split' : ''}`}
+                tabIndex={isOn && slotIdx === rovingIdx ? 0 : -1}
+                aria-hidden={!isOn || undefined}
+                aria-pressed={isOn ? isSelected : undefined}
+                aria-label={isOn ? `${point.label}: ${formatMoney(point.posTotalRevenue)}` : undefined}
+                style={
+                  {
+                    '--d': slotIdx,
+                    '--pad': series.length > 10 ? '2px' : '4px',
+                    '--h': heightRatio.toFixed(3),
+                  } as CSSProperties
+                }
+                onClick={() => {
+                  if (!isOn) return;
+                  setPinnedIdx(prev => (prev === slotIdx ? -1 : slotIdx));
+                  setRovingIdx(slotIdx);
+                }}
+              >
+                <i aria-hidden="true">
+                  {isOn && mode === 'split' && sumMethods > 0 && (
+                    <>
+                      {otherVal > 0 && (
+                        <span
+                          style={{
+                            height: `${(otherVal / sumMethods) * 100}%`,
+                            backgroundColor: 'var(--color-brand-lavender)',
+                          }}
+                        />
+                      )}
+                      {qrVal > 0 && (
+                        <span
+                          style={{
+                            height: `${(qrVal / sumMethods) * 100}%`,
+                            backgroundColor: 'var(--color-brand-pink)',
+                          }}
+                        />
+                      )}
+                      {cashVal > 0 && (
+                        <span
+                          style={{
+                            height: `${(cashVal / sumMethods) * 100}%`,
+                            backgroundColor: 'var(--color-brand-blue)',
+                          }}
+                        />
+                      )}
+                    </>
+                  )}
+                </i>
+                <em aria-hidden="true">{showLabel ? point.label : ''}</em>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Average dashed line */}
+        <div
+          className="u095-avg"
+          aria-hidden="true"
+          style={{ '--a': avgRatio.toFixed(3) } as CSSProperties}
+        >
+          <span>TB</span>
+        </div>
+
+        {/* Floating Tooltip */}
+        <div
+          ref={tipRef}
+          className="u095-tip"
+          aria-hidden="true"
+          style={
+            {
+              '--tx': `${tipPos.tx.toFixed(1)}px`,
+              '--ty': `${tipPos.ty.toFixed(1)}px`,
+            } as CSSProperties
+          }
+        >
+          <span>{activeIdx >= 0 && series[activeIdx] ? formatMoney(series[activeIdx].posTotalRevenue) : ''}</span>
+          {activeDelta && (
+            <small className={activeDelta.isDown ? 'dn' : ''}>{activeDelta.text}</small>
+          )}
         </div>
       </div>
 
       {mode === 'split' && (
-        <div className="flex flex-wrap items-center gap-4 text-xs text-brand-muted">
+        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-brand-muted">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-brand-blue" aria-hidden="true" /> Tiền mặt
           </span>
