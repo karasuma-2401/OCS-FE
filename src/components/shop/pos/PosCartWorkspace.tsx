@@ -1408,7 +1408,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                             </div>
 
                             <div className="flex shrink-0 items-center gap-2">
-                              <span className="text-xs font-bold tabular-nums text-brand-ink">
+                              <span className="whitespace-nowrap text-xs font-bold tabular-nums text-brand-ink">
                                 {formatVndCurrency(priceNum)}
                               </span>
 
@@ -1562,13 +1562,13 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                                 {p.name}
                               </h4>
 
-                              <div className="mt-1.5 flex items-center justify-between gap-1.5 pt-0.5">
-                                <p className="text-[13px] font-bold tabular-nums text-brand-ink">
+                              <div className="mt-auto flex items-center justify-between gap-1 pt-1.5">
+                                <p className="whitespace-nowrap text-xs font-bold tracking-tight tabular-nums text-brand-ink">
                                   {formatVndCurrency(priceNum)}
                                 </p>
 
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors shrink-0 ${
+                                  className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors shrink-0 ${
                                     isAddedInCurrent
                                       ? 'bg-state-success-muted text-state-success-strong'
                                       : heldInOtherOrder

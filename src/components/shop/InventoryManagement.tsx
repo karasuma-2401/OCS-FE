@@ -861,7 +861,7 @@ export function InventoryManagement() {
                   },
                   ...locations.map((place) => ({
                     value: place.id,
-                    label: `${place.code} — ${place.name}${
+                    label: `${place.code} - ${place.name}${
                       place.productCount !== undefined
                         ? ` (${place.productCount})`
                         : ""
@@ -1532,7 +1532,7 @@ export function InventoryManagement() {
                   onChange={setBulkLocationId}
                   options={locations.map((place) => ({
                     value: place.id,
-                    label: `${place.code} — ${place.name}`,
+                    label: `${place.code} - ${place.name}`,
                   }))}
                 />
                 <Button
@@ -1617,7 +1617,7 @@ export function InventoryManagement() {
           setPage(1);
         }}
         onLocationCreated={(created) => {
-          toast.success(`Đã thêm vị trí ${created.code} — ${created.name}`);
+          toast.success(`Đã thêm vị trí ${created.code} - ${created.name}`);
           setRefresh((c) => c + 1);
         }}
       />

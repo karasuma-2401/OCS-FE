@@ -386,7 +386,7 @@ export function InventoryDetailPanel({
                       onChange={setQuickLocationId}
                       options={locations.map((place) => ({
                         value: place.id,
-                        label: `${place.code} — ${place.name}`,
+                        label: `${place.code} - ${place.name}`,
                       }))}
                     />
                     <Button
@@ -442,7 +442,7 @@ export function InventoryDetailPanel({
                   <dt className="text-xs text-text-secondary">Vị trí</dt>
                   <dd className="mt-0.5 break-words font-semibold text-brand-ink">
                     {product.location
-                      ? `${product.location.code} — ${product.location.name}`
+                      ? `${product.location.code} - ${product.location.name}`
                       : "Chưa xếp"}
                   </dd>
                 </div>
@@ -735,7 +735,7 @@ export function InventoryDetailPanel({
                 Vị trí:{" "}
                 <strong>
                   {product.location
-                    ? `${product.location.code} — ${product.location.name}`
+                    ? `${product.location.code} - ${product.location.name}`
                     : "—"}
                 </strong>
               </p>

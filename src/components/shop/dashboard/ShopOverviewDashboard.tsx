@@ -218,7 +218,7 @@ export function ShopOverviewDashboard() {
         title: 'Sản phẩm chờ xử lý',
         description:
           detailParts.length > 0
-            ? `${detailParts.join(' · ')} — hoàn thiện và mở bán.`
+            ? `${detailParts.join(', ')}, cần hoàn thiện và mở bán.`
             : 'Hoàn thiện thông tin, xếp vị trí và mở bán.',
         count: inventory.pendingProcessingCount,
         href: `${screenPaths.inventory}?status=PendingProcessing`,

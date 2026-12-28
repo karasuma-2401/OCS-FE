@@ -29,7 +29,7 @@ export function LocationCombobox({ locations, emptyLabel, onCreated, ...props }:
     <Combobox {...props} searchable createLabel="vị trí kho" createOnEmpty
       noMatchText="Không có vị trí này. Cần quyền Quản lý vị trí kho để thêm mới."
       options={[...(emptyLabel ? [{ value: '', label: emptyLabel }] : []),
-        ...locations.map(place => ({ value: place.id, label: place.code ? `${place.code} — ${place.name}` : place.name }))]}
+        ...locations.map(place => ({ value: place.id, label: place.code ? `${place.code} - ${place.name}` : place.name }))]}
       onCreate={canCreate ? openDrawer : undefined} />
     {newCode !== null && <InventoryLocationDrawer open newCode={newCode} canManageLocations locations={known}
       selectedLocationId={props.value || UNASSIGNED_LOCATION_VALUE} hideUnassigned={!emptyLabel}
@@ -42,7 +42,7 @@ export function LocationCombobox({ locations, emptyLabel, onCreated, ...props }:
       onLocationCreated={location => {
         onCreated?.(location);
         setNewCode(null);
-        dispatchGlobalToast({ variant: 'success', message: `Đã thêm vị trí ${location.code} — ${location.name}.` });
+        dispatchGlobalToast({ variant: 'success', message: `Đã thêm vị trí ${location.code} - ${location.name}.` });
       }} />}
   </>;
 }
