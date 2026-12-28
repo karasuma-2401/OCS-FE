@@ -13,15 +13,19 @@ const groupNames: Record<string, string> = {
   products: 'Kho hàng',
   catalogs: 'Danh mục',
   sales: 'Bán hàng',
+  expiry: 'Hàng hết hạn',
+  withdrawals: 'Rút hàng sớm',
+  incidents: 'Sự cố',
+  settlements: 'Quyết toán',
   reports: 'Báo cáo',
   settings: 'Cấu hình',
+  audit_logs: 'Nhật ký quản trị',
   screens: 'Màn hình được hiển thị',
   permissions: 'Phân quyền',
 };
 
 function groupName(code: string) {
-  const prefix = code.split('.')[0];
-  return groupNames[prefix] ?? prefix;
+  return groupNames[code.split('.')[0]] ?? 'Khác';
 }
 
 export function FunctionPermissions() {
