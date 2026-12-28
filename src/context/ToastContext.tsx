@@ -85,21 +85,27 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const dismiss = useCallback(
     (id: string) => {
       clearTimer(id);
-      setToasts((prev) => {
-        const next = prev.filter((item) => item.id !== id);
-        if (next.length <= 1) {
-          setIsDeckExpanded(false);
-          manuallyCollapsedRef.current = false;
-        }
-        if (next.length === 0) {
-          isPausedRef.current = false;
-          setIsDeckPaused(false);
-        }
-        return next;
-      });
+      setToasts((prev) => prev.filter((item) => item.id !== id));
     },
     [clearTimer],
   );
+
+  useEffect(() => {
+    const activeIds = new Set(toasts.map((item) => item.id));
+    for (const key of Array.from(timersRef.current.keys())) {
+      if (!activeIds.has(key)) {
+        clearTimer(key);
+      }
+    }
+    if (toasts.length <= 1) {
+      setIsDeckExpanded(false);
+      manuallyCollapsedRef.current = false;
+    }
+    if (toasts.length === 0) {
+      isPausedRef.current = false;
+      setIsDeckPaused(false);
+    }
+  }, [toasts, clearTimer]);
 
   const scheduleAutoDismiss = useCallback(
     (id: string, durationMs: number) => {
@@ -123,23 +129,25 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     isPausedRef.current = true;
     setIsDeckPaused(true);
     const now = Date.now();
-    timersRef.current.forEach((entry, id) => {
+    for (const [id, entry] of Array.from(timersRef.current.entries())) {
       if (entry.timerId) window.clearTimeout(entry.timerId);
       const elapsed = now - entry.startedAt;
       const remaining = Math.max(800, entry.remaining - elapsed);
       timersRef.current.set(id, { timerId: 0, remaining, startedAt: now });
-    });
+    }
   }, []);
 
   const resumeAllTimers = useCallback(() => {
     if (!isPausedRef.current) return;
     isPausedRef.current = false;
     setIsDeckPaused(false);
-    timersRef.current.forEach((entry, id) => {
+    // Snapshot entries first: scheduleAutoDismiss deletes and re-inserts keys in timersRef.current,
+    // which would cause Map.prototype.forEach to revisit the same keys in an infinite loop.
+    for (const [id, entry] of Array.from(timersRef.current.entries())) {
       if (entry.remaining > 0) {
         scheduleAutoDismiss(id, entry.remaining);
       }
-    });
+    }
   }, [scheduleAutoDismiss]);
 
   const show = useCallback(
@@ -178,21 +186,16 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setToasts((prev) => {
         const filtered = prev.filter((t) => t.id !== id);
         const next = [newItem, ...filtered];
-        if (next.length > MAX_VISIBLE_TOASTS) {
-          const evicted = next.slice(MAX_VISIBLE_TOASTS);
-          evicted.forEach((e) => clearTimer(e.id));
-          return next.slice(0, MAX_VISIBLE_TOASTS);
-        }
-        return next;
+        return next.length > MAX_VISIBLE_TOASTS ? next.slice(0, MAX_VISIBLE_TOASTS) : next;
       });
 
       isPausedRef.current = false;
       setIsDeckPaused(false);
-      timersRef.current.forEach((entry, existingId) => {
+      for (const [existingId, entry] of Array.from(timersRef.current.entries())) {
         if (existingId !== id && entry.timerId === 0 && entry.remaining > 0) {
           scheduleAutoDismiss(existingId, entry.remaining);
         }
-      });
+      }
 
       if (duration > 0 && !options.loading) {
         scheduleAutoDismiss(id, duration);
