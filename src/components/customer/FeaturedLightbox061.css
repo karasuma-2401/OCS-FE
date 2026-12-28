@@ -25,46 +25,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .u061-wrap {
-    --ux-page: #07080D;
-    --ux-surface: #13141C;
-    --ux-surface-2: #1A1B25;
-    --ux-surface-3: #252632;
-    --ux-ink: #F4F0E8;
-    --ux-ink-2: rgba(244, 240, 232, .68);
-    --ux-ink-3: rgba(244, 240, 232, .42);
-    --ux-line: rgba(255, 255, 255, .08);
-    --ux-line-2: rgba(255, 255, 255, .16);
-    --ux-accent: #B7A4FF;
-    --ux-accent-2: #7DB4FF;
-    --ux-accent-soft: rgba(183, 164, 255, .15);
-    --ux-accent-ink: #0B0C12;
-    --ux-mint: #7EE8C0;
-    --ux-shadow: rgba(0, 0, 0, .45);
-    --ux-shadow-strong: rgba(0, 0, 0, .72);
-  }
-}
-
-:root[data-theme="dark"] .u061-wrap {
-  --ux-page: #07080D;
-  --ux-surface: #13141C;
-  --ux-surface-2: #1A1B25;
-  --ux-surface-3: #252632;
-  --ux-ink: #F4F0E8;
-  --ux-ink-2: rgba(244, 240, 232, .68);
-  --ux-ink-3: rgba(244, 240, 232, .42);
-  --ux-line: rgba(255, 255, 255, .08);
-  --ux-line-2: rgba(255, 255, 255, .16);
-  --ux-accent: #B7A4FF;
-  --ux-accent-2: #7DB4FF;
-  --ux-accent-soft: rgba(183, 164, 255, .15);
-  --ux-accent-ink: #0B0C12;
-  --ux-mint: #7EE8C0;
-  --ux-shadow: rgba(0, 0, 0, .45);
-  --ux-shadow-strong: rgba(0, 0, 0, .72);
-}
-
 .u061-wrap,
 .u061-wrap *,
 .u061-wrap *::before,
