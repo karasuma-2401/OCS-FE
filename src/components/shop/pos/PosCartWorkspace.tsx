@@ -240,7 +240,8 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       if (!workspaceRef.current) return;
       const rect = workspaceRef.current.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) return;
-      const available = window.innerHeight - rect.top - 12;
+      const edgeGap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shop-edge-gap')) || 12;
+      const available = window.innerHeight - rect.top - edgeGap;
       if (available > 420) {
         setWorkspaceHeight(Math.floor(available));
       }

@@ -146,7 +146,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
         }}
       />
 
-      <main className={`${SHOP_MAIN_CLASS} ${activeTab === 'pos' ? 'xl:h-full xl:pb-3' : ''}`}>
+      <main className={`${SHOP_MAIN_CLASS} ${activeTab === 'pos' ? 'xl:h-full xl:pb-[var(--shop-edge-gap)]' : ''}`}>
         {logoutError && <p role="alert" className="mb-4 text-sm text-state-danger">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
         <ErrorBoundary resetKey={activeTab}>

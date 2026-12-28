@@ -1,5 +1,67 @@
 /* Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 */
 
+/* Khoảng cách từ sidebar tới mép màn hình; đáy nội dung trang dùng chung giá trị này. */
+:root {
+  --shop-edge-gap: 12px;
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  :root {
+    --shop-edge-gap: 8px;
+  }
+}
+
+/*
+ * Trang ít dữ liệu: khung danh sách cuối trang (DataTableCard hoặc Card có lớp shop-list-card) kéo xuống ngang đáy sidebar.
+ * Trang dài hơn màn hình giữ chiều cao tự nhiên. Chỉ đi qua các lớp bọc cuối cùng, không đi xuyên lưới nhiều cột.
+ */
+@media screen and (min-width: 1024px) {
+  .shop-frame > main:has(> .shop-list-card:last-child),
+  .shop-frame > main:has(> :last-child > .shop-list-card),
+  .shop-frame > main:has(> :last-child:not(.grid) > :last-child > .shop-list-card),
+  .shop-frame > main:has(> :last-child:not(.grid) > :last-child:not(.grid) > :last-child > .shop-list-card) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  :is(
+    .shop-frame > main > :last-child:has(> .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid):has(> :last-child > .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid):has(> :last-child:not(.grid) > :last-child > .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid) > :last-child:has(> .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid) > :last-child:not(.grid):has(> :last-child > .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid) > :last-child:not(.grid) > :last-child:has(> .shop-list-card)
+  ) {
+    flex: 1 0 auto;
+  }
+
+  :is(
+    .shop-frame > main > :last-child:has(> .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid):has(> :last-child > .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid):has(> :last-child:not(.grid) > :last-child > .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid) > :last-child:has(> .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid) > :last-child:not(.grid):has(> :last-child > .shop-list-card),
+    .shop-frame > main > :last-child:not(.grid) > :last-child:not(.grid) > :last-child:has(> .shop-list-card)
+  ):not(.grid) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shop-frame > main .shop-list-card:last-child {
+    flex: 1 0 auto;
+  }
+
+  .shop-frame > main .grid > .shop-list-card {
+    align-self: stretch;
+  }
+
+  /* Thanh phân trang nằm sát đáy khung. */
+  .shop-frame > main .shop-list-card > .border-t:last-child:not(:first-child) {
+    margin-top: auto;
+  }
+}
+
 .u417 {
   --ux-page: var(--color-surface, #F3F0E9);
   --ux-surface: var(--color-surface-default, #FFFFFF);
@@ -40,9 +102,9 @@
   .u417-sb {
     position: fixed;
     left: 12px;
-    top: 12px;
-    height: calc(100dvh - 24px);
-    max-height: calc(100dvh - 24px);
+    top: var(--shop-edge-gap);
+    height: calc(100dvh - 2 * var(--shop-edge-gap));
+    max-height: calc(100dvh - 2 * var(--shop-edge-gap));
     width: 256px;
     border-radius: 20px;
   }
@@ -300,12 +362,6 @@
 }
 
 @media (min-width: 1024px) and (max-height: 820px) {
-  .u417-sb {
-    top: 8px;
-    height: calc(100dvh - 16px);
-    max-height: calc(100dvh - 16px);
-  }
-
   .u417-shell {
     padding: 10px 12px;
     gap: 8px;
