@@ -160,7 +160,7 @@ export function PreviewDialog({
   >(null);
 
   const frameRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
   const interactionCleanupRef = useRef<(() => void) | null>(null);
   onCloseRef.current = onClose;
@@ -178,7 +178,7 @@ export function PreviewDialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    closeRef.current?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -415,12 +415,14 @@ export function PreviewDialog({
       }}
     >
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         style={dialogStyle}
         className={twMerge(
-          "animate-inv-modal-in flex flex-col overflow-hidden bg-white shadow-2xl",
+          "animate-inv-modal-in flex flex-col overflow-hidden bg-white shadow-2xl outline-none",
           !isInteracting &&
             "transition-[width,height] duration-150 ease-out motion-reduce:transition-none",
           isFullscreen
@@ -448,8 +450,8 @@ export function PreviewDialog({
                 : undefined
             }
             className={twMerge(
-              "flex shrink-0 items-center justify-between gap-3 border-b border-brand-border-soft bg-white/95 px-4 py-3 backdrop-blur-md sm:px-5",
-              !isFullscreen && "sm:cursor-grab",
+              "flex shrink-0 items-center justify-between gap-3 border-b border-brand-border-soft bg-white px-4 py-3 sm:px-5",
+              !isFullscreen && "rounded-t-2xl sm:cursor-grab",
               activeInteraction === "move" && "sm:cursor-grabbing",
             )}
           >
@@ -535,20 +537,19 @@ export function PreviewDialog({
                     ? "Thu nhỏ cửa sổ xem trước"
                     : "Mở toàn màn hình"
                 }
+                startIcon={
+                  isFullscreen ? (
+                    <Minimize2 className="size-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Maximize2 className="size-3.5 shrink-0" aria-hidden="true" />
+                  )
+                }
                 onClick={handleToggleFullscreen}
-                className="min-h-8 h-8 rounded-lg px-2.5 text-xs"
+                className="min-h-8 h-8 gap-0 rounded-lg px-2.5 py-1 text-xs md:gap-1.5"
               >
-                {isFullscreen ? (
-                  <>
-                    <Minimize2 className="size-3.5 md:mr-1.5" aria-hidden="true" />
-                    <span className="hidden md:inline">Thu nhỏ</span>
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 className="size-3.5 md:mr-1.5" aria-hidden="true" />
-                    <span className="hidden md:inline">Toàn màn hình</span>
-                  </>
-                )}
+                <span className="hidden md:inline">
+                  {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
+                </span>
               </Button>
 
               <span
@@ -557,7 +558,6 @@ export function PreviewDialog({
               />
 
               <button
-                ref={closeRef}
                 type="button"
                 aria-label={closeAriaLabel}
                 onClick={onClose}

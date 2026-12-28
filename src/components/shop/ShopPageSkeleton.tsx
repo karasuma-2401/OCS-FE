@@ -10,7 +10,7 @@ export type ShopSkeletonPage = ShopNavId | 'contracts';
 
 /** Tiêu đề hiện ngay khi trang còn đang tải, phải trùng với PageHeaderCard của từng trang. */
 export const shopPageHeaders: Record<Exclude<ShopSkeletonPage, 'dashboard' | 'settings'>, { title: string; description: string }> = {
-  pos: { title: 'Web POS Bán Hàng Trực Tiếp', description: 'Quét mã vạch sản phẩm, kiểm tra điều kiện bán và thanh toán nhanh chóng.' },
+  pos: { title: 'POS Bán Hàng', description: 'Quét mã vạch sản phẩm, kiểm tra điều kiện bán và thanh toán nhanh chóng.' },
   inventory: { title: 'Sản phẩm và kho', description: 'Theo dõi trạng thái, xếp vị trí kệ kho, mở bán và in tem barcode.' },
   catalogs: { title: 'Quản lý danh mục', description: 'Danh mục sản phẩm, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm.' },
   expiry: { title: 'Xử lý hàng ký gửi hết hạn', description: 'Theo dõi hàng cần trả khách hoặc bàn giao quyên góp.' },
