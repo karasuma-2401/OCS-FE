@@ -88,7 +88,6 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
           return {
             id: p.id || `cp-${idx}`,
             name: p.name,
-            barcode: p.barcode,
             size: itemMeta?.size || '',
             brandName: itemMeta?.brand || '',
             material: itemMeta?.material || '',
@@ -102,7 +101,6 @@ export const ReceptionPrintModal: React.FC<ReceptionPrintModalProps> = ({
       : items.map(it => ({
           id: it.id,
           name: it.name,
-          barcode: (it as any).barcode || '—',
           size: it.size || '',
           brandName: it.brand || '',
           material: it.material || '',

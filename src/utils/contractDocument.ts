@@ -18,7 +18,6 @@ export interface ContractField {
 export interface ContractDocumentProduct {
   id?: string;
   name: string;
-  barcode?: string;
   size?: string;
   material?: string | null;
   description?: string | null;
@@ -57,7 +56,6 @@ export const FIELD_BLANK = '……………';
 export const PRODUCT_COLUMNS = [
   { key: 'index', label: 'STT', heading: 'STT', share: 0.075, align: 'center' },
   { key: 'name', label: 'Tên hàng hóa', heading: 'Tên hàng hóa', share: 0.355, align: 'left' },
-  { key: 'barcode', label: 'Mã hàng', heading: 'Mã hàng', share: 0.15, align: 'left' },
   { key: 'category', label: 'Danh mục', heading: 'Danh mục', share: 0.15, align: 'left' },
   { key: 'size', label: 'Kích cỡ', heading: 'Kích cỡ', share: 0.1, align: 'center' },
   { key: 'material', label: 'Chất liệu', heading: 'Chất liệu', share: 0.12, align: 'left' },
@@ -177,8 +175,8 @@ export function missingContractParts(content: ContractNode): string[] {
 
 /** Dữ liệu minh họa khi soạn mẫu. */
 export const SAMPLE_PRODUCTS: ContractDocumentProduct[] = [
-  { id: '1', name: 'Áo khoác denim', barcode: 'OCS-MAU-001', size: 'M', material: 'Denim', conditionPercentage: 90, listedPrice: 250000, agreedCommissionRate: 20, brandName: "Levi's", categoryName: 'Áo khoác' },
-  { id: '2', name: 'Đầm linen dáng suông', barcode: 'OCS-MAU-002', size: 'S', material: 'Linen', conditionPercentage: 95, listedPrice: 320000, agreedCommissionRate: 20, brandName: 'Zara', categoryName: 'Đầm' },
+  { id: '1', name: 'Áo khoác denim', size: 'M', material: 'Denim', conditionPercentage: 90, listedPrice: 250000, agreedCommissionRate: 20, brandName: "Levi's", categoryName: 'Áo khoác' },
+  { id: '2', name: 'Đầm linen dáng suông', size: 'S', material: 'Linen', conditionPercentage: 95, listedPrice: 320000, agreedCommissionRate: 20, brandName: 'Zara', categoryName: 'Đầm' },
 ];
 export const sampleFieldValues = (fields: ContractField[], termDays: number, expiryHandling?: string) => {
   const sample = Object.fromEntries(fields.map(field => [field.key, field.sample]));

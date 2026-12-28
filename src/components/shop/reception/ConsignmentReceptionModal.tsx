@@ -1829,10 +1829,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
           bankCode={customerExtra.bankCode || null}
           bankAccountNumber={customerExtra.bankAccountNumber || null}
           bankAccountHolderName={customerExtra.bankAccountHolderName || null}
-          products={items.map((it, idx) => ({
+          products={items.map(it => ({
             id: it.id,
             name: it.name,
-            barcode: (it as any).barcode || `OCS-AUTO-${idx + 1}`,
             brandName: it.brand,
             categoryName: it.category,
             size: it.size,

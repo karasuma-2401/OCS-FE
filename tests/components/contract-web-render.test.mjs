@@ -160,6 +160,19 @@ test('a contract written in the editor shows its own text with the saved values'
   assert.doesNotMatch(html, /CỘNG HÒA XÃ HỘI/);
 });
 
+test('the product code is never printed because it is assigned after signing', () => {
+  // Mẫu lưu trước đây có thể đã chọn cột mã hàng.
+  for (const columns of [['name', 'price'], ['name', 'barcode', 'price']]) {
+    const content = { ...authored, content: authored.content.map(node => node.type === 'productTable' ? { ...node, attrs: { columns } } : node) };
+    const html = authoredSheet({ content, products: [{ name: 'Áo len', barcode: 'OCS-01', listedPrice: 100000, agreedCommissionRate: 20 }] });
+    assert.match(html, /Áo len/);
+    assert.doesNotMatch(html, /OCS-01|Mã hàng|Mã:/);
+  }
+  const buyout = renderToStaticMarkup(React.createElement(ReceptionPrintModal, { open: true, onClose() {}, contract: { ...contract, intakeType: 'Buyout' }, items }));
+  assert.match(buyout, /Nhãn đã chốt/);
+  assert.doesNotMatch(buyout, /OCS-01|Mã:/);
+});
+
 test('the editor lists the parts still missing before a template can be applied', () => {
   assert.deepEqual(contractDocument.missingContractParts(authored), []);
   const without = type => ({ ...authored, content: authored.content.filter(node => node.type !== type) });
