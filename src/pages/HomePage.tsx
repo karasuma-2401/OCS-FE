@@ -107,7 +107,7 @@ export function HomePage() {
                 <span className="inline-block text-[.68rem] font-bold uppercase tracking-[.16em] text-[#6D4C53]">
                   EXPLORE OCS
                 </span>
-                <h2 className="mt-2 font-serif text-[clamp(1.85rem,3.2vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#0F172A]">
+                <h2 className="text-[#0F172A]">
                   Mặc đẹp theo cách riêng.
                 </h2>
               </div>
