@@ -16,6 +16,8 @@ export { DatePicker } from "./DatePicker";
 export type { DatePickerProps } from "./DatePicker";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
+export { ErrorBoundary } from "./ErrorBoundary";
+export type { ErrorBoundaryProps } from "./ErrorBoundary";
 export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { FolderTabs } from "./FolderTabs";

@@ -4,26 +4,27 @@ import { BarChart3, Users } from 'lucide-react';
 import ShopNavBar, { type ShopNavItem } from '@/components/layout/shop/ShopNavBar';
 import { SHOP_FRAME_CLASS, SHOP_MAIN_CLASS } from '@/components/layout/shop/ShopPageFrame';
 import { useAuth } from '@/context/AuthContext';
-import { Card, PageHeaderCard } from '@/components/shared';
+import { Card, ErrorBoundary, PageHeaderCard } from '@/components/shared';
 import { ShopPageSkeleton } from '@/components/shop/ShopPageSkeleton';
 import { CustomerReturnButton } from '@/components/shop/customers/CustomerReturnButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { screenByPath, screenOrder, screenPaths, screenPermissions, screenRequirements, type ShopNavId } from '@/auth/permissions';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 
-const AppointmentManagement = React.lazy(() => import('@/components/shop/AppointmentManagement').then((m) => ({ default: m.AppointmentManagement })));
-const AccountManagement = React.lazy(() => import('@/components/shop/AccountManagement').then((m) => ({ default: m.AccountManagement })));
-const SystemSettingsWorkspace = React.lazy(() => import('@/components/shop/SystemSettingsWorkspace').then((m) => ({ default: m.SystemSettingsWorkspace })));
-const InventoryManagement = React.lazy(() => import('@/components/shop/InventoryManagement').then((m) => ({ default: m.InventoryManagement })));
-const CatalogManagement = React.lazy(() => import('@/components/shop/CatalogManagement').then((m) => ({ default: m.CatalogManagement })));
-const ExpiryProcessingPage = React.lazy(() => import('@/pages/ExpiryProcessingPage').then((m) => ({ default: m.ExpiryProcessingPage })));
-const StaffEarlyWithdrawalsPage = React.lazy(() => import('@/pages/EarlyWithdrawalsPage').then((m) => ({ default: m.StaffEarlyWithdrawalsPage })));
-const BuyoutManagement = React.lazy(() => import('@/components/shop/BuyoutManagement').then((m) => ({ default: m.BuyoutManagement })));
-const CustomerManagement = React.lazy(() => import('@/components/shop/CustomerManagement').then((m) => ({ default: m.CustomerManagement })));
-const IncidentManagement = React.lazy(() => import('@/components/shop/IncidentManagement').then((m) => ({ default: m.IncidentManagement })));
-const SettlementManagement = React.lazy(() => import('@/components/shop/SettlementManagement').then((m) => ({ default: m.SettlementManagement })));
-const ReportsDashboard = React.lazy(() => import('@/components/shop/ReportsDashboard').then((m) => ({ default: m.ReportsDashboard })));
-const ShopOverviewDashboard = React.lazy(() => import('@/components/shop/dashboard/ShopOverviewDashboard').then((m) => ({ default: m.ShopOverviewDashboard })));
-const PosPage = React.lazy(() => import('@/components/shop/pos/PosPage').then((m) => ({ default: m.PosPage })));
+const AppointmentManagement = lazyWithRetry(() => import('@/components/shop/AppointmentManagement').then((m) => ({ default: m.AppointmentManagement })));
+const AccountManagement = lazyWithRetry(() => import('@/components/shop/AccountManagement').then((m) => ({ default: m.AccountManagement })));
+const SystemSettingsWorkspace = lazyWithRetry(() => import('@/components/shop/SystemSettingsWorkspace').then((m) => ({ default: m.SystemSettingsWorkspace })));
+const InventoryManagement = lazyWithRetry(() => import('@/components/shop/InventoryManagement').then((m) => ({ default: m.InventoryManagement })));
+const CatalogManagement = lazyWithRetry(() => import('@/components/shop/CatalogManagement').then((m) => ({ default: m.CatalogManagement })));
+const ExpiryProcessingPage = lazyWithRetry(() => import('@/pages/ExpiryProcessingPage').then((m) => ({ default: m.ExpiryProcessingPage })));
+const StaffEarlyWithdrawalsPage = lazyWithRetry(() => import('@/pages/EarlyWithdrawalsPage').then((m) => ({ default: m.StaffEarlyWithdrawalsPage })));
+const BuyoutManagement = lazyWithRetry(() => import('@/components/shop/BuyoutManagement').then((m) => ({ default: m.BuyoutManagement })));
+const CustomerManagement = lazyWithRetry(() => import('@/components/shop/CustomerManagement').then((m) => ({ default: m.CustomerManagement })));
+const IncidentManagement = lazyWithRetry(() => import('@/components/shop/IncidentManagement').then((m) => ({ default: m.IncidentManagement })));
+const SettlementManagement = lazyWithRetry(() => import('@/components/shop/SettlementManagement').then((m) => ({ default: m.SettlementManagement })));
+const ReportsDashboard = lazyWithRetry(() => import('@/components/shop/ReportsDashboard').then((m) => ({ default: m.ReportsDashboard })));
+const ShopOverviewDashboard = lazyWithRetry(() => import('@/components/shop/dashboard/ShopOverviewDashboard').then((m) => ({ default: m.ShopOverviewDashboard })));
+const PosPage = lazyWithRetry(() => import('@/components/shop/pos/PosPage').then((m) => ({ default: m.PosPage })));
 
 interface ShopDashboardPageProps {
   initialTab?: ShopNavId;
@@ -148,6 +149,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
       <main className={`${SHOP_MAIN_CLASS} ${activeTab === 'pos' ? 'xl:h-full xl:pb-3' : ''}`}>
         {logoutError && <p role="alert" className="mb-4 text-sm text-state-danger">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
+        <ErrorBoundary resetKey={activeTab}>
         <Suspense fallback={<ShopPageSkeleton page={activeTab} />}>
         {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'catalogs' ? <CatalogManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
           <PageHeaderCard
@@ -167,6 +169,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
           </Card>
         </div>}
         </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   );
