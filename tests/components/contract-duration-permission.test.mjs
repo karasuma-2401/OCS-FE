@@ -55,3 +55,19 @@ test('permission table lists the duration permission for managers under contract
   assert.match(table('Manager'), /Sửa thời hạn ký gửi mặc định/);
   assert.doesNotMatch(table('Staff'), /Sửa thời hạn ký gửi mặc định/);
 });
+
+test('permission groups never show the raw English prefix', () => {
+  const groups = {
+    accounts: 'Tài khoản', appointments: 'Lịch hẹn', audit_logs: 'Nhật ký quản trị', catalogs: 'Danh mục', contracts: 'Hợp đồng',
+    customers: 'Khách hàng', expiry: 'Hàng hết hạn', incidents: 'Sự cố', permissions: 'Phân quyền', products: 'Kho hàng', reports: 'Báo cáo',
+    screens: 'Màn hình được hiển thị', settings: 'Cấu hình', settlements: 'Quyết toán', withdrawals: 'Rút hàng sớm', brand_new: 'Khác',
+  };
+  const permissions = Object.keys(groups).map(prefix => ({ code: `${prefix}.read`, name: 'Xem', description: '', allowedRoleCodes: ['Admin'] }));
+  const html = render('../../src/components/shop/FunctionPermissions.tsx', 'FunctionPermissions',
+    [permissions, [{ id: 'Admin', code: 'Admin', name: 'Admin', isProtected: false, permissionCodes: [] }], 'Admin', [], '', false], {
+      '@/context/AuthContext': { useAuth: () => ({ user: null }) },
+      '@/components/shared': new Proxy({}, { get: () => Wrap }),
+    });
+  const headings = [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(match => match[1]);
+  assert.deepEqual(headings.sort(), Object.values(groups).sort());
+});
