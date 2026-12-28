@@ -345,7 +345,7 @@ export function AccountManagement() {
     />
     <div>
     {isAdmin && <FolderTabs tabs={accountTabs} value={activeTab} onChange={changeTab} ariaLabel="Loại tài khoản" />}
-    <Card className={`shop-list-card !bg-surface-default ${isAdmin ? '!rounded-tl-none' : ''}`}>
+    <Card className={`!bg-surface-default ${isAdmin ? '!rounded-tl-none' : ''}`}>
       <div role={isAdmin ? 'tabpanel' : undefined} aria-label={isAdmin ? accountTabs.find(tab => tab.id === activeTab)?.label : undefined}>
       <div className="-mx-4 border-b border-border px-4 pb-5 sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
