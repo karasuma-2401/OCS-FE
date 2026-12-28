@@ -16,6 +16,8 @@ import {
   type PublicProduct,
 } from '@/api/products';
 
+const CATALOG_PAGE_SIZE = 10;
+
 const SIZE_OPTIONS = [
   { value: '', label: 'Tất cả size' },
   { value: 'S', label: 'Size S' },
@@ -103,7 +105,7 @@ export function CatalogPage() {
   const [data, setData] = useState<PagedResponse<PublicProduct>>({
     items: [],
     page: 1,
-    pageSize: 9,
+    pageSize: CATALOG_PAGE_SIZE,
     totalCount: 0,
     totalPages: 0,
   });
@@ -134,7 +136,7 @@ export function CatalogPage() {
     getPublicProducts(
       {
         page: urlPage,
-        pageSize: 9,
+        pageSize: CATALOG_PAGE_SIZE,
         q: urlQ || undefined,
         categoryId: resolvedCategory.id,
         size: urlSize || undefined,
@@ -359,7 +361,7 @@ export function CatalogPage() {
         </div>
 
         {isLoading ? (
-          <SkeletonLoading variant="products" count={9} label="Đang tải danh sách sản phẩm..." />
+          <SkeletonLoading variant="products" count={CATALOG_PAGE_SIZE} label="Đang tải danh sách sản phẩm..." />
         ) : error ? (
           <ErrorState
             className="my-4"
