@@ -327,7 +327,7 @@ export function BarcodeTemplateModal({
                 className={`rounded-xl border p-3 text-xs ${
                   exceedsA4
                     ? 'border-state-danger-border bg-state-danger-soft text-state-danger-strong'
-                    : 'border-border bg-surface-subtle text-muted'
+                    : 'border-brand-border-soft bg-surface-dashboard text-muted'
                 }`}
               >
                 <p>

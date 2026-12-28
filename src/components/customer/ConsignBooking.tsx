@@ -302,7 +302,7 @@ export function ConsignBooking({
                         aria-pressed={isSelected}
                         onClick={() => setSelectedSlotId(slot.id)}
                         className={`flex flex-col items-center justify-center py-3.5 px-4 rounded-2xl border text-center transition-all ${!isAvailable
-                            ? 'border-border/60 bg-surface text-text-muted/60 cursor-not-allowed opacity-80'
+                            ? 'border-brand-border-soft bg-surface-dashboard text-text-muted/60 cursor-not-allowed opacity-80'
                             : isSelected
                               ? 'border-brand-pink bg-brand-pink-light text-brand-highlight shadow-2xs ring-2 ring-brand-pink-focus/30 font-bold'
                               : 'border-border/80 bg-white hover:border-brand-pink hover:bg-brand-pink-surface/60 text-brand-ink'

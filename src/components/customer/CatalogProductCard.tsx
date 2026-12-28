@@ -48,7 +48,7 @@ export function CatalogProductCard({ product, onSelect }: CatalogProductCardProp
         aria-label={`Xem chi tiết ${product.name}`}
       >
         <div className={`
-          product-card__image relative aspect-[4/5] overflow-hidden rounded-control bg-surface-subtle [&_img]:block
+          product-card__image relative aspect-[4/5] overflow-hidden rounded-control bg-surface-dashboard [&_img]:block
           [&_img]:size-full [&_img]:object-cover
         `}>
           {!showPlaceholder ? (

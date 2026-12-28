@@ -23,7 +23,7 @@ function ImagePreview({ file, alt }: { file: File; alt: string }) {
     setSrc(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  return <img src={src} alt={alt} className="aspect-square w-full rounded-xl border border-border bg-surface object-cover" />;
+  return <img src={src} alt={alt} className="aspect-square w-full rounded-xl border border-brand-border-soft bg-surface-dashboard object-cover" />;
 }
 
 /** Chọn nhiều ảnh từ thiết bị, xem trước, xóa và đổi ảnh bìa. Component không tự tải ảnh lên máy chủ. */

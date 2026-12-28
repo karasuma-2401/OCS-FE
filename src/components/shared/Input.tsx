@@ -67,7 +67,7 @@ export function Input({
             aria-busy={loading || undefined}
             className={twMerge(
               joinClasses(
-                "h-11 w-full rounded-control border bg-paper px-3.5 py-2.5 text-sm leading-normal text-ink outline-none transition-colors placeholder:text-muted placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+                "h-11 w-full rounded-control border bg-white px-3.5 py-2.5 text-sm leading-normal text-ink outline-none transition-colors placeholder:text-muted placeholder:opacity-100 focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-dashboard disabled:opacity-70",
                 variant === 'filter' && "!py-2 !leading-5",
                 error
                   ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"

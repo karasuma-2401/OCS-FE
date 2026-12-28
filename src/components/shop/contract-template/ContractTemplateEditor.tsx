@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ExternalLink, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { useBlocker } from 'react-router-dom';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { AlertBanner, Badge, Button, Card, DataTableCard, ErrorState, FolderTabs, Input, Modal } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, DataTableCard, ErrorState, FolderTabs, Input, Modal, PdfPreviewDialog } from '@/components/shared';
 import { createContractTemplate, getContractDefaults, listContractFields, previewManagedTemplate, updateContractTemplate, type ContractTemplate } from '@/api/contracts';
 import { parseProblemDetails } from '@/api/auth';
 import { actionColors } from '@/components/shop/CatalogManagement';
@@ -267,7 +267,7 @@ function DocumentEditor({ source, content: initialContent, isNew, isActive, onSa
         <div className="z-20 border-b border-border bg-white md:sticky md:top-0">
           <DocumentToolbar editor={editor} layout={shownLayout} disabled={disabled} onLayout={setLayout} />
         </div>
-        <div className="bg-surface-subtle p-3 sm:p-6">
+        <div className="bg-surface-dashboard p-3 sm:p-6">
           <div ref={canvas}>
             <div style={{ zoom }}>
               <div className="relative mx-auto box-content w-[210mm] border border-border bg-white shadow-card" style={documentStyle(shownLayout)}>
@@ -307,9 +307,12 @@ function DocumentEditor({ source, content: initialContent, isNew, isActive, onSa
       <p className="text-sm text-ink"><strong>{form.name.trim() || 'Mẫu mới'}</strong> có thay đổi chưa lưu.{isActive && ' Sau khi lưu, hợp đồng mới sẽ dùng nội dung này.'}</p>
     </Modal>}
     {managing && <ContractFieldsModal fields={fields} usedKeys={usedKeys} onChange={setFields} onClose={() => setManaging(false)} />}
-    {pdfUrl && <Modal open title="Bản PDF với dữ liệu mẫu" onClose={() => setPdfUrl('')} className="!max-w-5xl" bodyClassName="overflow-hidden" contentClassName="!p-0"
-      footer={<Button startIcon={<ExternalLink size={16} aria-hidden="true" />} onClick={() => window.open(pdfUrl, '_blank')}>Mở trong tab mới</Button>}>
-      <iframe src={`${pdfUrl}#navpanes=0&view=FitH`} title="Bản PDF của mẫu hợp đồng" className="block h-[calc(100dvh-12rem)] w-full" />
-    </Modal>}
+    <PdfPreviewDialog
+      open={Boolean(pdfUrl)}
+      onClose={() => setPdfUrl('')}
+      previewUrl={`${pdfUrl}#navpanes=0&view=FitH`}
+      fileName="Bản PDF với dữ liệu mẫu"
+      externalUrl={pdfUrl}
+    />
   </div>;
 }

@@ -98,7 +98,7 @@ export const PayoutCountdownTimer: React.FC<PayoutCountdownTimerProps> = ({
 
     return (
       <div
-        className={`flex items-start gap-3 rounded-xl border border-border bg-surface-subtle p-3.5 text-xs text-ink ${className}`}
+        className={`flex items-start gap-3 rounded-xl border border-brand-border-soft bg-surface-dashboard p-3.5 text-xs text-ink ${className}`}
         role="status"
       >
         <Clock size={18} className="mt-0.5 shrink-0 text-muted" />

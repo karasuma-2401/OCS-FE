@@ -152,7 +152,7 @@ export function Modal({
           className,
         ))}
       >
-        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 rounded-t-2xl border-b bg-paper px-4 py-3 sm:px-6 sm:py-4", appearance === "default" ? "border-brand-lavender/40" : "border-border")}>
+        <header className={joinClasses("relative flex shrink-0 items-start justify-between gap-4 rounded-t-2xl border-b bg-white px-4 py-3 sm:px-6 sm:py-4", appearance === "default" ? "border-brand-lavender/40" : "border-border")}>
           <div className="flex flex-col gap-1">
             <h2 id={titleId} className="text-lg font-semibold leading-[1.33] text-ink">
               {title}
@@ -187,7 +187,7 @@ export function Modal({
         </div>
         {footer && (
           <fieldset disabled={closeDisabled} className="min-w-0 shrink-0 border-0 p-0">
-            <footer className={twMerge("flex flex-wrap justify-end gap-2 rounded-b-[15px] border-t border-border bg-paper px-4 py-3 sm:px-6 sm:py-4", footerClassName)}>
+            <footer className={twMerge("flex flex-wrap justify-end gap-2 rounded-b-[15px] border-t border-brand-border-soft bg-white px-4 py-3 sm:px-6 sm:py-4", footerClassName)}>
               {footer}
             </footer>
           </fieldset>

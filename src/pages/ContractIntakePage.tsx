@@ -50,7 +50,7 @@ import { LinkedContractModal } from '@/components/shop/customers/LinkedContractM
 import type { Appointment } from '@/types';
 
 const fieldControlClass =
-  'mt-1.5 w-full rounded-xl border border-border bg-surface-default px-3.5 py-2.5 text-sm text-ink focus:border-brand-pink-focus focus:outline-none focus:ring-2 focus:ring-brand-pink/25 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-muted';
+  'mt-1.5 w-full rounded-xl border border-border bg-surface-default px-3.5 py-2.5 text-sm text-ink focus:border-brand-pink-focus focus:outline-none focus:ring-2 focus:ring-brand-pink/25 disabled:cursor-not-allowed disabled:bg-surface-dashboard disabled:text-muted';
 
 const emptyGuest = (): GuestCustomer => ({
   fullName: '',
