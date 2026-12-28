@@ -31,11 +31,15 @@ export function ProfileInformation() {
     } catch (e) { setError(errorMessage(e)); }
     finally { guard.current = false; setBusy(false); }
   }
+  // Outside edit mode the fields stay selectable for copying but never look or act like an active input.
+  const fieldProps = editing
+    ? { className: 'min-h-12 font-medium' }
+    : { readOnly: true, tabIndex: -1, className: 'min-h-12 cursor-default bg-surface-dashboard font-medium hover:border-border focus:border-border focus:ring-0 focus-visible:!outline-none' };
   return <Card className="!bg-white" title="Thông tin cá nhân" actions={!editing && <Button variant="outline" size="sm" onClick={() => { setName(user?.fullName || ''); setPhone(user?.phoneNumber || ''); setError(''); setSuccess(false); setEditing(true); }}>Chỉnh sửa</Button>}>
     <Form onSubmit={save} loading={busy} error={error}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Họ và tên" value={editing ? name : user?.fullName || ''} onChange={e => setName(e.target.value)} readOnly={!editing} required maxLength={150} autoComplete="name" className="min-h-12 font-medium" />
-        <Input label="Số điện thoại" value={editing ? phone : user?.phoneNumber || ''} onChange={e => setPhone(e.target.value)} readOnly={!editing} required type="tel" maxLength={10} autoComplete="tel" className="min-h-12 font-medium" />
+        <Input label="Họ và tên" value={editing ? name : user?.fullName || ''} onChange={e => setName(e.target.value)} required maxLength={150} autoComplete="name" {...fieldProps} />
+        <Input label="Số điện thoại" value={editing ? phone : user?.phoneNumber || ''} onChange={e => setPhone(e.target.value)} required type="tel" maxLength={10} autoComplete="tel" {...fieldProps} />
         <Input label="Email" value={user?.email || ''} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Email đăng nhập · Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-dashboard !text-text-secondary" />
         {user?.username && <Input label="Tên đăng nhập" value={user.username} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-dashboard !text-text-secondary" />}
       </div>
