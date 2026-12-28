@@ -11,6 +11,7 @@ import {
 } from '@/components/shared';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardRevenueChart } from './DashboardRevenueChart';
+import { InventoryHealthMeter } from './InventoryHealthMeter';
 import {
   activeAppointments, averageOrderValue, formatMoney, getDashboardAccess,
   getDashboardRange, loadOperationsSectionData, loadReportSectionData,
@@ -263,13 +264,6 @@ export function ShopOverviewDashboard() {
   const invPending = inventory?.pendingProcessingCount ?? 0;
   const invExpired = inventory?.expiredCount ?? 0;
   const invUnassigned = inventory?.unassignedLocationCount ?? 0;
-  const invOnSalePct = invTotal > 0 ? Math.round((invOnSale / invTotal) * 100) : 0;
-  const invBarBase = Math.max(invTotal, invOnSale + invPending + invExpired, 1);
-  const invBarSegments = [
-    { key: 'onSale', value: invOnSale, color: 'bg-state-success-icon' },
-    { key: 'pending', value: invPending, color: 'bg-state-warning-icon' },
-    { key: 'expired', value: invExpired, color: 'bg-state-danger-icon' },
-  ].filter(seg => seg.value > 0);
 
   const hasLeftColumn = access.reports || access.inventory;
   const hasRightColumn = access.appointments || access.reports;
@@ -522,10 +516,7 @@ export function ShopOverviewDashboard() {
                       />
                     ) : overview ? (
                       <div className={reportLoading ? 'opacity-60 transition-opacity' : ''}>
-                        <DashboardRevenueChart
-                          key={`${range.from}-${range.to}`}
-                          series={overview.series}
-                        />
+                        <DashboardRevenueChart series={overview.series} />
                       </div>
                     ) : null}
                   </div>
@@ -548,88 +539,48 @@ export function ShopOverviewDashboard() {
                   {/* Top Half: Inventory Pipeline (only when inventory permitted) */}
                   {access.inventory && (
                     <div className="border-b border-brand-border-soft p-5 sm:p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
-                          Tình trạng kho hàng
-                        </h3>
-                        <Link to={screenPaths.inventory} className={linkClass}>
-                          Quản lý kho <ArrowUpRight size={13} aria-hidden="true" />
-                        </Link>
-                      </div>
-
                       {opsLoading && !inventory ? (
-                        <div className="mt-4 space-y-3" aria-busy="true">
-                          <Skeleton className="h-7 w-1/3" />
-                          <Skeleton className="h-2 w-full rounded-full" />
-                        </div>
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
+                              Tình trạng kho hàng
+                            </h3>
+                            <Link to={screenPaths.inventory} className={linkClass}>
+                              Quản lý kho <ArrowUpRight size={13} aria-hidden="true" />
+                            </Link>
+                          </div>
+                          <div className="mt-4 space-y-3" aria-busy="true">
+                            <Skeleton className="h-7 w-1/3" />
+                            <Skeleton className="h-2 w-full rounded-full" />
+                          </div>
+                        </>
                       ) : data?.inventory.error ? (
-                        <div className="mt-3">
-                          <AlertBanner
-                            variant="warning"
-                            message={data.inventory.error}
-                            action={{ label: 'Thử lại', onClick: reload }}
-                          />
-                        </div>
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
+                              Tình trạng kho hàng
+                            </h3>
+                            <Link to={screenPaths.inventory} className={linkClass}>
+                              Quản lý kho <ArrowUpRight size={13} aria-hidden="true" />
+                            </Link>
+                          </div>
+                          <div className="mt-3">
+                            <AlertBanner
+                              variant="warning"
+                              message={data.inventory.error}
+                              action={{ label: 'Thử lại', onClick: reload }}
+                            />
+                          </div>
+                        </>
                       ) : inventory ? (
-                        <div className="mt-4 space-y-3.5">
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-                            <div className="flex items-baseline gap-2">
-                              <span className="text-2xl font-bold leading-none tracking-[-0.03em] tabular-nums text-brand-ink-deep">
-                                {invOnSale.toLocaleString('vi-VN')}
-                              </span>
-                              <span className="text-xs text-brand-muted">
-                                sản phẩm đang bán / {invTotal.toLocaleString('vi-VN')} trong kho ({invOnSalePct}%)
-                              </span>
-                            </div>
-
-                            {/* Clean inline clickable breakdown — no nested boxes */}
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                              <Link
-                                to={`${screenPaths.inventory}?status=OnSale`}
-                                className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-highlight"
-                              >
-                                <span className="size-1.5 rounded-full bg-state-success-icon" aria-hidden="true" />
-                                Đang bán <strong className="tabular-nums text-brand-ink-deep">{invOnSale.toLocaleString('vi-VN')}</strong>
-                              </Link>
-                              <Link
-                                to={`${screenPaths.inventory}?status=PendingProcessing`}
-                                className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-highlight"
-                              >
-                                <span className="size-1.5 rounded-full bg-state-warning-icon" aria-hidden="true" />
-                                Chờ xử lý <strong className="tabular-nums text-brand-ink-deep">{invPending.toLocaleString('vi-VN')}</strong>
-                              </Link>
-                              <Link
-                                to={`${screenPaths.inventory}?unassigned=true`}
-                                className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-highlight"
-                              >
-                                <span className="size-1.5 rounded-full bg-state-info-icon" aria-hidden="true" />
-                                Chưa xếp kệ <strong className="tabular-nums text-brand-ink-deep">{invUnassigned.toLocaleString('vi-VN')}</strong>
-                              </Link>
-                              <Link
-                                to={expiryHref}
-                                className={`inline-flex items-center gap-1.5 hover:text-state-danger ${
-                                  invExpired > 0 ? 'font-medium text-state-danger' : 'text-brand-muted'
-                                }`}
-                              >
-                                <span className="size-1.5 rounded-full bg-state-danger-icon" aria-hidden="true" />
-                                Hết hạn <strong className="tabular-nums">{invExpired.toLocaleString('vi-VN')}</strong>
-                              </Link>
-                            </div>
-                          </div>
-
-                          <div
-                            className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-brand-surface-tint"
-                            aria-hidden="true"
-                          >
-                            {invBarSegments.map(seg => (
-                              <span
-                                key={seg.key}
-                                className={`${seg.color} first:rounded-l-full last:rounded-r-full`}
-                                style={{ width: `${Math.max(1.5, (seg.value / invBarBase) * 100)}%` }}
-                              />
-                            ))}
-                          </div>
-                        </div>
+                        <InventoryHealthMeter
+                          totalCount={invTotal}
+                          onSaleCount={invOnSale}
+                          pendingProcessingCount={invPending}
+                          unassignedLocationCount={invUnassigned}
+                          expiredCount={invExpired}
+                          expiryHref={expiryHref}
+                        />
                       ) : null}
                     </div>
                   )}
