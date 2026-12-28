@@ -150,6 +150,47 @@ export function decodeCanvasWithZxing(
   }
 }
 
+export interface ScanLatch {
+  /** Returns true if the barcode should be emitted now, or false while the same code stays in view. */
+  accept: (code: string, now?: number) => boolean;
+  /** Notifies the latch that a camera frame had no barcode; clears the latch after `clearAfterMs` of absence. */
+  markEmpty: (now?: number) => void;
+  /** Clears any latched code immediately (e.g. when switching modes). */
+  reset: () => void;
+  getLatchedCode: () => string | null;
+}
+
+export function createScanLatch(clearAfterMs = 900): ScanLatch {
+  let latchedCode: string | null = null;
+  let lastSeenAt = 0;
+
+  return {
+    accept(rawCode: string, now = Date.now()) {
+      const code = rawCode.trim();
+      if (!code) return false;
+      if (latchedCode === code) {
+        lastSeenAt = now;
+        return false;
+      }
+      latchedCode = code;
+      lastSeenAt = now;
+      return true;
+    },
+    markEmpty(now = Date.now()) {
+      if (latchedCode !== null && now - lastSeenAt >= clearAfterMs) {
+        latchedCode = null;
+      }
+    },
+    reset() {
+      latchedCode = null;
+      lastSeenAt = 0;
+    },
+    getLatchedCode() {
+      return latchedCode;
+    },
+  };
+}
+
 export function formatCameraErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
   if (

@@ -17,6 +17,7 @@ import { parseProblemDetails } from '@/api/auth';
 import { Button } from '@/components/shared';
 import { posAudio } from '@/components/shop/pos/posAudio';
 import {
+  createScanLatch,
   formatCameraErrorMessage,
   setCameraTorch,
   setCameraZoom,
@@ -32,8 +33,6 @@ interface ScannedHistoryItem {
   error?: string;
 }
 
-const SAME_CODE_COOLDOWN_MS = 1800;
-
 export const RemoteScannerPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session')?.trim() ?? '';
@@ -41,7 +40,7 @@ export const RemoteScannerPage: React.FC = () => {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerHandleRef = useRef<LiveScannerHandle | null>(null);
-  const lastScanRef = useRef<{ code: string; at: number }>({ code: '', at: 0 });
+  const scanLatchRef = useRef(createScanLatch(900));
 
   const [pairCode, setPairCode] = useState<string>('');
   const [connectionState, setConnectionState] = useState<'connecting' | 'connected' | 'retrying' | 'expired'>('connecting');
@@ -123,23 +122,19 @@ export const RemoteScannerPage: React.FC = () => {
   }, [connectToSession, sessionId, pairToken]);
 
   const sendBarcode = useCallback(
-    async (rawCode: string, bypassCooldown = false) => {
+    async (rawCode: string, bypassLatch = false) => {
       const code = rawCode.trim();
       if (!code || !sessionId || !pairToken) return;
       // Ignore the pairing QR URL itself if camera briefly sees it on the PC screen
-      if (!bypassCooldown && code.includes('/remote-scan?') && code.includes('session=')) {
+      if (!bypassLatch && code.includes('/remote-scan?') && code.includes('session=')) {
+        return;
+      }
+
+      if (!bypassLatch && !scanLatchRef.current.accept(code)) {
         return;
       }
 
       const now = Date.now();
-      if (
-        !bypassCooldown &&
-        lastScanRef.current.code === code &&
-        now - lastScanRef.current.at < SAME_CODE_COOLDOWN_MS
-      ) {
-        return;
-      }
-      lastScanRef.current = { code, at: now };
 
       const clientScanId =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -213,6 +208,9 @@ export const RemoteScannerPage: React.FC = () => {
           deviceId: explicitDeviceId,
           onDecode: (code) => {
             void sendBarcode(code);
+          },
+          onFrameEmpty: () => {
+            scanLatchRef.current.markEmpty();
           },
         });
         scannerHandleRef.current = handle;
@@ -453,7 +451,7 @@ export const RemoteScannerPage: React.FC = () => {
 
                   <div className="pointer-events-none absolute bottom-2.5 inset-x-0 flex justify-center">
                     <span className="rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-xs">
-                      Đặt vạch barcode nằm ngang gọn trong khung
+                      Đưa mã vào khung (mỗi lần soi chỉ nhận 1 lần)
                     </span>
                   </div>
                 </>

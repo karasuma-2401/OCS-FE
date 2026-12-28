@@ -71,6 +71,8 @@ export interface StartLiveBarcodeScannerOptions {
   videoEl: HTMLVideoElement;
   deviceId?: string;
   onDecode: (barcode: string) => void;
+  onFrameEmpty?: () => void;
+  shouldDecode?: () => boolean;
 }
 
 async function createNativeBarcodeDetector(): Promise<NativeBarcodeDetector | null> {
@@ -96,6 +98,8 @@ export async function startLiveBarcodeScanner({
   videoEl,
   deviceId,
   onDecode,
+  onFrameEmpty,
+  shouldDecode,
 }: StartLiveBarcodeScannerOptions): Promise<LiveScannerHandle> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new Error('NotFoundError: Thiết bị không hỗ trợ truy cập camera.');
@@ -185,7 +189,7 @@ export async function startLiveBarcodeScanner({
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
 
-    if (vw > 0 && vh > 0 && videoEl.readyState >= 2 && ctx) {
+    if (vw > 0 && vh > 0 && videoEl.readyState >= 2 && ctx && (shouldDecode ? shouldDecode() : true)) {
       tickCount += 1;
 
       // Alternate between tight center viewfinder ROI (sharpest for 1D Code 128) and wider frame
@@ -242,6 +246,8 @@ export async function startLiveBarcodeScanner({
 
       if (decodedText && !stopped) {
         onDecode(decodedText);
+      } else if (!decodedText && !stopped) {
+        onFrameEmpty?.();
       }
     }
 
