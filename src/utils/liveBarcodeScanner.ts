@@ -165,7 +165,6 @@ export async function startLiveBarcodeScanner({
 
   let stopped = false;
   let timerId: number | null = null;
-  let tickCount = 0;
   let wasmUnavailable = false;
   let grayscaleBuffer: Uint8ClampedArray | undefined;
 
@@ -190,14 +189,17 @@ export async function startLiveBarcodeScanner({
     const vh = videoEl.videoHeight;
 
     if (vw > 0 && vh > 0 && videoEl.readyState >= 2 && ctx && (shouldDecode ? shouldDecode() : true)) {
-      tickCount += 1;
-
-      // Alternate between tight center viewfinder ROI (sharpest for 1D Code 128) and wider frame
-      const useFullFrame = tickCount % 4 === 0;
-      const sx = useFullFrame ? 0 : Math.floor(vw * 0.08);
-      const sy = useFullFrame ? 0 : Math.floor(vh * 0.24);
-      const sw = useFullFrame ? vw : Math.floor(vw * 0.84);
-      const sh = useFullFrame ? vh : Math.floor(vh * 0.52);
+      // Crop strictly to the orange viewfinder box (accounting for CSS object-cover aspect ratio)
+      const rect = videoEl.getBoundingClientRect();
+      const elemW = rect.width || 400;
+      const elemH = rect.height || 300;
+      const coverScale = Math.max(elemW / vw, elemH / vh);
+      const visibleVw = elemW / coverScale;
+      const visibleVh = elemH / coverScale;
+      const sw = Math.max(1, Math.min(vw, Math.floor(visibleVw * 0.8)));
+      const sh = Math.max(1, Math.min(vh, Math.floor(visibleVh * 0.5)));
+      const sx = Math.max(0, Math.floor((vw - sw) / 2));
+      const sy = Math.max(0, Math.floor((vh - sh) / 2));
 
       const targetW = Math.min(sw, 1280);
       const targetH = Math.max(1, Math.round((sh * targetW) / sw));

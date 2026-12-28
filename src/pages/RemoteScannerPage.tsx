@@ -40,7 +40,8 @@ export const RemoteScannerPage: React.FC = () => {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerHandleRef = useRef<LiveScannerHandle | null>(null);
-  const scanLatchRef = useRef(createScanLatch(900));
+  const scanLatchRef = useRef(createScanLatch(2500));
+  const [latchedCode, setLatchedCode] = useState<string | null>(null);
 
   const [pairCode, setPairCode] = useState<string>('');
   const [connectionState, setConnectionState] = useState<'connecting' | 'connected' | 'retrying' | 'expired'>('connecting');
@@ -133,6 +134,7 @@ export const RemoteScannerPage: React.FC = () => {
       if (!bypassLatch && !scanLatchRef.current.accept(code)) {
         return;
       }
+      setLatchedCode(scanLatchRef.current.getLatchedCode());
 
       const now = Date.now();
 
@@ -210,7 +212,11 @@ export const RemoteScannerPage: React.FC = () => {
             void sendBarcode(code);
           },
           onFrameEmpty: () => {
+            const before = scanLatchRef.current.getLatchedCode();
             scanLatchRef.current.markEmpty();
+            if (before !== null && scanLatchRef.current.getLatchedCode() === null) {
+              setLatchedCode(null);
+            }
           },
         });
         scannerHandleRef.current = handle;
@@ -449,9 +455,11 @@ export const RemoteScannerPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="pointer-events-none absolute bottom-2.5 inset-x-0 flex justify-center">
-                    <span className="rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-xs">
-                      Đưa mã vào khung (mỗi lần soi chỉ nhận 1 lần)
+                  <div className="pointer-events-none absolute bottom-2.5 inset-x-0 flex justify-center px-3">
+                    <span className="rounded-full bg-black/65 px-3 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-xs text-center truncate max-w-full">
+                      {latchedCode
+                        ? `Đang khóa ${latchedCode} • Chĩa sang mã khác`
+                        : 'Đưa mã vào khung (mỗi lần soi chỉ nhận 1 lần)'}
                     </span>
                   </div>
                 </>

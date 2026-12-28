@@ -44,21 +44,21 @@ test('renderQrCodeSvgMarkup produces valid crisp SVG markup for pairing URL', ()
 });
 
 test('createScanLatch locks repeated sightings until tag leaves frame or switches code', () => {
-  const latch = barcodeReader.createScanLatch(900);
+  const latch = barcodeReader.createScanLatch(2500);
 
   // First sighting accepts
   assert.equal(latch.accept('OCS-001', 1000), true);
-  // Holding still on the same tag for 5 seconds keeps suppressing repeats even with brief flickers
+  // Holding still on the same tag keeps suppressing repeats even across 1s autofocus wobbles
   assert.equal(latch.accept('OCS-001', 2500), false);
-  latch.markEmpty(3000); // only 500ms absent (< 900ms)
-  assert.equal(latch.accept('OCS-001', 3100), false);
+  latch.markEmpty(3500); // 1000ms absent (< 2500ms) -> stays locked
+  assert.equal(latch.accept('OCS-001', 3600), false);
 
   // Moving to a different barcode immediately accepts the new one
-  assert.equal(latch.accept('OCS-002', 3200), true);
-  assert.equal(latch.accept('OCS-002', 3500), false);
+  assert.equal(latch.accept('OCS-002', 3700), true);
+  assert.equal(latch.accept('OCS-002', 4000), false);
 
-  // Leaving frame for >= 900ms unlocks the code so it can be scanned again
-  latch.markEmpty(4500);
+  // Leaving frame for >= 2500ms unlocks the code so it can be scanned again
+  latch.markEmpty(6600);
   assert.equal(latch.getLatchedCode(), null);
-  assert.equal(latch.accept('OCS-002', 4600), true);
+  assert.equal(latch.accept('OCS-002', 6700), true);
 });
