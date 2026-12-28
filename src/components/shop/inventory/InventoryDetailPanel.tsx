@@ -612,7 +612,9 @@ export function InventoryDetailPanel({
                           <p className="break-words font-semibold text-brand-ink">
                             {item.action === "Details"
                               ? "Cập nhật thông tin sản phẩm"
-                              : `${
+                              : item.action === "Images"
+                                ? `Hình ảnh: ${item.previousValue ?? "0"} → ${item.newValue ?? "0"} ảnh`
+                                : `${
                                   item.action === "Approval"
                                     ? "Duyệt"
                                     : item.action === "Status"

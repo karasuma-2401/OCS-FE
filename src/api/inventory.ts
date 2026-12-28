@@ -18,10 +18,24 @@ export interface InventoryProduct {
   color?: string | null; material?: string | null;
   version: string; location: InventoryLocation | null; coverImageUrl: string | null;
 }
+export interface InventoryImage {
+  id: string;
+  url: string;
+  imageType: string;
+  sortOrder: number;
+}
+export interface InventoryImageInput {
+  id?: string;
+  url?: string;
+}
+export interface InventoryImagesResult {
+  product: InventoryProduct;
+  images: InventoryImage[];
+}
 export interface InventoryDetail {
   product: InventoryProduct; agreementEvidence: string | null; agreedListedPrice: number | null;
   purchasePrice: number | null;
-  images: { id: string; url: string; imageType: string; sortOrder: number }[];
+  images: InventoryImage[];
   history: { action: string; previousValue: string | null; newValue: string | null; reason: string | null; actorAccountId: string | null; actorName?: string | null; occurredAt: string }[];
 }
 export interface InventoryFilters {
@@ -98,6 +112,14 @@ export const inventoryApi = {
     return (await apiClient.put<InventoryProduct>(`/inventory/${encodeURIComponent(id)}/price`, { expectedVersion, price, reason })).data;
   },
   async changeDetails(id: string, expectedVersion: string, name: string, size: string, description: string, conditionPercentage: number, extra?: { color: string; material: string }) {
-    return (await apiClient.put<InventoryProduct>(`/inventory/${encodeURIComponent(id)}/details`, { expectedVersion, name, size, description, conditionPercentage, ...extra })).data;
+    const data = (await apiClient.put<InventoryProduct>(`/inventory/${encodeURIComponent(id)}/details`, { expectedVersion, name, size, description, conditionPercentage, ...extra })).data;
+    if (data && 'coverImageUrl' in data) data.coverImageUrl = resolveApiAssetUrl(data.coverImageUrl);
+    return data;
+  },
+  async changeImages(id: string, expectedVersion: string, images: InventoryImageInput[]) {
+    const data = (await apiClient.put<InventoryImagesResult>(`/inventory/${encodeURIComponent(id)}/images`, { expectedVersion, images })).data;
+    if (data.product) data.product.coverImageUrl = resolveApiAssetUrl(data.product.coverImageUrl);
+    if (Array.isArray(data.images)) data.images = data.images.map(image => ({ ...image, url: resolveApiAssetUrl(image.url) ?? image.url }));
+    return data;
   },
 };

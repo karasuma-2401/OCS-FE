@@ -38,13 +38,15 @@ test('approval, sale and price updates carry the version needed to detect stale 
   ]);
 });
 
-test('editing product details and location sends each change with its current version', async () => {
+test('editing product details, images, and location sends each change with its current version', async () => {
   requests.length = 0;
   await inventoryApi.changeDetails('item-1', 'v1', 'Áo mới', 'L', 'Mô tả', 90);
-  await inventoryApi.changeLocation('item-1', 'v2', 'location-2');
+  await inventoryApi.changeImages('item-1', 'v2', [{ id: 'img-1' }, { url: '/api/storage/products/new.jpg' }]);
+  await inventoryApi.changeLocation('item-1', 'v3', 'location-2');
   assert.deepEqual(requests, [
     { method: 'PUT', path: '/inventory/item-1/details', body: { expectedVersion: 'v1', name: 'Áo mới', size: 'L', description: 'Mô tả', conditionPercentage: 90 } },
-    { method: 'PUT', path: '/inventory/item-1/location', body: { expectedVersion: 'v2', locationId: 'location-2' } },
+    { method: 'PUT', path: '/inventory/item-1/images', body: { expectedVersion: 'v2', images: [{ id: 'img-1' }, { url: '/api/storage/products/new.jpg' }] } },
+    { method: 'PUT', path: '/inventory/item-1/location', body: { expectedVersion: 'v3', locationId: 'location-2' } },
   ]);
 });
 

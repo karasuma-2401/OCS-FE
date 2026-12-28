@@ -11,6 +11,7 @@ const Wrap = ({ children }) => React.createElement('div', null, children);
 const ui = {
   Badge: Wrap, DetailPanel: Wrap,
   Button: ({ children, disabled, 'aria-label': label, title }) => React.createElement('button', { disabled, 'aria-label': label, title }, children),
+  InlineError: Wrap,
   Modal: ({ open, children }) => open ? React.createElement(Wrap, null, children) : null,
   Combobox: () => null, Input: () => null, ErrorState: () => null, SkeletonLoading: () => null,
 };
@@ -45,6 +46,7 @@ const { InventoryDetailPanel } = compile('../../src/components/shop/inventory/In
 const { InventoryEditModal } = compile('../../src/components/shop/InventoryEditModal.tsx', {
   '@/components/shop/catalog/CatalogCombobox': { CatalogTextCombobox: () => null },
   '@/components/shop/inventory/LocationCombobox': { LocationCombobox: () => null },
+  '@/api/storageApi': { storageApi: {} },
 });
 const product = {
   id: 'p1', barcode: 'KG-001', name: 'Áo', size: 'M', conditionPercentage: 90,
@@ -79,6 +81,35 @@ test('product editor also lets pending inventory go on sale without approval', (
   }));
   assert.match(html, /<button>Đưa lên bán<\/button>/);
   assert.doesNotMatch(html, /Chưa duyệt|Cần duyệt/);
+});
+
+test('product editor renders image upload section with existing photos when details editing is allowed', () => {
+  const withEdit = renderToStaticMarkup(React.createElement(InventoryEditModal, {
+    product,
+    images: [
+      { id: 'img-1', url: '/api/storage/products/a.jpg', imageType: 'Cover', sortOrder: 0 },
+      { id: 'img-2', url: '/api/storage/products/b.jpg', imageType: 'Detail', sortOrder: 1 },
+    ],
+    locations: [],
+    canEditDetails: true,
+    canEditLocation: false,
+    canOffer: false,
+  }));
+  assert.match(withEdit, /Hình ảnh sản phẩm/);
+  assert.match(withEdit, /Tải ảnh lên/);
+  assert.match(withEdit, /Lưu hình ảnh/);
+  assert.match(withEdit, /2\/10 ảnh/);
+  assert.match(withEdit, /Ảnh bìa/);
+  assert.match(withEdit, /Đặt làm bìa/);
+
+  const readOnly = renderToStaticMarkup(React.createElement(InventoryEditModal, {
+    product,
+    locations: [],
+    canEditDetails: false,
+    canEditLocation: true,
+    canOffer: false,
+  }));
+  assert.doesNotMatch(readOnly, /Hình ảnh sản phẩm/);
 });
 
 test('compact quick actions retain full accessible names and the incident disclosure', () => {

@@ -1579,13 +1579,14 @@ export function InventoryManagement() {
       {editOpen && product && (
         <InventoryEditModal
           product={product}
+          images={detail?.images ?? []}
           locations={locations}
           canEditDetails={hasPermission("products.create")}
           canEditLocation={canEditLocation}
           canOffer={canOffer}
           onLocationCreated={addLocation}
           onClose={() => setEditOpen(false)}
-          onUpdated={(updated) => {
+          onUpdated={(updated, updatedImages) => {
             flashUpdated([updated.id]);
             setDetail((current) =>
               current && current.product.id === updated.id
@@ -1593,8 +1594,12 @@ export function InventoryManagement() {
                     ...current,
                     product: {
                       ...updated,
-                      coverImageUrl: current.product.coverImageUrl,
+                      coverImageUrl:
+                        updatedImages !== undefined
+                          ? updated.coverImageUrl
+                          : (updated.coverImageUrl ?? current.product.coverImageUrl),
                     },
+                    ...(updatedImages !== undefined ? { images: updatedImages } : {}),
                   }
                 : current,
             );
