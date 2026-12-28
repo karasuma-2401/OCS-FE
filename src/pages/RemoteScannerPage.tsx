@@ -10,18 +10,19 @@ import {
   Smartphone,
   Wifi,
   WifiOff,
+  ZoomIn,
 } from 'lucide-react';
-import type { BrowserMultiFormatReader } from '@zxing/library';
 import { remoteScannerApi } from '@/api/remoteScanner';
 import { parseProblemDetails } from '@/api/auth';
 import { Button } from '@/components/shared';
 import { posAudio } from '@/components/shop/pos/posAudio';
 import {
-  createBarcodeReader,
   formatCameraErrorMessage,
-  isTorchSupported,
-  pickPreferredBackCameraId,
   setCameraTorch,
+  setCameraZoom,
+  startLiveBarcodeScanner,
+  type CameraZoomCapabilities,
+  type LiveScannerHandle,
 } from '@/utils/barcodeReader';
 
 interface ScannedHistoryItem {
@@ -40,11 +41,11 @@ export const RemoteScannerPage: React.FC = () => {
   const pairToken = searchParams.get('token')?.trim() ?? '';
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const readerRef = useRef<BrowserMultiFormatReader | null>(null);
+  const scannerHandleRef = useRef<LiveScannerHandle | null>(null);
   const lastScanRef = useRef<{ code: string; at: number }>({ code: '', at: 0 });
 
   const [pairCode, setPairCode] = useState<string>('');
-  const [connectionState, setConnectionState] = useState<'connecting' | 'connected' | 'expired'>('connecting');
+  const [connectionState, setConnectionState] = useState<'connecting' | 'connected' | 'retrying' | 'expired'>('connecting');
   const [connectionError, setConnectionError] = useState<string | null>(null);
 
   const [cameraLoading, setCameraLoading] = useState(true);
@@ -53,6 +54,13 @@ export const RemoteScannerPage: React.FC = () => {
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | undefined>(undefined);
   const [torchAvailable, setTorchAvailable] = useState(false);
   const [torchEnabled, setTorchEnabled] = useState(false);
+  const [zoomCaps, setZoomCaps] = useState<CameraZoomCapabilities>({
+    supported: false,
+    min: 1,
+    max: 1,
+    current: 1,
+  });
+  const [zoomed, setZoomed] = useState(false);
 
   const [manualInput, setManualInput] = useState('');
   const [flashBanner, setFlashBanner] = useState<{ code: string; key: number } | null>(null);
@@ -67,7 +75,7 @@ export const RemoteScannerPage: React.FC = () => {
     return 'Thiết bị di động';
   };
 
-  // Pair & heartbeat with PC session
+  // Pair & heartbeat with PC session (only expire on explicit 404/401, retry on transient glitches)
   const connectToSession = useCallback(async () => {
     if (!sessionId || !pairToken) {
       setConnectionState('expired');
@@ -83,10 +91,15 @@ export const RemoteScannerPage: React.FC = () => {
       return true;
     } catch (err) {
       const problem = parseProblemDetails(err);
-      setConnectionState('expired');
-      setConnectionError(
-        problem.detail || problem.title || 'Phiên quét đã hết hạn hoặc đã bị đóng trên máy tính.',
-      );
+      if (problem.status === 404 || problem.status === 401 || problem.status === 403) {
+        setConnectionState('expired');
+        setConnectionError(
+          problem.detail || problem.title || 'Phiên quét đã hết hạn hoặc đã bị đóng trên máy tính.',
+        );
+      } else {
+        setConnectionState('retrying');
+        setConnectionError(null);
+      }
       return false;
     }
   }, [sessionId, pairToken]);
@@ -99,7 +112,7 @@ export const RemoteScannerPage: React.FC = () => {
       if (active && sessionId && pairToken) {
         void connectToSession();
       }
-    }, 25000);
+    }, 20000);
 
     return () => {
       active = false;
@@ -157,9 +170,11 @@ export const RemoteScannerPage: React.FC = () => {
       } catch (err) {
         const problem = parseProblemDetails(err);
         const msg = problem.detail || problem.title || 'Không gửi được mã lên máy tính.';
-        if (problem.status === 404 || problem.status === 401) {
+        if (problem.status === 404 || problem.status === 401 || problem.status === 403) {
           setConnectionState('expired');
           setConnectionError(msg);
+        } else {
+          setConnectionState('retrying');
         }
         setHistory((prev) =>
           prev.map((item) =>
@@ -174,13 +189,11 @@ export const RemoteScannerPage: React.FC = () => {
   const stopCamera = useCallback(() => {
     setTorchEnabled(false);
     setTorchAvailable(false);
-    if (readerRef.current) {
-      try {
-        readerRef.current.reset();
-      } catch {
-        // ignore
-      }
-      readerRef.current = null;
+    setZoomed(false);
+    setZoomCaps({ supported: false, min: 1, max: 1, current: 1 });
+    if (scannerHandleRef.current) {
+      scannerHandleRef.current.stop();
+      scannerHandleRef.current = null;
     }
   }, []);
 
@@ -191,46 +204,19 @@ export const RemoteScannerPage: React.FC = () => {
       setCameraError(null);
 
       try {
-        const codeReader = createBarcodeReader(250);
-        readerRef.current = codeReader;
         if (!videoRef.current) return;
-
-        const handleFrame = (result: { getText: () => string } | undefined | null) => {
-          if (result) {
-            void sendBarcode(result.getText());
-          }
-        };
-
-        if (explicitDeviceId) {
-          await codeReader.decodeFromVideoDevice(explicitDeviceId, videoRef.current, handleFrame);
-          setSelectedDeviceId(explicitDeviceId);
-        } else {
-          // Prefer rear camera via facingMode constraints first (works on iOS even before labels unlock)
-          await codeReader.decodeFromConstraints(
-            {
-              audio: false,
-              video: {
-                facingMode: { ideal: 'environment' },
-                width: { ideal: 1280 },
-                height: { ideal: 720 },
-              },
-            },
-            videoRef.current,
-            handleFrame,
-          );
-        }
-
-        try {
-          const list = await codeReader.listVideoInputDevices();
-          setDevices(list);
-          if (!explicitDeviceId) {
-            setSelectedDeviceId(pickPreferredBackCameraId(list));
-          }
-        } catch {
-          // ignore
-        }
-
-        setTorchAvailable(isTorchSupported(videoRef.current));
+        const handle = await startLiveBarcodeScanner({
+          videoEl: videoRef.current,
+          deviceId: explicitDeviceId,
+          onDecode: (code) => {
+            void sendBarcode(code);
+          },
+        });
+        scannerHandleRef.current = handle;
+        setDevices(handle.devices);
+        setSelectedDeviceId(handle.activeDeviceId);
+        setTorchAvailable(handle.torchSupported);
+        setZoomCaps(handle.zoom);
         setCameraLoading(false);
       } catch (err) {
         setCameraLoading(false);
@@ -249,7 +235,6 @@ export const RemoteScannerPage: React.FC = () => {
     return () => {
       stopCamera();
     };
-    // Run once on mount or when session recovers from expired
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectionState === 'expired']);
 
@@ -258,6 +243,16 @@ export const RemoteScannerPage: React.FC = () => {
     const ok = await setCameraTorch(videoRef.current, next);
     if (ok) {
       setTorchEnabled(next);
+    }
+  };
+
+  const handleToggleZoom = async () => {
+    if (!zoomCaps.supported) return;
+    const nextZoomed = !zoomed;
+    const targetZoom = nextZoomed ? Math.min(2, zoomCaps.max) : Math.max(1, zoomCaps.min);
+    const ok = await setCameraZoom(videoRef.current, targetZoom);
+    if (ok) {
+      setZoomed(nextZoomed);
     }
   };
 
@@ -313,12 +308,12 @@ export const RemoteScannerPage: React.FC = () => {
           ) : connectionState === 'expired' ? (
             <>
               <WifiOff className="size-3" aria-hidden="true" />
-              <span>Mất kết nối</span>
+              <span>Hết phiên</span>
             </>
           ) : (
             <>
               <RefreshCw className="size-3 animate-spin" aria-hidden="true" />
-              <span>Đang nối...</span>
+              <span>{connectionState === 'retrying' ? 'Đang nối lại...' : 'Đang nối...'}</span>
             </>
           )}
         </span>
@@ -331,7 +326,7 @@ export const RemoteScannerPage: React.FC = () => {
             <AlertCircle className="size-10 text-accent mx-auto" aria-hidden="true" />
             <h2 className="text-base font-bold">Phiên quét đã kết thúc</h2>
             <p className="text-xs text-white/75 leading-relaxed">
-              {connectionError || 'Phiên quét không tồn tại hoặc đã hết hạn. Hãy bấm "Quét bằng điện thoại" trên màn hình máy tính để lấy mã QR mới.'}
+              {connectionError || 'Phiên quét không tồn tại hoặc đã bị đóng trên máy tính. Lưu ý: nếu bạn chuyển tab trên máy tính khỏi trang POS (khi dùng phiên cũ), hãy quay lại POS để lấy QR mới.'}
             </p>
             {sessionId && pairToken && (
               <Button
@@ -383,7 +378,7 @@ export const RemoteScannerPage: React.FC = () => {
               {!cameraLoading && !cameraError && (
                 <>
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="relative h-40 w-64 rounded-xl border-2 border-dashed border-accent/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
+                    <div className="relative h-36 w-[78%] rounded-xl border-2 border-dashed border-accent/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
                       <span className="absolute -top-1 -left-1 size-4 border-t-3 border-l-3 border-accent rounded-tl" />
                       <span className="absolute -top-1 -right-1 size-4 border-t-3 border-r-3 border-accent rounded-tr" />
                       <span className="absolute -bottom-1 -left-1 size-4 border-b-3 border-l-3 border-accent rounded-bl" />
@@ -393,7 +388,23 @@ export const RemoteScannerPage: React.FC = () => {
                   </div>
 
                   {/* Camera Controls Overlay */}
-                  <div className="absolute top-2.5 right-2.5 flex items-center gap-2 z-10">
+                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
+                    {zoomCaps.supported && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleZoom()}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold backdrop-blur-sm transition-colors cursor-pointer ${
+                          zoomed
+                            ? 'bg-accent text-ink'
+                            : 'bg-black/55 text-white border border-white/20'
+                        }`}
+                        aria-label="Phóng to 2x để quét mã nhỏ"
+                      >
+                        <ZoomIn className="size-3.5" aria-hidden="true" />
+                        <span>{zoomed ? '2x' : '1x'}</span>
+                      </button>
+                    )}
+
                     {torchAvailable && (
                       <button
                         type="button"
@@ -425,7 +436,7 @@ export const RemoteScannerPage: React.FC = () => {
 
                   <div className="pointer-events-none absolute bottom-2.5 inset-x-0 flex justify-center">
                     <span className="rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-xs">
-                      Đưa mã vạch vào khung để tự động gửi lên máy tính
+                      Đặt vạch barcode nằm ngang gọn trong khung
                     </span>
                   </div>
                 </>

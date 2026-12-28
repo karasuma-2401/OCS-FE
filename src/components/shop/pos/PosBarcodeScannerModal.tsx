@@ -12,16 +12,14 @@ import {
   Unplug,
   Wifi,
 } from 'lucide-react';
-import type { BrowserMultiFormatReader } from '@zxing/library';
 import { Button, Modal } from '@/components/shared';
 import { useRemoteScannerSession } from '@/hooks/useRemoteScannerSession';
 import {
-  createBarcodeReader,
   formatCameraErrorMessage,
-  isTorchSupported,
-  pickPreferredBackCameraId,
   renderQrCodeSvgMarkup,
   setCameraTorch,
+  startLiveBarcodeScanner,
+  type LiveScannerHandle,
 } from '@/utils/barcodeReader';
 import { posAudio } from './posAudio';
 
@@ -60,7 +58,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
   externalRemoteSession,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const readerRef = useRef<BrowserMultiFormatReader | null>(null);
+  const scannerHandleRef = useRef<LiveScannerHandle | null>(null);
   const activeModeRef = useRef<ScannerInputMode>('phone');
 
   const [mode, setMode] = useState<ScannerInputMode>(resolveInitialScannerMode);
@@ -108,13 +106,9 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
   const stopScanner = useCallback(() => {
     setTorchEnabled(false);
     setTorchAvailable(false);
-    if (readerRef.current) {
-      try {
-        readerRef.current.reset();
-      } catch {
-        // ignore
-      }
-      readerRef.current = null;
+    if (scannerHandleRef.current) {
+      scannerHandleRef.current.stop();
+      scannerHandleRef.current = null;
     }
   }, []);
 
@@ -126,47 +120,18 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
       setErrorMessage(null);
 
       try {
-        const codeReader = createBarcodeReader(250);
-        readerRef.current = codeReader;
-
         if (!videoRef.current) return;
-
-        const handleDecode = (result: { getText: () => string } | undefined | null) => {
-          if (result) {
-            handleDetected(result.getText());
-          }
-        };
-
-        if (explicitDeviceId) {
-          await codeReader.decodeFromVideoDevice(explicitDeviceId, videoRef.current, handleDecode);
-          setSelectedDeviceId(explicitDeviceId);
-        } else {
-          // Prefer rear camera via facingMode constraints first so mobile browsers pick back cam immediately
-          await codeReader.decodeFromConstraints(
-            {
-              audio: false,
-              video: {
-                facingMode: { ideal: 'environment' },
-                width: { ideal: 1280 },
-                height: { ideal: 720 },
-              },
-            },
-            videoRef.current,
-            handleDecode,
-          );
-        }
-
-        try {
-          const videoDevices = await codeReader.listVideoInputDevices();
-          setDevices(videoDevices);
-          if (!explicitDeviceId) {
-            setSelectedDeviceId(pickPreferredBackCameraId(videoDevices));
-          }
-        } catch {
-          // ignore enumeration failures
-        }
-
-        setTorchAvailable(isTorchSupported(videoRef.current));
+        const handle = await startLiveBarcodeScanner({
+          videoEl: videoRef.current,
+          deviceId: explicitDeviceId,
+          onDecode: (code) => {
+            handleDetected(code);
+          },
+        });
+        scannerHandleRef.current = handle;
+        setDevices(handle.devices);
+        setSelectedDeviceId(handle.activeDeviceId);
+        setTorchAvailable(handle.torchSupported);
         setIsLoading(false);
       } catch (err: unknown) {
         setIsLoading(false);
