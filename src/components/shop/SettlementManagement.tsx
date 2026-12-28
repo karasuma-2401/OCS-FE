@@ -220,6 +220,7 @@ export function SettlementManagement() {
   const { hasPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const canManage = hasPermission('settlements.manage');
+  const canCreate = hasPermission('settlements.create');
   const linkedPayoutId = searchParams.get('payout');
   const [contracts, setContracts] = useState<SettlementContract[]>([]);
   const [payouts, setPayouts] = useState<Payout[]>([]);
@@ -324,7 +325,9 @@ export function SettlementManagement() {
     try {
       const payout = await settlementsApi.create(preview.contractId, parsed, feeDescription.trim());
       setPreview(null); setView('payouts'); setPayoutStatusFilter('Pending');
-      await refreshPayout(payout.id, 'Đã lập lệnh chi. Kiểm tra tài khoản nhận và bảng kê trước khi duyệt.');
+      await refreshPayout(payout.id, canManage
+        ? 'Đã lập lệnh chi. Kiểm tra tài khoản nhận và bảng kê trước khi duyệt.'
+        : 'Đã lập lệnh chi, đang chờ quản lý duyệt.');
     } catch (cause) { setError(errorText(cause)); }
     finally { setBusy(false); }
   };
@@ -703,6 +706,9 @@ export function SettlementManagement() {
   ];
 
   const previewKind = preview ? (preview.eligibilityKind ?? (preview.blockReason ? 'Blocked' : preview.lines.length > 0 ? (preview.isCompensationOnly ? 'ReadyInterim' : 'ReadyFinal') : 'SettledOrEmpty')) : null;
+  const previewIsPayable = Boolean(preview && !preview.blockReason && preview.lines.length > 0);
+  // Without settlements.manage, payouts are limited to finished contracts; the API enforces the same rule.
+  const canCreatePreview = previewIsPayable && canCreate && (canManage || !preview?.isMidTerm);
   const previewShowsSameLinesAsDeferred = Boolean(preview && preview.isMidTerm && !preview.isCompensationOnly && preview.deferredLines && preview.deferredLines.length > 0 && preview.lines.every(l => l.type !== 'Compensation'));
   const contractFilterOptions = [
     { value: 'all', label: 'Tất cả trạng thái' }, { value: 'ready', label: 'Sẵn sàng lập' },
@@ -977,7 +983,7 @@ export function SettlementManagement() {
               </>
             )}
 
-            {canManage && !preview.blockReason && preview.lines.length > 0 && (
+            {canCreatePreview && canManage && (
               <div className="space-y-3 rounded-card border border-border bg-surface-dashboard p-4">
                 <DecimalMoneyInput
                   label="Phí dịch vụ do quản lý nhập (₫)"
@@ -993,7 +999,7 @@ export function SettlementManagement() {
               <span>{preview.blockReason ? 'Tổng khoản đang ghi nhận / chờ cuối đợt' : 'Thực trả dự kiến'}</span>
               <span className="tabular-nums">{money(preview.blockReason ? preview.totalAmount : netAmount)}</span>
             </div>
-            {canManage && !preview.blockReason && preview.lines.length > 0 && (
+            {canCreatePreview && (
               <Button
                 className="w-full"
                 loading={busy}
@@ -1002,6 +1008,9 @@ export function SettlementManagement() {
               >
                 Lập lệnh chi
               </Button>
+            )}
+            {previewIsPayable && canCreate && !canCreatePreview && (
+              <AlertBanner variant="warning" message="Hợp đồng chưa kết thúc. Khoản bồi thường giữa kỳ do quản lý lập lệnh chi." />
             )}
           </div>
         )}

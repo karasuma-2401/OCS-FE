@@ -180,13 +180,13 @@ const samplePayouts = [
   },
 ];
 
-function renderSettlement({ view = 'contracts', loading = false } = {}) {
+function renderSettlement({ view = 'contracts', loading = false, preview = null, selected = null, permissions = null } = {}) {
   let cursor = 0;
   const slots = [
     sampleContracts,
     samplePayouts,
-    null,
-    null,
+    preview,
+    selected,
     null,
     null,
     [],
@@ -235,24 +235,24 @@ function renderSettlement({ view = 'contracts', loading = false } = {}) {
     'lucide-react': new Proxy({}, { get: () => () => null }),
     '@/api/settlements': { settlementsApi: {} },
     '@/api/auth': { parseProblemDetails: () => ({}) },
-    '@/context/AuthContext': { useAuth: () => ({ hasPermission: () => true }) },
+    '@/context/AuthContext': { useAuth: () => ({ hasPermission: code => !permissions || permissions.includes(code) }) },
     '@/context/ToastContext': { useToast: () => ({ success() {}, error() {} }) },
     '@/components/shop/ContractMoneyInput': {
-      DecimalMoneyInput: () => null,
+      DecimalMoneyInput: ({ label }) => React.createElement('label', null, label),
       parseDecimalMoney: () => null,
       toDecimalMoneyInput: value => String(value ?? ''),
     },
     '@/components/shop/ListFilterChips': { ListFilterChips: () => null },
     '@/components/shop/ShopSummaryStrip': { ShopSummaryStrip: () => null },
     '@/components/shared': {
-      AlertBanner: () => null,
+      AlertBanner: ({ message }) => React.createElement('div', null, message),
       Badge: ({ variant, className, children }) => React.createElement('span', { 'data-badge': variant, className }, children),
       Button: ({ children }) => React.createElement('button', null, children),
       Card: Wrap,
       Combobox: () => null,
       ErrorState: () => null,
       Input: () => null,
-      Modal: () => null,
+      Modal: ({ open, children, footer }) => open ? React.createElement('div', null, children, footer) : null,
       FolderTabs: () => null,
       PageHeaderCard: () => null,
       Pagination: () => null,
@@ -339,4 +339,45 @@ test('skeleton column counts match contracts and payouts tables', () => {
   const payoutsSkeleton = renderSettlement({ view: 'payouts', loading: true }).capturedSkeletonProps;
   assert.equal(contractsSkeleton.columns, 9);
   assert.equal(payoutsSkeleton.columns, 8);
+});
+
+const staff = ['settlements.read', 'settlements.create'];
+const manager = [...staff, 'settlements.manage'];
+const createButton = /<button>Lập lệnh chi<\/button>/;
+const finishedPreview = {
+  contractId: 'c-2', contractNumber: 'HD-20261202-002', customerName: 'Trần Văn Bình', totalAmount: 620000,
+  blockReason: null, isMidTerm: false, isCompensationOnly: false, eligibilityKind: 'ReadyFinal', eligibilityFactors: [],
+  lines: [{ type: 'SaleProceeds', description: 'Doanh thu bán', amount: 620000, productId: 'pr-1', incidentReportId: null }],
+};
+const midTermPreview = {
+  ...finishedPreview, isMidTerm: true, isCompensationOnly: true, eligibilityKind: 'ReadyInterim',
+  lines: [{ type: 'Compensation', description: 'Bồi thường', amount: 300000, productId: null, incidentReportId: 'inc-1' }],
+};
+
+test('staff creates payouts for finished contracts only and cannot enter a service fee', () => {
+  const finished = renderSettlement({ preview: finishedPreview, permissions: staff }).html;
+  assert.match(finished, createButton);
+  assert.doesNotMatch(finished, /Phí dịch vụ do quản lý nhập/);
+
+  const midTerm = renderSettlement({ preview: midTermPreview, permissions: staff }).html;
+  assert.doesNotMatch(midTerm, createButton);
+  assert.match(midTerm, /do quản lý lập lệnh chi/);
+
+  assert.doesNotMatch(renderSettlement({ preview: finishedPreview, permissions: ['settlements.read'] }).html, createButton);
+
+  for (const preview of [finishedPreview, midTermPreview]) {
+    const html = renderSettlement({ preview, permissions: manager }).html;
+    assert.match(html, createButton);
+    assert.match(html, /Phí dịch vụ do quản lý nhập/);
+  }
+});
+
+test('only managers see approve, reject and disbursement actions', () => {
+  const [pending, , , approved] = samplePayouts;
+  const actions = /Duyệt lệnh chi|Từ chối<|Sửa phí dịch vụ|Sửa tài khoản nhận|Ghi nhận giải ngân/;
+  for (const selected of [pending, approved]) {
+    assert.doesNotMatch(renderSettlement({ view: 'payouts', selected, permissions: staff }).html, actions);
+  }
+  assert.match(renderSettlement({ view: 'payouts', selected: pending, permissions: manager }).html, /Duyệt lệnh chi/);
+  assert.match(renderSettlement({ view: 'payouts', selected: approved, permissions: manager }).html, /Ghi nhận giải ngân/);
 });
