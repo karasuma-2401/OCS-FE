@@ -64,7 +64,6 @@ import { PosBarcodeScannerModal } from "@/components/shop/pos/PosBarcodeScannerM
 import { InventoryDetailPanel } from "@/components/shop/inventory/InventoryDetailPanel";
 import { InventoryLocationDrawer } from "@/components/shop/inventory/InventoryLocationDrawer";
 import { InventoryCheckbox } from "@/components/shop/inventory/InventoryCheckbox";
-import { ReportIncidentButton } from "@/components/shop/inventory/ReportIncidentButton";
 import {
   InventorySummaryStrip,
   type InventoryQuickFilter,
@@ -1155,9 +1154,6 @@ export function InventoryManagement() {
                                     <MapPin size={12} aria-hidden="true" />
                                     {item.location?.code ?? "Chưa xếp"}
                                   </span>
-                                  {canReportIncident && (
-                                    <ReportIncidentButton product={item} disabled={busy} />
-                                  )}
                                   <button
                                     type="button"
                                     disabled={busy}
@@ -1367,9 +1363,6 @@ export function InventoryManagement() {
                                     ariaLabel={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
                                     onClick={() => selectProduct(item)}
                                   />
-                                  {canReportIncident && (
-                                    <ReportIncidentButton product={item} disabled={busy} />
-                                  )}
                                 </div>
                               </td>
                             </tr>
