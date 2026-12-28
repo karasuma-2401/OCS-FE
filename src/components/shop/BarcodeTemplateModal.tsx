@@ -379,7 +379,7 @@ export function BarcodeTemplateModal({
                 <span>
                   {isSharpEnough
                     ? `Độ nét Code 128 tốt (${moduleWidthMm.toFixed(2)} mm/vạch)`
-                    : `Vạch hơi mảnh (${moduleWidthMm.toFixed(2)} mm/vạch) — nên tăng bề rộng nhãn`}
+                    : `Vạch hơi mảnh (${moduleWidthMm.toFixed(2)} mm/vạch), nên tăng bề rộng nhãn`}
                 </span>
               </div>
             </div>

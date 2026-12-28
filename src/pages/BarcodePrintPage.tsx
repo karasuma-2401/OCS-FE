@@ -241,7 +241,7 @@ export function BarcodePrintPage() {
     () => [
       { value: '', label: 'Tất cả vị trí kho' },
       { value: UNASSIGNED_LOCATION_VALUE, label: 'Chưa xếp vị trí' },
-      ...locations.map(loc => ({ value: loc.id, label: `${loc.code} — ${loc.name}` })),
+      ...locations.map(loc => ({ value: loc.id, label: `${loc.code} - ${loc.name}` })),
     ],
     [locations],
   );

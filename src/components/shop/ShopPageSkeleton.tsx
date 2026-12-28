@@ -20,7 +20,7 @@ export const shopPageHeaders: Record<Exclude<ShopSkeletonPage, 'dashboard' | 'se
   customers: { title: 'Khách hàng', description: 'Tra cứu hồ sơ, sản phẩm và lịch sử giao dịch của từng khách hàng.' },
   incidents: { title: 'Danh sách biên bản sự cố', description: 'Tra cứu biên bản, xem chứng cứ và xử lý bồi thường.' },
   settlement: { title: 'Quyết toán và giải ngân', description: 'Thống kê nguồn tiền hợp đồng, giải thích điều kiện lập quyết toán, duyệt lệnh chi và lưu chứng từ chuyển khoản.' },
-  reports: { title: 'Báo Cáo Doanh Thu POS', description: 'Theo dõi doanh thu POS, lợi nhuận thu được, cơ cấu thanh toán và chi tiết hóa đơn theo thời gian.' },
+  reports: { title: 'Báo Cáo Tài Chính', description: 'Tổng hợp doanh thu POS, hoa hồng ký gửi, thu mua đứt và hàng cửa hàng theo kỳ.' },
   accounts: { title: 'Quản lý tài khoản', description: 'Quản lý khách hàng và nhân sự nội bộ.' },
   contracts: { title: 'Quản lý hợp đồng', description: 'Tra cứu hợp đồng đã lập, theo dõi hiệu lực ký gửi và quản lý mẫu hợp đồng.' },
 };
@@ -150,12 +150,15 @@ function PosBody() {
 
 function ReportsBody() {
   return <div className="space-y-4">
-    <Card className="!bg-white !p-4"><div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex gap-2">{[77, 91, 88].map(width => <Skeleton key={width} className="h-9 rounded-control" style={{ width }} />)}</div>
-      <div className="flex flex-wrap gap-3">{[0, 1, 2].map(i => <div key={i} className="w-40"><div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-16" /></div><Skeleton className="h-11 w-full rounded-control" /></div>)}</div>
-    </div></Card>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <Skeleton className="h-11 w-68 rounded-control" />
+      <div className="flex flex-wrap gap-3">{['w-44', 'w-44', 'w-40'].map((wClass, i) => <div key={i} className={wClass}><div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-16" /></div><Skeleton className="h-11 w-full rounded-control" /></div>)}</div>
+    </div>
     <SummaryCards count={4} grid="grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" />
-    <SkeletonLoading variant="report" columns={7} />
+    <div>
+      <TabShapes widths={[145, 165, 200]} />
+      <SkeletonLoading variant="report" columns={7} />
+    </div>
   </div>;
 }
 

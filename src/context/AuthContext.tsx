@@ -197,14 +197,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Logout action
   const logout = useCallback(async (): Promise<void> => {
     const activeFcmToken = localStorage.getItem('ocs_active_fcm_token');
+    localStorage.removeItem('ocs_active_fcm_token');
+
     if (activeFcmToken) {
-      try {
-        await notificationApi.unregisterFcmToken(activeFcmToken);
-      } catch {
-        // Ignore if session already expired
-      }
+      await Promise.race([
+        notificationApi.unregisterFcmToken(activeFcmToken).catch(() => {}),
+        new Promise<void>(resolve => window.setTimeout(resolve, 1200)),
+      ]);
     }
-    await clearFirebaseRegistration();
+
+    // Cleanup Firebase / Service Worker in background so sign-out never hangs on FCM servers
+    void clearFirebaseRegistration();
+
     try {
       await apiLogout();
     } catch (error) {

@@ -382,11 +382,11 @@ export function AccountManagement() {
         <div className="sm:col-span-2">
           <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink">Cách đặt mật khẩu</p>
           <div role="radiogroup" aria-label="Cách đặt mật khẩu" className="grid gap-2 sm:grid-cols-2">
-            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-paper text-muted hover:border-brand-lavender'}`}>
+            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-white text-muted hover:border-brand-lavender'}`}>
               <input type="radio" name="create-password-mode" checked={useDefaultPassword} onChange={() => changePasswordMode(true)} className="mt-0.5 accent-brand-highlight" />
               <span><strong className="block">Mật khẩu mặc định</strong><span className="text-xs">Ocs@123456</span></span>
             </label>
-            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${!useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-paper text-muted hover:border-brand-lavender'}`}>
+            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${!useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-white text-muted hover:border-brand-lavender'}`}>
               <input type="radio" name="create-password-mode" checked={!useDefaultPassword} onChange={() => changePasswordMode(false)} className="mt-0.5 accent-brand-highlight" />
               <span><strong className="block">Mật khẩu tự đặt</strong><span className="text-xs">Nhập mật khẩu riêng cho tài khoản này</span></span>
             </label>
