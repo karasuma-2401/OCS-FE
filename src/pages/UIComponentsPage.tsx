@@ -64,11 +64,11 @@ const DEMO_NOTIFICATIONS: Notification[] = [
   },
   {
     id: 'demo-4',
-    title: 'Ưu đãi ký gửi Local Brand và Luxury cuối tuần',
+    title: 'Cập nhật trạng thái hợp đồng ký gửi',
     content:
-      'Giảm 5% phí hoa hồng cho hợp đồng mới từ 5 sản phẩm trở lên trong tháng này.',
-    type: 2,
-    category: 'Promotion',
+      'Hợp đồng #CN-2026-089 đã hoàn tất kiểm định và niêm yết 6 sản phẩm tại cửa hàng.',
+    type: 0,
+    category: 'Consignment',
     sentAt: new Date(nowMs - 4 * 24 * 60 * 60 * 1000).toISOString(),
     isRead: true,
   },
@@ -173,15 +173,15 @@ export const UIComponentsPage: React.FC = () => {
                 live={false}
                 variant="brand"
                 className="md:col-span-2"
-                title="Chiến dịch Ký Gửi Mùa Lễ Hội OCS"
-                description="Ưu đãi giảm 5% phí hoa hồng cho các mặt hàng Local Brand và Luxury được tiếp nhận trong tuần này."
+                title="Hệ thống Thông báo OCS"
+                description="Cập nhật tức thời lịch hẹn ký gửi, hợp đồng, thu mua đứt và đối soát thanh toán VietQR."
                 action={{
                   label: 'Kích hoạt thông báo nổi',
                   onClick: () =>
-                    toast.brand('Đã kích hoạt thông báo chiến dịch!', {
-                      tag: 'Ưu đãi',
+                    toast.brand('Đã kích hoạt thông báo thương hiệu!', {
+                      tag: 'OCS Boutique',
                       description:
-                        'Thông báo ưu đãi đã được gửi thử nghiệm lên góc màn hình.',
+                        'Thông báo thương hiệu đã được gửi thử nghiệm lên góc màn hình.',
                     }),
                 }}
               />
@@ -280,7 +280,7 @@ export const UIComponentsPage: React.FC = () => {
                       description: `Ví dụ thông báo thuộc phân nhóm nghiệp vụ ${cat.label}.`,
                     })
                   }
-                  className="flex items-center gap-2.5 rounded-xl border border-border bg-paper p-2.5 text-left transition hover:border-brand-pink hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight"
+                  className="flex items-center gap-2.5 rounded-xl border border-brand-border-soft bg-white p-2.5 text-left transition hover:border-brand-pink hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight"
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${cat.iconBgClass}`}
@@ -310,8 +310,8 @@ export const UIComponentsPage: React.FC = () => {
                   onClick={() => setDemoFilter('all')}
                   className={`min-h-8 rounded-lg px-3 py-1 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                     demoFilter === 'all'
-                      ? 'bg-ink text-paper'
-                      : 'bg-surface text-text-secondary hover:bg-surface-subtle'
+                      ? 'bg-ink text-white'
+                      : 'bg-surface-dashboard text-text-secondary hover:bg-brand-pink-surface'
                   }`}
                 >
                   Tất cả ({demoItems.length})
@@ -323,7 +323,7 @@ export const UIComponentsPage: React.FC = () => {
                   className={`min-h-8 rounded-lg px-3 py-1 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                     demoFilter === 'unread'
                       ? 'bg-brand-highlight text-white'
-                      : 'bg-surface text-text-secondary hover:bg-surface-subtle'
+                      : 'bg-surface-dashboard text-text-secondary hover:bg-brand-pink-surface'
                   }`}
                 >
                   Chưa đọc ({demoUnreadCount})
@@ -346,7 +346,7 @@ export const UIComponentsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDemoItems(DEMO_NOTIFICATIONS)}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-muted transition hover:bg-surface"
+                  className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-muted transition hover:bg-surface-dashboard"
                 >
                   Đặt lại mẫu
                 </button>
@@ -387,7 +387,7 @@ export const UIComponentsPage: React.FC = () => {
                           }}
                           className={`flex items-start gap-3 rounded-xl border border-border/70 p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                             item.isRead
-                              ? 'bg-paper hover:bg-surface/60'
+                              ? 'bg-white hover:bg-surface-dashboard/60'
                               : 'bg-brand-pink-surface/75 hover:bg-brand-pink-light/60'
                           }`}
                         >
@@ -504,7 +504,7 @@ export const UIComponentsPage: React.FC = () => {
               <Badge variant="warning">Đang xử lý</Badge>
               <Badge variant="danger">Thất bại</Badge>
               <Badge variant="info">Thông tin</Badge>
-              <Badge variant="brand">Ưu đãi</Badge>
+              <Badge variant="brand">OCS</Badge>
               <Badge variant="payment">Thanh toán</Badge>
               <Badge loading>Đang đồng bộ</Badge>
             </div>

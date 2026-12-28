@@ -57,7 +57,7 @@ export function Select({
             aria-busy={loading || undefined}
             className={twMerge(
               joinClasses(
-                "h-11 w-full appearance-none rounded-control border bg-paper px-3.5 py-2.5 pr-10 text-sm leading-normal text-ink outline-none transition-colors focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70",
+                "h-11 w-full appearance-none rounded-control border bg-white px-3.5 py-2.5 pr-10 text-sm leading-normal text-ink outline-none transition-colors focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-dashboard disabled:opacity-70",
                 error
                   ? "border-state-danger focus:border-state-danger focus:ring-state-danger/20"
                   : "border-border hover:border-brand-lavender focus:border-brand-pink-focus focus:ring-brand-pink/25",

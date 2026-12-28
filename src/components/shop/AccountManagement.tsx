@@ -7,8 +7,9 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import type { RoleCode } from '@/types';
 import { validateEmail, validateFullName, validatePasswordPolicy, validatePhoneNumber } from '@/utils/validation';
-import { Badge, Button, Card, Combobox, DATA_TABLE_CELL, DATA_TABLE_HEADER_CELL, DatePicker, EmptyState, ErrorState, Input, PageHeaderCard, PasswordInput, Skeleton, SkeletonLoading, Modal, Pagination, Table, TableDetailButton, type TableColumn } from '@/components/shared';
+import { Badge, Button, Card, Combobox, DATA_TABLE_CELL, DATA_TABLE_HEADER_CELL, DatePicker, EmptyState, ErrorState, FolderTabs, Input, PageHeaderCard, PasswordInput, Skeleton, SkeletonLoading, Modal, Pagination, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 
 type InternalRole = 'Admin' | 'Manager' | 'Staff';
 type Action = { account: AccountSummary; label: string; run: () => Promise<AccountSummary>; impact: string };
@@ -42,6 +43,11 @@ function errorMessage(error: unknown) {
   return problem.title || 'Thao tác không thành công. Vui lòng thử lại.';
 }
 
+const PAGE_SIZE = 10;
+const accountTabs: { id: 'customer' | 'internal'; label: string }[] = [
+  { id: 'customer', label: 'Khách hàng' }, { id: 'internal', label: 'Nội bộ cửa hàng' },
+];
+
 export function AccountManagement() {
   const { user, retryBootstrap, revalidateSession, hasPermission } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +58,6 @@ export function AccountManagement() {
   const [status, setStatus] = useState('');
   const [roleFilter, setRoleFilter] = useState<RoleCode | ''>('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [data, setData] = useState<PagedAccounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -99,22 +104,20 @@ export function AccountManagement() {
     return errorMessage(error);
   }, [navigate]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => { setPage(1); setSearch(searchInput.trim()); }, 350);
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  const applySearch = (query: string) => { setSearch(query); setPage(1); setSelectedRowId(null); };
+  useAutoSearch(searchInput, search, applySearch);
 
   useEffect(() => {
     let alive = true;
     const quiet = quietRefreshRef.current;
     quietRefreshRef.current = false;
     if (!quiet) { setLoading(true); setLoadError(null); }
-    accountsApi.list({ page, pageSize, search: search || undefined, accountType: isAdmin ? (activeTab === 'customer' ? 0 : 1) : undefined, status: status ? Number(status) : undefined, role: roleFilter || undefined })
+    accountsApi.list({ page, pageSize: PAGE_SIZE, search: search || undefined, accountType: isAdmin ? (activeTab === 'customer' ? 0 : 1) : undefined, status: status ? Number(status) : undefined, role: roleFilter || undefined })
       .then(result => { if (alive) { setData(result); setLoadError(null); } })
       .catch(error => { if (alive) { const message = handleError(error); if (quiet) toast.error(`Không thể đồng bộ danh sách: ${message}`); else setLoadError(message); } })
       .finally(() => { if (alive && !quiet) setLoading(false); });
     return () => { alive = false; };
-  }, [page, pageSize, search, activeTab, status, roleFilter, isAdmin, refreshKey, handleError]);
+  }, [page, search, activeTab, status, roleFilter, isAdmin, refreshKey, handleError]);
 
   useEffect(() => {
     if (!historyOpen || !isAdmin) return;
@@ -134,7 +137,7 @@ export function AccountManagement() {
   };
   const changeTab = (tab: 'customer' | 'internal') => {
     if (tab === activeTab) return;
-    setActiveTab(tab);
+    setActiveTab(tab); setData(null);
     setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1);
     setSelected(null); setSelectedRowId(null);
   };
@@ -316,13 +319,15 @@ export function AccountManagement() {
   const canEditRoles = !!selected && isAdmin && hasPermission('accounts.roles') && selected.accountType === 'Internal' && !selected.isProtected;
   const date = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short' }).format(new Date(value));
   const columns: TableColumn<AccountSummary>[] = [
-    { key: 'index', header: 'STT', headerClassName: 'text-center', cellClassName: 'text-center', render: (_account, index) => (page - 1) * pageSize + index + 1 },
-    { key: 'name', header: 'Họ tên', render: account => <span className="font-semibold text-ink">{account.fullName}{account.isProtected && <span className="ml-2 text-xs font-normal text-brand-highlight">ADMIN</span>}</span> },
-    { key: 'email', header: 'Email', render: account => account.email || '—' },
-    { key: 'phone', header: 'Số điện thoại', render: account => account.phoneNumber },
+    { key: 'index', header: 'STT', headerClassName: 'text-center', cellClassName: 'text-center', render: (_account, index) => (page - 1) * PAGE_SIZE + index + 1 },
+    { key: 'name', header: 'Tài khoản', render: account => <div className="max-w-64">
+      <p className="truncate font-semibold text-ink" title={account.fullName}>{account.fullName}{account.isProtected && <span className="ml-2 text-xs font-normal text-brand-highlight">ADMIN</span>}</p>
+      {account.email && <p className="mt-0.5 truncate text-xs text-text-secondary" title={account.email}>{account.email}</p>}
+    </div> },
+    { key: 'phone', header: 'Số điện thoại', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => account.phoneNumber },
     { key: 'roles', header: 'Vai trò', render: account => account.roles.join(', ') },
-    { key: 'status', header: 'Trạng thái', render: account => <Badge variant={statusVariants[account.status]}>{statusNames[account.status]}</Badge> },
-    { key: 'created', header: 'Ngày tạo', render: account => date(account.createdAt) },
+    { key: 'status', header: 'Trạng thái', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => <Badge variant={statusVariants[account.status]}>{statusNames[account.status]}</Badge> },
+    { key: 'created', header: 'Ngày tạo', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => date(account.createdAt) },
     { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: account => <TableDetailButton onClick={() => void view(account)} /> },
   ];
   const filterChips: ListFilterChip[] = [
@@ -336,42 +341,37 @@ export function AccountManagement() {
       icon={<Users size={24} />}
       title="Quản lý tài khoản"
       description={isAdmin ? 'Quản lý khách hàng và nhân sự nội bộ.' : 'Quản lý tài khoản nhân viên Staff.'}
-      actions={
-        <>
-          {isAdmin && hasPermission('accounts.history') && <Button variant="outline" onClick={() => openHistory()} startIcon={<Clock3 size={16} />}>Lịch sử thao tác</Button>}
-          {hasPermission('accounts.create') && (!isAdmin || activeTab === 'internal') && <Button onClick={openCreate} startIcon={<Plus size={16} />}>{isAdmin ? 'Tạo tài khoản nội bộ' : 'Tạo nhân viên'}</Button>}
-        </>
-      }
+      actions={isAdmin && hasPermission('accounts.history') && <Button variant="outline" onClick={() => openHistory()} startIcon={<Clock3 size={16} aria-hidden="true" />}>Lịch sử thao tác</Button>}
     />
-    <Card className="!bg-white">
-      {isAdmin && <div className="mb-5 flex gap-1 border-b border-border" role="tablist" aria-label="Loại tài khoản">
-        <button id="accounts-customer-tab" type="button" role="tab" aria-selected={activeTab === 'customer'} aria-controls="accounts-panel" onClick={() => changeTab('customer')} className={`border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${activeTab === 'customer' ? 'border-brand-pink text-brand-ink' : 'border-transparent text-muted hover:text-brand-highlight'}`}>Khách hàng</button>
-        <button id="accounts-internal-tab" type="button" role="tab" aria-selected={activeTab === 'internal'} aria-controls="accounts-panel" onClick={() => changeTab('internal')} className={`border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${activeTab === 'internal' ? 'border-brand-pink text-brand-ink' : 'border-transparent text-muted hover:text-brand-highlight'}`}>Nội bộ cửa hàng</button>
-      </div>}
-      <div id="accounts-panel" role={isAdmin ? 'tabpanel' : undefined} aria-labelledby={isAdmin ? `accounts-${activeTab}-tab` : undefined}>
+    <div>
+    {isAdmin && <FolderTabs tabs={accountTabs} value={activeTab} onChange={changeTab} ariaLabel="Loại tài khoản" />}
+    <Card className={`!bg-surface-default ${isAdmin ? '!rounded-tl-none' : ''}`}>
+      <div role={isAdmin ? 'tabpanel' : undefined} aria-label={isAdmin ? accountTabs.find(tab => tab.id === activeTab)?.label : undefined}>
       <div className="-mx-4 border-b border-border px-4 pb-5 sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-brand-ink">Danh sách tài khoản</h2>
+          <h2 className="text-base font-bold text-brand-ink">{!isAdmin ? 'Danh sách tài khoản' : activeTab === 'customer' ? 'Danh sách khách hàng' : 'Danh sách tài khoản nội bộ'}</h2>
           {loading ? <Skeleton className="mt-1 h-3 w-28" /> : !loadError && data && <p className="mt-0.5 text-xs text-text-secondary">{data.totalCount.toLocaleString('vi-VN')} tài khoản</p>}
         </div>
-        <Button variant="outline" size="sm" aria-label="Làm mới danh sách tài khoản" disabled={loading} onClick={() => refresh()} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" aria-label="Làm mới danh sách tài khoản" disabled={loading} onClick={() => refresh()} startIcon={<RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />}>Làm mới</Button>
+          {hasPermission('accounts.create') && (!isAdmin || activeTab === 'internal') && <Button size="sm" onClick={openCreate} startIcon={<Plus size={14} aria-hidden="true" />}>{isAdmin ? 'Thêm tài khoản nội bộ' : 'Thêm nhân viên'}</Button>}
+        </div>
       </div>
-      <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setSearch(searchInput.trim()); setPage(1); setSelectedRowId(null); }}>
+      <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applySearch(searchInput.trim()); }}>
         <div className="min-w-56 flex-1"><Input variant="filter" label="Tìm kiếm" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Tên, email, số điện thoại, username" startAdornment={<Search size={16} />} /></div>
         <Combobox className="w-44" label="Trạng thái" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} />
         {isAdmin && activeTab === 'internal' && <Combobox className="w-44" label="Vai trò" value={roleFilter} onChange={value => { setRoleFilter(value as RoleCode | ''); setPage(1); }} options={[{ value: '', label: 'Mọi vai trò' }, ...roleOptions.map(role => ({ value: role, label: role }))]} />}
-        <Combobox className="w-32" label="Mỗi trang" value={String(pageSize)} onChange={value => { setPageSize(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(size => ({ value: String(size), label: String(size) }))} />
-        <Button type="submit">Tìm kiếm</Button>
       </form>
       <ListFilterChips filters={filterChips} onReset={() => { setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1); setSelectedRowId(null); }} />
       </div>
-      {loadError ? <ErrorState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading ? <SkeletonLoading variant="table" columns={8} className="-mx-4 px-4 sm:-mx-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState className="-mx-4 !rounded-none !border-0 !bg-white sm:-mx-6" title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
-        <Table className={`-mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} onRowDoubleClick={account => void view(account)} />
-        {data.totalPages > 1 && <div className="mt-5"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
+      {loadError ? <ErrorState title="Không thể tải tài khoản" description={loadError} onRetry={() => refresh()} /> : loading && !data ? <SkeletonLoading variant="table" columns={7} className="-mx-4 -mb-4 overflow-hidden rounded-b-card sm:-mx-6 sm:-mb-6" label="Đang tải tài khoản..." /> : !data?.items.length ? <EmptyState title="Không tìm thấy tài khoản" description="Thử đổi từ khóa hoặc bộ lọc." /> : <>
+        <Table className={`transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-60' : 'opacity-100'} -mx-4 !rounded-t-none !border-0 !bg-white sm:-mx-6 ${data.totalPages > 1 ? '!rounded-b-none' : '-mb-4 !rounded-b-card sm:-mb-6'}`} columns={columns} data={data.items} rowKey="id" selectedRowKey={selectedRowId} selectionAppearance="accent" onRowClick={account => setSelectedRowId(account.id)} onRowDoubleClick={account => void view(account)} />
+        {data.totalPages > 1 && <div className="-mx-4 -mb-4 border-t border-border p-4 sm:-mx-6 sm:-mb-6"><Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} /></div>}
       </>}
       </div>
     </Card>
+    </div>
 
     <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Tạo tài khoản nội bộ" description="Người được cấp tài khoản sẽ kích hoạt qua OTP ở lần đăng nhập đầu." loading={submitting} footer={<><Button variant="outline" onClick={() => setCreateOpen(false)} disabled={submitting}>Hủy</Button><Button type="submit" form="account-create-form" loading={submitting}>Tạo tài khoản</Button></>}>
       <form id="account-create-form" onSubmit={e => void create(e)} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -382,11 +382,11 @@ export function AccountManagement() {
         <div className="sm:col-span-2">
           <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink">Cách đặt mật khẩu</p>
           <div role="radiogroup" aria-label="Cách đặt mật khẩu" className="grid gap-2 sm:grid-cols-2">
-            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-paper text-muted hover:border-brand-lavender'}`}>
+            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-white text-muted hover:border-brand-lavender'}`}>
               <input type="radio" name="create-password-mode" checked={useDefaultPassword} onChange={() => changePasswordMode(true)} className="mt-0.5 accent-brand-highlight" />
               <span><strong className="block">Mật khẩu mặc định</strong><span className="text-xs">Ocs@123456</span></span>
             </label>
-            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${!useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-paper text-muted hover:border-brand-lavender'}`}>
+            <label className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition ${!useDefaultPassword ? 'border-brand-pink bg-brand-pink-surface text-brand-ink' : 'border-border bg-white text-muted hover:border-brand-lavender'}`}>
               <input type="radio" name="create-password-mode" checked={!useDefaultPassword} onChange={() => changePasswordMode(false)} className="mt-0.5 accent-brand-highlight" />
               <span><strong className="block">Mật khẩu tự đặt</strong><span className="text-xs">Nhập mật khẩu riêng cho tài khoản này</span></span>
             </label>
@@ -466,7 +466,7 @@ export function AccountManagement() {
       </form>}
     </Modal>
     <Modal open={historyOpen} onClose={closeHistory} title="Lịch sử thao tác tài khoản" description={historyAccountId ? `Lịch sử cho ${historyReturnAccount?.fullName || 'tài khoản đã chọn'}` : 'Các thay đổi được ghi nhận trong hệ thống.'} className="!max-w-[90vw]" footer={historyReturnAccount || (historyData?.totalPages ?? 0) > 1 ? <div className="flex w-full flex-wrap items-center gap-3">{(historyData?.totalPages ?? 0) > 1 && <Pagination className="flex-1" page={historyPage} totalPages={historyData?.totalPages ?? 0} onPageChange={setHistoryPage} />}{historyReturnAccount && <Button variant="outline" onClick={closeHistory}>Quay lại chi tiết</Button>}</div> : undefined}>
-      {historyError ? <ErrorState title="Không thể tải lịch sử" description={historyError} onRetry={() => { setHistoryData(null); setHistoryRefreshKey(value => value + 1); }} /> : historyLoading ? <SkeletonLoading variant="table" label="Đang tải lịch sử..." /> : !historyData?.items.length ? <EmptyState title="Chưa có lịch sử thao tác" description="Các thay đổi đã được ghi nhận sẽ xuất hiện ở đây." /> : <div className="max-h-[65vh] overflow-auto rounded-card border border-brand-lavender/40 bg-white"><table className="w-full min-w-[900px] text-left text-sm"><thead className="sticky top-0 bg-surface-dashboard/70 text-xs font-semibold text-text-secondary"><tr>{['Thời điểm', 'Người thực hiện', 'Thao tác', 'Loại dữ liệu', 'Nguồn', 'Thay đổi'].map(label => <th key={label} scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>{label}</th>)}</tr></thead><tbody className="divide-y divide-border">{historyData.items.map((item: AccountHistoryItem) => <tr key={item.id} className="align-top transition-colors duration-150 ease-out hover:bg-brand-pink-surface/60"><td className={`${DATA_TABLE_CELL} whitespace-nowrap text-text-primary`}>{new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(item.occurredAt))}</td><td className={`${DATA_TABLE_CELL} max-w-36 break-all text-xs text-text-primary`}>{item.actorAccountId}</td><td className={`${DATA_TABLE_CELL} font-semibold text-text-primary`}>{item.action}</td><td className={`${DATA_TABLE_CELL} text-text-primary`}>{item.entityType}</td><td className={`${DATA_TABLE_CELL} text-text-primary`}>{item.source}</td><td className={`${DATA_TABLE_CELL} max-w-sm text-text-primary`}><pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-2 text-xs">{JSON.stringify(item.changes ?? {}, null, 2)}</pre></td></tr>)}</tbody></table></div>}
+      {historyError ? <ErrorState title="Không thể tải lịch sử" description={historyError} onRetry={() => { setHistoryData(null); setHistoryRefreshKey(value => value + 1); }} /> : historyLoading ? <SkeletonLoading variant="table" label="Đang tải lịch sử..." /> : !historyData?.items.length ? <EmptyState title="Chưa có lịch sử thao tác" description="Các thay đổi đã được ghi nhận sẽ xuất hiện ở đây." /> : <div className="max-h-[65vh] overflow-auto rounded-card border border-brand-lavender/40 bg-white"><table className="w-full min-w-[900px] text-left text-sm"><thead className="sticky top-0 bg-surface-dashboard/70 text-xs font-semibold text-text-secondary"><tr>{['Thời điểm', 'Người thực hiện', 'Thao tác', 'Loại dữ liệu', 'Nguồn', 'Thay đổi'].map(label => <th key={label} scope="col" className={`${DATA_TABLE_HEADER_CELL} font-semibold`}>{label}</th>)}</tr></thead><tbody className="divide-y divide-border">{historyData.items.map((item: AccountHistoryItem) => <tr key={item.id} className="align-top transition-colors duration-150 ease-out hover:bg-brand-pink-surface/60"><td className={`${DATA_TABLE_CELL} whitespace-nowrap text-text-primary`}>{new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(item.occurredAt))}</td><td className={`${DATA_TABLE_CELL} max-w-36 break-all text-xs text-text-primary`}>{item.actorAccountId}</td><td className={`${DATA_TABLE_CELL} font-semibold text-text-primary`}>{item.action}</td><td className={`${DATA_TABLE_CELL} text-text-primary`}>{item.entityType}</td><td className={`${DATA_TABLE_CELL} text-text-primary`}>{item.source}</td><td className={`${DATA_TABLE_CELL} max-w-sm text-text-primary`}><pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface-dashboard p-2 text-xs">{JSON.stringify(item.changes ?? {}, null, 2)}</pre></td></tr>)}</tbody></table></div>}
     </Modal>
   </div>;
 }

@@ -36,8 +36,8 @@ export function ProfileInformation() {
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Họ và tên" value={editing ? name : user?.fullName || ''} onChange={e => setName(e.target.value)} readOnly={!editing} required maxLength={150} autoComplete="name" className="min-h-12 font-medium" />
         <Input label="Số điện thoại" value={editing ? phone : user?.phoneNumber || ''} onChange={e => setPhone(e.target.value)} readOnly={!editing} required type="tel" maxLength={10} autoComplete="tel" className="min-h-12 font-medium" />
-        <Input label="Email" value={user?.email || ''} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Email đăng nhập · Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-subtle !text-text-secondary" />
-        {user?.username && <Input label="Tên đăng nhập" value={user.username} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-subtle !text-text-secondary" />}
+        <Input label="Email" value={user?.email || ''} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Email đăng nhập · Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-dashboard !text-text-secondary" />
+        {user?.username && <Input label="Tên đăng nhập" value={user.username} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-dashboard !text-text-secondary" />}
       </div>
       {editing && <div className="flex justify-end gap-2"><Button variant="outline" disabled={busy} onClick={() => { setEditing(false); setError(''); }}>Hủy</Button><Button type="submit" loading={busy}>Lưu thông tin</Button></div>}
       {success && <AlertBanner variant="success" message="Đã cập nhật thông tin cá nhân." />}
@@ -60,7 +60,7 @@ export function ProfileSessions({ initialSessions }: { initialSessions: ProfileS
   return <Card className="!bg-white" title="Phiên đăng nhập" description="Kết thúc những phiên bạn không còn sử dụng.">
     {error && <div className="mb-3"><AlertBanner variant="error" message={error} /></div>}
     <div className="max-h-96 space-y-3 overflow-y-auto">
-      {sessions.map((session, index) => <div key={session.id} className={`rounded-xl border p-4 sm:p-5 ${session.isCurrent ? 'border-brand-lavender/40 bg-brand-pink-surface/50' : 'border-border bg-paper'}`}>
+      {sessions.map((session, index) => <div key={session.id} className={`rounded-xl border p-4 sm:p-5 ${session.isCurrent ? 'border-brand-lavender/40 bg-brand-pink-surface/50' : 'border-brand-border-soft bg-white'}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-highlight">

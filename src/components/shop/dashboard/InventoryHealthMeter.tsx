@@ -217,7 +217,7 @@ export function InventoryHealthMeter({
       <section className="u472-c" aria-labelledby={titleId}>
         <div className="u472-hd">
           <h3 id={titleId} className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
-            Sức khỏe kho hàng
+            Tình trạng kho hàng
           </h3>
           <Link
             to={screenPaths.inventory}

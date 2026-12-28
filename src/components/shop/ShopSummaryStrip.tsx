@@ -149,7 +149,7 @@ export function ShopSummaryStrip<T extends string>({
   return (
     <div
       ref={gridRef}
-      className={`relative grid gap-3 ${gridClassName}`}
+      className={`relative grid gap-2 xl:gap-3 ${gridClassName}`}
       role="region"
       aria-busy={loading}
       aria-label={ariaLabel}
@@ -188,7 +188,7 @@ export function ShopSummaryStrip<T extends string>({
             className="animate-inv-fade-in group relative flex h-full w-full cursor-pointer flex-col rounded-2xl text-left transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink-focus motion-reduce:transition-none"
           >
             <Card
-              className={`flex h-full w-full flex-col justify-between !p-4 transition-all duration-200 ${
+              className={`flex h-full w-full flex-col !gap-0 !p-3 transition-all xl:!p-4 duration-200 ${
                 active
                   ? "!border-transparent !bg-brand-pink-surface/45 shadow-xs"
                   : "!bg-white hover:!border-brand-pink-focus hover:-translate-y-1 hover:shadow-md"
@@ -196,7 +196,7 @@ export function ShopSummaryStrip<T extends string>({
             >
               {loading && card.value === undefined ? (
                 <>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-h-8 items-center justify-between gap-2">
                     <Skeleton className="h-4 w-24 max-w-full" />
                     <Skeleton className="size-7 shrink-0 rounded-lg" />
                   </div>
@@ -207,8 +207,8 @@ export function ShopSummaryStrip<T extends string>({
                 </>
               ) : (
                 <>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-semibold text-text-secondary">
+                  <div className="flex min-h-8 items-center justify-between gap-2">
+                    <span className="line-clamp-2 text-xs font-semibold leading-4 text-text-secondary">
                       {card.label}
                     </span>
                     <span
@@ -218,7 +218,7 @@ export function ShopSummaryStrip<T extends string>({
                     </span>
                   </div>
                   <KpiCounter value={card.value} formatValue={card.formatValue} valueClassName={card.valueClassName} />
-                  <p className="mt-1 truncate text-[11px] leading-4 text-muted">
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted">
                     {subtitle || "\u00A0"}
                   </p>
                 </>

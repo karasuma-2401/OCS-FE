@@ -327,7 +327,7 @@ export function BarcodeTemplateModal({
                 className={`rounded-xl border p-3 text-xs ${
                   exceedsA4
                     ? 'border-state-danger-border bg-state-danger-soft text-state-danger-strong'
-                    : 'border-border bg-surface-subtle text-muted'
+                    : 'border-brand-border-soft bg-surface-dashboard text-muted'
                 }`}
               >
                 <p>
@@ -379,7 +379,7 @@ export function BarcodeTemplateModal({
                 <span>
                   {isSharpEnough
                     ? `Độ nét Code 128 tốt (${moduleWidthMm.toFixed(2)} mm/vạch)`
-                    : `Vạch hơi mảnh (${moduleWidthMm.toFixed(2)} mm/vạch) — nên tăng bề rộng nhãn`}
+                    : `Vạch hơi mảnh (${moduleWidthMm.toFixed(2)} mm/vạch), nên tăng bề rộng nhãn`}
                 </span>
               </div>
             </div>

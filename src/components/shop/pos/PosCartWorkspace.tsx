@@ -17,7 +17,10 @@ import {
   ShoppingCart,
   Eye,
   EyeOff,
+  LayoutGrid,
+  List,
   PauseCircle,
+  Wifi,
 } from 'lucide-react';
 import {
   Badge,
@@ -27,6 +30,7 @@ import {
   EmptyState,
   Modal,
   SkeletonLoading,
+  ViewToggle,
 } from '@/components/shared';
 import {
   posApi,
@@ -53,6 +57,9 @@ import { PosProductDetailModal } from './PosProductDetailModal';
 import { formatVndInWords } from '@/utils/currencyWords';
 import { parseProblemDetails } from '@/api/auth';
 import { useAuth } from '@/context/AuthContext';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
+import { useRemoteScannerSession } from '@/hooks/useRemoteScannerSession';
+import { posAudio } from './posAudio';
 import { animateFlyToCart } from './flyToCart';
 import {
   MAX_HELD_ORDERS,
@@ -175,6 +182,13 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [sortOption, setSortOption] = useState<ProductSortOption>('newest');
   const [hideInCart, setHideInCart] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
+    try {
+      return window.sessionStorage.getItem('ocs:pos-view-mode') === 'list' ? 'list' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
   const [catalogSearch, setCatalogSearch] = useState('');
   const [debouncedCatalogSearch, setDebouncedCatalogSearch] = useState('');
   const [flyingProductIds, setFlyingProductIds] = useState<Set<string>>(() => new Set());
@@ -206,6 +220,8 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
   // Input ref for quick autofocus & receipt roll ref
   const inputRef = useRef<HTMLInputElement>(null);
   const rollContainerRef = useRef<HTMLDivElement>(null);
+  const catalogScrollRef = useRef<HTMLDivElement>(null);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [workspaceHeight, setWorkspaceHeight] = useState<number | null>(null);
 
@@ -224,7 +240,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       if (!workspaceRef.current) return;
       const rect = workspaceRef.current.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) return;
-      const available = window.innerHeight - rect.top - 16;
+      const available = window.innerHeight - rect.top - 12;
       if (available > 420) {
         setWorkspaceHeight(Math.floor(available));
       }
@@ -263,18 +279,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
     }
   }, [isActive]);
 
-  // Debounce catalog search so typing product names doesn't spam the API
-  useEffect(() => {
-    const trimmed = catalogSearch.trim();
-    if (!trimmed) {
-      setDebouncedCatalogSearch('');
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setDebouncedCatalogSearch(trimmed);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [catalogSearch]);
+  useAutoSearch(catalogSearch, debouncedCatalogSearch, setDebouncedCatalogSearch);
 
   // Fetch real products from API
   const loadAvailableProducts = useCallback(async (
@@ -293,7 +298,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       const res = await getPublicProducts(
         {
           page: pageToLoad,
-          pageSize: 24,
+          pageSize: 48,
           categoryId,
           size: selectedSize || undefined,
           sort: sortOption,
@@ -330,6 +335,35 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
     void loadAvailableProducts(controller.signal, 1, false);
     return () => controller.abort();
   }, [loadAvailableProducts]);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem('ocs:pos-view-mode', viewMode);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [viewMode]);
+
+  const hasMoreProducts = availableProducts.length < totalProductsCount;
+
+  // Automatically load next page when user scrolls near the bottom of the catalog
+  useEffect(() => {
+    if (!hasMoreProducts || loadingProducts || loadingMoreProducts) return;
+    const root = catalogScrollRef.current;
+    const sentinel = loadMoreSentinelRef.current;
+    if (!root || !sentinel || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadAvailableProducts(undefined, currentPage + 1, true);
+        }
+      },
+      { root, rootMargin: '180px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreProducts, loadingProducts, loadingMoreProducts, currentPage, loadAvailableProducts]);
 
   // Compute total
   const totalAmount = cart.reduce((sum, item) => sum + (item.listedPrice || 0), 0);
@@ -536,6 +570,19 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
     },
     [cart]
   );
+
+  const handleRemotePhoneScan = useCallback(
+    (code: string) => {
+      posAudio.playScanBeep();
+      void handleCameraScanSuccess(code);
+    },
+    [handleCameraScanSuccess]
+  );
+
+  const remoteScanner = useRemoteScannerSession({
+    onScan: handleRemotePhoneScan,
+    persistKey: 'ocs:pos-remote-scanner',
+  });
 
   // Click on a product from the real API catalog to add to cart
   // Optimistic UI on button: flips to "Đã trong giỏ" immediately (0ms).
@@ -1042,10 +1089,10 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
       >
         {/* Left Column (7 cols): Real Products from API Catalog */}
         <div className="xl:col-span-7 h-[520px] sm:h-[600px] xl:h-full min-h-0 min-w-0 flex flex-col overflow-hidden">
-          <Card className="!bg-white !p-3.5 sm:!p-4 flex flex-col h-full min-h-0 overflow-hidden">
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2.5">
+          <Card className="!bg-white !p-3 sm:!p-3.5 flex flex-col h-full min-h-0 overflow-hidden">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2">
               <div className="flex items-center gap-2">
-                <Package className="size-4.5 text-brand-highlight" aria-hidden="true" />
+                <Package className="size-4 text-brand-highlight" aria-hidden="true" />
                 <h3 className="text-sm font-bold text-ink">Hàng có sẵn</h3>
                 <Badge variant="info">
                   {totalProductsCount > availableProducts.length
@@ -1054,28 +1101,40 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                 </Badge>
               </div>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                startIcon={<RefreshCw className="size-3.5" aria-hidden="true" />}
-                onClick={() => void loadAvailableProducts(undefined, 1, false)}
-                loading={loadingProducts}
-              >
-                Làm mới
-              </Button>
+              <div className="flex items-center gap-1.5">
+                <ViewToggle
+                  size="sm"
+                  ariaLabel="Chế độ hiển thị sản phẩm POS"
+                  value={viewMode}
+                  onChange={setViewMode}
+                  options={[
+                    { value: 'grid', label: 'Lưới', icon: <LayoutGrid className="size-3.5" aria-hidden="true" />, title: 'Hiển thị dạng lưới gọn' },
+                    { value: 'list', label: 'Danh sách', icon: <List className="size-3.5" aria-hidden="true" />, title: 'Hiển thị dạng danh sách nhanh' },
+                  ]}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  startIcon={<RefreshCw className="size-3.5" aria-hidden="true" />}
+                  onClick={() => void loadAvailableProducts(undefined, 1, false)}
+                  loading={loadingProducts}
+                >
+                  Làm mới
+                </Button>
+              </div>
             </div>
 
-            {/* Category Pills + Quick Filters (Size / Sort / Hide in Cart) */}
-            <div className="shrink-0 mt-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
+            {/* Compact Single-Row Filter Strip (Category + Size + Sort + Hide in Cart) */}
+            <div className="shrink-0 mt-2 flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none]">
                 {CATEGORY_NAMES.map((catName) => (
                   <button
                     key={catName}
                     type="button"
                     onClick={() => setSelectedCategory(catName)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${selectedCategory === catName
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedCategory === catName
                       ? 'bg-brand-highlight text-white shadow-xs'
-                      : 'bg-white text-muted hover:text-brand-highlight hover:bg-brand-pink-surface'
+                      : 'bg-surface-dashboard/70 text-muted hover:text-brand-highlight hover:bg-brand-pink-surface'
                       }`}
                   >
                     {catName}
@@ -1090,7 +1149,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   options={POS_SIZE_OPTIONS}
                   value={selectedSize}
                   onChange={setSelectedSize}
-                  className="w-28"
+                  className="w-26"
                   surfaceClassName="bg-white"
                 />
 
@@ -1100,7 +1159,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   options={POS_SORT_OPTIONS}
                   value={sortOption}
                   onChange={(val) => setSortOption(val as ProductSortOption)}
-                  className="w-32"
+                  className="w-30"
                   surfaceClassName="bg-white"
                 />
 
@@ -1108,7 +1167,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   type="button"
                   onClick={() => setHideInCart((prev) => !prev)}
                   aria-pressed={hideInCart}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-all cursor-pointer ${
                     hideInCart
                       ? 'border-brand-pink bg-brand-pink-light text-brand-highlight'
                       : 'border-border/80 bg-white text-muted hover:text-ink hover:bg-surface-dashboard'
@@ -1140,7 +1199,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
             </div>
 
             {/* Barcode Lookup & Catalog Search Form with Harmonized Camera Scanner Button */}
-            <form onSubmit={handleScanOrLookup} className="shrink-0 mt-2.5">
+            <form onSubmit={handleScanOrLookup} className="shrink-0 mt-2">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted">
@@ -1158,7 +1217,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                     }}
                     placeholder="Quét mã vạch (Enter) hoặc tìm Barcode / tên món..."
                     disabled={isLookingUp}
-                    className="w-full rounded-xl border border-border bg-white py-2 pl-9 pr-16 text-xs font-medium text-ink placeholder:text-muted/70 focus:border-brand-highlight focus:outline-none focus:ring-1 focus:ring-brand-highlight/30 transition-all disabled:opacity-60 shadow-2xs"
+                    className="h-9 w-full rounded-control border border-border bg-white pl-9 pr-16 text-xs font-medium text-ink placeholder:text-muted/70 focus:border-brand-highlight focus:outline-none focus:ring-1 focus:ring-brand-highlight/30 transition-all disabled:opacity-60 shadow-2xs"
                   />
                   <div className="absolute inset-y-0 right-2 flex items-center gap-1">
                     {barcodeInput ? (
@@ -1188,12 +1247,37 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  startIcon={<Camera className="size-3.5 text-white" aria-hidden="true" />}
+                  startIcon={
+                    remoteScanner.status === 'connected' ? (
+                      <Wifi className="size-3.5 text-emerald-300" aria-hidden="true" />
+                    ) : (
+                      <Camera className="size-3.5 text-white" aria-hidden="true" />
+                    )
+                  }
                   onClick={() => setIsCameraScannerOpen(true)}
-                  title="Mở máy quét mã vạch bằng camera"
-                  className="bg-brand-ink enabled:hover:bg-brand-ink/90 enabled:active:bg-brand-ink text-white font-bold border-brand-ink shadow-xs py-2 px-3 shrink-0"
+                  title={
+                    remoteScanner.status === 'connected'
+                      ? 'Điện thoại đang kết nối — bấm để xem mã QR hoặc ngắt kết nối'
+                      : 'Mở máy quét mã vạch bằng điện thoại hoặc camera'
+                  }
+                  className={
+                    remoteScanner.status === 'connected'
+                      ? 'bg-emerald-700 enabled:hover:bg-emerald-800 enabled:active:bg-emerald-800 text-white font-bold border-emerald-700 shadow-xs py-2 px-3 shrink-0'
+                      : 'bg-brand-ink enabled:hover:bg-brand-ink/90 enabled:active:bg-brand-ink text-white font-bold border-brand-ink shadow-xs py-2 px-3 shrink-0'
+                  }
                 >
-                  Quét Barcode
+                  {remoteScanner.status === 'connected' ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span>Đã nối ĐT</span>
+                      {remoteScanner.scanCount > 0 && (
+                        <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[10px] tabular-nums">
+                          {remoteScanner.scanCount}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    'Quét Barcode'
+                  )}
                 </Button>
 
                 {/* Hidden submit button to allow Enter key to submit form */}
@@ -1239,11 +1323,11 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
               </div>
             )}
 
-            {/* Product Grid */}
-            <div className="mt-2.5 flex-1 min-h-0 flex flex-col overflow-hidden">
+            {/* Product Grid / Compact List */}
+            <div className="mt-2 flex-1 min-h-0 flex flex-col overflow-hidden">
               {loadingProducts && availableProducts.length === 0 ? (
-                <div className="flex-1 overflow-y-auto py-2">
-                  <SkeletonLoading variant="list" count={4} />
+                <div className="min-h-0 flex-1 overflow-hidden pr-4">
+                  <SkeletonLoading variant="pos-products" />
                 </div>
               ) : productsError ? (
                 <div className="my-auto rounded-xl border border-state-danger-border bg-state-danger-soft p-4 text-center">
@@ -1262,7 +1346,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   <EmptyState
                     icon={<Package className="size-7 text-muted" aria-hidden="true" />}
                     title="Không tìm thấy sản phẩm nào"
-                    description="Không có sản phẩm nào đang bán phù hợp với bộ lọc danh mục, size hoặc từ khóa tìm kiếm."
+                    description="Không có sản phẩm nào đang bán phù hợp với bộ lọc danh mục sản phẩm, size hoặc từ khóa tìm kiếm."
                   />
                 </div>
               ) : visibleProducts.length === 0 ? (
@@ -1270,7 +1354,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   <EmptyState
                     icon={<EyeOff className="size-7 text-muted" aria-hidden="true" />}
                     title="Tất cả sản phẩm đang hiển thị đều đã nằm trong giỏ"
-                    description="Tắt bộ lọc “Ẩn đã chọn” hoặc mở rộng danh mục để xem tiếp."
+                    description="Tắt bộ lọc “Ẩn đã chọn” hoặc mở rộng danh mục sản phẩm để xem tiếp."
                     action={
                       <Button
                         type="button"
@@ -1284,163 +1368,287 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                   />
                 </div>
               ) : (
-                <div className={`pos-catalog-scroll-grid flex-1 min-h-0 overflow-y-auto pr-1 pb-1 transition-opacity duration-200 ${loadingProducts ? 'opacity-70' : 'opacity-100'}`}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-2.5">
-                    {visibleProducts.map((p) => {
-                      const isAddedInCurrent = cart.some((item) => item.id === p.id) || flyingProductIds.has(p.id);
-                      const heldInOtherOrder = !isAddedInCurrent
-                        ? findOtherOrderHoldingProduct(ordersState.orders, ordersState.activeOrderId, p.id)
-                        : undefined;
-                      const isDisabledCard = isAddedInCurrent || Boolean(heldInOtherOrder);
-                      const priceNum = typeof p.listedPrice === 'number' ? p.listedPrice : Number(p.listedPrice) || 0;
-                      const showImage = Boolean(p.coverImageUrl) && !brokenImageIds.has(`catalog-${p.id}`);
+                <div
+                  ref={catalogScrollRef}
+                  onScroll={(e) => {
+                    if (!hasMoreProducts || loadingProducts || loadingMoreProducts) return;
+                    const el = e.currentTarget;
+                    if (el.scrollHeight - el.scrollTop - el.clientHeight < 180) {
+                      void loadAvailableProducts(undefined, currentPage + 1, true);
+                    }
+                  }}
+                  className={`pos-catalog-scroll-grid ocs-thin-scroll flex-1 min-h-0 overflow-y-auto pr-1 pb-1 transition-opacity duration-200 ${loadingProducts ? 'opacity-70' : 'opacity-100'}`}
+                >
+                  {viewMode === 'list' ? (
+                    <div className="space-y-1.5">
+                      {visibleProducts.map((p) => {
+                        const isAddedInCurrent = cart.some((item) => item.id === p.id) || flyingProductIds.has(p.id);
+                        const heldInOtherOrder = !isAddedInCurrent
+                          ? findOtherOrderHoldingProduct(ordersState.orders, ordersState.activeOrderId, p.id)
+                          : undefined;
+                        const isDisabledCard = isAddedInCurrent || Boolean(heldInOtherOrder);
+                        const priceNum = typeof p.listedPrice === 'number' ? p.listedPrice : Number(p.listedPrice) || 0;
+                        const showImage = Boolean(p.coverImageUrl) && !brokenImageIds.has(`catalog-${p.id}`);
 
-                      return (
-                        <div
-                          key={p.id}
-                          id={`pos-product-${p.id}`}
-                          onDoubleClick={(e) => handleProductCardDoubleClick(e, p)}
-                          title="Nhấn đúp để xem chi tiết sản phẩm · Bấm 'Thêm vào giỏ' để chọn"
-                          className={`group relative flex flex-col rounded-xl border p-2.5 transition-all text-left select-none ${isAddedInCurrent
-                            ? 'border-state-success-border bg-state-success-soft/40 shadow-xs'
-                            : heldInOtherOrder
-                              ? 'border-state-warning-border bg-state-warning-soft/35 shadow-xs'
-                              : 'border-border/80 bg-surface-default hover:border-brand-pink hover:shadow-xs'
-                            }`}
-                        >
-                          {/* Thumbnail */}
+                        return (
                           <div
-                            id={`pos-product-thumb-${p.id}`}
-                            className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-dashboard flex items-center justify-center"
+                            key={p.id}
+                            id={`pos-product-${p.id}`}
+                            role="button"
+                            tabIndex={isDisabledCard ? -1 : 0}
+                            aria-disabled={isDisabledCard}
+                            onClick={() => {
+                              if (!isDisabledCard) {
+                                void handleSelectProductFromCatalog(p, `pos-product-thumb-${p.id}`);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if ((e.key === 'Enter' || e.key === ' ') && !isDisabledCard) {
+                                e.preventDefault();
+                                void handleSelectProductFromCatalog(p, `pos-product-thumb-${p.id}`);
+                              }
+                            }}
+                            onDoubleClick={(e) => handleProductCardDoubleClick(e, p)}
+                            className={`group flex items-center gap-3 rounded-xl border px-2.5 py-2 transition-all select-none ${
+                              isAddedInCurrent
+                                ? 'border-state-success-border bg-state-success-soft/45 cursor-default'
+                                : heldInOtherOrder
+                                  ? 'border-state-warning-border bg-state-warning-soft/40 cursor-not-allowed'
+                                  : 'border-border/75 bg-white hover:border-brand-pink hover:bg-brand-pink-surface/35 cursor-pointer'
+                            }`}
                           >
-                            {/* Quick detail preview button (always accessible without hover-only mystery) */}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenProductDetail(p);
-                              }}
-                              className="absolute top-1.5 left-1.5 z-10 size-6 rounded-md bg-white/90 hover:bg-white text-ink shadow-xs opacity-80 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
-                              title="Xem chi tiết sản phẩm"
-                              aria-label={`Xem chi tiết ${p.name}`}
+                            <div
+                              id={`pos-product-thumb-${p.id}`}
+                              className="size-11 shrink-0 overflow-hidden rounded-lg bg-surface-dashboard flex items-center justify-center"
                             >
-                              <Eye className="size-3.5 text-brand-highlight" aria-hidden="true" />
-                            </button>
+                              {showImage ? (
+                                <img
+                                  src={p.coverImageUrl!}
+                                  alt={p.name}
+                                  className="size-full object-cover"
+                                  onError={() => {
+                                    setBrokenImageIds((prev) => new Set(prev).add(`catalog-${p.id}`));
+                                  }}
+                                />
+                              ) : (
+                                <Package className="size-5 text-muted/45" aria-hidden="true" />
+                              )}
+                            </div>
 
-                            {heldInOtherOrder && (
-                              <span className="absolute top-1.5 right-1.5 z-10 rounded-md bg-accent/90 px-1.5 py-0.5 text-[9.5px] font-bold text-surface-default shadow-2xs">
-                                {heldInOtherOrder.label}
-                              </span>
-                            )}
-
-                            {showImage ? (
-                              <img
-                                src={p.coverImageUrl!}
-                                alt={p.name}
-                                className="size-full object-cover transition duration-300 group-hover:scale-105"
-                                onError={() => {
-                                  setBrokenImageIds((prev) => new Set(prev).add(`catalog-${p.id}`));
-                                }}
-                              />
-                            ) : (
-                              <Package className="size-8 text-muted/45" aria-hidden="true" />
-                            )}
-
-                            {/* Useful condition/size indicator instead of redundant SL: 1 */}
-                            {(p.conditionPercentage > 0 || p.size) && (
-                              <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1 pointer-events-none">
-                                {p.conditionPercentage > 0 && (
-                                  <span className="rounded bg-ink/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-[1px]">
-                                    Mới {p.conditionPercentage}%
-                                  </span>
-                                )}
-                                {p.size && (
-                                  <span className="rounded bg-white/90 px-1.5 py-0.5 text-[9.5px] font-bold text-ink shadow-2xs">
-                                    {p.size}
-                                  </span>
-                                )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <h4 className="truncate text-xs font-bold text-ink" title={p.name}>
+                                  {p.name}
+                                </h4>
                               </div>
-                            )}
-                          </div>
+                              <p className="mt-0.5 truncate text-[11px] text-muted">
+                                {p.brand?.name && <span className="font-semibold text-brand-highlight">{p.brand.name}</span>}
+                                {p.size && <span>{p.brand?.name ? ' · ' : ''}Size {p.size}</span>}
+                                {p.conditionPercentage > 0 && <span> · Mới {p.conditionPercentage}%</span>}
+                              </p>
+                            </div>
 
-                          {/* Info with fixed title height so price & action button align across every row */}
-                          <div className="mt-2 flex-1 flex flex-col">
-                            <div className="flex items-center gap-1 text-[10px] text-muted min-h-[14px]">
-                              {p.brand?.name && (
-                                <span className="font-semibold text-brand-highlight truncate max-w-[95px]">
-                                  {p.brand.name}
+                            <div className="flex shrink-0 items-center gap-2">
+                              <span className="whitespace-nowrap text-xs font-bold tabular-nums text-brand-ink">
+                                {formatVndCurrency(priceNum)}
+                              </span>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenProductDetail(p);
+                                }}
+                                onDoubleClick={(e) => e.stopPropagation()}
+                                className="inline-flex size-7 items-center justify-center rounded-lg border border-border/70 bg-white text-brand-highlight transition hover:bg-brand-pink-surface cursor-pointer"
+                                title="Xem chi tiết sản phẩm"
+                                aria-label={`Xem chi tiết ${p.name}`}
+                              >
+                                <Eye className="size-3.5" aria-hidden="true" />
+                              </button>
+
+                              <span
+                                className={`inline-flex min-w-[78px] items-center justify-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                                  isAddedInCurrent
+                                    ? 'bg-state-success-muted text-state-success-strong'
+                                    : heldInOtherOrder
+                                      ? 'bg-state-warning-muted text-state-warning-strong'
+                                      : 'bg-surface-dashboard text-ink group-hover:bg-brand-pink-light group-hover:text-brand-highlight'
+                                }`}
+                              >
+                                {isAddedInCurrent ? (
+                                  <>
+                                    <Check className="size-3" aria-hidden="true" />
+                                    <span>Đã chọn</span>
+                                  </>
+                                ) : heldInOtherOrder ? (
+                                  <>
+                                    <PauseCircle className="size-3" aria-hidden="true" />
+                                    <span>{heldInOtherOrder.label}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus className="size-3" aria-hidden="true" />
+                                    <span>Thêm</span>
+                                  </>
+                                )}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-2">
+                      {visibleProducts.map((p) => {
+                        const isAddedInCurrent = cart.some((item) => item.id === p.id) || flyingProductIds.has(p.id);
+                        const heldInOtherOrder = !isAddedInCurrent
+                          ? findOtherOrderHoldingProduct(ordersState.orders, ordersState.activeOrderId, p.id)
+                          : undefined;
+                        const isDisabledCard = isAddedInCurrent || Boolean(heldInOtherOrder);
+                        const priceNum = typeof p.listedPrice === 'number' ? p.listedPrice : Number(p.listedPrice) || 0;
+                        const showImage = Boolean(p.coverImageUrl) && !brokenImageIds.has(`catalog-${p.id}`);
+
+                        return (
+                          <div
+                            key={p.id}
+                            id={`pos-product-${p.id}`}
+                            role="button"
+                            tabIndex={isDisabledCard ? -1 : 0}
+                            aria-disabled={isDisabledCard}
+                            onClick={() => {
+                              if (!isDisabledCard) {
+                                void handleSelectProductFromCatalog(p, `pos-product-thumb-${p.id}`);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if ((e.key === 'Enter' || e.key === ' ') && !isDisabledCard) {
+                                e.preventDefault();
+                                void handleSelectProductFromCatalog(p, `pos-product-thumb-${p.id}`);
+                              }
+                            }}
+                            onDoubleClick={(e) => handleProductCardDoubleClick(e, p)}
+                            title={isAddedInCurrent ? 'Sản phẩm đã có trong giỏ hàng' : heldInOtherOrder ? `Đang giữ ở ${heldInOtherOrder.label}` : 'Nhấn để thêm vào giỏ · Nhấn biểu tượng mắt để xem chi tiết'}
+                            className={`group relative flex flex-col rounded-xl border p-2 transition-all text-left select-none ${isAddedInCurrent
+                              ? 'border-state-success-border bg-state-success-soft/40 shadow-xs cursor-default'
+                              : heldInOtherOrder
+                                ? 'border-state-warning-border bg-state-warning-soft/35 shadow-xs cursor-not-allowed'
+                                : 'border-border/80 bg-surface-default hover:border-brand-pink hover:shadow-xs cursor-pointer'
+                              }`}
+                          >
+                            {/* Compact Thumbnail (h-28 / 4:3 instead of tall square so 2-3 full rows fit cleanly) */}
+                            <div
+                              id={`pos-product-thumb-${p.id}`}
+                              className="relative h-28 sm:h-30 w-full overflow-hidden rounded-lg bg-surface-dashboard flex items-center justify-center"
+                            >
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenProductDetail(p);
+                                }}
+                                onDoubleClick={(e) => e.stopPropagation()}
+                                className="absolute top-1.5 left-1.5 z-10 size-6 rounded-md bg-white/90 hover:bg-white text-ink shadow-xs opacity-85 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                                title="Xem chi tiết sản phẩm"
+                                aria-label={`Xem chi tiết ${p.name}`}
+                              >
+                                <Eye className="size-3.5 text-brand-highlight" aria-hidden="true" />
+                              </button>
+
+                              {heldInOtherOrder && (
+                                <span className="absolute top-1.5 right-1.5 z-10 rounded-md bg-accent/90 px-1.5 py-0.5 text-[9.5px] font-bold text-surface-default shadow-2xs">
+                                  {heldInOtherOrder.label}
                                 </span>
                               )}
-                              {p.size && (
-                                <span className="truncate">
-                                  {p.brand?.name ? '• ' : ''}Size {p.size}
+
+                              {showImage ? (
+                                <img
+                                  src={p.coverImageUrl!}
+                                  alt={p.name}
+                                  className="size-full object-cover transition duration-300 group-hover:scale-105"
+                                  onError={() => {
+                                    setBrokenImageIds((prev) => new Set(prev).add(`catalog-${p.id}`));
+                                  }}
+                                />
+                              ) : (
+                                <Package className="size-7 text-muted/45" aria-hidden="true" />
+                              )}
+
+                              {p.conditionPercentage > 0 && (
+                                <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-ink/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-[1px]">
+                                  Mới {p.conditionPercentage}%
                                 </span>
                               )}
                             </div>
 
-                            <h4
-                              className="mt-0.5 text-xs font-bold text-ink line-clamp-2 leading-4 min-h-[2rem]"
-                              title={p.name}
-                            >
-                              {p.name}
-                            </h4>
+                            {/* Compact Info + Single-Row Price & Add Action */}
+                            <div className="mt-1.5 flex-1 flex flex-col">
+                              <div className="flex items-center gap-1 text-[10px] text-muted min-h-[14px]">
+                                {p.brand?.name && (
+                                  <span className="font-semibold text-brand-highlight truncate max-w-[95px]">
+                                    {p.brand.name}
+                                  </span>
+                                )}
+                                {p.size && (
+                                  <span className="truncate">
+                                    {p.brand?.name ? '• ' : ''}Size {p.size}
+                                  </span>
+                                )}
+                              </div>
 
-                            <p className="mt-1 text-sm font-semibold tabular-nums text-brand-ink">
-                              {formatVndCurrency(priceNum)}
-                            </p>
+                              <h4
+                                className="mt-0.5 text-xs font-bold text-ink line-clamp-2 leading-4 min-h-[2rem]"
+                                title={p.name}
+                              >
+                                {p.name}
+                              </h4>
+
+                              <div className="mt-auto flex items-center justify-between gap-1 pt-1.5">
+                                <p className="whitespace-nowrap text-xs font-bold tracking-tight tabular-nums text-brand-ink">
+                                  {formatVndCurrency(priceNum)}
+                                </p>
+
+                                <span
+                                  className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors shrink-0 ${
+                                    isAddedInCurrent
+                                      ? 'bg-state-success-muted text-state-success-strong'
+                                      : heldInOtherOrder
+                                        ? 'bg-state-warning-muted text-state-warning-strong'
+                                        : 'bg-surface-dashboard text-ink group-hover:bg-brand-pink-light group-hover:text-brand-highlight'
+                                  }`}
+                                >
+                                  {isAddedInCurrent ? (
+                                    <>
+                                      <Check className="size-3" aria-hidden="true" />
+                                      <span>Đã chọn</span>
+                                    </>
+                                  ) : heldInOtherOrder ? (
+                                    <>
+                                      <PauseCircle className="size-3" aria-hidden="true" />
+                                      <span>{heldInOtherOrder.label}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Plus className="size-3" aria-hidden="true" />
+                                      <span>Thêm</span>
+                                    </>
+                                  )}
+                                </span>
+                              </div>
+                            </div>
                           </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                          {/* Action Button - Optimistic UI */}
-                          <button
-                            type="button"
-                            disabled={isDisabledCard}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void handleSelectProductFromCatalog(p, `pos-product-thumb-${p.id}`);
-                            }}
-                            onDoubleClick={(e) => e.stopPropagation()}
-                            className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-control py-1.5 px-3 text-xs font-semibold transition-colors ${isAddedInCurrent
-                              ? 'bg-state-success-muted text-state-success-strong cursor-not-allowed'
-                              : heldInOtherOrder
-                                ? 'bg-state-warning-muted text-state-warning-strong cursor-not-allowed'
-                                : 'bg-surface-dashboard hover:bg-brand-pink-light hover:text-brand-highlight text-ink cursor-pointer active:scale-95'
-                              }`}
-                          >
-                            {isAddedInCurrent ? (
-                              <>
-                                <Check className="size-3.5" aria-hidden="true" />
-                                <span>Đã trong giỏ</span>
-                              </>
-                            ) : heldInOtherOrder ? (
-                              <>
-                                <PauseCircle className="size-3.5" aria-hidden="true" />
-                                <span>Giữ ở {heldInOtherOrder.label}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="size-3.5" aria-hidden="true" />
-                                <span>Thêm vào giỏ</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Pagination Load More when store has more than 24 products */}
-                  {availableProducts.length < totalProductsCount && (
-                    <div className="mt-3 flex justify-center pb-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        loading={loadingMoreProducts}
-                        loadingText="Đang tải thêm..."
-                        onClick={() => void loadAvailableProducts(undefined, currentPage + 1, true)}
-                      >
-                        Xem thêm ({availableProducts.length}/{totalProductsCount} sản phẩm)
-                      </Button>
+                  {/* Auto infinite scroll sentinel (no manual "Xem thêm" button needed) */}
+                  {hasMoreProducts && (
+                    <div
+                      ref={loadMoreSentinelRef}
+                      className="mt-2 flex items-center justify-center py-2 text-xs text-muted"
+                    >
+                      {loadingMoreProducts ? 'Đang tải thêm sản phẩm...' : ''}
                     </div>
                   )}
                 </div>
@@ -1636,7 +1844,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
                               e.stopPropagation();
                               handleOpenProductDetail(item);
                             }}
-                            className="p-1 text-muted hover:text-brand-highlight hover:bg-surface-subtle rounded transition-colors opacity-65 group-hover:opacity-100 cursor-pointer shrink-0"
+                            className="p-1 text-muted hover:text-brand-highlight hover:bg-brand-pink-surface rounded transition-colors opacity-65 group-hover:opacity-100 cursor-pointer shrink-0"
                             title="Xem chi tiết món này"
                             aria-label={`Xem chi tiết ${item.name}`}
                           >
@@ -2045,6 +2253,7 @@ export const PosCartWorkspace: React.FC<PosCartWorkspaceProps> = ({
         open={isCameraScannerOpen}
         onClose={() => setIsCameraScannerOpen(false)}
         onScanSuccess={handleCameraScanSuccess}
+        externalRemoteSession={remoteScanner}
       />
 
       {/* Clear Cart Confirmation Modal */}

@@ -4,7 +4,8 @@ import { BarChart3, Users } from 'lucide-react';
 import ShopNavBar, { type ShopNavItem } from '@/components/layout/shop/ShopNavBar';
 import { SHOP_FRAME_CLASS, SHOP_MAIN_CLASS } from '@/components/layout/shop/ShopPageFrame';
 import { useAuth } from '@/context/AuthContext';
-import { Card, PageHeaderCard, SkeletonLoading } from '@/components/shared';
+import { Card, PageHeaderCard } from '@/components/shared';
+import { ShopPageSkeleton } from '@/components/shop/ShopPageSkeleton';
 import { CustomerReturnButton } from '@/components/shop/customers/CustomerReturnButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { screenByPath, screenOrder, screenPaths, screenPermissions, screenRequirements, type ShopNavId } from '@/auth/permissions';
@@ -41,7 +42,7 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
   },
   catalogs: {
     title: 'Quản lý danh mục',
-    desc: 'Danh mục, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm.',
+    desc: 'Danh mục sản phẩm, thương hiệu, kích thước và chất liệu dùng khi nhập sản phẩm.',
   },
   expiry: {
     title: 'Xử Lý Hàng Ký Gửi Hết Hạn',
@@ -117,7 +118,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
   }
 
   return (
-    <div className={SHOP_FRAME_CLASS}>
+    <div className={`${SHOP_FRAME_CLASS} ${activeTab === 'pos' ? 'xl:h-dvh xl:overflow-hidden xl:pb-0' : ''}`}>
       <ShopNavBar
         activeItem={activeTab}
         showAccounts={canOpenScreen('accounts')}
@@ -144,25 +145,10 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
         }}
       />
 
-      <main className={SHOP_MAIN_CLASS}>
+      <main className={`${SHOP_MAIN_CLASS} ${activeTab === 'pos' ? 'xl:h-full xl:pb-3' : ''}`}>
         {logoutError && <p role="alert" className="mb-4 text-sm text-state-danger">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
-        <Suspense
-          fallback={
-            <SkeletonLoading
-              variant={
-                activeTab === 'dashboard' || activeTab === 'reports'
-                  ? 'shop-dashboard'
-                  : activeTab === 'pos'
-                    ? 'shop-pos'
-                    : activeTab === 'settings'
-                      ? 'permissions'
-                      : 'shop-table'
-              }
-              label="Đang tải..."
-            />
-          }
-        >
+        <Suspense fallback={<ShopPageSkeleton page={activeTab} />}>
         {activeTab === 'dashboard' ? <ShopOverviewDashboard /> : activeTab === 'customers' ? <CustomerManagement /> : activeTab === 'accounts' ? <AccountManagement /> : activeTab === 'consignment' ? <AppointmentManagement /> : activeTab === 'inventory' ? <InventoryManagement /> : activeTab === 'catalogs' ? <CatalogManagement /> : activeTab === 'withdrawals' ? <StaffEarlyWithdrawalsPage /> : activeTab === 'expiry' ? <ExpiryProcessingPage /> : activeTab === 'buyout' ? <BuyoutManagement /> : activeTab === 'pos' ? <PosPage /> : activeTab === 'settings' ? <SystemSettingsWorkspace /> : activeTab === 'incidents' ? <IncidentManagement /> : activeTab === 'settlement' ? <SettlementManagement /> : activeTab === 'reports' ? <ReportsDashboard /> : <div className="flex flex-col gap-6">
           <PageHeaderCard
             icon={activeTab === 'customers' ? <Users size={24} aria-hidden="true" /> : <BarChart3 size={24} aria-hidden="true" />}

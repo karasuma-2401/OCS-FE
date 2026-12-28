@@ -5,6 +5,7 @@ import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { SkeletonLoading } from './components/shared';
+import { ShopRouteSkeleton } from './components/shop/ShopPageSkeleton';
 
 const AuthLayout = React.lazy(() => import('./components/layout/AuthLayout').then((m) => ({ default: m.AuthLayout })));
 
@@ -31,6 +32,7 @@ const ContractListPage = React.lazy(() => import('./pages/ContractDocumentsPage'
 const ContractPdfPage = React.lazy(() => import('./pages/ContractDocumentsPage').then((m) => ({ default: m.ContractPdfPage })));
 const ContractTemplatePage = React.lazy(() => import('./pages/ContractTemplatePage').then((m) => ({ default: m.ContractTemplatePage })));
 const BarcodePrintPage = React.lazy(() => import('./pages/BarcodePrintPage').then((m) => ({ default: m.BarcodePrintPage })));
+const RemoteScannerPage = React.lazy(() => import('./pages/RemoteScannerPage').then((m) => ({ default: m.RemoteScannerPage })));
 const ProductRailPreviewPage = React.lazy(() => import('./pages/ProductRailPreviewPage'));
 
 const CustomerLayout: React.FC = () => {
@@ -54,7 +56,7 @@ const CustomerLayout: React.FC = () => {
 };
 
 const ShopRouteSuspense: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Suspense fallback={<SkeletonLoading variant="shop-shell" label="Đang tải không gian làm việc..." />}>
+  <Suspense fallback={<ShopRouteSkeleton />}>
     {children}
   </Suspense>
 );
@@ -87,6 +89,9 @@ export default function App() {
       {/* UI Components Kit preview */}
       <Route path="/ui-components" element={<Suspense fallback={<SkeletonLoading variant="page" label="Đang tải thư viện giao diện..." className="p-6" />}><UIComponentsPage /></Suspense>} />
       <Route path="/ui-components/product-rail-gallery" element={<Suspense fallback={<SkeletonLoading variant="rail" label="Đang tải thư viện sản phẩm..." className="p-6" />}><ProductRailPreviewPage /></Suspense>} />
+
+      {/* Mobile remote barcode scanner paired via QR */}
+      <Route path="/remote-scan" element={<Suspense fallback={<SkeletonLoading variant="page" label="Đang mở máy quét từ xa..." className="min-h-screen p-6" />}><RemoteScannerPage /></Suspense>} />
 
       {/* Protected Shop / Admin routes */}
       <Route path="/shop/notifications" element={<ProtectedRoute allowedRoles={['Admin', 'Manager', 'Staff']}><ShopRouteSuspense><NotificationsPage /></ShopRouteSuspense></ProtectedRoute>} />

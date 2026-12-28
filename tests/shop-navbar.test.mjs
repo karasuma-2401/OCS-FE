@@ -17,6 +17,7 @@ const source = readFileSync(new URL('../src/components/layout/shop/ShopNavBar.ts
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 const module = { exports: {} };
 const localRequire = name => {
+  if (name === '@/assets/images/mascot-logo.png') return '/logo.png';
   if (name === '@/auth/permissions') return permissions;
   if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
   if (name.endsWith('.css')) return {};
@@ -75,4 +76,25 @@ test('collapsed rail CSS removes label flex growth and gaps so icons stay center
   assert.match(css, /\.u417\.is-rail\s+\.u417-hd\s*\{[^}]*padding-left:\s*0;[^}]*gap:\s*0;/);
   assert.match(css, /\.u417\.is-rail\s+\.u417-lb\s*\{[^}]*flex:\s*0 0 0px;/);
   assert.match(css, /\.u417\.is-rail\s+\.u417-it\s*\{[^}]*justify-content:\s*center;[^}]*gap:\s*0;/);
+});
+
+test('sidebar groups screens by work area and keeps contracts next to consignment intake', () => {
+  const html = renderToStaticMarkup(React.createElement(ShopNavBar, { showAccounts: true, showContractManagement: true, contractsActive: true, activeItem: 'consignment' }));
+  const headings = [...html.matchAll(/class="u417-gh"><span>([^<]+)</g)].map(match => match[1]);
+  assert.deepEqual(headings, ['Bán hàng', 'Ký gửi', 'Kho hàng', 'Tài chính', 'Hệ thống']);
+  const labels = [...html.matchAll(/class="u417-lb">([^<]+)<\/span>/g)].map(match => match[1]);
+  assert.deepEqual(labels, [
+    'Tổng Quan', 'POS Bán Hàng', 'Khách Hàng',
+    'Tiếp Nhận Ký Gửi', 'Hợp Đồng', 'Rút Hàng Sớm', 'Xử Lý Hàng Hết Hạn', 'Sự Cố Và Bồi Thường',
+    'Quản Lý Kho', 'Quản Lý Danh Mục', 'Thu Mua Đứt',
+    'Quyết Toán', 'Báo Cáo', 'Tài Khoản', 'Cấu Hình',
+  ]);
+  assert.equal(html.match(/aria-current="page"/g).length, 1);
+  assert.match(html, /href="\/shop\/contracts"[^>]*aria-current="page"/);
+});
+
+test('sidebar hides a group heading when none of its screens are allowed', () => {
+  const html = renderToStaticMarkup(React.createElement(ShopNavBar, { allowedItems: ['inventory'] }));
+  assert.match(html, /Kho hàng/);
+  assert.doesNotMatch(html, /Bán hàng<|Ký gửi<|Tài chính<|Hệ thống<|Hợp Đồng/);
 });

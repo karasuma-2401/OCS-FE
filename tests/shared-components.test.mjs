@@ -116,7 +116,7 @@ test('empty and error table states are centered and errors do not masquerade as 
   const columns = [{ key: 'name', header: 'Tên' }];
   const empty = renderToStaticMarkup(React.createElement(Table, { columns, data: [], flush: true, emptyTitle: 'Không có bản ghi' }));
   const error = renderToStaticMarkup(React.createElement(Table, { columns, data: [], flush: true, error: 'Lỗi kết nối', emptyTitle: 'Không có bản ghi' }));
-  for (const html of [empty, error]) { assert.match(html, /items-center justify-center/); assert.match(html, /text-center/); assert.match(html, /!bg-white/); }
+  for (const html of [empty, error]) { assert.match(html, /items-center justify-center/); assert.match(html, /text-center/); assert.match(html, /bg-white/); assert.doesNotMatch(html, /border-dashed|rounded-2xl/); }
   assert.match(error, /role="alert"/);
   assert.match(error, /Lỗi kết nối/);
   assert.doesNotMatch(error, /Không có bản ghi/);
@@ -162,8 +162,8 @@ test('AlertBanner and Toast support semantic variants, actions, and accessibilit
   const brandToastHtml = renderToStaticMarkup(
     React.createElement(Toast, {
       variant: 'brand',
-      title: 'Ưu đãi mới',
-      message: 'Giảm 5% phí ký gửi',
+      title: 'Thông báo mới',
+      message: 'Cập nhật trạng thái ký gửi',
       showProgress: true,
       durationMs: 4000,
       action: { label: 'Xem ngay', onClick() {} },
@@ -171,7 +171,7 @@ test('AlertBanner and Toast support semantic variants, actions, and accessibilit
   );
   assert.match(brandToastHtml, /role="status"/);
   assert.match(brandToastHtml, /aria-live="polite"/);
-  assert.match(brandToastHtml, /Ưu đãi mới/);
+  assert.match(brandToastHtml, /Thông báo mới/);
   assert.match(brandToastHtml, /Xem ngay/);
   assert.match(brandToastHtml, /toast-progress 4000ms linear/);
 

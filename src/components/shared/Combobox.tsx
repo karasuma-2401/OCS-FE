@@ -51,7 +51,7 @@ const foldCase = (text: string) => text.trim().replace(/\s+/g, ' ').toLocaleLowe
 const foldAccents = (text: string) => foldCase(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
 /** A controlled combobox with keyboard and form support; select-only unless searchable or onCreate is set. */
-export function Combobox({ options, value, onChange, ariaLabel, label, placeholder = 'Chọn một mục', disabled = false, name, id, error, helperText, className, surfaceClassName = 'bg-paper', menuClassName = 'max-h-60', size = 'md', searchable = false, onCreate, createLabel = 'mục', createOnEmpty = false, maxLength, noMatchText = 'Không tìm thấy mục phù hợp', layout = 'list' }: ComboboxProps) {
+export function Combobox({ options, value, onChange, ariaLabel, label, placeholder = 'Chọn một mục', disabled = false, name, id, error, helperText, className, surfaceClassName = 'bg-white', menuClassName = 'max-h-60', size = 'md', searchable = false, onCreate, createLabel = 'mục', createOnEmpty = false, maxLength, noMatchText = 'Không tìm thấy mục phù hợp', layout = 'list' }: ComboboxProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const listId = `${inputId}-list`;
@@ -303,7 +303,7 @@ export function Combobox({ options, value, onChange, ariaLabel, label, placehold
     disabled,
     onKeyDown,
   } as const;
-  const controlClass = `w-full border ${surfaceClassName} text-left text-ink outline-none transition focus-visible:ring-2 focus-visible:ring-brand-pink/40 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70 ${size === 'sm' ? 'min-h-7 rounded-lg px-2.5 py-1 text-[11px] font-semibold' : 'h-11 min-h-11 rounded-xl px-3.5 py-2.5 text-sm'} ${error ? 'border-state-danger' : open ? 'border-brand-pink-focus' : 'border-border hover:border-brand-pink-focus'}`;
+  const controlClass = `w-full border ${surfaceClassName} text-left text-ink outline-none transition focus-visible:ring-2 focus-visible:ring-brand-pink/40 disabled:cursor-not-allowed disabled:bg-surface-dashboard disabled:opacity-70 ${size === 'sm' ? 'min-h-7 rounded-lg px-2.5 py-1 text-[11px] font-semibold' : 'h-11 min-h-11 rounded-xl px-3.5 py-2.5 text-sm'} ${error ? 'border-state-danger' : open ? 'border-brand-pink-focus' : 'border-border hover:border-brand-pink-focus'}`;
   const chevronClass = `shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`;
 
   return (

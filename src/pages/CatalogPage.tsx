@@ -5,6 +5,7 @@ import { CatalogProductCard } from '@/components/customer/CatalogProductCard';
 import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
 import { Button, Combobox, EmptyState, ErrorState, SearchAutocomplete, SkeletonLoading, type SearchSuggestion } from '@/components/shared';
+import { useAutoSearch } from '@/hooks/useAutoSearch';
 import {
   CATEGORY_NAMES,
   CATEGORY_SEED_MAP,
@@ -93,19 +94,10 @@ export function CatalogPage() {
 
   // Sync search input if URL changes externally
   useEffect(() => {
-    setSearchInput(urlQ);
+    setSearchInput(current => current.trim() === urlQ ? current : urlQ);
   }, [urlQ]);
 
-  // Debounce search input into URL query
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const trimmed = searchInput.trim();
-      if (trimmed !== urlQ) {
-        updateUrlParams({ q: trimmed || undefined, page: 1 });
-      }
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
+  useAutoSearch(searchInput, urlQ, query => updateUrlParams({ q: query || undefined, page: 1 }));
 
   // Catalog data state
   const [data, setData] = useState<PagedResponse<PublicProduct>>({
@@ -261,7 +253,7 @@ export function CatalogPage() {
       list.push({
         id: `cat-${cat}`,
         label: cat,
-        meta: 'Danh mục',
+        meta: 'Danh mục sản phẩm',
         kind: 'category',
       });
     }
@@ -306,8 +298,9 @@ export function CatalogPage() {
           })}
         </div>
 
-        <div className="catalog-toolbar flex items-stretch justify-between gap-4 rounded-card border border-border/70 bg-paper p-3 max-[1100px]:flex-col">
+        <div className="catalog-toolbar flex items-stretch gap-3 rounded-card border border-border/70 bg-paper p-3 max-[1100px]:flex-col">
           <SearchAutocomplete
+            className="min-w-0 flex-1"
             value={searchInput}
             onChange={setSearchInput}
             suggestions={searchSuggestions}
@@ -322,30 +315,30 @@ export function CatalogPage() {
               }
             }}
           />
-          <div className="catalog-selects grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:flex-wrap">
+          <div className="catalog-selects grid shrink-0 grid-cols-[150px_165px_190px_170px] gap-2 max-[1100px]:grid-cols-4 max-[600px]:grid-cols-2">
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Size"
               value={urlSize}
               onChange={handleSizeChange}
               options={SIZE_OPTIONS}
             />
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Tình trạng"
               value={urlCondition}
               onChange={handleConditionChange}
               options={CONDITION_OPTIONS}
             />
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Khoảng giá"
               value={urlPrice}
               onChange={handlePriceChange}
               options={PRICE_OPTIONS}
             />
             <Combobox
-              className="catalog-combobox w-full min-w-0 lg:w-40"
+              className="catalog-combobox w-full min-w-0 [&_button]:gap-1 [&_button]:px-2.5 [&_button]:text-[13px]"
               ariaLabel="Sắp xếp sản phẩm"
               value={urlSort}
               onChange={handleSortChange}

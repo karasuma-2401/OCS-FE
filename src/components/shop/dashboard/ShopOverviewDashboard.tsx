@@ -219,7 +219,7 @@ export function ShopOverviewDashboard() {
         title: 'Sản phẩm chờ xử lý',
         description:
           detailParts.length > 0
-            ? `${detailParts.join(' · ')} — hoàn thiện và mở bán.`
+            ? `${detailParts.join(', ')}, cần hoàn thiện và mở bán.`
             : 'Hoàn thiện thông tin, xếp vị trí và mở bán.',
         count: inventory.pendingProcessingCount,
         href: `${screenPaths.inventory}?status=PendingProcessing`,
@@ -313,7 +313,7 @@ export function ShopOverviewDashboard() {
               <div
                 role="group"
                 aria-label="Khoảng thời gian báo cáo"
-                className="inline-flex items-center rounded-xl border border-brand-border-soft bg-surface-default p-0.5"
+                className="inline-flex h-9.5 items-stretch rounded-control border border-brand-border-soft bg-surface-default p-0.5"
               >
                 {periods.map(item => {
                   const active = period === item.id;
@@ -325,7 +325,7 @@ export function ShopOverviewDashboard() {
                       onClick={() => {
                         if (period !== item.id) setPeriod(item.id);
                       }}
-                      className={`min-h-8.5 cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
+                      className={`cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${
                         active
                           ? 'bg-brand-ink-deep text-surface-default'
                           : 'text-brand-muted hover:text-brand-ink-deep'
@@ -366,6 +366,7 @@ export function ShopOverviewDashboard() {
 
       {loadError && (
         <ErrorState
+          className="rounded-card border border-brand-lavender/60 bg-white"
           title="Không thể tải tổng quan"
           description="Vui lòng thử tải lại dữ liệu cửa hàng."
           onRetry={reload}
@@ -504,8 +505,7 @@ export function ShopOverviewDashboard() {
                   <div className="p-5 sm:p-6">
                     {reportLoading && !overview ? (
                       <SkeletonLoading
-                        variant="detail"
-                        className="min-h-56"
+                        variant="chart"
                         label="Đang tải biểu đồ doanh thu…"
                       />
                     ) : data?.overview.error && !overview ? (
@@ -546,7 +546,7 @@ export function ShopOverviewDashboard() {
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
-                              Sức khỏe kho hàng
+                              Tình trạng kho hàng
                             </h3>
                             <Link to={screenPaths.inventory} className={linkClass}>
                               Quản lý kho <ArrowUpRight size={13} aria-hidden="true" />
@@ -561,7 +561,7 @@ export function ShopOverviewDashboard() {
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="text-[15px] font-bold tracking-[-0.015em] text-brand-ink-deep">
-                              Sức khỏe kho hàng
+                              Tình trạng kho hàng
                             </h3>
                             <Link to={screenPaths.inventory} className={linkClass}>
                               Quản lý kho <ArrowUpRight size={13} aria-hidden="true" />
@@ -606,7 +606,7 @@ export function ShopOverviewDashboard() {
                     </div>
 
                     {opsLoading && !hasTaskData ? (
-                      <SkeletonLoading variant="list" count={2} label="Đang kiểm tra công việc…" />
+                      <SkeletonLoading variant="rows" count={3} label="Đang kiểm tra công việc…" />
                     ) : (
                       <>
                         {!access.inventory &&
@@ -697,7 +697,11 @@ export function ShopOverviewDashboard() {
                     </div>
 
                     {/* Compact 3-column inline summary separated by hairlines */}
-                    {!opsLoading && !data?.appointments.error && (
+                    {opsLoading && !appointments ? (
+                      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-hidden="true">
+                        {[0, 1, 2].map(i => <div key={i} className="h-10 space-y-2"><Skeleton className="h-3 w-3/4" /><Skeleton className="h-5 w-8" /></div>)}
+                      </div>
+                    ) : !data?.appointments.error && (
                       <div className="mt-3.5 grid grid-cols-1 divide-y divide-brand-border-soft text-left sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                         <div className="pb-2 sm:pr-3 sm:pb-0">
                           <span className="block text-[11px] text-brand-muted">Tổng lịch</span>
@@ -735,7 +739,7 @@ export function ShopOverviewDashboard() {
 
                   <div className="p-5">
                     {opsLoading && !appointments ? (
-                      <SkeletonLoading variant="list" count={3} label="Đang tải lịch hẹn hôm nay…" />
+                      <SkeletonLoading variant="rows" count={3} label="Đang tải lịch hẹn hôm nay…" />
                     ) : data?.appointments.error ? (
                       <ErrorState
                         title="Chưa tải được lịch hẹn"
@@ -822,7 +826,7 @@ export function ShopOverviewDashboard() {
 
                     {reportLoading && !payments ? (
                       <div className="mt-4">
-                        <SkeletonLoading variant="list" count={3} label="Đang tải cơ cấu thanh toán…" />
+                        <SkeletonLoading variant="breakdown" count={3} label="Đang tải cơ cấu thanh toán…" />
                       </div>
                     ) : data?.payments.error && !payments ? (
                       <div className="mt-3">

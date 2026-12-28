@@ -49,14 +49,41 @@ export async function getFirebaseMessagingInstance(): Promise<Messaging | null> 
   return app ? getMessaging(app) : null;
 }
 
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+  return new Promise(resolve => {
+    const timer = window.setTimeout(() => resolve(fallback), timeoutMs);
+    promise.then(
+      value => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        window.clearTimeout(timer);
+        resolve(fallback);
+      },
+    );
+  });
+}
+
 export async function clearFirebaseRegistration(): Promise<void> {
+  const hadToken = Boolean(localStorage.getItem('ocs_active_fcm_token'));
+  localStorage.removeItem('ocs_active_fcm_token');
+  const hasGrantedPush =
+    typeof window !== 'undefined' &&
+    'Notification' in window &&
+    window.Notification.permission === 'granted';
+
+  if (!hadToken && !hasGrantedPush) {
+    return;
+  }
+
   try {
-    const messaging = await getFirebaseMessagingInstance();
-    if (messaging) await deleteToken(messaging);
+    const messaging = await withTimeout(getFirebaseMessagingInstance(), 1500, null);
+    if (messaging) {
+      await withTimeout(deleteToken(messaging), 2000, false);
+    }
   } catch (error) {
     console.warn('Không thể hủy Firebase push subscription:', error);
-  } finally {
-    localStorage.removeItem('ocs_active_fcm_token');
   }
 }
 

@@ -40,3 +40,13 @@ test('store workbook matches names ignoring case and reports every unknown brand
     return true;
   });
 });
+
+test('store workbook still reads files made from the old template header', () => {
+  api.downloadTemplate(options, locations);
+  const sheet = template.Sheets[template.SheetNames[0]];
+  assert.equal(sheet.D1.v, 'Danh mục sản phẩm');
+  XLSX.utils.sheet_add_aoa(sheet, [['Danh mục']], { origin: 'D1' });
+  XLSX.utils.sheet_add_aoa(sheet, [['Áo', 'M', 'Khác', 'Áo', 90, 0, 100000, 1, 'A1']], { origin: 'A2' });
+  const [item] = api.parseWorkbook(XLSX.write(template, { type: 'array', bookType: 'xlsx' }), options, locations);
+  assert.equal(item.categoryId, 'category');
+});

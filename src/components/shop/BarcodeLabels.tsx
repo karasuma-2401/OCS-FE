@@ -17,11 +17,18 @@ import { Minus, Plus, Printer, Tag } from 'lucide-react';
 
 function drawBarcode(svg: SVGSVGElement, value: string) {
   JsBarcode(svg, value, barcodeOptions);
-  const width = Number(svg.getAttribute('width'));
-  const height = Number(svg.getAttribute('height'));
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const existingViewBox = svg.getAttribute('viewBox');
+  if (!existingViewBox) {
+    const width = Number.parseFloat(svg.getAttribute('width') || '');
+    const height = Number.parseFloat(svg.getAttribute('height') || '');
+    if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    }
+  }
   svg.setAttribute('preserveAspectRatio', 'none');
-  svg.removeAttribute('width'); svg.removeAttribute('height');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.removeAttribute('width');
+  svg.removeAttribute('height');
 }
 
 export function BarcodeSymbol({ value, className = '' }: { value: string; className?: string }) {
@@ -311,7 +318,7 @@ export function BarcodePrintDialog({
         ) : (
           <div className="space-y-4">
             {/* Thanh điều chỉnh nhanh số lượng bản sao cho từng sản phẩm */}
-            <div className="rounded-xl border border-border bg-surface-subtle p-3">
+            <div className="rounded-xl border border-brand-border-soft bg-surface-dashboard p-3">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-ink">
                   Số lượng tem cho từng sản phẩm ({items.length} sản phẩm)
@@ -331,13 +338,13 @@ export function BarcodePrintDialog({
                       <span className="max-w-[160px] truncate font-medium text-ink" title={item.name}>
                         {item.name}
                       </span>
-                      <div className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-surface-subtle px-1 py-0.5">
+                      <div className="inline-flex items-center gap-1 rounded-md border border-brand-border-soft bg-surface-dashboard px-1 py-0.5">
                         <button
                           type="button"
                           onClick={() => updateItemCopies(item.id, qty - 1)}
                           disabled={qty <= 1}
                           aria-label={`Giảm số bản in cho ${item.name}`}
-                          className="rounded p-0.5 text-muted transition hover:bg-white hover:text-ink disabled:opacity-40"
+                          className="rounded p-0.5 text-muted transition hover:bg-brand-pink-surface hover:text-brand-highlight disabled:opacity-40"
                         >
                           <Minus size={12} aria-hidden="true" />
                         </button>
@@ -347,7 +354,7 @@ export function BarcodePrintDialog({
                           onClick={() => updateItemCopies(item.id, qty + 1)}
                           disabled={qty >= 50}
                           aria-label={`Tăng số bản in cho ${item.name}`}
-                          className="rounded p-0.5 text-muted transition hover:bg-white hover:text-ink disabled:opacity-40"
+                          className="rounded p-0.5 text-muted transition hover:bg-brand-pink-surface hover:text-brand-highlight disabled:opacity-40"
                         >
                           <Plus size={12} aria-hidden="true" />
                         </button>

@@ -28,6 +28,7 @@ import {
   LogOut,
   LayoutDashboard,
   Menu,
+  PackageMinus,
   Settings,
   ShoppingBag,
   ShoppingCart,
@@ -37,6 +38,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { screenPaths, type ShopNavId } from "@/auth/permissions";
+import mascotLogo from "@/assets/images/mascot-logo.png";
 import "./ShopNavBar.css";
 
 export type { ShopNavId } from "@/auth/permissions";
@@ -71,42 +73,76 @@ export interface ShopNavBarProps {
   className?: string;
 }
 
-const navigation: ShopNavItem[] = [
-  { id: "dashboard", label: "Tổng Quan", href: screenPaths.dashboard },
-  { id: "pos", label: "POS Bán Hàng", href: screenPaths.pos },
-  { id: "inventory", label: "Quản Lý Kho", href: screenPaths.inventory },
-  { id: "catalogs", label: "Quản Lý Danh Mục", href: screenPaths.catalogs },
-  { id: "expiry", label: "Xử Lý Hàng Hết Hạn", href: screenPaths.expiry },
-  { id: "withdrawals", label: "Rút Hàng Sớm", href: screenPaths.withdrawals },
-  { id: "buyout", label: "Thu Mua Đứt", href: screenPaths.buyout },
+type NavEntry =
+  | (ShopNavItem & { kind?: undefined })
+  | { kind: "contracts"; id: "contracts"; label: string; href: string };
+
+interface NavGroup {
+  id: string;
+  label?: string;
+  items: NavEntry[];
+}
+
+/** Nhóm theo công việc; trong nhóm Ký gửi, thứ tự đi theo vòng đời món hàng. */
+const navigationGroups: NavGroup[] = [
+  {
+    id: "overview",
+    items: [{ id: "dashboard", label: "Tổng Quan", href: screenPaths.dashboard }],
+  },
+  {
+    id: "sales",
+    label: "Bán hàng",
+    items: [
+      { id: "pos", label: "POS Bán Hàng", href: screenPaths.pos },
+      { id: "customers", label: "Khách Hàng", href: screenPaths.customers },
+    ],
+  },
   {
     id: "consignment",
-    label: "Tiếp Nhận Ký Gửi",
-    href: screenPaths.consignment,
+    label: "Ký gửi",
+    items: [
+      { id: "consignment", label: "Tiếp Nhận Ký Gửi", href: screenPaths.consignment },
+      { kind: "contracts", id: "contracts", label: "Hợp Đồng", href: "/shop/contracts" },
+      { id: "withdrawals", label: "Rút Hàng Sớm", href: screenPaths.withdrawals },
+      { id: "expiry", label: "Xử Lý Hàng Hết Hạn", href: screenPaths.expiry },
+      { id: "incidents", label: "Sự Cố Và Bồi Thường", href: screenPaths.incidents },
+    ],
   },
   {
-    id: "customers",
-    label: "Khách Hàng",
-    href: screenPaths.customers,
+    id: "stock",
+    label: "Kho hàng",
+    items: [
+      { id: "inventory", label: "Quản Lý Kho", href: screenPaths.inventory },
+      { id: "catalogs", label: "Quản Lý Danh Mục", href: screenPaths.catalogs },
+      { id: "buyout", label: "Thu Mua Đứt", href: screenPaths.buyout },
+    ],
   },
-  { id: "incidents", label: "Sự cố và bồi thường", href: screenPaths.incidents },
   {
-    id: "settlement",
-    label: "Quyết Toán",
-    href: screenPaths.settlement,
+    id: "finance",
+    label: "Tài chính",
+    items: [
+      { id: "settlement", label: "Quyết Toán", href: screenPaths.settlement },
+      { id: "reports", label: "Báo Cáo", href: screenPaths.reports },
+    ],
   },
-  { id: "reports", label: "Báo Cáo", href: screenPaths.reports },
-  { id: "settings", label: "Cấu Hình", href: screenPaths.settings },
-  { id: "accounts", label: "Tài Khoản", href: screenPaths.accounts },
+  {
+    id: "system",
+    label: "Hệ thống",
+    items: [
+      { id: "accounts", label: "Tài Khoản", href: screenPaths.accounts },
+      { id: "settings", label: "Cấu Hình", href: screenPaths.settings },
+    ],
+  },
 ];
 
-const navigationIcons: Record<ShopNavId, LucideIcon> = {
+const navigationIcons: Record<NavEntry["id"], LucideIcon> = {
+  contracts: FileText,
   dashboard: LayoutDashboard,
   pos: ShoppingCart,
   inventory: Boxes,
   catalogs: Tags,
   expiry: CalendarClock,
-  withdrawals: Handshake,
+  withdrawals: PackageMinus,
   buyout: ShoppingBag,
   consignment: Handshake,
   customers: UsersRound,
@@ -163,11 +199,18 @@ export default function ShopNavBar({
 
   const currentActive = activeItem !== undefined ? activeItem : selected;
 
-  const visibleItems = navigation.filter(
-    (item) =>
-      (item.id !== "accounts" || showAccounts) &&
-      (!allowedItems || allowedItems.includes(item.id)),
-  );
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        item.kind === "contracts"
+          ? showContractManagement
+          : (item.id !== "accounts" || showAccounts) &&
+            (!allowedItems || allowedItems.includes(item.id)),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+  const visibleCount = visibleGroups.reduce((total, group) => total + group.items.length, 0);
 
   const syncPill = useCallback((isFirstMount = false) => {
     const nav = navRef.current;
@@ -220,7 +263,7 @@ export default function ShopNavBar({
   useLayoutEffect(() => {
     syncPill(!hasMountedRef.current);
     hasMountedRef.current = true;
-  }, [currentActive, contractsActive, collapsed, mobileOpen, visibleItems.length, showContractManagement, syncPill]);
+  }, [currentActive, contractsActive, collapsed, mobileOpen, visibleCount, syncPill]);
 
   useEffect(() => {
     const handleResize = () => syncPill(true);
@@ -265,7 +308,15 @@ export default function ShopNavBar({
     }
   };
 
-  const handleNavKeyDown = (event: KeyboardEvent<HTMLAnchorElement>, idx: number) => {
+  const handleContracts = (event: MouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    if (onContracts) {
+      event.preventDefault();
+      onContracts();
+    }
+  };
+
+  const handleNavKeyDown = (event: KeyboardEvent<HTMLAnchorElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const nav = navRef.current;
     if (!nav) return;
@@ -278,14 +329,13 @@ export default function ShopNavBar({
       event.preventDefault();
       target.focus();
     }
-    void idx;
   };
 
   return (
     <>
       <div
         aria-hidden="true"
-        className={`hidden lg:block lg:shrink-0 transition-[width] duration-[600ms] ease-[cubic-bezier(.3,1.3,.45,1)] motion-reduce:transition-none print:hidden ${
+        className={`hidden lg:block lg:shrink-0 transition-[width] duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none print:hidden ${
           collapsed ? "lg:w-16" : "lg:w-64"
         }`}
       />
@@ -315,7 +365,7 @@ export default function ShopNavBar({
           >
             <div className={`u417-hd ${collapsed ? "lg:justify-center lg:pl-0" : ""}`}>
               <span className="u417-mk" aria-hidden="true">
-                O
+                <img src={mascotLogo} alt="" className="size-full rounded-[inherit] object-cover" />
               </span>
               <b className="u417-lb">OCS</b>
               <button
@@ -335,50 +385,49 @@ export default function ShopNavBar({
             >
               <ul ref={navRef} className="u417-nav">
                 <li ref={pillRef} className="u417-pl" aria-hidden="true" />
-                {visibleItems.map((item, idx) => {
-                  const isActive = !contractsActive && currentActive === item.id;
-                  const isDisabled = item.disabled || disabledItems.includes(item.id);
-                  const Icon = navigationIcons[item.id];
-
+                {visibleGroups.map((group) => {
+                  const headingId = `${sidebarId}-${group.id}`;
                   return (
-                    <li key={item.id}>
-                      <a
-                        href={isDisabled ? undefined : item.href}
-                        title={item.label}
-                        className="u417-it"
-                        aria-current={isActive ? "page" : undefined}
-                        aria-disabled={isDisabled || undefined}
-                        tabIndex={isDisabled ? -1 : undefined}
-                        onClick={(event) => handleSelect(event, item)}
-                        onKeyDown={(event) => handleNavKeyDown(event, idx)}
-                      >
-                        <Icon size={18} aria-hidden="true" />
-                        <span className="u417-lb">{item.label}</span>
-                      </a>
+                    <li key={group.id} className="u417-gr">
+                      {group.label && (
+                        <p id={headingId} className="u417-gh">
+                          <span>{group.label}</span>
+                        </p>
+                      )}
+                      <ul className="u417-gl" aria-labelledby={group.label ? headingId : undefined}>
+                        {group.items.map((item) => {
+                          const isContracts = item.kind === "contracts";
+                          const isActive = isContracts
+                            ? contractsActive
+                            : !contractsActive && currentActive === item.id;
+                          const isDisabled =
+                            !isContracts && (item.disabled || disabledItems.includes(item.id));
+                          const Icon = navigationIcons[item.id];
+
+                          return (
+                            <li key={item.id}>
+                              <a
+                                href={isDisabled ? undefined : item.href}
+                                title={item.label}
+                                className="u417-it"
+                                aria-current={isActive ? "page" : undefined}
+                                aria-disabled={isDisabled || undefined}
+                                tabIndex={isDisabled ? -1 : undefined}
+                                onClick={(event) =>
+                                  isContracts ? handleContracts(event) : handleSelect(event, item)
+                                }
+                                onKeyDown={handleNavKeyDown}
+                              >
+                                <Icon size={18} aria-hidden="true" />
+                                <span className="u417-lb">{item.label}</span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     </li>
                   );
                 })}
-                {showContractManagement && (
-                  <li>
-                    <a
-                      href="/shop/contracts"
-                      title="Hợp đồng"
-                      className="u417-it"
-                      aria-current={contractsActive ? "page" : undefined}
-                      onClick={(event) => {
-                        setMobileOpen(false);
-                        if (onContracts) {
-                          event.preventDefault();
-                          onContracts();
-                        }
-                      }}
-                      onKeyDown={(event) => handleNavKeyDown(event, visibleItems.length)}
-                    >
-                      <FileText size={18} aria-hidden="true" />
-                      <span className="u417-lb">Hợp đồng</span>
-                    </a>
-                  </li>
-                )}
               </ul>
             </nav>
 

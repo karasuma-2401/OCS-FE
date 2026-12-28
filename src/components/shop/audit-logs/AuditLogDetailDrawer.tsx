@@ -360,7 +360,7 @@ export function AuditLogDetailDrawer({
                           </td>
                           <td className="px-3.5 py-2.5">
                             {entry.oldValue.isEmpty ? (
-                              <span className="italic text-muted">— Trống</span>
+                              <span className="italic text-muted">(Trống)</span>
                             ) : entry.oldValue.isRedacted ? (
                               <Badge variant="neutral">
                                 <Lock size={11} aria-hidden="true" />
@@ -374,7 +374,7 @@ export function AuditLogDetailDrawer({
                           </td>
                           <td className="px-3.5 py-2.5">
                             {entry.newValue.isEmpty ? (
-                              <span className="italic text-muted">— Đã xóa</span>
+                              <span className="italic text-muted">(Đã xóa)</span>
                             ) : entry.newValue.isRedacted ? (
                               <Badge variant="neutral">
                                 <Lock size={11} aria-hidden="true" />

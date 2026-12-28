@@ -15,7 +15,6 @@ import {
   Minimize2,
   X,
   ScanLine,
-  Zap,
 } from 'lucide-react';
 import { Badge, Button, Modal } from '@/components/shared';
 import { posPaymentsApi } from '@/api/posPayments';
@@ -31,7 +30,7 @@ export interface VietQrPaymentModalProps {
   onPaymentSuccess?: (session: VietQrPaymentSession) => void;
   onSessionUpdate?: (session: VietQrPaymentSession) => void;
   pollIntervalMs?: number;
-  paymentApi?: Pick<typeof posPaymentsApi, 'initiateVietQr' | 'getVietQrStatus'> & Partial<Pick<typeof posPaymentsApi, 'simulateVietQrWebhook'>>;
+  paymentApi?: Pick<typeof posPaymentsApi, 'initiateVietQr' | 'getVietQrStatus'>;
   paymentTitle?: string;
   documentLabel?: string;
 }
@@ -116,7 +115,6 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
   const [session, setSession] = useState<VietQrPaymentSession | null>(null);
   const [initializing, setInitializing] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
-  const [simulatingWebhook, setSimulatingWebhook] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
@@ -209,25 +207,6 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
     },
     [session?.transactionId, syncSessionState, paymentApi],
   );
-
-  const handleSimulateBankWebhook = useCallback(async () => {
-    if (!session?.transactionId || !paymentApi.simulateVietQrWebhook) return;
-    setSimulatingWebhook(true);
-    setError(null);
-    try {
-      const updated = await paymentApi.simulateVietQrWebhook(session.transactionId);
-      syncSessionState(updated);
-    } catch (err) {
-      setError(
-        extractApiErrorMessage(
-          err,
-          'Không thể giả lập Webhook ngân hàng lúc này. Vui lòng thử lại.',
-        ),
-      );
-    } finally {
-      setSimulatingWebhook(false);
-    }
-  }, [session?.transactionId, syncSessionState, paymentApi]);
 
   // Initialize or reload QR session on open with a valid saleInvoiceId
   useEffect(() => {
@@ -376,64 +355,46 @@ export const VietQrPaymentModal: React.FC<VietQrPaymentModalProps> = ({
         }
         footer={
           /* Read-only Webhook verification: Thu ngân không thể tự bấm xác nhận đã nhận chuyển khoản */
-          <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {!isPaid && session && paymentApi.simulateVietQrWebhook && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  loading={simulatingWebhook}
-                  loadingText="Đang giả lập..."
-                  startIcon={<Zap className="size-3.5 text-state-warning-icon" aria-hidden="true" />}
-                  onClick={() => void handleSimulateBankWebhook()}
-                  title="Giả lập ngân hàng gửi Webhook biến động số dư (môi trường Dev/Demo)"
-                  className="border border-dashed border-state-warning-border bg-state-warning-soft/60 text-state-warning-strong enabled:hover:bg-state-warning-muted/80 font-semibold"
-                >
-                  Giả lập tiền về (Sandbox)
-                </Button>
-              )}
-            </div>
-            <div className="flex items-center gap-2 ml-auto">
-              {isExpiredOrFailed && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={initializing}
-                  loadingText="Đang tạo mã..."
-                  startIcon={<RotateCcw className="size-3.5" aria-hidden="true" />}
-                  onClick={() => void startOrRotateQrSession(true)}
-                >
-                  Tạo lại mã QR mới
-                </Button>
-              )}
-              {!isPaid && session && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={checkingStatus}
-                  loadingText="Đang kiểm tra..."
-                  startIcon={<RefreshCw className="size-3.5" aria-hidden="true" />}
-                  onClick={() => void checkPaymentStatus(true)}
-                  className="border-brand-pink/60 bg-white text-brand-ink enabled:hover:bg-brand-pink-surface enabled:hover:border-brand-highlight"
-                >
-                  Kiểm tra lại kết quả
-                </Button>
-              )}
-              {isPaid ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={onClose}
-                  startIcon={<Check className="size-3.5" aria-hidden="true" />}
-                >
-                  Hoàn tất và Đóng
-                </Button>
-              ) : (
-                <Button variant="ghost" size="sm" onClick={onClose} className="text-muted enabled:hover:text-ink">
-                  Đóng
-                </Button>
-              )}
-            </div>
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            {isExpiredOrFailed && (
+              <Button
+                variant="primary"
+                size="sm"
+                loading={initializing}
+                loadingText="Đang tạo mã..."
+                startIcon={<RotateCcw className="size-3.5" aria-hidden="true" />}
+                onClick={() => void startOrRotateQrSession(true)}
+              >
+                Tạo lại mã QR mới
+              </Button>
+            )}
+            {!isPaid && session && (
+              <Button
+                variant="outline"
+                size="sm"
+                loading={checkingStatus}
+                loadingText="Đang kiểm tra..."
+                startIcon={<RefreshCw className="size-3.5" aria-hidden="true" />}
+                onClick={() => void checkPaymentStatus(true)}
+                className="border-brand-pink/60 bg-white text-brand-ink enabled:hover:bg-brand-pink-surface enabled:hover:border-brand-highlight"
+              >
+                Kiểm tra lại kết quả
+              </Button>
+            )}
+            {isPaid ? (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={onClose}
+                startIcon={<Check className="size-3.5" aria-hidden="true" />}
+              >
+                Hoàn tất và Đóng
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm" onClick={onClose} className="text-muted enabled:hover:text-ink">
+                Đóng
+              </Button>
+            )}
           </div>
         }
       >

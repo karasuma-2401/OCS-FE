@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Building2, CalendarDays, CheckCircle2, Download, FileText, Package, PackageMinus, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarDays, CheckCircle2, Download, FileText, Maximize2, Package, PackageMinus, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { getConsignmentDocument, getConsignmentProductDetail, getConsignmentProductImage, type Consignment, type ConsignmentProduct, type ConsignmentProductDetail } from '@/api/consignments';
 import { customerPayoutsApi } from '@/api/customerPayouts';
 import type { CustomerPayoutDto } from '@/types/customerPayout';
@@ -8,7 +8,7 @@ import { payoutDateTime, payoutMoney } from '@/utils/customerPayouts';
 import { ProductImageGallery, type ProductGalleryImage } from '@/components/customer/ProductImageGallery';
 import { ConsignmentProductStatus } from '@/components/customer/ConsignmentProductStatus';
 import { ConfirmReceivedModal, DisputePayoutModal, PayoutCountdownTimer, PayoutProofViewer, PayoutStatementTable, PayoutStatusBadge } from '@/components/customer/payouts';
-import { AlertBanner, Badge, Button, Card, EmptyState, ErrorState, Input, Loading, Modal, Pagination, Skeleton, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
+import { AlertBanner, Badge, Button, Card, EmptyState, ErrorState, ImageLightboxModal, Input, Loading, Modal, Pagination, PdfPreviewDialog, Skeleton, SkeletonLoading, Table, TableDetailButton, type BadgeVariant, type TableColumn } from '@/components/shared';
 import { useToast } from '@/context/ToastContext';
 
 const PRODUCTS_PER_PAGE = 5;
@@ -60,6 +60,7 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
   const [documentError, setDocumentError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [payoutSubModalOpen, setPayoutSubModalOpen] = useState(false);
+  const [expandedDocPreview, setExpandedDocPreview] = useState(false);
   const filteredProducts = useMemo(() => (item?.products ?? []).filter(product =>
     `${product.name} ${product.barcode}`.toLocaleLowerCase('vi-VN').includes(productQuery.trim().toLocaleLowerCase('vi-VN')),
   ), [item, productQuery]);
@@ -117,8 +118,8 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
   const document = item.contractDocument;
   const expiryHandling = ({ Return: 'Trả lại', Donate: 'Quyên góp' } as Record<string, string>)[item.expiryHandling] ?? (item.expiryHandling || 'Chưa có thông tin');
   return <div className="[&_h2]:!mt-0 [&_h2]:!text-lg [&_h2]:!leading-normal [&_h2]:!tracking-normal">
-    <Modal open onClose={onClose} disabled={payoutSubModalOpen} className="!w-full !max-w-[800px] max-h-[90dvh] overflow-y-auto [&>header]:sticky [&>header]:top-0 [&>header]:z-10" title={mode === 'document' ? `Tệp hợp đồng ${item.contractNumber}` : mode === 'product' ? `Sản phẩm ${selectedProduct?.barcode ?? ''}` : `Chi tiết hợp đồng ${item.contractNumber}`} description={mode === 'document' ? document?.fileName : mode === 'product' ? item.contractNumber : 'Theo dõi sản phẩm và khoản quyết toán của đợt ký gửi'} footer={mode === 'document' && <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" startIcon={<ArrowLeft size={16} />} onClick={() => setMode('details')}>Thông tin hợp đồng</Button>{documentUrl && document && <a href={documentUrl} download={document.fileName} className="inline-flex min-h-8 items-center gap-2 rounded-xl bg-button-pastel px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-button-pastel-hover"><Download size={16} aria-hidden="true" /> Tải xuống</a>}</div>}>
-      {mode === 'document' ? documentLoading ? <Loading label="Đang tải tệp hợp đồng..." className="min-h-48" /> : documentError ? <ErrorState title="Không thể mở hợp đồng" description="Vui lòng thử lại. Nếu lỗi tiếp diễn, hãy liên hệ OCS." onRetry={() => setRetryKey(key => key + 1)} /> : documentUrl && document ? document.contentType.startsWith('image/') ? <img src={documentUrl} alt={`Ảnh hợp đồng ${item.contractNumber}`} className="mx-auto max-h-[65vh] object-contain" /> : document.contentType === 'application/pdf' ? <iframe src={documentUrl} title={`PDF hợp đồng ${item.contractNumber}`} className="h-[65vh] w-full rounded-xl border border-border bg-white" /> : <div className="rounded-xl border border-border bg-white p-5 text-sm text-text-secondary">Hợp đồng ở định dạng Word. Chọn <strong>Tải xuống</strong> để mở tệp trên thiết bị.</div> : null : mode === 'product' && selectedProduct ? <div className="space-y-5">
+    <Modal open onClose={onClose} disabled={payoutSubModalOpen} suspendFocusTrap={payoutSubModalOpen || expandedDocPreview} className="!w-full !max-w-[800px] max-h-[90dvh] overflow-y-auto [&>header]:sticky [&>header]:top-0 [&>header]:z-10" title={mode === 'document' ? `Tệp hợp đồng ${item.contractNumber}` : mode === 'product' ? `Sản phẩm ${selectedProduct?.barcode ?? ''}` : `Chi tiết hợp đồng ${item.contractNumber}`} description={mode === 'document' ? document?.fileName : mode === 'product' ? item.contractNumber : 'Theo dõi sản phẩm và khoản quyết toán của đợt ký gửi'} footer={mode === 'document' && <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" startIcon={<ArrowLeft size={16} />} onClick={() => setMode('details')}>Thông tin hợp đồng</Button>{documentUrl && document && (document.contentType === 'application/pdf' || document.contentType.startsWith('image/')) && <Button variant="outline" size="sm" startIcon={<Maximize2 size={15} />} onClick={() => setExpandedDocPreview(true)}>Mở cửa sổ xem</Button>}{documentUrl && document && <a href={documentUrl} download={document.fileName} className="inline-flex min-h-8 items-center gap-2 rounded-xl bg-button-pastel px-3 py-1.5 text-xs font-bold text-brand-ink hover:bg-button-pastel-hover"><Download size={16} aria-hidden="true" /> Tải xuống</a>}</div>}>
+      {mode === 'document' ? documentLoading ? <Loading label="Đang tải tệp hợp đồng..." className="min-h-48" /> : documentError ? <ErrorState title="Không thể mở hợp đồng" description="Vui lòng thử lại. Nếu lỗi tiếp diễn, hãy liên hệ OCS." onRetry={() => setRetryKey(key => key + 1)} /> : documentUrl && document ? document.contentType.startsWith('image/') ? <button type="button" onClick={() => setExpandedDocPreview(true)} className="mx-auto block cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:outline-brand-highlight" title="Nhấn để phóng to xem ảnh"><img src={documentUrl} alt={`Ảnh hợp đồng ${item.contractNumber}`} className="mx-auto max-h-[65vh] object-contain" /></button> : document.contentType === 'application/pdf' ? <iframe src={documentUrl} title={`PDF hợp đồng ${item.contractNumber}`} className="h-[65vh] w-full rounded-xl border border-brand-border-soft bg-white" /> : <div className="rounded-xl border border-brand-border-soft bg-white p-5 text-sm text-text-secondary">Hợp đồng ở định dạng Word. Chọn <strong>Tải xuống</strong> để mở tệp trên thiết bị.</div> : null : mode === 'product' && selectedProduct ? <div className="space-y-5">
         <Button variant="ghost" size="sm" startIcon={<ArrowLeft size={16} />} onClick={() => setMode('details')}>Trở về hợp đồng</Button>
         {productLoading ? <ProductDetailSkeleton /> : productError ? <ErrorState title="Không thể tải chi tiết sản phẩm" description="Vui lòng thử lại." onRetry={() => { setProductLoading(true); setProductRetryKey(key => key + 1); }} /> : productDetail ? <>
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-card bg-surface-dashboard p-4"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-muted">Sản phẩm ký gửi</p><h3 className="mt-1 text-xl font-semibold text-brand-ink">{productDetail.name}</h3><p className="mt-1 break-all text-sm text-text-secondary">Mã sản phẩm: {selectedProduct.barcode}</p></div><ConsignmentProductStatus product={productDetail} /></div>
@@ -132,7 +133,7 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
           {productDetail.canWithdrawEarly && <Button startIcon={<PackageMinus size={16} />} onClick={() => { onClose(); navigate(`/my-withdrawals?${new URLSearchParams({ tab: 'withdraw', contractId: item.contractId, productId: productDetail.id })}`); }}>Rút hàng sớm</Button>}
           {productDetail.withdrawal && <Button variant="outline" onClick={() => { onClose(); navigate(`/my-withdrawals?${new URLSearchParams({ tab: 'requests', requestId: productDetail.withdrawal!.id })}`); }}>Theo dõi yêu cầu</Button>}
         </section>
-        <section aria-label="Thông tin bổ sung" className="rounded-xl border border-border bg-white p-4"><h4 className="font-bold text-brand-ink">Thông tin sản phẩm</h4><dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-xs text-muted">Thương hiệu</dt><dd className="mt-1 font-semibold text-ink">{productDetail.brandName || 'Chưa có thông tin'}</dd></div><div><dt className="text-xs text-muted">Danh mục</dt><dd className="mt-1 font-semibold text-ink">{productDetail.categoryName || 'Chưa có thông tin'}</dd></div><div><dt className="text-xs text-muted">Kích cỡ</dt><dd className="mt-1 font-semibold text-ink">{productDetail.size || 'Chưa có thông tin'}</dd></div><div><dt className="text-xs text-muted">Tình trạng</dt><dd className="mt-1 font-semibold text-ink">{productDetail.condition || 'Chưa có thông tin'}</dd></div></dl>{productDetail.description && <p className="mt-4 text-sm leading-relaxed text-text-secondary">{productDetail.description}</p>}<div className="mt-5 border-t border-border pt-4"><h4 className="mb-3 font-bold text-brand-ink">Ảnh sản phẩm</h4>{productDetail.imageUrls.length === 0 ? <p className="rounded-xl bg-surface-dashboard p-4 text-sm text-muted">Sản phẩm này chưa có ảnh để xem.</p> : imagesError ? <ErrorState title="Không thể tải ảnh sản phẩm" description="Vui lòng thử lại." onRetry={() => { setProductLoading(true); setProductRetryKey(key => key + 1); }} /> : galleryImages.length > 0 && <ProductImageGallery key={selectedProduct.id} productName={productDetail.name} images={galleryImages} />}</div></section>
+        <section aria-label="Thông tin bổ sung" className="rounded-xl border border-border bg-white p-4"><h4 className="font-bold text-brand-ink">Thông tin sản phẩm</h4><dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-xs text-muted">Thương hiệu</dt><dd className="mt-1 font-semibold text-ink">{productDetail.brandName || 'Chưa có thông tin'}</dd></div><div><dt className="text-xs text-muted">Danh mục sản phẩm</dt><dd className="mt-1 font-semibold text-ink">{productDetail.categoryName || 'Chưa có thông tin'}</dd></div><div><dt className="text-xs text-muted">Kích cỡ</dt><dd className="mt-1 font-semibold text-ink">{productDetail.size || 'Chưa có thông tin'}</dd></div><div><dt className="text-xs text-muted">Tình trạng</dt><dd className="mt-1 font-semibold text-ink">{productDetail.condition || 'Chưa có thông tin'}</dd></div></dl>{productDetail.description && <p className="mt-4 text-sm leading-relaxed text-text-secondary">{productDetail.description}</p>}<div className="mt-5 border-t border-border pt-4"><h4 className="mb-3 font-bold text-brand-ink">Ảnh sản phẩm</h4>{productDetail.imageUrls.length === 0 ? <p className="rounded-xl bg-surface-dashboard p-4 text-sm text-muted">Sản phẩm này chưa có ảnh để xem.</p> : imagesError ? <ErrorState title="Không thể tải ảnh sản phẩm" description="Vui lòng thử lại." onRetry={() => { setProductLoading(true); setProductRetryKey(key => key + 1); }} /> : galleryImages.length > 0 && <ProductImageGallery key={selectedProduct.id} productName={productDetail.name} images={galleryImages} />}</div></section>
         </> : null}
       </div> : <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface-dashboard p-4"><div><p className="text-xs font-medium text-muted">Mã hợp đồng</p><p className="mt-1 text-lg font-semibold tabular-nums text-brand-ink">{item.contractNumber}</p></div><Status value={item.status} labels={contractStatuses} /></div>
@@ -145,6 +146,25 @@ export function ConsignmentDetailsModal({ item, onClose, onPayoutConfirmed }: { 
         <section aria-label="Sản phẩm trong hợp đồng"><div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><h3 className="flex items-center gap-2 text-base font-bold text-brand-ink"><Package size={18} className="text-brand-highlight" /> Sản phẩm <span className="text-brand-highlight">({item.products.length})</span></h3></div>{item.products.length > PRODUCTS_PER_PAGE && <div className="w-full sm:w-64"><Input aria-label="Tìm sản phẩm" placeholder="Tìm tên hoặc mã sản phẩm" value={productQuery} onChange={event => { setProductQuery(event.target.value); setProductPage(1); }} startAdornment={<Search size={15} />} /></div>}</div><p className="mb-2 text-right text-xs text-muted sm:hidden">Vuốt ngang để xem đầy đủ bảng</p><Table className="!bg-white [&_th]:!px-3 [&_td]:!px-3" columns={columns} data={visibleProducts} rowKey="id" selectedRowKey={selectedProductId} selectionAppearance="accent" onRowClick={product => setSelectedProductId(product.id)} onRowDoubleClick={product => { setProductLoading(true); setProductDetail(null); setGalleryImages([]); setSelectedProductId(product.id); setMode('product'); }} emptyTitle={item.products.length ? 'Không tìm thấy sản phẩm' : 'Chưa có sản phẩm'} emptyMessage={item.products.length ? 'Thử tìm bằng tên hoặc mã khác.' : 'Hợp đồng này chưa có sản phẩm.'} />{productPages > 1 && <Pagination className="mt-4" page={productPage} totalPages={productPages} onPageChange={setProductPage} aria-label="Phân trang sản phẩm" />}</section>
       </div>}
     </Modal>
+    {documentUrl && document && document.contentType === 'application/pdf' && (
+      <PdfPreviewDialog
+        open={expandedDocPreview}
+        onClose={() => setExpandedDocPreview(false)}
+        previewUrl={documentUrl}
+        fileName={document.fileName || `Hợp đồng ${item.contractNumber}.pdf`}
+        downloadName={document.fileName}
+      />
+    )}
+    {documentUrl && document && document.contentType.startsWith('image/') && (
+      <ImageLightboxModal
+        open={expandedDocPreview}
+        onClose={() => setExpandedDocPreview(false)}
+        src={documentUrl}
+        alt={`Ảnh hợp đồng ${item.contractNumber}`}
+        title={`Tệp hợp đồng ${item.contractNumber}`}
+        downloadName={document.fileName}
+      />
+    )}
   </div>;
 }
 
@@ -251,7 +271,7 @@ function CustomerPayouts({
             const canDispute = payout.status === 'Transferred' && payout.disputeStatus !== 'Open';
 
             return (
-              <article key={payout.id} className="space-y-4 rounded-xl border border-border bg-paper p-4">
+              <article key={payout.id} className="space-y-4 rounded-xl border border-brand-border-soft bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-bold text-brand-ink">{payout.payoutNumber}</p>

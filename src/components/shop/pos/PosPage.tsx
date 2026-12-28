@@ -28,7 +28,7 @@ export const PosPage: React.FC<PosPageProps> = ({ initialSubTab }) => {
   return (
     <div className="space-y-3.5">
       <PageHeaderCard
-        title="Web POS Bán Hàng Trực Tiếp"
+        title="POS Bán Hàng"
         description="Quét mã vạch sản phẩm, kiểm tra điều kiện bán và thanh toán nhanh chóng."
         actions={
           <button

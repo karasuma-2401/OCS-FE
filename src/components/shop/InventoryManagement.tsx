@@ -45,6 +45,7 @@ import {
   DATA_TABLE_HEADER_CELL,
   DATA_TABLE_CELL,
   EmptyState,
+  ViewToggle,
   ErrorState,
   Input,
   ListCountSkeleton,
@@ -56,12 +57,14 @@ import {
 } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { useAutoSearch } from "@/hooks/useAutoSearch";
 import { StoreIntakeModal, StockCountModal } from "./inventory/StoreInventoryModals";
 import { InventoryEditModal } from "@/components/shop/InventoryEditModal";
 import { PosBarcodeScannerModal } from "@/components/shop/pos/PosBarcodeScannerModal";
 import { InventoryDetailPanel } from "@/components/shop/inventory/InventoryDetailPanel";
 import { InventoryLocationDrawer } from "@/components/shop/inventory/InventoryLocationDrawer";
 import { InventoryCheckbox } from "@/components/shop/inventory/InventoryCheckbox";
+import { ReportIncidentButton } from "@/components/shop/inventory/ReportIncidentButton";
 import {
   InventorySummaryStrip,
   type InventoryQuickFilter,
@@ -191,6 +194,7 @@ export function InventoryManagement() {
   const canRead = hasPermission("products.read");
   const canEditLocation = hasPermission("products.location.update");
   const canOffer = hasPermission("products.offer");
+  const canReportIncident = hasPermission("incidents.read") && hasPermission("incidents.create");
   const canManageLocations = hasPermission("products.locations.manage");
   const addLocation = (location: InventoryLocation) => setLocations((current) => [...current, location]);
 
@@ -210,16 +214,11 @@ export function InventoryManagement() {
     query || status || locationFilter || sourceType,
   );
 
-  // Debounce live search nhẹ 300ms khi gõ
-  useEffect(() => {
-    const trimmed = search.trim();
-    if (trimmed === query) return;
-    const timer = window.setTimeout(() => {
-      setPage(1);
-      setQuery(trimmed);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, query]);
+  const applyQuery = (next: string) => {
+    setPage(1);
+    setQuery(next);
+  };
+  useAutoSearch(search, query, applyQuery);
 
   // Tải thống kê KPI & danh sách vị trí (chỉ reload khi mở trang hoặc có thay đổi dữ liệu)
   useEffect(() => {
@@ -485,8 +484,7 @@ export function InventoryManagement() {
 
   function submitSearch(event: FormEvent) {
     event.preventDefault();
-    setPage(1);
-    setQuery(search.trim());
+    applyQuery(search.trim());
   }
 
   function handleQuickFilter(filter: InventoryQuickFilter) {
@@ -758,44 +756,16 @@ export function InventoryManagement() {
               <div className="flex flex-wrap items-center gap-2">
                 {canManageStore && <Button variant="outline" size="sm" onClick={() => setStoreModal("count")}>Kiểm kê</Button>}
                 <Button variant="outline" size="sm" startIcon={<Printer size={14} aria-hidden="true" />} onClick={() => navigate("/shop/inventory/barcode")}>In barcode</Button>
-                <div
-                  role="group"
-                  aria-label="Chế độ hiển thị"
-                  className="relative grid grid-cols-2 rounded-xl border border-border bg-surface-dashboard p-1"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
-                      viewMode === "grid" ? "translate-x-full" : "translate-x-0"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    aria-pressed={viewMode === "table"}
-                    onClick={() => switchViewMode("table")}
-                    className={`relative z-10 inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors duration-200 ${
-                      viewMode === "table"
-                        ? "text-brand-ink"
-                        : "text-muted hover:text-brand-ink"
-                    }`}
-                  >
-                    <List size={14} aria-hidden="true" />
-                    Bảng
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={viewMode === "grid"}
-                    onClick={() => switchViewMode("grid")}
-                    className={`relative z-10 inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors duration-200 ${
-                      viewMode === "grid"
-                        ? "text-brand-ink"
-                        : "text-muted hover:text-brand-ink"
-                    }`}
-                  >
-                    <LayoutGrid size={14} aria-hidden="true" />
-                    Lưới ảnh
-                  </button>
-                </div>
+                <ViewToggle
+                  size="sm"
+                  ariaLabel="Chế độ hiển thị"
+                  value={viewMode}
+                  onChange={switchViewMode}
+                  options={[
+                    { value: "table", label: "Bảng", icon: <List size={14} aria-hidden="true" /> },
+                    { value: "grid", label: "Lưới ảnh", icon: <LayoutGrid size={14} aria-hidden="true" /> },
+                  ]}
+                />
                 <Button
                   variant="outline"
                   size="sm"
@@ -853,9 +823,6 @@ export function InventoryManagement() {
               >
                 Quét mã
               </Button>
-              <Button type="submit" size="md">
-                Tìm kiếm
-              </Button>
             </form>
 
             {/* Bộ lọc 4 cột */}
@@ -894,7 +861,7 @@ export function InventoryManagement() {
                   },
                   ...locations.map((place) => ({
                     value: place.id,
-                    label: `${place.code} — ${place.name}${
+                    label: `${place.code} - ${place.name}${
                       place.productCount !== undefined
                         ? ` (${place.productCount})`
                         : ""
@@ -1022,18 +989,19 @@ export function InventoryManagement() {
               variant={viewMode === "grid" ? "products" : "table"}
               count={5}
               columns={6}
+              media
               label="Đang tải sản phẩm trong kho"
-              className="p-5 sm:p-6"
+              className={viewMode === "grid" ? "p-5 sm:p-6" : ""}
             />
           ) : loadError && !data ? (
-            <ErrorState className="!rounded-none !border-0 !bg-white"
+            <ErrorState 
                   title="Không thể tải danh sách"
                 description={loadError}
                 onRetry={() => setRefresh((current) => current + 1)}
               />
           ) : !data?.items.length ? (
             <EmptyState
-              className="rounded-none border-0 !bg-white"
+              
               icon={<PackageSearch size={24} aria-hidden="true" />}
               title={
                 hasFilters
@@ -1187,6 +1155,9 @@ export function InventoryManagement() {
                                     <MapPin size={12} aria-hidden="true" />
                                     {item.location?.code ?? "Chưa xếp"}
                                   </span>
+                                  {canReportIncident && (
+                                    <ReportIncidentButton product={item} disabled={busy} />
+                                  )}
                                   <button
                                     type="button"
                                     disabled={busy}
@@ -1305,7 +1276,7 @@ export function InventoryManagement() {
                                   <ProductThumb url={item.coverImageUrl} />
                                   <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <span className="truncate font-bold text-brand-ink">
+                                      <span className="min-w-0 break-words font-bold text-brand-ink">
                                         {item.name}
                                       </span>
                                       <span className="rounded-md bg-surface-dashboard px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
@@ -1390,11 +1361,16 @@ export function InventoryManagement() {
                                 onClick={(e) => e.stopPropagation()}
                                 onDoubleClick={(e) => e.stopPropagation()}
                               >
-                                <TableDetailButton
-                                  disabled={busy}
-                                  ariaLabel={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
-                                  onClick={() => selectProduct(item)}
-                                />
+                                <div className="inline-flex items-center gap-1.5">
+                                  <TableDetailButton
+                                    disabled={busy}
+                                    ariaLabel={`Xem chi tiết ${item.name}, barcode ${item.barcode}`}
+                                    onClick={() => selectProduct(item)}
+                                  />
+                                  {canReportIncident && (
+                                    <ReportIncidentButton product={item} disabled={busy} />
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           );
@@ -1501,9 +1477,7 @@ export function InventoryManagement() {
             canOffer={canOffer}
             canEditLocation={canEditLocation}
             canUpdatePrice={hasPermission("products.price.update")}
-            canReportIncident={
-              hasPermission("incidents.read") && hasPermission("incidents.create")
-            }
+            canReportIncident={canReportIncident}
             panelClassName={
               panelClosing ? "animate-inv-panel-out" : "animate-inv-panel-in"
             }
@@ -1558,7 +1532,7 @@ export function InventoryManagement() {
                   onChange={setBulkLocationId}
                   options={locations.map((place) => ({
                     value: place.id,
-                    label: `${place.code} — ${place.name}`,
+                    label: `${place.code} - ${place.name}`,
                   }))}
                 />
                 <Button
@@ -1643,7 +1617,7 @@ export function InventoryManagement() {
           setPage(1);
         }}
         onLocationCreated={(created) => {
-          toast.success(`Đã thêm vị trí ${created.code} — ${created.name}`);
+          toast.success(`Đã thêm vị trí ${created.code} - ${created.name}`);
           setRefresh((c) => c + 1);
         }}
       />
