@@ -93,13 +93,15 @@ export function resolveNotificationCategory(
 
   const combined = `${notification.title ?? ''} ${notification.content ?? ''}`.toLowerCase();
 
-  if (combined.includes('thu mua') || combined.includes('buyout')) {
+  if (combined.includes('thu mua') || combined.includes('mua đứt') || combined.includes('buyout')) {
     return 'Buyout';
   }
   if (
     combined.includes('thanh toán') ||
     combined.includes('giải ngân') ||
     combined.includes('quyết toán') ||
+    combined.includes('lệnh chi') ||
+    combined.includes('khiếu nại') ||
     combined.includes('vietqr') ||
     combined.includes('hóa đơn')
   ) {
@@ -116,7 +118,13 @@ export function resolveNotificationCategory(
   if (
     combined.includes('ký gửi') ||
     combined.includes('hợp đồng') ||
-    combined.includes('tiếp nhận')
+    combined.includes('tiếp nhận') ||
+    combined.includes('rút sớm') ||
+    combined.includes('rút hàng sớm') ||
+    combined.includes('sự cố') ||
+    combined.includes('bồi thường') ||
+    combined.includes('hết hạn') ||
+    combined.includes('quyên góp')
   ) {
     return 'Consignment';
   }
@@ -136,10 +144,20 @@ export function resolveNotificationTargetLink(
   isStaffOrAdmin: boolean,
 ): string {
   const category = resolveNotificationCategory(notification);
+  const combined = `${notification.title ?? ''} ${notification.content ?? ''}`.toLowerCase();
 
   if (isStaffOrAdmin) {
     if (notification.link && notification.link.startsWith('/shop')) {
       return notification.link === '/shop/buyout' ? '/shop/buyouts' : notification.link;
+    }
+    if (combined.includes('rút sớm') || combined.includes('rút hàng sớm')) {
+      return '/shop/withdrawals';
+    }
+    if (combined.includes('sự cố')) {
+      return '/shop/incidents';
+    }
+    if (combined.includes('hết hạn') || combined.includes('quyên góp')) {
+      return '/shop/expiry';
     }
     switch (category) {
       case 'Buyout':
@@ -159,6 +177,10 @@ export function resolveNotificationTargetLink(
       return '/my-consignments';
     }
     return notification.link;
+  }
+
+  if (combined.includes('rút sớm') || combined.includes('rút hàng sớm')) {
+    return '/my-withdrawals';
   }
 
   switch (category) {

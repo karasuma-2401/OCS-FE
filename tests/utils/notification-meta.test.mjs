@@ -35,6 +35,7 @@ const {
   getNotificationActionLabel,
   isNotificationToday,
   parseNotificationDetails,
+  resolveNotificationCategory,
   resolveNotificationTargetLink,
 } = moduleObject.exports;
 
@@ -138,5 +139,40 @@ test('parseNotificationDetails extracts structured fields for appointments and c
       'Lịch hẹn ký gửi mã APT-261117-1320 ngày 19/11/2026 của khách TS (0853596768) đã bị hủy. Lý do: Bận việc đột xuất.',
     ),
     'TS · #APT-261117-1320 · Ngày 19/11',
+  );
+});
+
+test('resolveNotificationCategory and resolveNotificationTargetLink handle buyout, withdrawal, incident, expiry, and payout flows', () => {
+  assert.equal(
+    resolveNotificationCategory({ category: null, type: 0, title: 'Phiếu mua đứt chờ duyệt', content: 'Phiếu BO-2026 đang chờ duyệt.' }),
+    'Buyout',
+  );
+  assert.equal(
+    resolveNotificationCategory({ category: null, type: 0, title: 'Yêu cầu rút hàng sớm mới', content: 'Khách gửi yêu cầu rút sớm RS-12345678.' }),
+    'Consignment',
+  );
+  assert.equal(
+    resolveNotificationCategory({ category: null, type: 0, title: 'Sự cố tại kho cần duyệt', content: 'Sản phẩm bị hỏng.' }),
+    'Consignment',
+  );
+  assert.equal(
+    resolveNotificationCategory({ category: null, type: 0, title: 'Khách khiếu nại lệnh chi', content: 'Lệnh chi PO-123 có khiếu nại.' }),
+    'Payment',
+  );
+  assert.equal(
+    resolveNotificationTargetLink({ category: 'Consignment', type: 0, title: 'Yêu cầu rút hàng sớm mới', content: '' }, true),
+    '/shop/withdrawals',
+  );
+  assert.equal(
+    resolveNotificationTargetLink({ category: 'Consignment', type: 0, title: 'Yêu cầu rút hàng sớm đã được duyệt', content: '' }, false),
+    '/my-withdrawals',
+  );
+  assert.equal(
+    resolveNotificationTargetLink({ category: 'Consignment', type: 0, title: 'Sự cố tại kho cần duyệt', content: '' }, true),
+    '/shop/incidents',
+  );
+  assert.equal(
+    resolveNotificationTargetLink({ category: 'Consignment', type: 0, title: 'Hàng hết hạn chờ trả khách', content: '' }, true),
+    '/shop/expiry',
   );
 });
