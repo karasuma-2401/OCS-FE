@@ -30,7 +30,7 @@ const interactiveTableFiles = [
   '../src/components/shop/IncidentManagement.tsx',
   '../src/components/shop/SettlementManagement.tsx',
   '../src/components/shop/ExpiryDetailsModal.tsx',
-  '../src/components/shared/WithdrawalRequestsTable.tsx',
+  '../src/components/withdrawals/WithdrawalRequestsTable.tsx',
   '../src/pages/ExpiryProcessingPage.tsx',
   '../src/pages/ContractDocumentsPage.tsx',
   '../src/pages/AppointmentSlotsPage.tsx',

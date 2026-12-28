@@ -1,8 +1,14 @@
 .git
 .github
+.agents
 .env
 .env*.local
+assets
+deploy
 dist
+docs
 node_modules
 npm-debug.log*
+tests
+vercel.json
 *.tsbuildinfo

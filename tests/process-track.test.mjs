@@ -24,16 +24,16 @@ function loadModule(path, mocks = {}) {
 }
 
 const { consignmentSteps } = loadModule('../src/data/consignmentSteps.ts');
-const { ProcessTrack087 } = loadModule('../src/components/customer/ProcessTrack087.tsx');
+const { ConsignmentProcessTrack } = loadModule('../src/components/customer/ConsignmentProcessTrack.tsx');
 const { LandingProcess } = loadModule('../src/components/customer/LandingProcess.tsx', {
   'react-router-dom': { Link: ({ children, to, ...props }) => React.createElement('a', { href: to, ...props }, children) },
   '@/data/consignmentSteps': { consignmentSteps },
-  '@/components/customer/ProcessTrack087': { ProcessTrack087 },
+  '@/components/customer/ConsignmentProcessTrack': { ConsignmentProcessTrack },
 });
 
-test('ProcessTrack087 renders OCS consignment steps inside scoped u087 track with progressbar semantics', () => {
+test('ConsignmentProcessTrack renders OCS consignment steps inside scoped u087 track with progressbar semantics', () => {
   const html = renderToStaticMarkup(
-    React.createElement(ProcessTrack087, { steps: consignmentSteps, active: false }),
+    React.createElement(ConsignmentProcessTrack, { steps: consignmentSteps, active: false }),
   );
   assert.match(html, /class="u087"/);
   assert.match(html, /role="progressbar"/);
@@ -48,7 +48,7 @@ test('ProcessTrack087 renders OCS consignment steps inside scoped u087 track wit
   assert.doesNotMatch(html, /Next step|Watch again|Order LM-0428/);
 });
 
-test('LandingProcess keeps section heading and integrates ProcessTrack087', () => {
+test('LandingProcess keeps section heading and integrates ConsignmentProcessTrack', () => {
   const html = renderToStaticMarkup(React.createElement(LandingProcess));
   assert.match(html, /id="ky-gui"/);
   assert.match(html, /Quy trình ký gửi/);

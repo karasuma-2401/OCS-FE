@@ -90,8 +90,6 @@ export const settlementsApi = {
     if (!proofPath) throw new Error('Ảnh chứng từ phải được tải lên khu vực riêng tư.');
     return (await apiClient.post<Payout>(`/settlements/payouts/${encodeURIComponent(id)}/transfer`, { proofUrl: proofPath, bankTransactionReference })).data;
   },
-  async customerPayouts() { return (await apiClient.get<Payout[]>('/customer/payouts')).data; },
-  async confirmReceived(id: string) { return (await apiClient.post<Payout>(`/customer/payouts/${encodeURIComponent(id)}/confirm-received`)).data; },
   async readProof(payoutId: string, customer = false) {
     const path = customer ? `/customer/payouts/${encodeURIComponent(payoutId)}/proof` : `/settlements/payouts/${encodeURIComponent(payoutId)}/proof`;
     return (await apiClient.get<Blob>(path, { responseType: 'blob' })).data;

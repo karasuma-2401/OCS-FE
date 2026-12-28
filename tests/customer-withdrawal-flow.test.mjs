@@ -48,7 +48,7 @@ test('staff opens shared VietQR instead of manually confirming transfer and refr
   let row = { id: 'request', status: 'Approved', paymentStatus: 'Unpaid', totalPenaltyAmount: 3000,
     requestedAt: '2026-11-25T01:00:00Z', approvedAt: '2026-11-25T01:01:00Z', items: [] };
   const ui = shared(capture);
-  const component = load('../src/components/shared/WithdrawalDetailsModal.tsx', {
+  const component = load('../src/components/withdrawals/WithdrawalDetailsModal.tsx', {
     react: { ...state.react, useId: () => 'payment-form' }, 'lucide-react': icons,
     '@/api/withdrawalPayments': { withdrawalPaymentApi: () => ({}) },
     '@/components/shop/pos/VietQrPaymentModal': { VietQrPaymentModal: props => { qr = props; return null; } },
@@ -87,8 +87,8 @@ test('customer tabs preselect the linked product, preserve selection and show tr
       '@/api/earlyWithdrawals': { earlyWithdrawalsApi: { eligible: async () => [eligible], detail: async () => ({ id: 'request-1' }) } },
       '@/components/shared': shared(capture),
       '@/components/shop/ListFilterChips': { ListFilterChips: () => null },
-      '@/components/shared/WithdrawalRequestsTable': { WithdrawalRequestsTable: () => { history = true; return React.createElement('div', null, 'request-history'); } },
-      '@/components/shared/WithdrawalDetailsModal': { WithdrawalDetailsModal: props => { detail = props; return null; } },
+      '@/components/withdrawals/WithdrawalRequestsTable': { WithdrawalRequestsTable: () => { history = true; return React.createElement('div', null, 'request-history'); } },
+      '@/components/withdrawals/WithdrawalDetailsModal': { WithdrawalDetailsModal: props => { detail = props; return null; } },
       '@/components/customer/CreateWithdrawalModal': { CreateWithdrawalModal: props => { create = props; return null; } },
       '@/utils/earlyWithdrawals': load('../src/utils/earlyWithdrawals.ts', {}),
     }).CustomerEarlyWithdrawalsPage;

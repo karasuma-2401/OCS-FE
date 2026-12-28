@@ -29,7 +29,7 @@ const base = {
   items: [{ productId: 'p1', name: 'Áo sơ mi', contractNumber: 'KG-001', listedPrice: 250000, penaltyRate: 10, penaltyAmount: 25000 }],
 };
 function render(item, customer, permissions = []) {
-  const component = compile('../src/components/shared/WithdrawalDetailsModal.tsx', {
+  const component = compile('../src/components/withdrawals/WithdrawalDetailsModal.tsx', {
     'lucide-react': new Proxy({}, { get: () => () => null }),
     react: { ...React, useState: value => [value === true ? false : value, () => {}], useEffect: () => {} },
     '@/api/withdrawalPayments': { withdrawalPaymentApi: () => ({}) },
@@ -80,7 +80,7 @@ test('request table stays compact and leaves explanations in Details; only Detai
     items: [base.items[0], { ...base.items[0], productId: 'p2', name: 'Quần', contractNumber: 'KG-002' }, { ...base.items[0], productId: 'p3' }] };
   for (const customer of [true, false]) {
     let table; let opened; const actions = []; let slot = 0;
-    const component = compile('../src/components/shared/WithdrawalRequestsTable.tsx', {
+    const component = compile('../src/components/withdrawals/WithdrawalRequestsTable.tsx', {
       react: { ...React, useState: value => [slot++ === 0 ? [row] : value === true ? false : value, () => {}], useEffect: () => {} },
       'lucide-react': new Proxy({}, { get: () => () => null }),
       '@/api/withdrawalPayments': { withdrawalPaymentApi: () => ({}) },

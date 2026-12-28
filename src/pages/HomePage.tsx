@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { FeaturedLightbox061 } from '@/components/customer/FeaturedLightbox061';
+import { FeaturedShowcaseLightbox } from '@/components/customer/FeaturedShowcaseLightbox';
 import { CtaCard425 } from '@/components/customer/CtaCard425';
 import { ProductDetailModal } from '@/components/customer/ProductDetailModal';
 import { LandingProcess } from '@/components/customer/LandingProcess';
@@ -156,7 +156,7 @@ export function HomePage() {
               `}>Khám phá danh mục</Link>
             </div>
           ) : (
-            <FeaturedLightbox061
+            <FeaturedShowcaseLightbox
               products={featuredProducts}
               onSelectProduct={handleSelectProduct}
             />

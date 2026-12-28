@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import './ProcessTrack087.css';
+import './ConsignmentProcessTrack.css';
 
 export interface ProcessStepItem {
   number: string;
@@ -11,7 +11,7 @@ export interface ProcessStepItem {
   icon: LucideIcon;
 }
 
-export interface ProcessTrack087Props {
+export interface ConsignmentProcessTrackProps {
   steps: ReadonlyArray<ProcessStepItem>;
   active: boolean;
 }
@@ -20,7 +20,7 @@ const STEP_INTERVAL_MS = 500;
 const DRIVE_DURATION_MS = 500;
 const LOOP_PAUSE_MS = 2000;
 
-export function ProcessTrack087({ steps, active }: ProcessTrack087Props) {
+export function ConsignmentProcessTrack({ steps, active }: ConsignmentProcessTrackProps) {
   const lineRef = useRef<HTMLSpanElement>(null);
   const [trackWidth, setTrackWidth] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);

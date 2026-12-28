@@ -1,4 +1,4 @@
-import { apiClient, resolveImageUrl } from './client';
+import { apiClient } from './client';
 import type { CommissionTierRates } from './systemConfig';
 import type { ContractLayout } from '@/utils/contractLayout';
 import type { ContractNode } from '@/utils/contractDocument';
@@ -57,13 +57,6 @@ interface PagedBrandsResponse {
   totalCount: number;
 }
 
-export const DEFAULT_CATEGORIES: CategoryOption[] = [
-  { id: '30000000-0000-0000-0000-000000000001', name: 'Áo khoác' },
-  { id: '30000000-0000-0000-0000-000000000002', name: 'Đầm & Váy' },
-  { id: '30000000-0000-0000-0000-000000000003', name: 'Quần & Jeans' },
-  { id: '30000000-0000-0000-0000-000000000004', name: 'Phụ kiện' },
-];
-
 export const DEFAULT_BRANDS: BrandOption[] = [
   {
     id: '40000000-0000-0000-0000-000000000099',
@@ -100,33 +93,6 @@ export const DEFAULT_BRANDS: BrandOption[] = [
     defaultCommissionRate: 20,
     isActive: true,
   },
-];
-
-export const COMMON_MATERIALS = [
-  'Cotton',
-  'Lụa (Silk)',
-  'Denim',
-  'Len (Wool)',
-  'Da thật (Leather)',
-  'Da nhân tạo (PU)',
-  'Kaki',
-  'Nỉ / Dạ',
-  'Polyester',
-  'Vải đũi (Linen)',
-  'Ren (Lace)',
-  'Khác',
-];
-
-export const COMMON_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'FreeSize', 'Khác'];
-
-export const REJECTION_REASONS = [
-  'Độ mới dưới 80% (không đạt chuẩn ký gửi)',
-  'Hàng có vết ố / rách sờn không khắc phục được',
-  'Tem mác bị cắt mất, không kiểm chứng được xuất xứ',
-  'Nghi ngờ hàng nhái / vi phạm bản quyền thương hiệu',
-  'Danh mục hoặc kiểu dáng lỗi thời, cửa hàng ngưng nhận',
-  'Khách không đồng ý với mức giá niêm yết hoặc hoa hồng',
-  'Lý do khác (ghi rõ bên dưới)',
 ];
 
 export function getTierDefaultCommissionRate(tier?: BrandTierType, tiers?: CommissionTierRates): number {
@@ -271,37 +237,5 @@ export const consignmentApi = {
       await apiClient.delete('/consignments/draft/walkin');
     } catch {
     }
-  },
-
-  async uploadProductImage(
-    file: File,
-    folder: 'products' | 'inspections' = 'inspections',
-  ): Promise<{ url: string; id: string; fileName?: string; size?: number; contentType?: string }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await apiClient.post<{
-      id?: string;
-      url: string;
-      fileName?: string;
-      size?: number;
-      contentType?: string;
-    }>(`/storage/upload?folder=${folder}`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-
-    return {
-      url: resolveImageUrl(response.data.url),
-      id: response.data.id || crypto.randomUUID(),
-      fileName: response.data.fileName,
-      size: response.data.size,
-      contentType: response.data.contentType,
-    };
-  },
-
-  async deleteProductImage(_urlOrKey: string): Promise<void> {
-    // Chính sách bảo toàn dữ liệu R2: Cho phép upload ảnh nhưng bảo lưu vĩnh viễn trên R2 (không xóa tệp vật lý)
-    return Promise.resolve();
   },
 };

@@ -5,8 +5,8 @@ import { ClipboardList, PackageMinus, RefreshCw, Search, X } from 'lucide-react'
 import { earlyWithdrawalsApi, type EarlyWithdrawal, type EligibleWithdrawalProduct } from '@/api/earlyWithdrawals';
 import { AlertBanner, Button, DataTableCard, EmptyState, ErrorState, Input, ListCountSkeleton, Modal, PageHeaderCard, SkeletonLoading, Table, type TableColumn } from '@/components/shared';
 import { ListFilterChips } from '@/components/shop/ListFilterChips';
-import { WithdrawalRequestsTable } from '@/components/shared/WithdrawalRequestsTable';
-import { WithdrawalDetailsModal } from '@/components/shared/WithdrawalDetailsModal';
+import { WithdrawalRequestsTable } from '@/components/withdrawals/WithdrawalRequestsTable';
+import { WithdrawalDetailsModal } from '@/components/withdrawals/WithdrawalDetailsModal';
 import { CreateWithdrawalModal } from '@/components/customer/CreateWithdrawalModal';
 import { useAutoSearch } from '@/hooks/useAutoSearch';
 import { withdrawalDate, withdrawalError, withdrawalEstimate, withdrawalMoney } from '@/utils/earlyWithdrawals';

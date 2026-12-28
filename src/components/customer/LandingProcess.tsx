@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { consignmentSteps } from '@/data/consignmentSteps';
-import { ProcessTrack087 } from '@/components/customer/ProcessTrack087';
+import { ConsignmentProcessTrack } from '@/components/customer/ConsignmentProcessTrack';
 
 export function LandingProcess() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -28,7 +28,7 @@ export function LandingProcess() {
         <span className="landing-eyebrow inline-flex items-center gap-2 text-xs font-semibold text-brand-highlight [&>span]:h-0.5 [&>span]:w-6 [&>span]:bg-brand-pink">Quy trình ký gửi</span>
         <h2 id="landing-process-title">Ký gửi gọn gàng.<br />Bắt đầu thật dễ.</h2>
       </div>
-      <ProcessTrack087 steps={consignmentSteps} active={visible} />
+      <ConsignmentProcessTrack steps={consignmentSteps} active={visible} />
     </section>
   );
 }

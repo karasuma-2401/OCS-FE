@@ -69,14 +69,6 @@ export interface ResendOtpResponse {
   continuationToken: string;
 }
 
-// Deprecated: kept temporarily for backwards compatibility with existing UI types
-export interface AuthResponse {
-  accessToken?: string;
-  refreshToken?: string;
-  expiresIn: number;
-  user: User;
-}
-
 export interface Product {
   id: string;
   sku: string;
@@ -182,25 +174,6 @@ export interface Notification {
   link?: string | null;
   sentAt: string;
   isRead: boolean;
-}
-
-export interface ConsignmentContract {
-  id: string;
-  contractNumber: string;
-  consignorName: string;
-  consignorPhone: string;
-  commissionRate: number;
-  startDate: string;
-  endDate: string;
-  status: 'Draft' | 'Active' | 'Settled' | 'Terminated';
-  itemCount: number;
-  totalSoldAmount: number;
-  totalPayoutAmount: number;
-}
-
-export interface CartItem {
-  product: Product;
-  quantity: number;
 }
 
 export type BrandTierType = 'NoBrand' | 'LocalBrand' | 'Commercial' | 'Luxury';

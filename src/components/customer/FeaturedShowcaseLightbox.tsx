@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Shirt } from 'lucide-react';
 import { formatVndPrice, type PublicProduct } from '@/api/products';
-import './FeaturedLightbox061.css';
+import './FeaturedShowcaseLightbox.css';
 
-export interface FeaturedLightbox061Props {
+export interface FeaturedShowcaseLightboxProps {
   products: PublicProduct[];
   onSelectProduct: (product: PublicProduct) => void;
 }
@@ -17,10 +17,10 @@ interface RectBox {
   h: number;
 }
 
-export function FeaturedLightbox061({
+export function FeaturedShowcaseLightbox({
   products,
   onSelectProduct,
-}: FeaturedLightbox061Props) {
+}: FeaturedShowcaseLightboxProps) {
   const withCover = products.filter((p) => Boolean(p.coverImageUrl));
   const items = (withCover.length > 0 ? withCover : products).slice(0, 3);
 

@@ -56,9 +56,4 @@ export const storageApi = {
       url: resolveImageUrl(response.data.url),
     };
   },
-
-  async deleteImage(_urlOrKey: string): Promise<void> {
-    // Chính sách bảo toàn dữ liệu R2: Cho phép upload ảnh nhưng bảo lưu vĩnh viễn trên R2 (không xóa tệp vật lý)
-    return Promise.resolve();
-  },
 };

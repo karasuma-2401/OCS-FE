@@ -95,11 +95,8 @@ test('shared button preserves button type, loading and disabled behavior', () =>
   assert.match(excelHtml, /text-excel/);
 });
 
-test('table renders rows and empty state; legacy ui exports the same components', () => {
+test('table renders rows and empty state', () => {
   const { Table } = loadComponent('Table');
-  const ui = loadComponent('ui');
-  assert.equal(ui.Table, Table);
-  assert.equal(ui.Input, loadComponent('Input').Input);
   const columns = [{ key: 'name', header: 'Tên', accessor: 'name' }];
   const table = renderToStaticMarkup(React.createElement(Table, { columns, data: [{ name: 'Áo khoác' }] }));
   const empty = renderToStaticMarkup(React.createElement(Table, { columns, data: [], emptyTitle: 'Không có sản phẩm' }));

@@ -63,10 +63,6 @@ export async function searchMyConsignments(filters: ConsignmentSearchFilters, si
   const response = await apiClient.get<ConsignmentSearchResponse>('/customers/me/consignments/search', { params: filters, signal });
   return response.data;
 }
-export async function getMyConsignments(): Promise<Consignment[]> {
-  const response = await apiClient.get<Consignment[]>('/customers/me/consignments');
-  return response.data;
-}
 
 export async function getConsignmentDocument(contractId: string): Promise<Blob> {
   const response = await apiClient.get<Blob>(`/customers/me/consignments/${encodeURIComponent(contractId)}/document`, {

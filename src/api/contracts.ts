@@ -170,9 +170,6 @@ export async function getContractPdf(id: string): Promise<Blob> {
   const response = await apiClient.get<Blob>(`/contracts/${encodeURIComponent(id)}/pdf`, { responseType: 'blob' });
   return response.data;
 }
-export async function getContractDocument(id: string): Promise<Blob> {
-  return (await apiClient.get<Blob>(`/contracts/${encodeURIComponent(id)}/document`, { responseType: 'blob' })).data;
-}
 export async function getContractDetail(id: string): Promise<ContractDetail> {
   const mapData = (raw: any): ContractDetail => {
     const productsRaw = raw.products || raw.Products || [];
@@ -309,7 +306,4 @@ export async function previewContract(request: CreateContractRequest): Promise<B
 }
 export async function previewContractWeb(request: CreateContractRequest): Promise<string> {
   return (await apiClient.post<{ terms: string }>('/contracts/preview-web', request)).data.terms;
-}
-export async function previewContractWord(request: CreateContractRequest): Promise<Blob> {
-  return postPdf('/contracts/preview?format=word', request);
 }
