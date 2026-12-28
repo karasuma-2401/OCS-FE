@@ -118,7 +118,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
   }
 
   return (
-    <div className={SHOP_FRAME_CLASS}>
+    <div className={`${SHOP_FRAME_CLASS} ${activeTab === 'pos' ? 'xl:h-dvh xl:overflow-hidden xl:pb-0' : ''}`}>
       <ShopNavBar
         activeItem={activeTab}
         showAccounts={canOpenScreen('accounts')}
@@ -145,7 +145,7 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
         }}
       />
 
-      <main className={SHOP_MAIN_CLASS}>
+      <main className={`${SHOP_MAIN_CLASS} ${activeTab === 'pos' ? 'xl:h-full xl:pb-3' : ''}`}>
         {logoutError && <p role="alert" className="mb-4 text-sm text-state-danger">Không thể đăng xuất. Vui lòng thử lại.</p>}
         <CustomerReturnButton />
         <Suspense fallback={<ShopPageSkeleton page={activeTab} />}>
