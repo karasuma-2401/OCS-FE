@@ -162,8 +162,8 @@ test('AlertBanner and Toast support semantic variants, actions, and accessibilit
   const brandToastHtml = renderToStaticMarkup(
     React.createElement(Toast, {
       variant: 'brand',
-      title: 'Ưu đãi mới',
-      message: 'Giảm 5% phí ký gửi',
+      title: 'Thông báo mới',
+      message: 'Cập nhật trạng thái ký gửi',
       showProgress: true,
       durationMs: 4000,
       action: { label: 'Xem ngay', onClick() {} },
@@ -171,7 +171,7 @@ test('AlertBanner and Toast support semantic variants, actions, and accessibilit
   );
   assert.match(brandToastHtml, /role="status"/);
   assert.match(brandToastHtml, /aria-live="polite"/);
-  assert.match(brandToastHtml, /Ưu đãi mới/);
+  assert.match(brandToastHtml, /Thông báo mới/);
   assert.match(brandToastHtml, /Xem ngay/);
   assert.match(brandToastHtml, /toast-progress 4000ms linear/);
 
