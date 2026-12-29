@@ -181,16 +181,16 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
 
   const validateDraft = (cfg: SystemConfig): string | null => {
     if (!Number.isInteger(cfg.consignmentDurationDays) || cfg.consignmentDurationDays < 1 || cfg.consignmentDurationDays > MAX_CONSIGNMENT_DAYS) {
-      return `Thời hạn ký gửi mặc định phải là số nguyên từ 1 đến ${MAX_CONSIGNMENT_DAYS} ngày.`;
+      return `Thời hạn ký gửi phải là số nguyên từ 1 đến ${MAX_CONSIGNMENT_DAYS} ngày.`;
     }
     if (!Number.isInteger(cfg.appointmentSlotMaxCustomers) || cfg.appointmentSlotMaxCustomers < 1 || cfg.appointmentSlotMaxCustomers > MAX_SLOT_CUSTOMERS) {
       return `Số khách tối đa mỗi khung giờ phải là số nguyên từ 1 đến ${MAX_SLOT_CUSTOMERS}.`;
     }
     if (!Number.isInteger(cfg.payoutAutoConfirmHours) || cfg.payoutAutoConfirmHours < 1 || cfg.payoutAutoConfirmHours > 720) {
-      return 'Thời gian Auto-confirm tất toán phải là số nguyên từ 1 đến 720 giờ.';
+      return 'Thời gian tự xác nhận tất toán phải là số nguyên từ 1 đến 720 giờ.';
     }
     if (Number.isNaN(cfg.earlyWithdrawalFeeRate) || cfg.earlyWithdrawalFeeRate < 0 || cfg.earlyWithdrawalFeeRate > 100) {
-      return 'Phí rút sớm mặc định phải nằm trong khoảng 0–100%.';
+      return 'Phí rút sớm phải nằm trong khoảng 0–100%.';
     }
     const tierValues = Object.values(cfg.commissionTierRates);
     if (tierValues.some(v => Number.isNaN(v) || v < 0 || v > 100)) {
@@ -263,8 +263,8 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
     <div className="space-y-4">
       <PageHeaderCard
         icon={<Settings2 size={24} aria-hidden="true" />}
-        title="Cấu hình tham số hệ thống"
-        description="Thiết lập mặc định khi ký gửi, số khách mỗi khung giờ, hoa hồng, phí rút sớm, thời gian xác nhận tất toán và tự duyệt thu mua đứt."
+        title="Cấu hình tham số"
+        description="Giá trị mặc định dùng chung cho cửa hàng."
         actions={
           <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" size="sm" startIcon={<RotateCcw size={15} />} onClick={() => { setNeedsReload(false); void load(); void loadApproval(); }} disabled={loading || approvalLoading || saving}>
@@ -287,12 +287,12 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         <SkeletonLoading variant="cards" count={2} label="Đang tải cấu hình hệ thống..." />
       ) : draft ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="!bg-surface-default !p-5" title="Hợp đồng ký gửi" description="Điền sẵn khi lập hợp đồng ký gửi, dùng chung cho mọi mẫu. Hợp đồng đã tạo không thay đổi.">
+          <Card className="!bg-surface-default !p-5" title="Hợp đồng ký gửi" description="Chỉ áp dụng cho hợp đồng mới.">
             <div className="grid items-start gap-4 sm:grid-cols-2">
               <Input
                 type="number"
-                label="Thời hạn ký gửi mặc định (ngày)"
-                helperText={`Từ 1 đến ${MAX_CONSIGNMENT_DAYS} ngày.`}
+                label="Thời hạn ký gửi (ngày)"
+                helperText={`1–${MAX_CONSIGNMENT_DAYS} ngày`}
                 min={1}
                 max={MAX_CONSIGNMENT_DAYS}
                 disabled={!canUpdate || saving}
@@ -300,7 +300,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
                 onChange={e => setDraft({ ...draft, consignmentDurationDays: e.target.value })}
               />
               <Combobox
-                label="Xử lý mặc định khi hết hạn"
+                label="Khi hết hạn"
                 disabled={!canUpdate || saving}
                 options={EXPIRY_OPTIONS}
                 value={draft.consignmentExpiryHandling}
@@ -309,11 +309,11 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
             </div>
           </Card>
 
-          <Card className="!bg-surface-default !p-5" title="Khung giờ hẹn" description="Điền sẵn khi thêm khung giờ mới. Khung giờ đã có giữ nguyên số khách của nó.">
+          <Card className="!bg-surface-default !p-5" title="Khung giờ hẹn" description="Chỉ áp dụng cho khung giờ mới.">
             <Input
               type="number"
-              label="Số khách tối đa mặc định mỗi khung giờ"
-              helperText={`Từ 1 đến ${MAX_SLOT_CUSTOMERS} khách.`}
+              label="Số khách tối đa mỗi khung giờ"
+              helperText={`1–${MAX_SLOT_CUSTOMERS} khách`}
               min={1}
               max={MAX_SLOT_CUSTOMERS}
               disabled={!canUpdate || saving}
@@ -327,8 +327,8 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
               <Input
                 type="number"
                 step="0.5"
-                label="Phí rút hàng sớm mặc định (%)"
-                helperText="Tỷ lệ phần trăm tính trên giá niêm yết khi rút sớm (0 – 100%)."
+                label="Phí rút hàng sớm (%)"
+                helperText="0–100%, tính trên giá niêm yết"
                 min={0}
                 max={100}
                 disabled={!canUpdate || saving}
@@ -337,8 +337,8 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
               />
               <Input
                 type="number"
-                label="Thời gian Auto-confirm tất toán (giờ)"
-                helperText="Số giờ sau khi chuyển khoản để Hangfire tự hoàn tất nếu không có khiếu nại mở (1 – 720 giờ)."
+                label="Tự xác nhận tất toán sau (giờ)"
+                helperText="1–720 giờ từ lúc chuyển khoản, nếu không có khiếu nại"
                 min={1}
                 max={720}
                 disabled={!canUpdate || saving}
@@ -348,7 +348,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
             </div>
           </Card>
 
-          <Card className="!bg-surface-default !p-5" title="Hoa hồng mặc định theo hạng thương hiệu (%)">
+          <Card className="!bg-surface-default !p-5" title="Hoa hồng theo hạng thương hiệu (%)">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
                 type="number"
@@ -434,7 +434,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         }
       >
         <p className="text-sm text-ink">
-          Lưu tất cả thay đổi về tham số hệ thống và tự duyệt thu mua đứt. Cấu hình mới áp dụng cho các giao dịch mới và được ghi lại trong Nhật ký quản trị. Bạn chắc chắn muốn lưu?
+          Cấu hình mới chỉ áp dụng cho các giao dịch mới.
         </p>
       </Modal>
     </div>

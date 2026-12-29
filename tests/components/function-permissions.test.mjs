@@ -17,9 +17,9 @@ function compile(path, mocks = {}) {
 
 const Wrap = ({ children }) => React.createElement('div', null, children);
 
-function render(permissions, role, { draft = [], confirmSave = false } = {}) {
-  const roles = [{ id: role, code: role, name: role, isProtected: role === 'Admin', permissionCodes: [] }];
-  const slots = [permissions, roles, role, draft, '', false, false, null, null, confirmSave];
+function render(permissions, role, { draft = [], confirmSave = false, isBuiltIn = true } = {}) {
+  const roles = [{ id: role, code: role, name: role, isProtected: role === 'Admin', isBuiltIn, accountCount: 0, permissionCodes: [] }];
+  const slots = [permissions, roles, role, draft, '', false, false, null, confirmSave];
   let cursor = 0;
   const { FunctionPermissions } = compile('../../src/components/shop/FunctionPermissions.tsx', {
     react: { ...React, useEffect: () => {}, useState: initial => [cursor < slots.length ? slots[cursor++] : initial, () => {}] },
@@ -27,6 +27,7 @@ function render(permissions, role, { draft = [], confirmSave = false } = {}) {
     '@/api/auth': {}, '@/api/rolePermissions': {},
     '@/auth/permissions': compile('../../src/auth/permissions.ts'),
     '@/context/AuthContext': { useAuth: () => ({ user: null }) },
+    '@/context/ToastContext': { useToast: () => ({ success: () => {} }) },
     '@/components/shared': new Proxy({}, { get: (_, key) => key === 'Modal' ? ({ open, children }) => open ? React.createElement('div', null, children) : null : Wrap }),
   });
   return renderToStaticMarkup(React.createElement(FunctionPermissions));
@@ -50,6 +51,17 @@ test('granting shop permissions to customers warns before saving', () => {
   assert.match(render(permissions, 'Customer', { draft: ['products.read'], confirmSave: true }), warning);
   assert.doesNotMatch(render(permissions, 'Customer', { draft: ['appointments.create'], confirmSave: true }), warning);
   assert.doesNotMatch(render(permissions, 'Staff', { draft: ['products.read'], confirmSave: true }), warning);
+});
+
+test('the save bar shows only with unsaved changes and only custom roles can be deleted', () => {
+  const permissions = [permission('products.read')];
+  const bar = /Có thay đổi chưa lưu/;
+  assert.doesNotMatch(render(permissions, 'Staff'), bar);
+  assert.match(render(permissions, 'Staff', { draft: ['products.read'] }), bar);
+  assert.doesNotMatch(render(permissions, 'Staff'), /Xóa vai trò/);
+  const custom = render(permissions, 'KeToan', { isBuiltIn: false });
+  assert.match(custom, /Xóa vai trò/);
+  assert.match(custom, /Sửa mô tả vai trò KeToan/);
 });
 
 test('permission groups never show the raw English prefix', () => {

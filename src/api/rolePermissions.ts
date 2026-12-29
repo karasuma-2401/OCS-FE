@@ -14,6 +14,10 @@ export interface RolePermissions {
   description: string | null;
   permissionCodes: string[];
   isProtected: boolean;
+  /** Vai trò có sẵn, không xóa được. */
+  isBuiltIn: boolean;
+  /** Số tài khoản đang giữ vai trò; phải bằng 0 mới xóa được. */
+  accountCount: number;
 }
 
 /** Vai trò có thể gán cho tài khoản nội bộ. */
@@ -38,6 +42,12 @@ export const rolePermissionsApi = {
   async create(input: { name: string; description: string | null }) {
     const { data } = await apiClient.post<RolePermissions>('/roles', input);
     return data;
+  },
+  async updateDescription(roleId: string, description: string | null) {
+    await apiClient.patch<void>(`/roles/${roleId}`, { description });
+  },
+  async remove(roleId: string) {
+    await apiClient.delete<void>(`/roles/${roleId}`);
   },
   async update(roleId: string, permissionCodes: string[], expectedPermissionCodes: string[]) {
     const { data } = await apiClient.put<RolePermissions>(`/roles/${roleId}/permissions`, { permissionCodes, expectedPermissionCodes });

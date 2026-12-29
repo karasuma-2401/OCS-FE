@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Check, Plus, RotateCcw, Search, ShieldCheck } from 'lucide-react';
+import { Check, Pencil, Plus, RotateCcw, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { AlertBanner, Badge, Button, Card, EmptyState, ErrorState, Input, PageHeaderCard, SkeletonLoading, Modal } from '@/components/shared';
 import { rolePermissionsApi, type FunctionPermission, type RolePermissions } from '@/api/rolePermissions';
 import { parseProblemDetails } from '@/api/auth';
 import { hasShopAccess, isCustomerPermission } from '@/auth/permissions';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 const groupNames: Record<string, string> = {
   accounts: 'Tài khoản',
@@ -31,6 +32,7 @@ function groupName(code: string) {
 
 export function FunctionPermissions() {
   const { user, revalidateSession } = useAuth();
+  const toast = useToast();
   const [permissions, setPermissions] = useState<FunctionPermission[]>([]);
   const [roles, setRoles] = useState<RolePermissions[]>([]);
   const [activeRoleId, setActiveRoleId] = useState<string | null>(null);
@@ -39,13 +41,13 @@ export function FunctionPermissions() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [confirmSave, setConfirmSave] = useState(false);
   const [pendingRoleId, setPendingRoleId] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [newRole, setNewRole] = useState({ name: '', description: '' });
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState('');
+  /** Không có id là đang thêm vai trò; có id là đang sửa mô tả của vai trò đó. */
+  const [roleForm, setRoleForm] = useState<{ id?: string; name: string; description: string } | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [roleBusy, setRoleBusy] = useState(false);
+  const [roleError, setRoleError] = useState('');
 
   const activeRole = roles.find(role => role.id === activeRoleId);
   const selectedCodes = useMemo(() => new Set(draft), [draft]);
@@ -98,39 +100,69 @@ export function FunctionPermissions() {
       setPendingRoleId(roleId);
       return;
     }
-    const role = roles.find(item => item.id === roleId);
-    setActiveRoleId(roleId);
-    setDraft(role?.permissionCodes ?? []);
-    setSearch('');
-    setNotice(null);
+    showRole(roles.find(item => item.id === roleId));
   }
 
-  async function createRole(event: FormEvent) {
+  function showRole(role: RolePermissions | undefined) {
+    setActiveRoleId(role?.id ?? null);
+    setDraft(role?.permissionCodes ?? []);
+    setSearch('');
+  }
+
+  function openRoleForm(role?: RolePermissions) {
+    setRoleForm({ id: role?.id, name: role?.name ?? '', description: role?.description ?? '' });
+    setRoleError('');
+  }
+
+  async function submitRoleForm(event: FormEvent) {
     event.preventDefault();
-    const name = newRole.name.trim();
-    if (creating || !name) return;
-    setCreating(true);
-    setCreateError('');
+    if (!roleForm || roleBusy || !roleForm.name.trim()) return;
+    const description = roleForm.description.trim() || null;
+    setRoleBusy(true);
+    setRoleError('');
     try {
-      const created = await rolePermissionsApi.create({ name, description: newRole.description.trim() || null });
-      setRoles(current => [...current, created]);
-      setCreateOpen(false);
-      // Đang sửa dở vai trò khác thì hỏi trước khi chuyển, như khi bấm chọn vai trò.
-      if (changed) setPendingRoleId(created.id);
-      else { setActiveRoleId(created.id); setDraft(created.permissionCodes); setSearch(''); }
-      setNotice(`Đã thêm vai trò ${created.name}. Hãy chọn quyền cho vai trò này rồi lưu.`);
+      if (roleForm.id) {
+        await rolePermissionsApi.updateDescription(roleForm.id, description);
+        setRoles(current => current.map(role => role.id === roleForm.id ? { ...role, description } : role));
+        toast.success('Đã lưu mô tả.');
+      } else {
+        const created = await rolePermissionsApi.create({ name: roleForm.name.trim(), description });
+        setRoles(current => [...current, created]);
+        // Đang sửa dở vai trò khác thì hỏi trước khi chuyển, như khi bấm chọn vai trò.
+        if (changed) setPendingRoleId(created.id); else showRole(created);
+        toast.success(`Đã thêm vai trò ${created.name}. Hãy chọn quyền rồi lưu.`);
+      }
+      setRoleForm(null);
     } catch (cause) {
       const problem = parseProblemDetails(cause);
-      setCreateError(problem.detail || problem.title || 'Không thể thêm vai trò. Vui lòng thử lại.');
+      setRoleError(problem.detail || problem.title || 'Không thể lưu vai trò. Vui lòng thử lại.');
     } finally {
-      setCreating(false);
+      setRoleBusy(false);
+    }
+  }
+
+  async function removeRole() {
+    if (!activeRole || roleBusy) return;
+    setRoleBusy(true);
+    setRoleError('');
+    try {
+      await rolePermissionsApi.remove(activeRole.id);
+      const remaining = roles.filter(role => role.id !== activeRole.id);
+      setRoles(remaining);
+      showRole(remaining[0]);
+      setDeleteOpen(false);
+      toast.success(`Đã xóa vai trò ${activeRole.name}.`);
+    } catch (cause) {
+      const problem = parseProblemDetails(cause);
+      setRoleError(problem.detail || problem.title || 'Không thể xóa vai trò. Vui lòng thử lại.');
+    } finally {
+      setRoleBusy(false);
     }
   }
 
   function togglePermission(code: string) {
     if (protectedCodes.has(code)) return;
     setDraft(current => current.includes(code) ? current.filter(item => item !== code) : [...current, code]);
-    setNotice(null);
   }
 
   function toggleGroup(items: FunctionPermission[]) {
@@ -140,7 +172,6 @@ export function FunctionPermissions() {
     setDraft(current => allSelected
       ? current.filter(code => !codes.includes(code))
       : [...new Set([...current, ...codes])]);
-    setNotice(null);
   }
 
   async function save() {
@@ -152,7 +183,7 @@ export function FunctionPermissions() {
       setRoles(current => current.map(role => role.id === updated.id ? updated : role));
       setDraft(updated.permissionCodes);
       setConfirmSave(false);
-      setNotice(`Đã lưu quyền cho vai trò ${updated.name}.`);
+      toast.success(`Đã lưu quyền cho vai trò ${updated.name}.`);
       if (user?.roles.some(role => role === updated.code)) await revalidateSession();
     } catch (cause) {
       setConfirmSave(false);
@@ -166,8 +197,7 @@ export function FunctionPermissions() {
     <PageHeaderCard
       icon={<ShieldCheck size={24} aria-hidden="true" />}
       title="Phân quyền theo chức năng"
-      description="Chọn vai trò, sau đó chọn các chức năng vai trò đó được phép sử dụng."
-      actions={<Button size="sm" disabled={loading} startIcon={<Plus size={15} aria-hidden="true" />} onClick={() => { setNewRole({ name: '', description: '' }); setCreateError(''); setCreateOpen(true); }}>Thêm vai trò</Button>}
+      description="Chọn vai trò rồi đánh dấu quyền cho vai trò đó."
     />
   );
   if (loading) return <div className="space-y-5">{header}<SkeletonLoading variant="permissions" label="Đang tải phân quyền..." /></div>;
@@ -185,17 +215,10 @@ export function FunctionPermissions() {
           action={{ label: 'Tải lại', onClick: () => void load() }}
         />
       )}
-      {notice && (
-        <AlertBanner
-          variant="success"
-          message={notice}
-          onClose={() => setNotice(null)}
-        />
-      )}
 
       {roles.length === 0 ? <Card className="!bg-surface-default"><EmptyState title="Chưa có vai trò" description="Chưa có vai trò nào để thiết lập quyền." /></Card> : (
         <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <Card title="Vai trò" description="Chọn một vai trò để xem và chỉnh quyền." className="!bg-surface-default lg:sticky lg:top-5">
+          <Card title="Vai trò" className="!bg-surface-default lg:sticky lg:top-5">
             <div className="space-y-2" aria-label="Danh sách vai trò">
               {roles.map(role => (
                 <button
@@ -210,18 +233,24 @@ export function FunctionPermissions() {
                 </button>
               ))}
             </div>
+            <Button variant="outline" className="w-full border-dashed bg-white" startIcon={<Plus size={16} aria-hidden="true" />} onClick={() => openRoleForm()}>Thêm vai trò</Button>
           </Card>
 
           {activeRole && <Card className="min-w-0 !bg-surface-default">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">Thiết lập quyền</p>
-                <h2 className="mt-1 text-xl font-bold text-ink">{activeRole.name}</h2>
-                {activeRole.description && <p className="mt-1 text-sm text-muted">{activeRole.description}</p>}
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-bold text-ink">{activeRole.name}</h2>
+                <p className="mt-1 text-sm text-muted">
+                  {activeRole.description || 'Chưa có mô tả'}
+                  <button type="button" aria-label={`Sửa mô tả vai trò ${activeRole.name}`} title="Sửa mô tả" onClick={() => openRoleForm(activeRole)} className="ml-1.5 inline-flex rounded-md p-1 align-middle text-brand-highlight transition hover:bg-brand-pink-surface focus-visible:outline-2 focus-visible:outline-brand-pink-focus"><Pencil size={14} aria-hidden="true" /></button>
+                </p>
               </div>
-              <Badge variant="info">{draft.length}/{permissions.length} quyền</Badge>
+              <div className="flex shrink-0 items-center gap-2">
+                <Badge variant="info">{draft.length}/{permissions.length} quyền</Badge>
+                {!activeRole.isBuiltIn && <Button variant="outline" size="sm" className="bg-white !text-state-danger" startIcon={<Trash2 size={14} aria-hidden="true" />} onClick={() => { setRoleError(''); setDeleteOpen(true); }}>Xóa vai trò</Button>}
+              </div>
             </div>
-            {activeRole.isProtected && <p className="mt-4 rounded-xl border border-brand-lavender/40 bg-brand-pink-surface p-3 text-sm text-brand-ink">Các quyền đánh dấu “Bắt buộc” luôn bật để không ai bị khóa khỏi phần quản trị. Các quyền khác bật hoặc tắt như mọi vai trò.</p>}
+            {activeRole.isProtected && <p className="mt-4 rounded-xl border border-brand-lavender/40 bg-brand-pink-surface p-3 text-sm text-brand-ink">Quyền “Bắt buộc” luôn bật để Admin không bị khóa khỏi phần quản trị.</p>}
 
             <div className="mt-5 max-w-md">
               <Input variant="filter" label="Tìm chức năng" placeholder="Tên chức năng hoặc mã quyền" value={search} onChange={event => setSearch(event.target.value)} startAdornment={<Search size={17} />} />
@@ -249,22 +278,16 @@ export function FunctionPermissions() {
         </div>
       )}
 
-      {roles.length > 0 && activeRole && (
+      {activeRole && changed && (
         <div
           role="region"
           aria-label="Lưu thay đổi phân quyền"
-          className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-card border px-5 py-3.5 backdrop-blur-md transition-colors ${
-            changed
-              ? 'border-brand-pink bg-white/95 shadow-[var(--shadow-panel)]'
-              : 'border-brand-lavender/60 bg-white/95 shadow-[var(--shadow-card)]'
-          }`}
+          className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-card border border-brand-pink bg-white/95 px-5 py-3.5 shadow-[var(--shadow-panel)] backdrop-blur-md"
         >
-          <p className={`text-xs font-medium ${changed ? 'text-brand-highlight' : 'text-muted'}`}>
-            {changed ? `Có thay đổi chưa lưu cho vai trò ${activeRole.name}.` : 'Các quyền đã được lưu.'}
-          </p>
+          <p role="status" className="text-xs font-medium text-brand-highlight">Có thay đổi chưa lưu cho vai trò {activeRole.name}.</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={!changed} onClick={() => setDraft(activeRole.permissionCodes)} startIcon={<RotateCcw size={16} />}>Hoàn tác</Button>
-            <Button disabled={!changed} onClick={() => setConfirmSave(true)}>Lưu phân quyền</Button>
+            <Button variant="outline" onClick={() => setDraft(activeRole.permissionCodes)} startIcon={<RotateCcw size={16} />}>Hoàn tác</Button>
+            <Button onClick={() => setConfirmSave(true)}>Lưu phân quyền</Button>
           </div>
         </div>
       )}
@@ -273,13 +296,18 @@ export function FunctionPermissions() {
         <p className="text-sm text-ink">Quyền của vai trò này sẽ được cập nhật cho mọi tài khoản đang có vai trò đó.</p>
         {activeRole?.code === 'Customer' && hasShopAccess(draft) && <p role="alert" className="mt-3 rounded-lg bg-state-warning-soft p-3 text-sm text-state-warning-strong">Bạn đang cấp quyền của cửa hàng cho vai trò Khách hàng. Mọi khách hàng, kể cả người tự đăng ký, sẽ vào được khu vực cửa hàng với các quyền này.</p>}
       </Modal>
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Thêm vai trò" description="Vai trò mới chưa có quyền nào. Bạn chọn quyền ở bước tiếp theo." loading={creating} error={createError || undefined} footer={<><Button variant="outline" disabled={creating} onClick={() => setCreateOpen(false)}>Hủy</Button><Button type="submit" form="role-create-form" loading={creating} disabled={!newRole.name.trim()}>Thêm vai trò</Button></>}>
-        <form id="role-create-form" className="space-y-4" onSubmit={event => void createRole(event)}>
-          <Input label="Tên vai trò" required maxLength={100} placeholder="Ví dụ: Kế toán" value={newRole.name} onChange={event => setNewRole(current => ({ ...current, name: event.target.value }))} />
-          <Input label="Mô tả" maxLength={500} value={newRole.description} onChange={event => setNewRole(current => ({ ...current, description: event.target.value }))} />
-        </form>
+      <Modal open={!!roleForm} onClose={() => setRoleForm(null)} title={roleForm?.id ? 'Sửa mô tả vai trò' : 'Thêm vai trò'} description={roleForm?.id ? roleForm.name : 'Vai trò mới chưa có quyền nào.'} loading={roleBusy} error={roleError || undefined} footer={<><Button variant="outline" disabled={roleBusy} onClick={() => setRoleForm(null)}>Hủy</Button><Button type="submit" form="role-form" loading={roleBusy} disabled={!roleForm?.name.trim()}>{roleForm?.id ? 'Lưu mô tả' : 'Thêm vai trò'}</Button></>}>
+        {roleForm && <form id="role-form" className="space-y-4" onSubmit={event => void submitRoleForm(event)}>
+          {!roleForm.id && <Input label="Tên vai trò" required maxLength={100} placeholder="Ví dụ: Kế toán" value={roleForm.name} onChange={event => setRoleForm({ ...roleForm, name: event.target.value })} />}
+          <Input label="Mô tả" maxLength={500} value={roleForm.description} onChange={event => setRoleForm({ ...roleForm, description: event.target.value })} />
+        </form>}
       </Modal>
-      <Modal open={!!pendingRoleId} onClose={() => setPendingRoleId(null)} title="Thay đổi chưa lưu" footer={<><Button variant="outline" onClick={() => setPendingRoleId(null)}>Tiếp tục chỉnh sửa</Button><Button onClick={() => { const role = roles.find(item => item.id === pendingRoleId); setActiveRoleId(role?.id ?? null); setDraft(role?.permissionCodes ?? []); setSearch(''); setPendingRoleId(null); setNotice(null); }}>Bỏ thay đổi</Button></>}>
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Xóa vai trò" description={activeRole?.name} loading={roleBusy} error={roleError || undefined} footer={activeRole?.accountCount ? <Button variant="outline" onClick={() => setDeleteOpen(false)}>Đóng</Button> : <><Button variant="outline" disabled={roleBusy} onClick={() => setDeleteOpen(false)}>Hủy</Button><Button variant="danger" loading={roleBusy} onClick={() => void removeRole()}>Xóa vai trò</Button></>}>
+        <p className="text-sm text-ink">{activeRole?.accountCount
+          ? `Còn ${activeRole.accountCount} tài khoản đang giữ vai trò này nên chưa xóa được. Hãy đổi vai trò của các tài khoản đó ở Quản lý tài khoản trước.`
+          : 'Chưa có tài khoản nào giữ vai trò này. Xóa rồi thì không khôi phục được.'}</p>
+      </Modal>
+      <Modal open={!!pendingRoleId} onClose={() => setPendingRoleId(null)} title="Thay đổi chưa lưu" footer={<><Button variant="outline" onClick={() => setPendingRoleId(null)}>Tiếp tục chỉnh sửa</Button><Button onClick={() => { showRole(roles.find(item => item.id === pendingRoleId)); setPendingRoleId(null); }}>Bỏ thay đổi</Button></>}>
         <p className="text-sm text-ink">Bạn đang chỉnh quyền của {activeRole?.name}. Chuyển vai trò sẽ bỏ các thay đổi chưa lưu.</p>
       </Modal>
     </div>
