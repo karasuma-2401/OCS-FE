@@ -85,6 +85,6 @@ export function CustomerManagement() {
       </>}
       {result && !error && result.customers.totalCount > 0 && <div className="border-t border-border p-4"><Pagination page={filter.page} totalPages={Math.ceil(result.customers.totalCount / result.customers.pageSize)} loading={loading} onPageChange={page => setFilter(v => ({ ...v, page }))} /></div>}
     </DataTableCard>
-    {detailId && <CustomerDetails key={detailId} id={detailId} initialTab={params.get('tab')} initialPage={positivePage(params.get('historyPage'))} onOpenRecord={openRecord} onClose={() => { setDetailId(null); if (params.has('customerId')) navigate(location.pathname, { replace: true }); }} />}
+    {detailId && <CustomerDetails key={detailId} id={detailId} initialTab={params.get('tab')} initialPage={positivePage(params.get('historyPage'))} onOpenRecord={openRecord} onUpdated={() => setAttempt(v => v + 1)} onClose={() => { setDetailId(null); if (params.has('customerId')) navigate(location.pathname, { replace: true }); }} />}
   </div>;
 }

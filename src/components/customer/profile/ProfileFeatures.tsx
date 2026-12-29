@@ -10,16 +10,25 @@ function errorMessage(error: unknown) {
 
 export function ProfileInformation() {
   const { user, expiresAt, setAuthenticatedUser } = useAuth();
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  // null means the field is untouched and follows the saved profile.
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [phoneDraft, setPhoneDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const guard = useRef(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const savedName = user?.fullName || '';
+  const savedPhone = user?.phoneNumber || '';
+  const name = nameDraft ?? savedName;
+  const phone = phoneDraft ?? savedPhone;
+  const changed = name.trim() !== savedName.trim() || phone.trim() !== savedPhone.trim();
+  function edit(setDraft: (value: string) => void, value: string) {
+    setDraft(value); setError(''); setSuccess(false);
+  }
+  function resetDrafts() { setNameDraft(null); setPhoneDraft(null); setError(''); }
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    if (!user || !expiresAt || guard.current) return;
+    if (!user || !expiresAt || !changed || guard.current) return;
     if (!name.trim() || name.trim().length > 150 || !/^0\d{9}$/.test(phone.trim())) {
       setError('Nhập họ tên và số điện thoại gồm 10 chữ số bắt đầu bằng 0.'); return;
     }
@@ -27,23 +36,19 @@ export function ProfileInformation() {
     try {
       const updated = await profileApi.update(name.trim(), phone.trim());
       setAuthenticatedUser({ ...user, ...updated }, expiresAt);
-      setEditing(false); setSuccess(true);
+      resetDrafts(); setSuccess(true);
     } catch (e) { setError(errorMessage(e)); }
     finally { guard.current = false; setBusy(false); }
   }
-  // Outside edit mode the fields stay selectable for copying but never look or act like an active input.
-  const fieldProps = editing
-    ? { className: 'min-h-12 font-medium' }
-    : { readOnly: true, tabIndex: -1, className: 'min-h-12 cursor-default bg-surface-dashboard font-medium hover:border-border focus:border-border focus:ring-0 focus-visible:!outline-none' };
-  return <Card className="!bg-white" title="Thông tin cá nhân" actions={!editing && <Button variant="outline" size="sm" onClick={() => { setName(user?.fullName || ''); setPhone(user?.phoneNumber || ''); setError(''); setSuccess(false); setEditing(true); }}>Chỉnh sửa</Button>}>
+  return <Card className="!bg-white" title="Thông tin cá nhân">
     <Form onSubmit={save} loading={busy} error={error}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Họ và tên" value={editing ? name : user?.fullName || ''} onChange={e => setName(e.target.value)} required maxLength={150} autoComplete="name" {...fieldProps} />
-        <Input label="Số điện thoại" value={editing ? phone : user?.phoneNumber || ''} onChange={e => setPhone(e.target.value)} required type="tel" maxLength={10} autoComplete="tel" {...fieldProps} />
+        <Input label="Họ và tên" value={name} onChange={e => edit(setNameDraft, e.target.value)} required maxLength={150} autoComplete="name" className="min-h-12 font-medium" />
+        <Input label="Số điện thoại" value={phone} onChange={e => edit(setPhoneDraft, e.target.value)} required type="tel" maxLength={10} autoComplete="tel" className="min-h-12 font-medium" />
         <Input label="Email" value={user?.email || ''} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Email đăng nhập · Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-dashboard !text-text-secondary" />
         {user?.username && <Input label="Tên đăng nhập" value={user.username} disabled endAdornment={<LockKeyhole size={16} aria-hidden="true" />} helperText="Không thể chỉnh sửa" className="min-h-12 select-none disabled:!opacity-100 !bg-surface-dashboard !text-text-secondary" />}
       </div>
-      {editing && <div className="flex justify-end gap-2"><Button variant="outline" disabled={busy} onClick={() => { setEditing(false); setError(''); }}>Hủy</Button><Button type="submit" loading={busy}>Lưu thông tin</Button></div>}
+      {changed && <div className="flex justify-end gap-2"><Button variant="outline" disabled={busy} onClick={resetDrafts}>Hủy</Button><Button type="submit" loading={busy}>Lưu thông tin</Button></div>}
       {success && <AlertBanner variant="success" message="Đã cập nhật thông tin cá nhân." />}
     </Form>
   </Card>;

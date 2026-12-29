@@ -17,7 +17,7 @@ const validation = compile('../../src/utils/validation.ts');
 
 test('profile editing validates input, prevents duplicate saves and updates auth only after success', async () => {
   for (const fails of [false, true]) {
-    const slots = [true, '  Updated Name  ', 'invalid', false, '', false];
+    const slots = ['  Updated Name  ', 'invalid', false, '', false];
     let cursor = 0;
     const guard = { current: false };
     const calls = [], updates = [];
@@ -32,51 +32,64 @@ test('profile editing validates input, prevents duplicate saves and updates auth
     const render = () => { cursor = 0; return ProfileInformation(); };
     await render().props.children.props.onSubmit({ preventDefault() {} });
     assert.equal(calls.length, 0);
-    slots[2] = '0987654321';
+    slots[1] = '0987654321';
     const form = render().props.children;
     const first = form.props.onSubmit({ preventDefault() {} });
     await form.props.onSubmit({ preventDefault() {} }); await first;
     assert.deepEqual(calls, [['Updated Name', '0987654321']]);
     assert.equal(updates.length, fails ? 0 : 1);
-    assert.equal(slots[0], fails);
-    assert.equal(slots[3], false);
-    if (fails) assert.ok(slots[4]);
+    // A failed save keeps what was typed; a successful one goes back to following the saved profile.
+    assert.deepEqual(slots.slice(0, 2), fails ? ['  Updated Name  ', '0987654321'] : [null, null]);
+    assert.equal(slots[2], false);
+    assert.equal(Boolean(slots[3]), fails);
+    assert.equal(slots[4], !fails);
   }
 });
 
-test('profile name and phone are read-only without a focus style until editing starts', () => {
-  const twMerge = { twMerge: require('tailwind-merge').twMerge };
-  const joinClasses = compile('../../src/components/shared/joinClasses.ts');
-  const { Input } = compile('../../src/components/shared/Input.tsx', {
-    'lucide-react': { LoaderCircle: () => null }, 'tailwind-merge': twMerge, './joinClasses': joinClasses, './InlineError': { InlineError: () => null },
+test('profile fields accept typing right away and offer saving only while something differs', async () => {
+  const slots = [null, null, false, '', false];
+  const calls = [];
+  let cursor = 0;
+  const Card = () => null, Form = () => null, Input = () => null, Button = () => null, AlertBanner = () => null;
+  const { ProfileInformation } = compile('../../src/components/customer/profile/ProfileFeatures.tsx', {
+    'lucide-react': new Proxy({}, { get: () => () => null }),
+    react: { ...React, useRef: () => ({ current: false }), useState: () => { const i = cursor++; return [slots[i], value => { slots[i] = value; }]; } },
+    '@/context/AuthContext': { useAuth: () => ({ user: { fullName: 'Lan', phoneNumber: '0987654321', email: 'lan@example.com', username: 'lan' }, expiresAt: '2030-01-01', setAuthenticatedUser() {} }) },
+    '@/api/profile': { profileApi: { update: async (...args) => { calls.push(args); return {}; } } },
+    '@/components/shared': { AlertBanner, Badge: () => null, Button, Card, Form, Input },
   });
-  const Wrap = ({ actions, children }) => React.createElement('div', null, actions, children);
-  const inputs = editing => {
-    const slots = [editing, 'Lan', '0987654321', false, '', false];
-    let cursor = 0;
-    const { ProfileInformation } = compile('../../src/components/customer/profile/ProfileFeatures.tsx', {
-      'lucide-react': new Proxy({}, { get: () => () => null }),
-      react: { ...React, useRef: () => ({ current: false }), useState: () => [slots[cursor++], () => {}] },
-      '@/context/AuthContext': { useAuth: () => ({ user: { fullName: 'Lan', phoneNumber: '0987654321', email: 'lan@example.com', username: 'lan' } }) },
-      '@/api/profile': { profileApi: {} },
-      '@/components/shared': { AlertBanner: () => null, Badge: Wrap, Button: Wrap, Card: Wrap, Form: Wrap, Input },
-    });
-    return renderToStaticMarkup(React.createElement(ProfileInformation)).match(/<input[^>]*>/g);
+  const collect = (node, type) => [node].flat(Infinity).flatMap(item => item?.props ? [...(item.type === type ? [item.props] : []), ...collect(item.props.children, type)] : []);
+  const view = () => {
+    cursor = 0;
+    const tree = ProfileInformation();
+    const [name, phone, email, username] = collect(tree, Input);
+    return { name, phone, email, username, buttons: collect(tree, Button), submit: collect(tree, Form)[0].onSubmit };
   };
+  const labels = () => view().buttons.map(button => button.children);
 
-  const [viewName, viewPhone, email, username] = inputs(false);
-  for (const field of [viewName, viewPhone]) {
-    assert.match(field, /readOnly=""/i);
-    assert.match(field, /tabindex="-1"/i);
-    assert.match(field, /focus:ring-0/);
-    assert.doesNotMatch(field, /focus:ring-2|focus:border-brand-pink-focus/);
+  assert.deepEqual([view().name.value, view().phone.value], ['Lan', '0987654321']);
+  for (const field of [view().name, view().phone]) assert.ok(!field.readOnly && !field.disabled && field.tabIndex === undefined);
+  assert.ok(view().email.disabled && view().username.disabled);
+  assert.deepEqual(labels(), []);
+  await view().submit({ preventDefault() {} });
+  assert.deepEqual(calls, []);
+
+  slots[4] = true;
+  view().name.onChange({ target: { value: 'Lan Anh' } });
+  assert.equal(slots[4], false);
+  assert.equal(view().name.value, 'Lan Anh');
+  assert.deepEqual(labels(), ['Hủy', 'Lưu thông tin']);
+  for (const value of ['Lan', ' Lan ']) {
+    view().name.onChange({ target: { value } });
+    assert.deepEqual(labels(), []);
   }
-  const [editName, editPhone, editEmail, editUsername] = inputs(true);
-  for (const field of [editName, editPhone]) {
-    assert.doesNotMatch(field, /readOnly|tabindex/i);
-    assert.match(field, /focus:border-brand-pink-focus/);
-  }
-  for (const field of [email, username, editEmail, editUsername]) assert.match(field, / disabled=""/);
+
+  view().phone.onChange({ target: { value: '' } });
+  assert.equal(view().phone.value, '');
+  assert.deepEqual(labels(), ['Hủy', 'Lưu thông tin']);
+  view().buttons[0].onClick();
+  assert.equal(view().phone.value, '0987654321');
+  assert.deepEqual(labels(), []);
 });
 
 function securityForm(component, initial) {

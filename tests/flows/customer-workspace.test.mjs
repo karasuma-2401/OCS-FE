@@ -123,3 +123,62 @@ test('record destinations enforce permissions and use the exact identifier for e
   assert.equal(customerReturnUrl('?customerReturn=%2Fshop%2Fcustomers%3FcustomerId%3D1'), '/shop/customers?customerId=1');
   assert.equal(positivePage('-1'), 1); assert.equal(positivePage('3'), 3);
 });
+
+test('customer profile saves only after a change and keeps identity fields locked', async () => {
+  const profile = { id: 'customer-1', fullName: 'Ngoc', phoneNumber: '0901234567', email: 'ngoc@example.com', identityNumber: null, address: 'Quận 3', bankCode: 'VCB', bankAccountNumber: '123456', bankAccountHolderName: 'NGOC', version: 4, profileVersion: 7 };
+  const overview = { ...profile, createdAt: '2026-09-21T03:00:00Z' };
+  const slots = [{}, false, '', false];
+  const guard = { current: false };
+  const calls = [], saved = [];
+  let failure = null, cursor = 0;
+  const Card = () => null, Form = () => null, Input = () => null, Button = () => null;
+  const { CustomerProfileCard } = compile('../../src/components/shop/customers/CustomerProfileCard.tsx', {
+    react: { ...React, useRef: () => guard, useState: () => { const i = cursor++; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; } },
+    'lucide-react': { LockKeyhole: () => null },
+    '@/api/auth': { parseProblemDetails: error => ({ title: error.message }) },
+    '@/api/contracts': { updateContractCustomer: async customer => { calls.push(customer); if (failure) throw failure; return customer; } },
+    './customerPresentation': { date: value => value },
+    '@/components/shared': { AlertBanner: () => null, Button, Card, Form, Input },
+  });
+  const collect = (node, type) => [node].flat(Infinity).flatMap(item => item?.props ? [...(item.type === type ? [item.props] : []), ...collect(item.props.children, type)] : []);
+  const view = (editable = profile) => {
+    cursor = 0;
+    const tree = CustomerProfileCard({ overview, profile: editable, onSaved: value => saved.push(value) });
+    return { inputs: Object.fromEntries(collect(tree, Input).map(input => [input.label, input])), buttons: collect(tree, Button).map(button => button.children), cancel: collect(tree, Button)[0]?.onClick, submit: () => collect(tree, Form)[0].onSubmit({ preventDefault() {} }) };
+  };
+  const type = (label, value) => view().inputs[label].onChange({ target: { value } });
+  const locked = inputs => Object.keys(inputs).filter(label => inputs[label].disabled);
+
+  assert.deepEqual(locked(view().inputs), ['Họ và tên', 'Số điện thoại', 'Ngày tạo hồ sơ']);
+  assert.equal(locked(view(null).inputs).length, 9);
+  assert.deepEqual(view().buttons, []);
+  await view().submit();
+  assert.deepEqual(calls, []);
+
+  type('Địa chỉ', 'Quận 1');
+  assert.deepEqual(view().buttons, ['Hủy', 'Lưu thông tin']);
+  type('Địa chỉ', 'Quận 3');
+  assert.deepEqual(view().buttons, []);
+
+  type('Số tài khoản', '');
+  await view().submit();
+  assert.deepEqual(calls, []);
+  assert.match(slots[2], /đầy đủ ngân hàng/);
+  view().cancel();
+  assert.equal(view().inputs['Số tài khoản'].value, '123456');
+
+  type('Email', 'moi@example.com');
+  assert.match(view().inputs.Email.helperText, /kích hoạt lại/);
+  failure = new Error('Email hoặc giấy tờ đã được sử dụng.');
+  await view().submit();
+  assert.equal(slots[2], failure.message);
+  assert.equal(view().inputs.Email.value, 'moi@example.com');
+  assert.deepEqual(saved, []);
+  failure = null;
+  const current = view();
+  await Promise.all([current.submit(), current.submit()]);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], { ...profile, email: 'moi@example.com' });
+  assert.equal(saved.length, 1);
+  assert.deepEqual(slots, [{}, false, '', true]);
+});
