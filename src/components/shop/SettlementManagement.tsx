@@ -48,7 +48,7 @@ const auditActionLabel: Record<string, string> = {
   ResolveDispute: 'Giải quyết khiếu nại', RejectDispute: 'Từ chối khiếu nại',
 };
 const fileClass = 'mt-2 block w-full rounded-control border border-border bg-paper px-3 py-2 text-xs text-ink file:mr-3 file:rounded-control file:border-0 file:bg-brand-pink-surface file:px-3 file:py-2 file:font-semibold file:text-brand-ink';
-const textareaClass = 'mt-2 w-full rounded-control border border-border bg-paper px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
+const textareaClass = 'mt-2 w-full rounded-xl border border-border bg-paper px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
 const errorText = (error: unknown) => {
   const problem = parseProblemDetails(error);
   return problem.detail || problem.title || 'Không thể tải hoặc lưu quyết toán.';

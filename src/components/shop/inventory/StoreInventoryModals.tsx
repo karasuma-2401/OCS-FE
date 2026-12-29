@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { inventoryApi, type InventoryLocation, type InventoryProduct, type StoreItem, type StoreOptions, type StockCountItem } from '@/api/inventory';
+import { inventoryApi, type InventoryLocation, type InventoryProduct, type StoreItem, type StoreOptions } from '@/api/inventory';
 import { catalogApi } from '@/api/catalogs';
 import { Button, ImagePicker, Input, Modal, Skeleton } from '@/components/shared';
 import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ContractMoneyInput } from '@/components/shop/ContractMoneyInput';
 import { inventoryErrorText } from './inventoryHelpers';
 import { LocationCombobox } from './LocationCombobox';
-import { downloadCount, downloadTemplate, MissingCatalogError, parseWorkbook } from './storeWorkbook';
+import { downloadTemplate, MissingCatalogError, parseWorkbook } from './storeWorkbook';
 
 function readImage(file: File) {
   return new Promise<{ contentType: string; data: string }>((resolve, reject) => {
@@ -22,7 +22,7 @@ function readImage(file: File) {
 function StoreIntakeSkeleton({ excel }: { excel: boolean }) {
   const input = (key: number | string) => <div key={key} className="flex flex-col gap-2">
     <div className="flex h-[18px] items-center"><Skeleton className="h-3 w-28" /></div>
-    <Skeleton className="h-[43px] w-full rounded-control" />
+    <Skeleton className="h-[43px] w-full rounded-xl" />
   </div>;
   const combobox = (key: number | string) => <div key={key}>
     <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-24" /></div>
@@ -236,49 +236,5 @@ export function StoreIntakeModal({ locations, canOffer, onClose, onCreated, onLo
         </section>}
       </>}
     </form>
-  </Modal>;
-}
-
-export function StockCountModal({ onClose }: { onClose: () => void }) {
-  const [items, setItems] = useState<StockCountItem[]>();
-  const [seen, setSeen] = useState(new Set<string>());
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  useEffect(() => {
-    const controller = new AbortController();
-    inventoryApi.stockCount(controller.signal).then(setItems).catch(e => {
-      if (!controller.signal.aborted) setError(inventoryErrorText(e));
-    });
-    return () => controller.abort();
-  }, []);
-  const missing = items?.filter(item => !seen.has(item.barcode)) ?? [];
-  const extra = [...seen].filter(code => !items?.some(item => item.barcode === code));
-  return <Modal open title="Kiểm kê hàng cửa hàng" onClose={onClose} error={error}
-    description="Đối chiếu với kho tại lúc mở cửa sổ. Xuất kết quả trước khi đóng. Kiểm kê không tự thay đổi tồn kho."
-    footer={items && <Button variant="excel" onClick={() => downloadCount([
-      ...items.map(x => [x.barcode, x.name, x.location ?? '', seen.has(x.barcode) ? 'Đã khớp' : 'Chưa quét']),
-      ...extra.map(code => [code, '', '', 'Ngoài danh sách']),
-    ])}>Xuất kết quả Excel</Button>}>
-    {items && <div className="space-y-4">
-      <form className="flex items-end gap-2" onSubmit={event => {
-        event.preventDefault();
-        const input = event.currentTarget.elements.namedItem('barcode') as HTMLInputElement;
-        const code = input.value.trim();
-        if (!code) return;
-        const item = items.find(x => x.barcode === code);
-        setNotice(seen.has(code) ? 'Đã quét mã này.' : item?.name ?? 'Mã ngoài danh sách kiểm kê.');
-        setSeen(prev => new Set(prev).add(code));
-        input.value = ''; input.focus();
-      }}>
-        <Input autoFocus name="barcode" label="Quét hoặc nhập barcode" required maxLength={100} />
-        <Button type="submit">Ghi nhận</Button>
-      </form>
-      <p role="status">{notice}</p>
-      <strong>Đã khớp {items.length - missing.length}/{items.length} · Ngoài danh sách {extra.length}</strong>
-      <div className="max-h-60 overflow-auto text-sm">
-        {extra.map(code => <p key={code} className="text-state-danger">Ngoài danh sách · {code}</p>)}
-        {missing.map(item => <p key={item.id}>Chưa quét · {item.location ?? 'Chưa xếp'} · {item.name} · {item.barcode}</p>)}
-      </div>
-    </div>}
   </Modal>;
 }

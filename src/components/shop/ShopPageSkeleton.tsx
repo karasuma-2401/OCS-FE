@@ -81,7 +81,7 @@ function FilterRow({ columns, label }: ListLayout['filters'][number]) {
   return <div className="mt-4 grid items-end gap-3 sm:[grid-template-columns:var(--columns)]" style={{ '--columns': columns } as CSSProperties}>
     {Array.from({ length: count }, (_, i) => <div key={i}>
       {label && <div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-20" /></div>}
-      <Skeleton className="h-11 w-full rounded-control" />
+      <Skeleton className="h-11 w-full rounded-xl" />
     </div>)}
   </div>;
 }
@@ -151,7 +151,7 @@ function PosBody() {
 function ReportsBody() {
   return <div className="space-y-4">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <Skeleton className="h-11 w-68 rounded-control" />
+      <Skeleton className="h-11 w-68 rounded-xl" />
       <div className="flex flex-wrap gap-3">{['w-44', 'w-44', 'w-40'].map((wClass, i) => <div key={i} className={wClass}><div className="mb-1.5 flex h-4 items-center"><Skeleton className="h-3 w-16" /></div><Skeleton className="h-11 w-full rounded-control" /></div>)}</div>
     </div>
     <SummaryCards count={4} grid="grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" />

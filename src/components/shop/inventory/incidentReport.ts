@@ -1,7 +1,7 @@
 import type { InventoryProduct } from "@/api/inventory";
 import { screenPaths } from "@/auth/permissions";
 
-export const canReportProductIncident = (product: InventoryProduct) =>
+export const canReportProductIncident = (product: Pick<InventoryProduct, "status" | "sourceType">) =>
   product.status === "OnSale" && product.sourceType === "Consignment";
 
 export const incidentReportPath = (barcode: string) =>

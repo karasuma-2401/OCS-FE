@@ -11,6 +11,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Check,
   ChevronRight,
+  ClipboardCheck,
   Copy,
   ImageOff,
   LayoutGrid,
@@ -58,7 +59,8 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useAutoSearch } from "@/hooks/useAutoSearch";
-import { StoreIntakeModal, StockCountModal } from "./inventory/StoreInventoryModals";
+import { StoreIntakeModal } from "./inventory/StoreInventoryModals";
+import { StockCountModal } from "./inventory/StockCountModal";
 import { InventoryEditModal } from "@/components/shop/InventoryEditModal";
 import { PosBarcodeScannerModal } from "@/components/shop/pos/PosBarcodeScannerModal";
 import { InventoryDetailPanel } from "@/components/shop/inventory/InventoryDetailPanel";
@@ -190,6 +192,7 @@ export function InventoryManagement() {
 
   const [storeModal, setStoreModal] = useState<"intake" | "count" | null>(null);
   const canManageStore = hasPermission("products.store.manage");
+  const canCountStock = hasPermission("products.stock-count");
   const canRead = hasPermission("products.read");
   const canEditLocation = hasPermission("products.location.update");
   const canOffer = hasPermission("products.offer");
@@ -481,6 +484,16 @@ export function InventoryManagement() {
     setSelectedId(null);
   }
 
+  /** Từ kiểm kê: tìm đúng mã rồi mở chi tiết, bỏ các bộ lọc có thể che mất sản phẩm. */
+  function openCountedProduct(barcode: string) {
+    setStoreModal(null);
+    resetFilters();
+    autoSelectBarcodeRef.current = barcode;
+    setSearch(barcode);
+    setQuery(barcode);
+    setRefresh((current) => current + 1);
+  }
+
   function submitSearch(event: FormEvent) {
     event.preventDefault();
     applyQuery(search.trim());
@@ -655,7 +668,14 @@ export function InventoryManagement() {
             toast.success(`Đã nhập ${items.length} sản phẩm vào kho.`);
           }} />
       )}
-      {canManageStore && storeModal === "count" && <StockCountModal onClose={() => setStoreModal(null)} />}
+      {canCountStock && storeModal === "count" && (
+        <StockCountModal
+          canReportIncident={canReportIncident}
+          onClose={() => setStoreModal(null)}
+          onIncidentCreated={() => setRefresh((current) => current + 1)}
+          onOpenProduct={canRead ? openCountedProduct : undefined}
+        />
+      )}
       <PageHeaderCard
         titleId="inventory-title"
         icon={<PackageSearch size={24} aria-hidden="true" />}
@@ -753,7 +773,7 @@ export function InventoryManagement() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {canManageStore && <Button variant="outline" size="sm" onClick={() => setStoreModal("count")}>Kiểm kê</Button>}
+                {canCountStock && <Button variant="outline" size="sm" startIcon={<ClipboardCheck size={14} aria-hidden="true" />} onClick={() => setStoreModal("count")}>Kiểm kê</Button>}
                 <Button variant="outline" size="sm" startIcon={<Printer size={14} aria-hidden="true" />} onClick={() => navigate("/shop/inventory/barcode")}>In barcode</Button>
                 <ViewToggle
                   size="sm"

@@ -15,6 +15,7 @@ import {
 import { Button, Modal } from '@/components/shared';
 import { useRemoteScannerSession } from '@/hooks/useRemoteScannerSession';
 import {
+  createScanLatch,
   formatCameraErrorMessage,
   renderQrCodeSvgMarkup,
   setCameraTorch,
@@ -31,6 +32,8 @@ export interface PosBarcodeScannerModalProps {
   onScanSuccess: (barcode: string) => void;
   /** Optional persistent remote session owned by parent (e.g. POS keeps pairing alive after closing modal). */
   externalRemoteSession?: ExternalRemoteScannerSession;
+  /** Quét liền nhiều món: không tự đóng sau mỗi mã, hiện kết quả của mã vừa quét. */
+  continuous?: { doneLabel: string; hint: React.ReactNode; feedback?: React.ReactNode };
 }
 
 const SCANNER_MODE_STORAGE_KEY = 'ocs:scanner-mode';
@@ -55,6 +58,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
   onClose,
   onScanSuccess,
   externalRemoteSession,
+  continuous,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerHandleRef = useRef<LiveScannerHandle | null>(null);
@@ -72,17 +76,23 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
 
   activeModeRef.current = mode;
 
+  // Camera giữ hàm nhận mã từ lúc khởi động, nên đọc hàm mới nhất qua ref khi quét liên tục.
+  const isContinuous = Boolean(continuous);
+  const onScanSuccessRef = useRef(onScanSuccess);
+  onScanSuccessRef.current = onScanSuccess;
+  const scanLatchRef = useRef(createScanLatch(1500));
+
   // Handle successful detection from local camera or manual input
   const handleDetected = useCallback(
     (text: string) => {
       const cleaned = text.trim();
       if (cleaned) {
         posAudio.playScanBeep();
-        onScanSuccess(cleaned);
-        onClose();
+        onScanSuccessRef.current(cleaned);
+        if (!isContinuous) onClose();
       }
     },
-    [onScanSuccess, onClose],
+    [isContinuous, onClose],
   );
 
   // Internal remote session (used when parent does not manage a persistent session)
@@ -91,10 +101,10 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
       (code: string) => {
         if (externalRemoteSession) return;
         posAudio.playScanBeep();
-        onScanSuccess(code);
-        onClose();
+        onScanSuccessRef.current(code);
+        if (!isContinuous) onClose();
       },
-      [externalRemoteSession, onScanSuccess, onClose],
+      [externalRemoteSession, isContinuous, onClose],
     ),
   });
 
@@ -124,8 +134,11 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
           videoEl: videoRef.current,
           deviceId: explicitDeviceId,
           onDecode: (code) => {
+            // Tem còn trong khung thì chỉ tính một lần.
+            if (isContinuous && !scanLatchRef.current.accept(code)) return;
             handleDetected(code);
           },
+          onFrameEmpty: () => scanLatchRef.current.markEmpty(),
         });
         scannerHandleRef.current = handle;
         setDevices(handle.devices);
@@ -137,7 +150,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
         setErrorMessage(formatCameraErrorMessage(err));
       }
     },
-    [handleDetected, stopScanner],
+    [handleDetected, isContinuous, stopScanner],
   );
 
   // Manage camera & remote pairing lifecycle when modal opens/closes or mode changes
@@ -183,6 +196,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
     e.preventDefault();
     if (manualInput.trim()) {
       handleDetected(manualInput.trim());
+      if (isContinuous) setManualInput('');
     }
   };
 
@@ -287,9 +301,9 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
             )}
 
             <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-              {mode === 'phone' && isPersistentRemote && remoteSession.status === 'connected'
+              {continuous?.doneLabel ?? (mode === 'phone' && isPersistentRemote && remoteSession.status === 'connected'
                 ? 'Thu gọn & tiếp tục bán'
-                : 'Đóng'}
+                : 'Đóng')}
             </Button>
           </div>
         </div>
@@ -446,7 +460,7 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
                     </div>
                     {isPersistentRemote && (
                       <p className="text-[11px] text-muted">
-                        Bạn có thể bấm <strong>Thu gọn & tiếp tục bán</strong> để nhìn giỏ hàng và thanh toán ngay trong khi điện thoại vẫn quét liên tục.
+                        {continuous?.hint ?? <>Bạn có thể bấm <strong>Thu gọn & tiếp tục bán</strong> để nhìn giỏ hàng và thanh toán ngay trong khi điện thoại vẫn quét liên tục.</>}
                       </p>
                     )}
                   </div>
@@ -535,6 +549,8 @@ export const PosBarcodeScannerModal: React.FC<PosBarcodeScannerModalProps> = ({
             )}
           </div>
         )}
+
+        {continuous?.feedback}
 
         {/* Fallback Manual Input */}
         <form onSubmit={handleManualSubmit} className="space-y-1.5 pt-1">

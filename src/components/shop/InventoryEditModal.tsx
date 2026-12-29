@@ -220,7 +220,7 @@ export function InventoryEditModal({ product, images, locations, canEditDetails,
           </>}
           <Input label="Tình trạng (%)" type="number" required min={0} max={100} step={1} value={condition} onChange={event => setCondition(event.target.value)} />
         </div>
-        <label className="block text-sm font-medium text-text-primary">Mô tả<textarea value={description} maxLength={2000} rows={3} onChange={event => setDescription(event.target.value)} className="mt-1.5 w-full rounded-control border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight" /></label>
+        <label className="block text-sm font-medium text-text-primary">Mô tả<textarea value={description} maxLength={2000} rows={3} onChange={event => setDescription(event.target.value)} className="mt-1.5 w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight" /></label>
         <Button type="submit" disabled={!detailsChanged || uploadingImages || stale} loading={busy}>Lưu thông tin</Button>
       </form>}
       {canEditDetails && <form onSubmit={saveImages} className="space-y-3 border-t border-border pt-5">
