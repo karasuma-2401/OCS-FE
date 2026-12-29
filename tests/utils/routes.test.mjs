@@ -21,14 +21,15 @@ test('shop navigation resolves English paths to the right screens and keeps perm
     assert.match(path, /^\/(shop|admin)\/[a-z-]+$/);
     assert.equal(permissions.screenByPath[path], screen);
   }
-  assert.equal(permissions.firstAllowedScreen(['screens.inventory']), '/shop/inventory');
-  assert.equal(permissions.firstAllowedScreen(['screens.consignment']), null);
-  assert.equal(permissions.firstAllowedScreen(['catalogs.manage']), '/shop/catalogs');
-  assert.equal(permissions.firstAllowedScreen(['screens.consignment', 'appointments.staff.read']), '/shop/consignment');
-  assert.equal(permissions.getPostLoginPath(['Admin'], ['screens.reports', 'reports.read']), '/shop/dashboard');
-  assert.equal(permissions.getPostLoginPath(['Manager'], ['screens.reports', 'reports.read']), '/shop/dashboard');
-  assert.equal(permissions.getPostLoginPath(['Staff'], ['screens.pos']), '/shop/dashboard');
-  assert.equal(permissions.getPostLoginPath(['Customer'], []), '/');
+  // Vào khu vực cửa hàng theo quyền, không theo tên vai trò.
+  assert.equal(permissions.getPostLoginPath(['screens.pos']), '/shop/dashboard');
+  assert.equal(permissions.getPostLoginPath(['appointments.create', 'appointments.own.read', 'appointments.own.cancel']), '/');
+  assert.equal(permissions.getPostLoginPath([]), '/');
+  for (const code of ['permissions.manage', 'settings.read', 'audit_logs.read']) assert.equal(permissions.canAccessScreen(['screens.settings', code], 'settings'), true);
+  assert.equal(permissions.canAccessScreen(['screens.settings'], 'settings'), false);
+  assert.equal(permissions.contractsPath(['contracts.read', 'contracts.template.manage']), '/shop/contracts');
+  assert.equal(permissions.contractsPath(['contracts.template.manage']), '/shop/contracts/template');
+  assert.equal(permissions.contractsPath(['products.read']), null);
   assert.equal(permissions.screenByPath['/admin/products'], 'inventory');
   assert.equal(permissions.screenByPath['/shop/buyouts'], 'buyout');
   assert.equal(permissions.screenByPath['/shop/inventory/expiry'], 'expiry');
@@ -81,9 +82,13 @@ test('post-login destination falls back when the previous route belongs to anoth
     '/shop/pos',
   );
 
+  // Vai trò tự tạo mở được đúng trang có quyền
+  assert.equal(permissions.resolvePostLoginDestination('/shop/appointment-slots', ['KeToan'], ['appointments.slots.manage']), '/shop/appointment-slots');
+  assert.equal(permissions.resolvePostLoginDestination('/shop/contracts', ['KeToan'], ['appointments.slots.manage']), '/shop/dashboard');
+
   // Auth, error, and unsafe external targets always fall back
   assert.equal(
-    permissions.resolvePostLoginDestination('/unauthorized', ['Admin'], []),
+    permissions.resolvePostLoginDestination('/unauthorized', ['Admin'], ['permissions.manage']),
     '/shop/dashboard',
   );
   assert.equal(

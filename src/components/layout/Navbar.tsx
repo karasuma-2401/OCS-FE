@@ -16,10 +16,9 @@ const links = [
 ];
 
 export function Navbar() {
-  const { user, isAuthenticated, hasRole, hasPermission, logout } = useAuth();
+  const { user, isAuthenticated, hasRole, hasPermission, canUseShop, logout } = useAuth();
   const isCustomer = isAuthenticated && hasRole('Customer');
-  const managementPath = isAuthenticated && (hasRole('Admin') || hasRole('Manager') || hasRole('Staff'))
-    ? screenPaths.dashboard : null;
+  const managementPath = isAuthenticated && canUseShop ? screenPaths.dashboard : null;
   const visibleLinks = links.filter(link => link.to === '/my-consignments' || link.to === '/my-withdrawals' ? isCustomer : link.to !== '/appointments' || (isCustomer
     && (hasPermission('appointments.create') || hasPermission('appointments.own.read'))));
   const navigate = useNavigate();

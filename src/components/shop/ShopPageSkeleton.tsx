@@ -182,11 +182,11 @@ export function ShopPageSkeleton({ page }: { page: ShopSkeletonPage }) {
   else if (page === 'reports') body = <ReportsBody />;
   else if (page === 'settings') body = <SettingsBody />;
   // Chỉ Admin thấy hai tab ở trang tài khoản.
-  else body = <ListBody layout={staffOnly ? { ...listLayouts.accounts, tabs: undefined, filters: [{ columns: SEARCH_STATUS, label: true }] } : listLayouts[page]} />;
+  else body = <ListBody layout={staffOnly ? { ...listLayouts.accounts, tabs: undefined } : listLayouts[page]} />;
 
   // Lời chào ở trang tổng quan phụ thuộc người dùng nên chỉ giữ chỗ.
   const header = page === 'settings' ? null : page === 'dashboard' ? { title: '\u00A0', description: '\u00A0' }
-    : staffOnly ? { ...shopPageHeaders.accounts, description: 'Quản lý tài khoản nhân viên Staff.' } : shopPageHeaders[page];
+    : staffOnly ? { ...shopPageHeaders.accounts, description: 'Quản lý tài khoản nhân viên dưới cấp Quản lý.' } : shopPageHeaders[page];
   return <div role="status" aria-busy="true" aria-label="Đang tải trang…" className={page === 'pos' ? 'space-y-3.5' : page === 'reports' ? 'space-y-4' : 'space-y-5'}>
     {header && <PageHeaderCard title={header.title} description={header.description} />}
     <div aria-hidden="true" className="space-y-5">{body}</div>

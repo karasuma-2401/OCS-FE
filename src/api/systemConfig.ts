@@ -7,8 +7,12 @@ export interface CommissionTierRates {
   luxury: number;
 }
 
+export type ExpiryHandling = 'Return' | 'Donate';
+
 export interface SystemConfig {
   consignmentDurationDays: number;
+  consignmentExpiryHandling: ExpiryHandling;
+  appointmentSlotMaxCustomers: number;
   commissionTierRates: CommissionTierRates;
   earlyWithdrawalFeeRate: number;
   payoutAutoConfirmHours: number;
@@ -17,7 +21,7 @@ export interface SystemConfig {
 
 export interface ReceptionDefaults {
   consignmentDurationDays: number;
-  expiryHandling?: 'Return' | 'Donate';
+  expiryHandling?: ExpiryHandling;
   commissionTierRates: CommissionTierRates;
 }
 

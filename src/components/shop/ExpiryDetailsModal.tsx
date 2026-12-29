@@ -27,8 +27,7 @@ const unclaimedReasons = [
   { value: 'other', label: 'Lý do khác', hint: 'Mô tả lý do thực tế và căn cứ chuyển các món còn lại sang quyên góp.' },
 ];
 export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryProcessing; onClose: () => void; onUpdated: () => void }) {
-  const { hasRole, hasPermission } = useAuth();
-  const can = (permission: string) => hasRole('Admin') || hasPermission(permission);
+  const { hasPermission: can } = useAuth();
   const [detail, setDetail] = useState(item);
   const [mode, setMode] = useState<Mode>('details');
   const [loading, setLoading] = useState(true);
@@ -72,7 +71,7 @@ export function ExpiryDetailsModal({ item, onClose, onUpdated }: { item: ExpiryP
   const handoverNotes = detail.products.filter(p => p.evidence || p.note);
   const donate = detail.type === 'Donate';
   const canHandOver = pending.length > 0 && detail.status !== 'Completed' && can(donate ? 'expiry.donate' : 'expiry.return');
-  const canUnclaimed = !donate && detail.status === 'Pending' && pending.length > 0 && can('expiry.mark-unclaimed') && (hasRole('Admin') || hasRole('Manager'));
+  const canUnclaimed = !donate && detail.status === 'Pending' && pending.length > 0 && can('expiry.mark-unclaimed');
   const deadlineReached = Boolean(detail.collectionDeadline && new Date(detail.collectionDeadline).getTime() <= Date.now());
   const chosenProducts = pending.filter(p => chosen.includes(p.barcode));
   const switchMode = (next: Mode) => { setMode(next); setError(''); setConfirming(false); };

@@ -12,7 +12,7 @@ import { NotificationPushPopover } from '@/components/notifications/Notification
 import { ChangePasswordModal, DeleteAccountModal } from '@/components/customer/profile/AccountSecurityModals';
 
 export function ProfilePage() {
-  const { user, isStaffOrAdmin, logout } = useAuth();
+  const { user, logout } = useAuth();
   const center = useNotificationCenter();
   const navigate = useNavigate();
   const toggleGuard = useRef(false);
@@ -20,7 +20,7 @@ export function ProfilePage() {
   const [toggling, setToggling] = useState(false);
   const [pushError, setPushError] = useState('');
   const fcm = center?.fcm;
-  const customer = Boolean(user?.roles.includes('Customer')) && !isStaffOrAdmin;
+  const customer = Boolean(user?.roles.includes('Customer'));
   const { data, error: loadError, retry } = useProfileData(user?.id, customer);
   const [readyData, setReadyData] = useState<typeof data>(null);
   useEffect(() => {
@@ -28,7 +28,7 @@ export function ProfilePage() {
   }, [data, center?.loading, fcm?.loading]);
   // Only the initial load gates the page; later notification updates must not unmount forms.
   const ready = data !== null && readyData === data;
-  const role = user?.roles.includes('Admin') ? 'Quản trị viên' : user?.roles.includes('Manager') ? 'Quản lý' : user?.roles.includes('Staff') ? 'Nhân viên' : 'Khách hàng';
+  const role = user?.roles.includes('Admin') ? 'Quản trị viên' : user?.roles.includes('Manager') ? 'Quản lý' : customer ? 'Khách hàng' : 'Nhân viên';
   const shortcuts = customer ? [
     { to: '/my-consignments', title: 'Hàng ký gửi', icon: ClipboardList },
     { to: '/appointments', title: 'Lịch hẹn', icon: CalendarDays },

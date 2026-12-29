@@ -99,8 +99,8 @@ export const accountsApi = {
     const { data } = await apiClient.patch<EmployeeProfile>(`/accounts/${id}/employee-profile`, input);
     return data;
   },
-  async create(input: CreateInternalAccountRequest, role: 'Admin' | 'Manager' | 'Staff', isAdmin: boolean) {
-    const { data } = await apiClient.post<AccountSummary>(isAdmin ? '/accounts/internal' : '/accounts/staff', isAdmin ? { ...input, role } : input);
+  async create(input: CreateInternalAccountRequest, role: RoleCode, canAssignRoles: boolean) {
+    const { data } = await apiClient.post<AccountSummary>(canAssignRoles ? '/accounts/internal' : '/accounts/staff', canAssignRoles ? { ...input, role } : input);
     return data;
   },
   async lock(id: string, locked: boolean) {
@@ -111,7 +111,7 @@ export const accountsApi = {
     const { data } = await apiClient.patch<AccountSummary>(`/accounts/${id}/status`, { status });
     return data;
   },
-  async roles(id: string, roles: Array<'Admin' | 'Manager' | 'Staff'>) {
+  async roles(id: string, roles: RoleCode[]) {
     const { data } = await apiClient.put<AccountSummary>(`/accounts/${id}/roles`, { roles });
     return data;
   },

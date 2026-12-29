@@ -1,4 +1,5 @@
-export type RoleCode = 'Admin' | 'Manager' | 'Staff' | 'Customer';
+/** Mã vai trò: Admin, Manager, Staff, Customer hoặc vai trò cửa hàng tự tạo. */
+export type RoleCode = string;
 export type Role = RoleCode | 'Consignor';
 
 export interface User {

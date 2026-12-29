@@ -49,9 +49,9 @@ export function BarcodeTemplateModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const { hasRole } = useAuth();
+  const { hasPermission } = useAuth();
   const toast = useToast();
-  const canEdit = hasRole('Admin') || hasRole('Manager');
+  const canEdit = hasPermission('products.label-template.update');
 
   const [template, setTemplate] = useState<BarcodeLabelTemplate>(DEFAULT_TEMPLATE);
   const [loading, setLoading] = useState(true);

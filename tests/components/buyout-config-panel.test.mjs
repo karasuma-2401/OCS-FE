@@ -9,12 +9,12 @@ import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../../src/components/shop/SystemSettingsWorkspace.tsx', import.meta.url), 'utf8');
 const code = ts.transpileModule(source + '\nexport { SystemParametersPanel };', { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-const config = { consignmentDurationDays: 90, earlyWithdrawalFeeRate: 15, payoutAutoConfirmHours: 24, commissionTierRates: { noBrand: 10, localBrand: 15, commercial: 20, luxury: 25 }, version: 'system-v1' };
-const draft = { ...config, consignmentDurationDays: '90', earlyWithdrawalFeeRate: '15', payoutAutoConfirmHours: '24', commissionTierRates: { noBrand: '10', localBrand: '15', commercial: '20', luxury: '25' } };
+const config = { consignmentDurationDays: 90, consignmentExpiryHandling: 'Return', appointmentSlotMaxCustomers: 5, earlyWithdrawalFeeRate: 15, payoutAutoConfirmHours: 24, commissionTierRates: { noBrand: 10, localBrand: 15, commercial: 20, luxury: 25 }, version: 'system-v1' };
+const draft = { ...config, consignmentDurationDays: '90', appointmentSlotMaxCustomers: '5', earlyWithdrawalFeeRate: '15', payoutAutoConfirmHours: '24', commissionTierRates: { noBrand: '10', localBrand: '15', commercial: '20', luxury: '25' } };
 const approval = { enabled: false, threshold: 1000000, version: 'approval-v1' };
 
-function setup({ systemChanged = true, approvalChanged = true, canApprove = true, threshold = '2000000', approvalFailure = false } = {}) {
-  const slots = [config, { ...draft, consignmentDurationDays: systemChanged ? '120' : '90' }, false, false, '', false,
+function setup({ systemChanged = true, approvalChanged = true, canUpdate = true, slotCustomers = '5', threshold = '2000000', approvalFailure = false } = {}) {
+  const slots = [config, { ...draft, consignmentDurationDays: systemChanged ? '120' : '90', appointmentSlotMaxCustomers: slotCustomers }, false, false, '', false,
     approval, { enabled: approvalChanged, threshold: approvalChanged ? threshold : '1000000' }, false, '', false];
   let cursor = 0;
   let buttons = [];
@@ -29,7 +29,7 @@ function setup({ systemChanged = true, approvalChanged = true, canApprove = true
       const index = cursor++;
       return [slots[index], value => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }];
     } };
-    if (name === '@/context/AuthContext') return { useAuth: () => ({ user: { roles: ['Manager'] }, hasPermission: permission => permission !== 'products.approve' || canApprove }) };
+    if (name === '@/context/AuthContext') return { useAuth: () => ({}) };
     if (name === '@/context/ToastContext') return { useToast: () => ({ success: msg => toasts.push(msg), error: () => {}, warning: () => {}, info: () => {}, brand: () => {}, show: () => {}, dismiss: () => {}, clear: () => {} }) };
     if (name === '@/api/systemConfig') return { systemConfigApi: { update: async value => { calls.push(['system', value]); return { ...value, version: 'system-v2' }; } } };
     if (name === '@/api/buyouts') return { buyoutsApi: { updateApprovalConfig: async value => {
@@ -52,7 +52,7 @@ function setup({ systemChanged = true, approvalChanged = true, canApprove = true
     } });
     return require(name);
   }, module, module.exports);
-  const render = () => { cursor = 0; buttons = []; renderToStaticMarkup(React.createElement(module.exports.SystemParametersPanel, { canUpdate: true })); };
+  const render = () => { cursor = 0; buttons = []; renderToStaticMarkup(React.createElement(module.exports.SystemParametersPanel, { canUpdate })); };
   const button = label => buttons.find(item => item.children === label);
   const save = async () => {
     button('Lưu cấu hình').onClick(); render();
@@ -88,11 +88,21 @@ test('approval validation runs before any parameter group is saved', async () =>
   assert.match(view.slots[4], /Ngưỡng tự duyệt/);
 });
 
-test('common save preserves approval permissions', async () => {
-  const view = setup({ canApprove: false });
+test('viewing parameters without the update permission changes nothing', () => {
+  const view = setup({ canUpdate: false });
   assert.equal(view.panel().canUpdate, false);
-  await view.save();
-  assert.deepEqual(view.calls.map(([group]) => group), ['system']);
+  assert.equal(view.button('Lưu cấu hình'), undefined);
+});
+
+test('default customers per time slot is validated and saved with the parameters', async () => {
+  const invalid = setup({ approvalChanged: false, slotCustomers: '201' });
+  await invalid.save();
+  assert.deepEqual(invalid.calls, []);
+  assert.match(invalid.slots[4], /Số khách tối đa mỗi khung giờ/);
+  const valid = setup({ approvalChanged: false, slotCustomers: '8' });
+  await valid.save();
+  assert.equal(valid.calls[0][1].appointmentSlotMaxCustomers, 8);
+  assert.equal(valid.calls[0][1].consignmentExpiryHandling, 'Return');
 });
 
 test('partial failure retains unsaved approval changes and retries only that group', async () => {

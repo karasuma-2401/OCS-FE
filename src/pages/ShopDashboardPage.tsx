@@ -8,7 +8,7 @@ import { Card, ErrorBoundary, PageHeaderCard } from '@/components/shared';
 import { ShopPageSkeleton } from '@/components/shop/ShopPageSkeleton';
 import { CustomerReturnButton } from '@/components/shop/customers/CustomerReturnButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
-import { screenByPath, screenOrder, screenPaths, screenPermissions, screenRequirements, type ShopNavId } from '@/auth/permissions';
+import { canAccessScreen, contractsPath, screenByPath, screenOrder, screenPaths, type ShopNavId } from '@/auth/permissions';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 
 const AppointmentManagement = lazyWithRetry(() => import('@/components/shop/AppointmentManagement').then((m) => ({ default: m.AppointmentManagement })));
@@ -84,7 +84,7 @@ const tabTitles: Record<ShopNavId, { title: string; desc: string }> = {
 };
 
 export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab = 'pos' }) => {
-  const { user, logout, hasPermission, hasRole } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const normalizedPathname = location.pathname.length > 1
@@ -100,12 +100,9 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
   };
 
   const currentTabInfo = tabTitles[activeTab];
-  const canOpenScreen = (id: ShopNavId) => {
-    if (id === 'dashboard') return true;
-    if (id === 'expiry' && hasRole('Admin')) return true;
-    const required = screenRequirements[id];
-    return hasPermission(screenPermissions[id]) && (!required || hasPermission(required));
-  };
+  const permissions = user?.permissions ?? [];
+  const contractsHref = contractsPath(permissions);
+  const canOpenScreen = (id: ShopNavId) => canAccessScreen(permissions, id);
   const allowedItems = screenOrder.filter(canOpenScreen);
   const defaultScreen = allowedItems.length > 0 ? screenPaths[allowedItems[0]] : '/unauthorized';
   if (!Object.hasOwn(screenByPath, normalizedPathname)) {
@@ -121,8 +118,8 @@ export const ShopDashboardPage: React.FC<ShopDashboardPageProps> = ({ initialTab
         activeItem={activeTab}
         showAccounts={canOpenScreen('accounts')}
         allowedItems={allowedItems}
-        showContractManagement={hasRole('Admin') || hasRole('Manager')}
-        onContracts={() => navigate('/shop/contracts')}
+        showContractManagement={contractsHref !== null}
+        onContracts={() => { if (contractsHref) navigate(contractsHref); }}
         actions={<NotificationBell align="left" placement="above" showLabel />}
         profileName={user?.fullName || user?.email || 'Nhân viên'}
         onNavigate={handleNavigate}

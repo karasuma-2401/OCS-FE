@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Clock3, Plus, RefreshCw, Search, Users } from 'lucide-react';
 import { accountsApi, type AccountHistoryItem, type AccountSummary, type AccountStatus, type CreateInternalAccount, type PagedAccountHistory, type PagedAccounts, type UpdateAccountRequest, type UpdateEmployeeProfileRequest } from '@/api/accounts';
 import { parseProblemDetails, extractFieldError } from '@/api/auth';
+import { rolePermissionsApi, type RoleOption } from '@/api/rolePermissions';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import type { RoleCode } from '@/types';
@@ -11,9 +12,7 @@ import { Badge, Button, Card, Combobox, DATA_TABLE_CELL, DATA_TABLE_HEADER_CELL,
 import { ListFilterChips, type ListFilterChip } from './ListFilterChips';
 import { useAutoSearch } from '@/hooks/useAutoSearch';
 
-type InternalRole = 'Admin' | 'Manager' | 'Staff';
 type Action = { account: AccountSummary; label: string; run: () => Promise<AccountSummary>; impact: string };
-const roleOptions: InternalRole[] = ['Admin', 'Manager', 'Staff'];
 const statusOptions: Array<{ value: string; label: string }> = [
   { value: '', label: 'Mọi trạng thái' }, { value: '0', label: 'Chờ kích hoạt' },
   { value: '1', label: 'Đang hoạt động' }, { value: '2', label: 'Đã khóa' }, { value: '3', label: 'Vô hiệu hóa' },
@@ -33,6 +32,7 @@ function todayLocalDate(): string {
 function errorMessage(error: unknown) {
   const problem = parseProblemDetails(error);
   if (problem.code === 'AUTH.CSRF_INVALID') return 'Phiên bảo mật đã thay đổi. Vui lòng thử lại.';
+  if (problem.code === 'ACCOUNT.PRIVILEGE_EXCEEDED') return problem.detail || problem.title || 'Vai trò hoặc tài khoản này có quyền mà bạn không có.';
   if (problem.status === 403) return 'Bạn không có quyền thực hiện thao tác này.';
   if (problem.status === 404) return 'Tài khoản không trong phạm vi quản lý.';
   if (problem.code === 'ACCOUNT.LAST_ADMIN') return 'Không thể thay đổi Admin đang hoạt động cuối cùng.';
@@ -52,11 +52,13 @@ export function AccountManagement() {
   const { user, retryBootstrap, revalidateSession, hasPermission } = useAuth();
   const navigate = useNavigate();
   const isAdmin = user?.roles.includes('Admin') ?? false;
+  const canAssignRoles = hasPermission('accounts.roles');
+  const [roles, setRoles] = useState<RoleOption[]>([]);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'customer' | 'internal'>('internal');
   const [status, setStatus] = useState('');
-  const [roleFilter, setRoleFilter] = useState<RoleCode | ''>('');
+  const [roleFilter, setRoleFilter] = useState<RoleCode>('');
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PagedAccounts | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,7 @@ export function AccountManagement() {
   const toast = useToast();
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<CreateInternalAccount>(blankForm);
-  const [createRole, setCreateRole] = useState<InternalRole>('Staff');
+  const [createRole, setCreateRole] = useState<RoleCode>('Staff');
   const [useDefaultPassword, setUseDefaultPassword] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function AccountManagement() {
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [action, setAction] = useState<Action | null>(null);
-  const [chosenRoles, setChosenRoles] = useState<InternalRole[]>([]);
+  const [chosenRoles, setChosenRoles] = useState<RoleCode[]>([]);
   const [editing, setEditing] = useState<{ account: AccountSummary; kind: 'account' | 'profile' } | null>(null);
   const [editAccountForm, setEditAccountForm] = useState<UpdateAccountRequest>({ fullName: '', email: '', phoneNumber: '', username: null });
   const [editProfileForm, setEditProfileForm] = useState<UpdateEmployeeProfileRequest>({ fullName: '', phoneNumber: '', jobTitle: '', hiredOn: '' });
@@ -120,7 +122,14 @@ export function AccountManagement() {
   }, [page, search, activeTab, status, roleFilter, isAdmin, refreshKey, handleError]);
 
   useEffect(() => {
-    if (!historyOpen || !isAdmin) return;
+    let alive = true;
+    rolePermissionsApi.options().then(options => { if (alive) setRoles(options); })
+      .catch(error => { if (alive) toast.error(`Không thể tải danh sách vai trò: ${handleError(error)}`); });
+    return () => { alive = false; };
+  }, [handleError]);
+
+  useEffect(() => {
+    if (!historyOpen) return;
     let alive = true;
     setHistoryLoading(true); setHistoryError(null);
     accountsApi.history({ page: historyPage, pageSize: 20, accountId: historyAccountId })
@@ -128,12 +137,12 @@ export function AccountManagement() {
       .catch(error => { if (alive) setHistoryError(handleError(error)); })
       .finally(() => { if (alive) setHistoryLoading(false); });
     return () => { alive = false; };
-  }, [historyOpen, historyAccountId, historyPage, historyRefreshKey, isAdmin, handleError]);
+  }, [historyOpen, historyAccountId, historyPage, historyRefreshKey, handleError]);
 
   const refresh = (quiet = false) => { quietRefreshRef.current = quiet; setRefreshKey(value => value + 1); };
   const updateAccount = (account: AccountSummary) => {
     setData(current => current ? { ...current, items: current.items.map(item => item.id === account.id ? account : item) } : current);
-    setChosenRoles(account.roles.filter((role): role is InternalRole => roleOptions.includes(role as InternalRole)));
+    setChosenRoles(account.roles);
   };
   const changeTab = (tab: 'customer' | 'internal') => {
     if (tab === activeTab) return;
@@ -168,9 +177,9 @@ export function AccountManagement() {
     if (Object.values(errors).some(Boolean)) { setFieldErrors(errors); return; }
     setSubmitting(true); setFormError(null);
     try {
-      const created = await accountsApi.create({ ...form, fullName: form.fullName.trim(), email: form.email.trim(), phoneNumber: form.phoneNumber.trim(), username: form.username.trim(), jobTitle: form.jobTitle.trim(), password: useDefaultPassword ? null : form.password, useDefaultPassword }, createRole, isAdmin);
+      const created = await accountsApi.create({ ...form, fullName: form.fullName.trim(), email: form.email.trim(), phoneNumber: form.phoneNumber.trim(), username: form.username.trim(), jobTitle: form.jobTitle.trim(), password: useDefaultPassword ? null : form.password, useDefaultPassword }, createRole, canAssignRoles);
       setCreateOpen(false); setForm(blankForm); setPage(1); setSelected(created); setSelectedRowId(created.id);
-      setChosenRoles(created.roles.filter((role): role is InternalRole => roleOptions.includes(role as InternalRole))); refresh(true);
+      setChosenRoles(created.roles); refresh(true);
       toast.success('Đã tạo tài khoản. Người được cấp tài khoản cần đăng nhập, xác thực OTP rồi đăng nhập lại.');
     } catch (error) {
       const problem = parseProblemDetails(error);
@@ -183,11 +192,11 @@ export function AccountManagement() {
 
   const view = async (account: AccountSummary) => {
     setSelectedRowId(account.id);
-    setSelected(account); setChosenRoles(account.roles.filter((role): role is InternalRole => roleOptions.includes(role as InternalRole)));
+    setSelected(account); setChosenRoles(account.roles);
     setDetailLoading(true);
     try {
       const current = await accountsApi.get(account.id);
-      setSelected(current); setChosenRoles(current.roles.filter((role): role is InternalRole => roleOptions.includes(role as InternalRole)));
+      setSelected(current); setChosenRoles(current.roles);
     } catch (error) { setSelected(null); toast.error(handleError(error)); }
     finally { setDetailLoading(false); }
   };
@@ -310,13 +319,18 @@ export function AccountManagement() {
 
   const queueStatus = (account: AccountSummary, label: string, run: () => Promise<AccountSummary>, impact: string) => { setSelected(null); setAction({ account, label, run, impact }); };
   const returnFromAction = () => { if (action && !submitting) { setSelected(action.account); setAction(null); } };
-  const canManage = (account: AccountSummary) => hasPermission('accounts.status') && !account.isProtected && account.id !== user?.id && (isAdmin || (account.accountType === 'Internal' && account.roles.length === 1 && account.roles[0] === 'Staff'));
+  // Máy chủ áp dụng cùng phạm vi: Admin quản lý mọi tài khoản, người khác chỉ quản lý nhân viên dưới cấp Quản lý.
+  const inScope = (account: AccountSummary) => isAdmin || (account.accountType === 'Internal' && !account.roles.some(role => role === 'Admin' || role === 'Manager'));
+  const canManage = (account: AccountSummary) => hasPermission('accounts.status') && !account.isProtected && account.id !== user?.id && inScope(account);
+  const roleName = (code: RoleCode) => code === 'Customer' ? 'Khách hàng' : roles.find(role => role.code === code)?.name ?? code;
+  const roleNames = (codes: RoleCode[]) => codes.map(roleName).join(', ');
+  const scopedRoles = isAdmin ? roles : roles.filter(role => role.code !== 'Admin' && role.code !== 'Manager');
   const rolesChanged = selected && [...selected.roles].sort().join('|') !== [...chosenRoles].sort().join('|');
-  const canEditAccount = !!selected && isAdmin && hasPermission('accounts.update');
-  const canEditEmployee = !!selected && selected.accountType === 'Internal' && hasPermission('accounts.update') && (isAdmin || (!selected.isProtected && selected.roles.length === 1 && selected.roles[0] === 'Staff'));
-  const canResetPassword = !!selected && isAdmin && hasPermission('accounts.reset-password') && selected.id !== user?.id && !selected.isProtected;
-  const canViewHistory = !!selected && isAdmin && hasPermission('accounts.history');
-  const canEditRoles = !!selected && isAdmin && hasPermission('accounts.roles') && selected.accountType === 'Internal' && !selected.isProtected;
+  const canEditAccount = !!selected && inScope(selected) && hasPermission('accounts.update');
+  const canEditEmployee = !!selected && selected.accountType === 'Internal' && hasPermission('accounts.update') && inScope(selected);
+  const canResetPassword = !!selected && inScope(selected) && hasPermission('accounts.reset-password') && selected.id !== user?.id && !selected.isProtected;
+  const canViewHistory = !!selected && hasPermission('accounts.history');
+  const canEditRoles = !!selected && inScope(selected) && canAssignRoles && selected.accountType === 'Internal' && !selected.isProtected;
   const date = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short' }).format(new Date(value));
   const columns: TableColumn<AccountSummary>[] = [
     { key: 'index', header: 'STT', headerClassName: 'text-center', cellClassName: 'text-center', render: (_account, index) => (page - 1) * PAGE_SIZE + index + 1 },
@@ -325,7 +339,7 @@ export function AccountManagement() {
       {account.email && <p className="mt-0.5 truncate text-xs text-text-secondary" title={account.email}>{account.email}</p>}
     </div> },
     { key: 'phone', header: 'Số điện thoại', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => account.phoneNumber },
-    { key: 'roles', header: 'Vai trò', render: account => account.roles.join(', ') },
+    { key: 'roles', header: 'Vai trò', render: account => roleNames(account.roles) },
     { key: 'status', header: 'Trạng thái', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => <Badge variant={statusVariants[account.status]}>{statusNames[account.status]}</Badge> },
     { key: 'created', header: 'Ngày tạo', headerClassName: 'whitespace-nowrap', cellClassName: 'whitespace-nowrap', render: account => date(account.createdAt) },
     { key: 'action', header: 'Thao tác', headerClassName: 'w-28 text-center whitespace-nowrap', cellClassName: 'text-center whitespace-nowrap', render: account => <TableDetailButton onClick={() => void view(account)} /> },
@@ -333,15 +347,15 @@ export function AccountManagement() {
   const filterChips: ListFilterChip[] = [
     ...(search ? [{ id: 'search', label: `Tìm: ${search}`, onRemove: () => { setSearchInput(''); setSearch(''); setPage(1); setSelectedRowId(null); } }] : []),
     ...(status ? [{ id: 'status', label: `Trạng thái: ${statusOptions.find(option => option.value === status)?.label ?? status}`, onRemove: () => { setStatus(''); setPage(1); setSelectedRowId(null); } }] : []),
-    ...(roleFilter && isAdmin && activeTab === 'internal' ? [{ id: 'role', label: `Vai trò: ${roleFilter}`, onRemove: () => { setRoleFilter(''); setPage(1); setSelectedRowId(null); } }] : []),
+    ...(roleFilter && activeTab === 'internal' ? [{ id: 'role', label: `Vai trò: ${roleName(roleFilter)}`, onRemove: () => { setRoleFilter(''); setPage(1); setSelectedRowId(null); } }] : []),
   ];
 
   return <div className="space-y-5">
     <PageHeaderCard
       icon={<Users size={24} />}
       title="Quản lý tài khoản"
-      description={isAdmin ? 'Quản lý khách hàng và nhân sự nội bộ.' : 'Quản lý tài khoản nhân viên Staff.'}
-      actions={isAdmin && hasPermission('accounts.history') && <Button variant="outline" onClick={() => openHistory()} startIcon={<Clock3 size={16} aria-hidden="true" />}>Lịch sử thao tác</Button>}
+      description={isAdmin ? 'Quản lý khách hàng và nhân sự nội bộ.' : 'Quản lý tài khoản nhân viên dưới cấp Quản lý.'}
+      actions={hasPermission('accounts.history') && <Button variant="outline" onClick={() => openHistory()} startIcon={<Clock3 size={16} aria-hidden="true" />}>Lịch sử thao tác</Button>}
     />
     <div>
     {isAdmin && <FolderTabs tabs={accountTabs} value={activeTab} onChange={changeTab} ariaLabel="Loại tài khoản" />}
@@ -361,7 +375,7 @@ export function AccountManagement() {
       <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); applySearch(searchInput.trim()); }}>
         <div className="min-w-56 flex-1"><Input variant="filter" label="Tìm kiếm" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Tên, email, số điện thoại, username" startAdornment={<Search size={16} />} /></div>
         <Combobox className="w-44" label="Trạng thái" value={status} onChange={value => { setStatus(value); setPage(1); }} options={statusOptions} />
-        {isAdmin && activeTab === 'internal' && <Combobox className="w-44" label="Vai trò" value={roleFilter} onChange={value => { setRoleFilter(value as RoleCode | ''); setPage(1); }} options={[{ value: '', label: 'Mọi vai trò' }, ...roleOptions.map(role => ({ value: role, label: role }))]} />}
+        {activeTab === 'internal' && <Combobox className="w-44" label="Vai trò" value={roleFilter} onChange={value => { setRoleFilter(value); setPage(1); }} options={[{ value: '', label: 'Mọi vai trò' }, ...scopedRoles.map(role => ({ value: role.code, label: role.name }))]} />}
       </form>
       <ListFilterChips filters={filterChips} onReset={() => { setSearchInput(''); setSearch(''); setStatus(''); setRoleFilter(''); setPage(1); setSelectedRowId(null); }} />
       </div>
@@ -395,7 +409,7 @@ export function AccountManagement() {
         {!useDefaultPassword && <PasswordInput label="Mật khẩu" autoComplete="new-password" required value={form.password} onChange={e => updateForm('password', e.target.value)} error={fieldErrors.password} helperText="8–70 ký tự, chữ hoa, chữ thường, số hoặc ký tự đặc biệt; tối đa 72 byte." />}
         <Input label="Chức danh" required value={form.jobTitle} onChange={e => updateForm('jobTitle', e.target.value)} error={fieldErrors.jobTitle} />
         <DatePicker label="Ngày vào làm" required value={form.hiredOn} onChange={value => updateForm('hiredOn', value)} error={fieldErrors.hiredOn} />
-        {isAdmin && <Combobox label="Vai trò" value={createRole} onChange={value => setCreateRole(value as InternalRole)} options={roleOptions.map(role => ({ value: role, label: role }))} />}
+        {canAssignRoles && <Combobox label="Vai trò" value={createRole} onChange={setCreateRole} options={(isAdmin ? roles : roles.filter(role => role.code !== 'Admin')).map(role => ({ value: role.code, label: role.name }))} />}
         {formError && <p role="alert" className="sm:col-span-2 text-sm text-state-danger">{formError}</p>}
       </form>
     </Modal>
@@ -408,11 +422,11 @@ export function AccountManagement() {
       {canManage(selected) && selected.status === 'Active' && <Button size="sm" variant="outline" onClick={() => queueStatus(selected, 'Khóa tài khoản', () => accountsApi.lock(selected.id, true), 'Các phiên đăng nhập hiện tại sẽ bị thu hồi.')}>Khóa tài khoản</Button>}
       {canManage(selected) && selected.status === 'Locked' && <Button size="sm" variant="outline" onClick={() => queueStatus(selected, 'Mở khóa tài khoản', () => accountsApi.lock(selected.id, false), 'Người dùng cần đăng nhập lại.')}>Mở khóa tài khoản</Button>}
       {canManage(selected) && (selected.status !== 'Deactivated' ? <Button size="sm" variant="outline" className="!text-state-danger" onClick={() => queueStatus(selected, 'Vô hiệu hóa tài khoản', () => accountsApi.status(selected.id, 'Deactivated'), 'Các phiên đăng nhập hiện tại sẽ bị thu hồi.')}>Vô hiệu hóa</Button> : <Button size="sm" onClick={() => queueStatus(selected, 'Kích hoạt lại tài khoản', () => accountsApi.status(selected.id, 'Active'), 'Nếu email chưa xác thực, tài khoản sẽ trở về trạng thái chờ kích hoạt OTP.')}>Kích hoạt lại</Button>)}
-      {canEditRoles && <Button size="sm" disabled={!rolesChanged || chosenRoles.length === 0} onClick={() => queueStatus(selected, 'Đổi vai trò', () => accountsApi.roles(selected.id, chosenRoles), `Vai trò cũ: ${selected.roles.join(', ')} → vai trò mới: ${chosenRoles.join(', ')}. Các phiên đăng nhập sẽ bị thu hồi.`)}>Lưu vai trò</Button>}
+      {canEditRoles && <Button size="sm" disabled={!rolesChanged || chosenRoles.length === 0} onClick={() => queueStatus(selected, 'Đổi vai trò', () => accountsApi.roles(selected.id, chosenRoles), `Vai trò cũ: ${roleNames(selected.roles)} → vai trò mới: ${roleNames(chosenRoles)}. Các phiên đăng nhập sẽ bị thu hồi.`)}>Lưu vai trò</Button>}
     </> : undefined}>
       {selected && <div className="space-y-5 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl bg-surface-dashboard p-4">
-          <div className="min-w-0"><h3 className="break-words text-lg font-bold text-brand-ink">{selected.fullName}</h3><p className="mt-1 text-sm text-text-secondary">{selected.accountType === 'Internal' ? 'Tài khoản nội bộ' : 'Khách hàng'} · {selected.roles.join(', ') || 'Chưa có vai trò'}</p></div>
+          <div className="min-w-0"><h3 className="break-words text-lg font-bold text-brand-ink">{selected.fullName}</h3><p className="mt-1 text-sm text-text-secondary">{selected.accountType === 'Internal' ? 'Tài khoản nội bộ' : 'Khách hàng'} · {roleNames(selected.roles) || 'Chưa có vai trò'}</p></div>
           <Badge variant={statusVariants[selected.status]}>{statusNames[selected.status]}</Badge>
         </div>
 
@@ -429,7 +443,7 @@ export function AccountManagement() {
           <legend className="sr-only">Vai trò tài khoản</legend>
           <h3 className="font-semibold text-brand-ink">Vai trò</h3>
           <p id="account-role-help" className="mt-1 text-xs leading-5 text-text-secondary">Thay đổi vai trò sẽ thu hồi các phiên đăng nhập.</p>
-          <div className="mt-3 flex flex-wrap gap-2">{roleOptions.map(role => <label key={role} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm transition-colors ${chosenRoles.includes(role) ? 'border-brand-pink-focus bg-brand-pink-surface text-brand-ink' : 'border-border text-text-secondary hover:border-brand-pink-focus'}`}><input type="checkbox" aria-describedby="account-role-help" className="size-4 accent-brand-highlight" checked={chosenRoles.includes(role)} onChange={e => setChosenRoles(current => e.target.checked ? [...current, role] : current.filter(item => item !== role))} />{role}</label>)}</div>
+          <div className="mt-3 flex flex-wrap gap-2">{(isAdmin ? roles : roles.filter(role => role.code !== 'Admin')).map(({ code, name }) => <label key={code} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm transition-colors ${chosenRoles.includes(code) ? 'border-brand-pink-focus bg-brand-pink-surface text-brand-ink' : 'border-border text-text-secondary hover:border-brand-pink-focus'}`}><input type="checkbox" aria-describedby="account-role-help" className="size-4 accent-brand-highlight" checked={chosenRoles.includes(code)} onChange={e => setChosenRoles(current => e.target.checked ? [...current, code] : current.filter(item => item !== code))} />{name}</label>)}</div>
           {chosenRoles.length === 0 && <p className="mt-2 text-xs text-state-danger" role="status">Chọn ít nhất một vai trò để lưu.</p>}
         </fieldset>}
 

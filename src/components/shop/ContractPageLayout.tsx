@@ -7,7 +7,7 @@ import { SHOP_FRAME_CLASS, SHOP_MAIN_CLASS } from '@/components/layout/shop/Shop
 import { AlertBanner, PageHeaderCard } from '@/components/shared';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useAuth } from '@/context/AuthContext';
-import { screenOrder, screenPermissions, screenRequirements, type ShopNavId } from '@/auth/permissions';
+import { canAccessScreen, contractsPath, screenOrder, type ShopNavId } from '@/auth/permissions';
 
 export function ContractPageLayout({
   title,
@@ -30,19 +30,16 @@ export function ContractPageLayout({
   headerTitleSuffix?: ReactNode;
   children: ReactNode;
 }) {
-  const { user, logout, hasPermission, hasRole } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const canManage = hasRole('Admin') || hasRole('Manager');
-  const isManagement = canManage && location.pathname.startsWith('/shop/contracts') && location.pathname !== '/shop/contracts/new';
+  const permissions = user?.permissions ?? [];
+  const contractsHref = contractsPath(permissions);
+  const isManagement = contractsHref !== null && location.pathname.startsWith('/shop/contracts') && location.pathname !== '/shop/contracts/new';
   const isNotificationsRoute = location.pathname === '/shop/notifications' || location.pathname === '/admin/notifications';
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
-  const canOpen = (id: ShopNavId) => {
-    if (id === 'dashboard') return true;
-    if (id === 'expiry' && hasRole('Admin')) return true;
-    return hasPermission(screenPermissions[id]) && (!screenRequirements[id] || hasPermission(screenRequirements[id]));
-  };
+  const canOpen = (id: ShopNavId) => canAccessScreen(permissions, id);
   return (
     <div className={`${SHOP_FRAME_CLASS} print:m-0 print:min-h-0 print:block print:bg-white print:p-0`}>
       <ShopNavBar
@@ -50,9 +47,9 @@ export function ContractPageLayout({
         activeItem={isNotificationsRoute ? null : activeItem}
         showAccounts={canOpen('accounts')}
         allowedItems={screenOrder.filter(canOpen)}
-        showContractManagement={canManage}
+        showContractManagement={contractsHref !== null}
         contractsActive={isManagement}
-        onContracts={() => navigate('/shop/contracts')}
+        onContracts={() => { if (contractsHref) navigate(contractsHref); }}
         actions={<NotificationBell align="left" placement="above" showLabel active={isNotificationsRoute} />}
         profileName={user?.fullName || user?.email || 'Nhân viên'}
         onNavigate={item => navigate(item.href)}

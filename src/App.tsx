@@ -68,14 +68,8 @@ const ShopRouteSuspense: React.FC<{ children: React.ReactNode }> = ({ children }
   );
 };
 
-const SHOP_ROLES: Array<'Admin' | 'Manager' | 'Staff'> = ['Admin', 'Manager', 'Staff'];
-const MANAGER_ROLES: Array<'Admin' | 'Manager'> = ['Admin', 'Manager'];
-
-const ShopRoute: React.FC<{
-  allowedRoles?: Array<'Admin' | 'Manager' | 'Staff'>;
-  children: React.ReactNode;
-}> = ({ allowedRoles = SHOP_ROLES, children }) => (
-  <ProtectedRoute allowedRoles={allowedRoles}>
+const ShopRoute: React.FC<{ permission?: string; children: React.ReactNode }> = ({ permission, children }) => (
+  <ProtectedRoute requireShop permission={permission}>
     <ShopRouteSuspense>{children}</ShopRouteSuspense>
   </ProtectedRoute>
 );
@@ -116,15 +110,15 @@ export default function App() {
       <Route path="/shop/reception/buyout/new" element={<ShopRoute><BuyoutReceptionPage /></ShopRoute>} />
       <Route path="/shop/reception/new" element={<ShopRoute><ReceptionPage /></ShopRoute>} />
       <Route path="/shop/contracts/new" element={<ShopRoute><ContractIntakePage /></ShopRoute>} />
-      <Route path="/shop/appointment-slots" element={<ShopRoute allowedRoles={MANAGER_ROLES}><AppointmentSlotsPage /></ShopRoute>} />
-      <Route path="/shop/contracts/template" element={<ShopRoute allowedRoles={MANAGER_ROLES}><ContractTemplatePage /></ShopRoute>} />
-      <Route path="/shop/contracts" element={<ShopRoute allowedRoles={MANAGER_ROLES}><ContractListPage /></ShopRoute>} />
+      <Route path="/shop/appointment-slots" element={<ShopRoute permission="appointments.slots.manage"><AppointmentSlotsPage /></ShopRoute>} />
+      <Route path="/shop/contracts/template" element={<ShopRoute permission="contracts.template.manage"><ContractTemplatePage /></ShopRoute>} />
+      <Route path="/shop/contracts" element={<ShopRoute permission="contracts.read"><ContractListPage /></ShopRoute>} />
       <Route path="/shop/contracts/:id" element={<ShopRoute><ContractPdfPage /></ShopRoute>} />
       <Route path="/shop/inventory/barcode" element={<ShopRoute><BarcodePrintPage /></ShopRoute>} />
       <Route path="/shop/products/barcode" element={<ShopRoute><BarcodePrintPage /></ShopRoute>} />
       <Route path="/shop/inventory/expiry" element={<ShopRoute><ShopDashboardPage initialTab="expiry" /></ShopRoute>} />
-      <Route path="/shop/accounts" element={<ShopRoute allowedRoles={MANAGER_ROLES}><ShopDashboardPage initialTab="accounts" /></ShopRoute>} />
-      <Route path="/admin/accounts" element={<ShopRoute allowedRoles={MANAGER_ROLES}><ShopDashboardPage initialTab="accounts" /></ShopRoute>} />
+      <Route path="/shop/accounts" element={<ShopRoute><ShopDashboardPage initialTab="accounts" /></ShopRoute>} />
+      <Route path="/admin/accounts" element={<ShopRoute><ShopDashboardPage initialTab="accounts" /></ShopRoute>} />
       <Route path="/admin" element={<ShopRoute><ShopDashboardPage initialTab="reports" /></ShopRoute>} />
       <Route path="/admin/pos" element={<ShopRoute><ShopDashboardPage initialTab="pos" /></ShopRoute>} />
       <Route path="/admin/products" element={<ShopRoute><ShopDashboardPage initialTab="inventory" /></ShopRoute>} />

@@ -77,8 +77,8 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   onBusyChange,
   switchAction,
 }) => {
-  const { user, hasPermission, hasRole } = useAuth();
-  const canUpdateCustomer = hasRole('Admin') || hasPermission('customers.update');
+  const { user, hasPermission } = useAuth();
+  const canUpdateCustomer = hasPermission('customers.update');
   const [customerProfile, setCustomerProfile] = useState<ContractCustomer | null>(null);
   const [savedCustomer, setSavedCustomer] = useState<ContractCustomer | null>(null);
   const [newCustomer, setNewCustomer] = useState(false);

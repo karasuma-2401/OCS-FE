@@ -7,11 +7,14 @@ import { ShopRouteSkeleton } from '@/components/shop/ShopPageSkeleton';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  /** Chỉ dành cho trang tự phục vụ của khách hàng; trang cửa hàng dùng quyền. */
   allowedRoles?: RoleCode[];
+  requireShop?: boolean;
+  permission?: string;
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
-  const { isAuthenticated, isChecking, bootstrapError, retryBootstrap, user } = useAuth();
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles, requireShop = false, permission }) => {
+  const { isAuthenticated, isChecking, bootstrapError, retryBootstrap, user, canUseShop, hasPermission } = useAuth();
   const location = useLocation();
 
   if (isChecking) {
@@ -50,6 +53,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
     if (!hasRole) {
       return <Navigate to="/unauthorized" replace />;
     }
+  }
+
+  if ((requireShop && !canUseShop) || (permission && !hasPermission(permission))) {
+    return <Navigate to="/unauthorized" replace />;
   }
 
   return <>{children}</>;

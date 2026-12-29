@@ -11,9 +11,9 @@ export function BuyoutReceptionPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [busy, setBusy] = useState(false);
-  const { hasPermission, hasRole } = useAuth();
+  const { hasPermission } = useAuth();
   const canBuyout = hasPermission('products.read') && hasPermission('products.create');
-  const canConsign = hasRole('Admin') || (hasPermission('appointments.staff.reception') && hasPermission('customers.read'));
+  const canConsign = hasPermission('appointments.staff.reception') && hasPermission('customers.read');
   const { backTo, backLabel, query } = receptionOrigin(params);
   if (!canBuyout) return <Navigate to="/unauthorized" replace />;
   return <ContractPageLayout title="Phiếu tiếp nhận mua đứt" description="Kiểm tra món hàng và đề xuất giá mua bằng vốn cửa hàng." icon={<ShoppingBag size={22} />} activeItem="buyout" backTo={backTo} backLabel={backLabel}>

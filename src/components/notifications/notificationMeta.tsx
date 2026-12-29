@@ -141,12 +141,12 @@ export function getNotificationCategoryMeta(
 
 export function resolveNotificationTargetLink(
   notification: Pick<Notification, 'link' | 'category' | 'type' | 'title' | 'content'>,
-  isStaffOrAdmin: boolean,
+  canUseShop: boolean,
 ): string {
   const category = resolveNotificationCategory(notification);
   const combined = `${notification.title ?? ''} ${notification.content ?? ''}`.toLowerCase();
 
-  if (isStaffOrAdmin) {
+  if (canUseShop) {
     if (notification.link && notification.link.startsWith('/shop')) {
       return notification.link === '/shop/buyout' ? '/shop/buyouts' : notification.link;
     }
@@ -476,9 +476,9 @@ export function formatNotificationFullDateTime(isoDate: string): string {
 
 export function getNotificationActionLabel(
   category: NotificationCategory,
-  isStaffOrAdmin: boolean,
+  canUseShop: boolean,
 ): string {
-  if (isStaffOrAdmin) {
+  if (canUseShop) {
     switch (category) {
       case 'Appointment':
         return 'Mở quản lý lịch hẹn';

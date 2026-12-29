@@ -1,7 +1,7 @@
 import { canAccessScreen } from '@/auth/permissions';
 import type { CustomerHistoryKind, CustomerHistoryRow } from '@/api/customerWorkspace';
 
-export function customerRecordTarget(kind: CustomerHistoryKind, row: CustomerHistoryRow, permissions: string[], roles: string[]) {
+export function customerRecordTarget(kind: CustomerHistoryKind, row: CustomerHistoryRow, permissions: string[]) {
   const config = {
     products: ['inventory', '/shop/inventory', 'productId'], payouts: ['settlement', '/shop/settlement', 'payout'],
     buyouts: ['buyout', '/shop/buyouts', 'buyoutId'], appointments: ['consignment', '/shop/consignment', 'appointmentId'],
@@ -9,7 +9,7 @@ export function customerRecordTarget(kind: CustomerHistoryKind, row: CustomerHis
     incidents: ['incidents', '/shop/incidents', 'report'],
   } as const;
   if (kind === 'contracts') {
-    if (!roles.some(role => role === 'Admin' || role === 'Manager') || (!roles.includes('Admin') && !permissions.includes('appointments.staff.reception'))) return null;
+    if (!permissions.includes('contracts.read')) return null;
     return `/shop/contracts?contractId=${encodeURIComponent(row.id)}`;
   }
   const [screen, path, key] = config[kind];

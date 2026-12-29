@@ -44,7 +44,7 @@ export interface ContractOption { id: string; name: string; commissionRate: numb
 export interface ContractOptions { brands: ContractOption[]; categories: ContractOption[]; locations: ContractOption[]; defaultTermDays?: number; defaultExpiryHandling?: ExpiryHandling; defaultEarlyWithdrawalFeeRate?: number }
 export type ExpiryHandling = 'Return' | 'Donate';
 /** Điền sẵn khi lập hợp đồng ký gửi, dùng chung cho mọi mẫu. */
-export interface ContractDefaults { consignmentDurationDays: number; expiryHandling: ExpiryHandling; version: string }
+export interface ContractDefaults { consignmentDurationDays: number; expiryHandling: ExpiryHandling }
 export interface ContractListItem { id: string; contractNumber: string; customerName: string | null; signedAt: string; hasPdf: boolean; status?: string; endsAt?: string | null; productCount?: number | null }
 export interface ContractDetailProduct {
   id: string;
@@ -113,9 +113,6 @@ export interface ContractTemplate {
 
 export async function getContractDefaults(): Promise<ContractDefaults> {
   return (await apiClient.get<ContractDefaults>('/contract-defaults')).data;
-}
-export async function saveContractDefaults(defaults: ContractDefaults): Promise<ContractDefaults> {
-  return (await apiClient.put<ContractDefaults>('/contract-defaults', defaults)).data;
 }
 export async function getIntakeTemplate(): Promise<ContractTemplate> {
   return (await apiClient.get<ContractTemplate>('/contracts/template')).data;
