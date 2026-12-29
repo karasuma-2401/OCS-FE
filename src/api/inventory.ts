@@ -47,7 +47,7 @@ export interface BulkInventoryResult { succeededCount: number; failures: { id: s
 
 export type StoreOption = { id: string; name: string };
 export type StoreOptions = { brands: StoreOption[]; categories: StoreOption[] };
-export type StockCountItem = { id: string; barcode: string; name: string; location: string | null };
+export type StockCountItem = Pick<InventoryProduct, 'id' | 'barcode' | 'name' | 'sourceType' | 'status'> & { location: string | null };
 export interface StoreItem {
   name: string; size: string; color: string; material: string; description: string;
   brandId: string; categoryId: string; locationId: string | null;

@@ -216,7 +216,7 @@ export function DatePicker({ value, onChange, label, ariaLabel, id, name, requir
   }} onKeyDown={(event) => { if (open && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); triggerRef.current?.focus(); } }}>
     {label && <label htmlFor={inputId} className="mb-1.5 block text-xs font-semibold leading-4 text-ink">{label}</label>}
     <div className="relative">
-      <div ref={fieldRef} className={`flex h-11 items-center rounded-control border transition-colors focus-within:ring-2 focus-within:ring-brand-pink/25 ${disabled ? 'bg-surface-dashboard opacity-70' : 'bg-white'} ${error ? 'border-state-danger' : 'border-border hover:border-brand-lavender focus-within:border-brand-pink-focus'}`}>
+      <div ref={fieldRef} className={`flex h-11 items-center rounded-xl border transition-colors focus-within:ring-2 focus-within:ring-brand-pink/25 ${disabled ? 'bg-surface-dashboard opacity-70' : 'bg-white'} ${error ? 'border-state-danger' : 'border-border hover:border-brand-lavender focus-within:border-brand-pink-focus'}`}>
         <input ref={inputRef} id={inputId} type="text" inputMode="numeric" placeholder="dd/mm/yyyy" value={draft} required={required} disabled={disabled} aria-label={ariaLabel} aria-invalid={Boolean(error) || undefined} aria-describedby={error || helperText ? descriptionId : undefined} onChange={(event) => {
           const nextDraft = event.target.value;
           const next = parseDisplayDate(nextDraft);

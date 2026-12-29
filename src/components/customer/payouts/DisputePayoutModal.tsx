@@ -161,7 +161,7 @@ export const DisputePayoutModal: React.FC<DisputePayoutModalProps> = ({
             onChange={(e) => { setReason(e.target.value); setError(null); }}
             disabled={loading}
             placeholder="Vui lòng cung cấp chi tiết: Ví dụ số tiền nhận được thiếu so với bảng kê, hoặc chưa thấy giao dịch vào tài khoản lúc..."
-            className="w-full rounded-control border border-border bg-white p-3 text-xs text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight disabled:opacity-50"
+            className="w-full rounded-xl border border-border bg-white p-3 text-xs text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight disabled:opacity-50"
           />
         </div>
       </form>

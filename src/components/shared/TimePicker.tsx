@@ -217,7 +217,7 @@ export function TimePicker({ value, onChange, label, ariaLabel, id, name, requir
     if (!fieldRef.current?.contains(next) && !panelRef.current?.contains(next)) setOpen(false);
   }}>
     {label && <label htmlFor={inputId} className="mb-2 block text-xs font-medium leading-normal text-ink">{label}</label>}
-    <div ref={fieldRef} className={`flex items-center rounded-control border transition-colors focus-within:ring-2 focus-within:ring-brand-pink/25 ${disabled ? 'bg-surface-dashboard opacity-70' : 'bg-white'} ${error ? 'border-state-danger' : open ? 'border-brand-pink-focus' : 'border-border focus-within:border-brand-pink-focus hover:border-brand-lavender'}`}>
+    <div ref={fieldRef} className={`flex items-center rounded-xl border transition-colors focus-within:ring-2 focus-within:ring-brand-pink/25 ${disabled ? 'bg-surface-dashboard opacity-70' : 'bg-white'} ${error ? 'border-state-danger' : open ? 'border-brand-pink-focus' : 'border-border focus-within:border-brand-pink-focus hover:border-brand-lavender'}`}>
       <input
         ref={inputRef}
         id={inputId}

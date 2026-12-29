@@ -63,7 +63,7 @@ const productStatusText: Record<string, string> = {
   Compensated: 'Đã bồi thường',
   Cancelled: 'Đã hủy',
 };
-const textareaClass = 'mt-1.5 w-full rounded-control border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
+const textareaClass = 'mt-1.5 w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight';
 const detailModalClass = '!w-[calc(100vw-2rem)] !max-w-3xl !overflow-hidden !rounded-card [&>header]:!rounded-t-card';
 const maxEvidence = 10;
 const errorText = (error: unknown) => {
@@ -149,7 +149,7 @@ async function uploadEvidenceFiles(files: File[], usedCount: number, onError: (m
   return results.flatMap(result => result.status === 'fulfilled' ? [result.value.url] : []);
 }
 
-function IncidentCreateModal({ initialBarcode, onClose, onCreated }: { initialBarcode: string; onClose: () => void; onCreated: (report: IncidentReport) => void }) {
+export function IncidentCreateModal({ initialBarcode, onClose, onCreated }: { initialBarcode: string; onClose: () => void; onCreated: (report: IncidentReport) => void }) {
   const toast = useToast();
   const formId = useId();
   const [product, setProduct] = useState<IncidentProduct | null>(null);

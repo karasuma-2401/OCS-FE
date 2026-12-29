@@ -420,7 +420,7 @@ export function BarcodePrintPage() {
             variant="outline"
             onClick={() => setTemplateOpen(true)}
             startIcon={<FileCog size={15} aria-hidden="true" />}
-            className="whitespace-nowrap shrink-0"
+            className="whitespace-nowrap shrink-0 bg-white"
           >
             {canManageTemplate ? 'Cấu hình mẫu' : 'Xem mẫu in'}
           </Button>

@@ -70,6 +70,6 @@ export function parseWorkbook(data: ArrayBuffer, options: StoreOptions, location
 
 export function downloadCount(rows: string[][]) {
   const book = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([['Barcode', 'Tên', 'Vị trí', 'Kết quả'], ...rows]), 'Kiểm kê');
-  XLSX.writeFile(book, 'Kiem-ke-hang-cua-hang.xlsx');
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([['Barcode', 'Tên', 'Nguồn hàng', 'Vị trí', 'Kết quả'], ...rows]), 'Kiểm kê');
+  XLSX.writeFile(book, 'Kiem-ke-kho.xlsx');
 }
