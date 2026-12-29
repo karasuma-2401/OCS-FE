@@ -30,14 +30,6 @@ export const emptyExtra = (): CustomerExtra => ({
   bankAccountHolderName: '',
 });
 
-export const extraFields = [
-  ['identityNumber', 'CCCD'],
-  ['address', 'Địa chỉ'],
-  ['bankCode', 'Ngân hàng'],
-  ['bankAccountNumber', 'Số tài khoản'],
-  ['bankAccountHolderName', 'Chủ tài khoản'],
-] as const;
-
 export interface ConsignmentItemRow {
   id: string;
   name: string;

@@ -5,7 +5,7 @@ import type { BrandOption, CategoryOption } from '@/api/consignmentApi';
 import { parseProblemDetails } from '@/api/auth';
 import { getContractCustomer, updateContractCustomer, type ContractCustomer, type GuestCustomer } from '@/api/contracts';
 import { useAuth } from '@/context/AuthContext';
-import { ReceptionCustomerFields } from '@/components/shop/reception/ReceptionCustomerFields';
+import { CustomerFields, customerChanged } from '@/components/shop/customers/CustomerFields';
 import type { BuyoutCustomer } from '@/api/buyouts';
 import { ReceptionTimeline } from '@/components/shop/reception/ReceptionTimeline';
 import { ReceptionCustomerLookup } from '@/components/shop/reception/ReceptionCustomerLookup';
@@ -140,21 +140,18 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
       setCustomerProfile(found); setSavedCustomer(found); setCustomerId(found.id); setCustomerQuery(found.fullName + ' · ' + found.phoneNumber);
     } catch (error) { setError(errorText(error)); } finally { setWorking(false); }
   };
-  const customerDirty = Boolean(customerProfile && savedCustomer && (['email', 'identityNumber', 'address', 'bankCode', 'bankAccountNumber', 'bankAccountHolderName'] as const).some(field => (customerProfile[field] || '') !== (savedCustomer[field] || '')));
+  const customerDirty = customerChanged(customerProfile, savedCustomer);
   const saveCustomer = async () => {
-    if (busy) return;
     setWorking(true);
     try {
       if (newCustomer) {
-        if (!newCustomer.fullName.trim() || !/^0\d{9}$/.test(newCustomer.phoneNumber.trim())) { setError('Vui lòng nhập họ tên và số điện thoại hợp lệ.'); return; }
         const found = await buyoutsApi.createCustomer(newCustomer);
         setCustomerProfile(found); setSavedCustomer(found); setNewCustomer(null); setCustomerId(found.id); setCustomerQuery(found.fullName + ' · ' + found.phoneNumber);
-        setMessage('Đã thêm hồ sơ khách hàng.');
-      } else if (customerProfile && customerDirty) {
+      } else if (customerProfile) {
         const updated = await updateContractCustomer(customerProfile);
-        setCustomerProfile(updated); setSavedCustomer(updated); setMessage('Đã cập nhật hồ sơ khách hàng.');
+        setCustomerProfile(updated); setSavedCustomer(updated);
       }
-    } catch (error) { setError(errorText(error)); } finally { setWorking(false); }
+    } finally { setWorking(false); }
   };
   const saveInspection = async (event: FormEvent) => {
     event.preventDefault();
@@ -210,7 +207,7 @@ export function BuyoutCreateForm({ canInspect, initialInspection = false, onBusy
             onChange={value => { setCustomerQuery(value); setCustomerId(''); setCustomerProfile(null); setSavedCustomer(null); setNewCustomer(null); }}
             onSelect={candidate => void selectCustomer(candidate)}
             onCreate={canReadCustomer ? () => { setCustomerId(''); setCustomerProfile(null); setSavedCustomer(null); setNewCustomer({ fullName: '', phoneNumber: /^0\d{9}$/.test(customerQuery.trim()) ? customerQuery.trim() : '', email: '', identityNumber: '', address: '', bankCode: '', bankAccountNumber: '', bankAccountHolderName: '' }); } : undefined} />
-          {(customerProfile || newCustomer) && <ReceptionCustomerFields value={(customerProfile || newCustomer)!} isNew={Boolean(newCustomer)} canEdit={canUpdateCustomer} dirty={customerDirty} saving={busy} onSave={() => void saveCustomer()} onChange={(field, value) => { if (newCustomer) setNewCustomer(current => current ? { ...current, [field]: value } : null); else setCustomerProfile(current => current ? { ...current, [field]: value } : null); }} />}
+          {(customerProfile || newCustomer) && <CustomerFields title="Thông tin hồ sơ" value={(customerProfile || newCustomer)!} saved={newCustomer ? null : savedCustomer} canEdit={canUpdateCustomer} disabled={busy} onSave={saveCustomer} onCancel={() => setCustomerProfile(savedCustomer)} onChange={(field, value) => { if (newCustomer) setNewCustomer(current => current ? { ...current, [field]: value } : null); else setCustomerProfile(current => current ? { ...current, [field]: value } : null); }} />}
         </Card>
         <Card className="!bg-white" title="Sản phẩm tiếp nhận" actions={<div className="flex flex-wrap items-center gap-3"><Badge variant="info">1 sản phẩm</Badge>{switchAction}</div>}>
           <div className="grid gap-4 sm:grid-cols-2">
