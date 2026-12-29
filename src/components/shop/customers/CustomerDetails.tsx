@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { customerRecordTarget } from './customerNavigation';
 import { customerWorkspaceApi, type CustomerOverview, type CustomerHistoryKind, type CustomerHistoryRow, type CustomerPage } from '@/api/customerWorkspace';
-import { Badge, Button, Card, ErrorState, Input, Modal, Pagination, Skeleton, Table, TableDetailButton, type TableColumn } from '@/components/shared';
+import { getContractCustomer, type ContractCustomer } from '@/api/contracts';
+import { Badge, Button, Card, ErrorState, Modal, Pagination, Skeleton, Table, TableDetailButton, type TableColumn } from '@/components/shared';
 import { CustomerDetailsSkeleton } from './CustomerSkeletons';
+import { CustomerProfileCard } from './CustomerProfileCard';
 import { accountStatuses, date, historyTabs, money, statusText, statusTone } from './customerPresentation';
 
-export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOpenRecord }: { id: string; onClose: () => void; initialTab?: string | null; initialPage?: number; onOpenRecord: (target: string, tab: CustomerHistoryKind, page: number) => void }) {
-  const { user } = useAuth();
+export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOpenRecord, onUpdated }: { id: string; onClose: () => void; onUpdated?: () => void; initialTab?: string | null; initialPage?: number; onOpenRecord: (target: string, tab: CustomerHistoryKind, page: number) => void }) {
+  const { user, hasRole, hasPermission } = useAuth();
+  const canUpdate = hasRole('Admin') || ['appointments.staff.reception', 'customers.read', 'customers.update'].every(hasPermission);
   const [overview, setOverview] = useState<CustomerOverview | null>(null);
+  const [profile, setProfile] = useState<ContractCustomer | null>(null);
   const [history, setHistory] = useState<CustomerPage<CustomerHistoryRow> | null>(null);
   const [tab, setTab] = useState<CustomerHistoryKind>(historyTabs.find(item => item.id === initialTab)?.id ?? 'contracts');
   const [page, setPage] = useState(initialPage);
@@ -18,9 +22,11 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const loadedHistory = useRef('');
   useEffect(() => {
-    const controller = new AbortController(); setOverview(null); setHistory(null); setError(''); setHistoryError('');
-    Promise.all([customerWorkspaceApi.overview(id, controller.signal), customerWorkspaceApi.history(id, tab, page, controller.signal)])
-      .then(([customer, rows]) => { if (!controller.signal.aborted) { loadedHistory.current = `${id}:${tab}:${page}`; setOverview(customer); setHistory(rows); } })
+    const controller = new AbortController(); setOverview(null); setProfile(null); setHistory(null); setError(''); setHistoryError('');
+    Promise.all([customerWorkspaceApi.overview(id, controller.signal), customerWorkspaceApi.history(id, tab, page, controller.signal),
+      // Without an editable profile (deactivated account, for example) the dialog still opens, only locked.
+      canUpdate ? getContractCustomer(id).catch(() => null) : null])
+      .then(([customer, rows, editable]) => { if (!controller.signal.aborted) { loadedHistory.current = `${id}:${tab}:${page}`; setProfile(editable); setOverview(customer); setHistory(rows); } })
       .catch(() => { if (!controller.signal.aborted) setError('Không thể tải hồ sơ khách hàng. Vui lòng thử lại.'); });
     return () => controller.abort();
   }, [id, attempt]);
@@ -33,6 +39,12 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
       .catch(() => { if (!controller.signal.aborted) setHistoryError('Không thể tải lịch sử. Vui lòng thử lại.'); });
     return () => controller.abort();
   }, [id, tab, page, overview]);
+  function profileSaved(updated: ContractCustomer) {
+    setProfile(updated);
+    // Changing the email also changes the account status, so take the saved overview from the server.
+    customerWorkspaceApi.overview(id).then(setOverview).catch(() => {});
+    onUpdated?.();
+  }
   const selectedTab = historyTabs.find(item => item.id === tab)!;
   const columns: TableColumn<CustomerHistoryRow>[] = [
     { key: 'title', header: 'Thông tin', render: row => <div className="max-w-sm"><p className="font-semibold text-ink">{row.title}</p>{row.reference && <p className="mt-1 text-xs text-muted">{row.reference}</p>}{row.itemCount != null && <p className="mt-1 text-xs text-muted">{row.itemCount} món / dòng</p>}{row.note && <p className="mt-2 whitespace-pre-wrap break-words text-xs text-text-secondary">{row.note}</p>}</div> },
@@ -59,11 +71,7 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{[
         ['Hợp đồng ký gửi', overview.contractCount], ['Sản phẩm đã tiếp nhận', overview.productCount], ['Hàng ký gửi đang bán', overview.onSaleCount], ['Hàng ký gửi đã bán', overview.soldCount], ['Phiếu thu mua', overview.buyoutCount],
       ].map(([label, value]) => <div key={label} className="rounded-xl border border-border p-3"><p className="text-xs text-muted">{label}</p><p className="mt-2 text-xl font-bold text-brand-highlight">{value}</p></div>)}</div>
-      <Card title="Thông tin hồ sơ" className="!bg-white !shadow-none">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[
-          ['Họ và tên', overview.fullName], ['Số điện thoại', overview.phoneNumber], ['Email', overview.email], ['Giấy tờ định danh', overview.identityNumber], ['Địa chỉ', overview.address], ['Ngày tạo hồ sơ', date(overview.createdAt)], ['Ngân hàng', overview.bankCode], ['Số tài khoản', overview.bankAccountNumber], ['Chủ tài khoản', overview.bankAccountHolderName],
-        ].map(([label, value]) => <Input key={label} label={label} value={value || 'Chưa cập nhật'} readOnly />)}</div>
-      </Card>
+      <CustomerProfileCard overview={overview} profile={profile} onSaved={profileSaved} />
       <Card title="Tổng hợp tài chính" description="Các khoản được tách theo nghiệp vụ và trạng thái chi trả." className="!bg-white !shadow-none">
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[
           ['Doanh số hàng ký gửi', overview.money.salesRevenue], ['Hoa hồng cửa hàng', overview.money.commission], ['Giải ngân chờ chuyển', overview.money.pendingPayout], ['Đã chuyển · chờ xác nhận', overview.money.transferredPayout], ['Giải ngân hoàn tất', overview.money.completedPayout], ['Thu mua đã chi', overview.money.buyoutPaid], ['Phí rút hàng đã thu', overview.money.withdrawalFees], ['Bồi thường đã chi', overview.money.compensation],
