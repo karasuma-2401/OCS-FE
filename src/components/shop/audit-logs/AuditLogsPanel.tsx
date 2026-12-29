@@ -490,8 +490,8 @@ export function AuditLogsPanel() {
     <div className="space-y-4">
       <PageHeaderCard
         icon={<History size={24} aria-hidden="true" />}
-        title="Nhật ký quản trị hệ thống"
-        description="Theo dõi các thay đổi quan trọng về cấu hình, phân quyền, tài khoản và giao dịch tài chính."
+        title="Nhật ký quản trị"
+        description="Các thay đổi về cấu hình, phân quyền, tài khoản và tài chính."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button

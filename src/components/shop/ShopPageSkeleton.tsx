@@ -166,7 +166,7 @@ function SettingsBody() {
   return <div className="space-y-4">
     <div className="flex flex-wrap gap-2">{[183, 151, 144].map(width => <Skeleton key={width} className="h-9 rounded-control" style={{ width }} />)}</div>
     <div className="space-y-5">
-      <PageHeaderCard title="Phân quyền theo chức năng" description="Chọn vai trò, sau đó chọn các chức năng vai trò đó được phép sử dụng." />
+      <PageHeaderCard title="Phân quyền theo chức năng" description="Chọn vai trò rồi đánh dấu quyền cho vai trò đó." />
       <SkeletonLoading variant="permissions" />
     </div>
   </div>;
