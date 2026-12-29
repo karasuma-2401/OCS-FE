@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, CircleDashed, MapPin, PackageCheck, PackageSearch, RotateCcw, ScanBarcode, SearchX, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, Boxes, CheckCircle2, CircleDashed, MapPin, PackageCheck, PackageSearch, RotateCcw, ScanBarcode, SearchX, Smartphone, X } from 'lucide-react';
 import { inventoryApi, type StockCountItem } from '@/api/inventory';
 import { Badge, Button, EmptyState, ErrorState, Input, Modal, SkeletonLoading } from '@/components/shared';
 import { PosBarcodeScannerModal } from '@/components/shop/pos/PosBarcodeScannerModal';
@@ -16,7 +16,7 @@ import { downloadCount } from './storeWorkbook';
 
 const IncidentCreateModal = lazyWithRetry(() => import('@/components/shop/IncidentManagement').then(module => ({ default: module.IncidentCreateModal })));
 
-type CountView = 'missing' | 'matched' | 'extra';
+type CountView = 'all' | 'missing' | 'matched' | 'extra';
 const startedAtText = (value: string) => new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(value));
 
 const scanStyles = {
@@ -44,10 +44,14 @@ function LocationTag({ location }: { location: string | null }) {
   </span>;
 }
 
-function CountRow({ location, title, detail, badge, action }: { location?: ReactNode; title: ReactNode; detail: ReactNode; badge?: ReactNode; action?: ReactNode }) {
-  return <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:flex-nowrap">
-    {location && <div className="w-24 shrink-0">{location}</div>}
-    <div className="min-w-0 flex-1">
+function CountRow({ scanned, location, title, detail, badge, action }: { scanned?: boolean; location?: ReactNode; title: ReactNode; detail: ReactNode; badge?: ReactNode; action?: ReactNode }) {
+  return <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 transition-colors motion-reduce:transition-none sm:flex-nowrap ${scanned ? 'bg-state-success-soft/60' : ''}`}>
+    {scanned !== undefined && <span className="shrink-0">
+      {scanned ? <CheckCircle2 size={20} className="text-state-success" aria-hidden="true" /> : <CircleDashed size={20} className="text-text-muted" aria-hidden="true" />}
+      <span className="sr-only">{scanned ? 'Đã quét' : 'Chưa quét'}</span>
+    </span>}
+    {location && <div className="shrink-0 sm:w-24">{location}</div>}
+    <div className="min-w-[45%] flex-1 sm:min-w-0">
       <p className="truncate text-sm font-bold text-brand-ink">{title}</p>
       <p className="mt-0.5 truncate text-xs text-text-secondary">{detail}</p>
     </div>
@@ -70,7 +74,7 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
   const [items, setItems] = useState<StockCountItem[]>();
   const [draft, setDraft] = useState(() => loadStockCount(accountId));
   const [result, setResult] = useState<StockScanResult | null>(null);
-  const [view, setView] = useState<CountView>('missing');
+  const [view, setView] = useState<CountView>('all');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -116,6 +120,7 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
   }, [retry]);
 
   const { matched, missing, extra } = useMemo(() => summarizeStockCount(items ?? [], draft), [items, draft]);
+  const scannedIds = useMemo(() => new Set(matched.map(item => item.id)), [matched]);
   const total = items?.length ?? 0;
   const percent = total ? Math.floor(matched.length / total * 100) : 0;
 
@@ -125,7 +130,7 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
     setCode('');
     formRef.current?.querySelector('input')?.focus();
   };
-  const reset = () => { applyDraft(newStockCount()); setResult(null); setView('missing'); setConfirmReset(false); };
+  const reset = () => { applyDraft(newStockCount()); setResult(null); setView('all'); setConfirmReset(false); };
   const removeExtra = (barcode: string) => {
     applyDraft({ ...draftRef.current, scans: draftRef.current.scans.filter(item => item.code !== barcode) });
     setResult(current => current?.code === barcode ? null : current);
@@ -147,19 +152,20 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
   ]);
 
   const cards: ShopSummaryCard<CountView>[] = [
+    { id: 'all', label: 'Tất cả', value: items && total, hint: 'Hàng đang ở cửa hàng', icon: Boxes, tone: 'bg-brand-pink-surface text-brand-highlight' },
     { id: 'missing', label: 'Chưa quét', value: items && missing.length, hint: 'Còn phải tìm trên kệ', icon: CircleDashed, tone: 'bg-state-warning-soft text-state-warning' },
     { id: 'matched', label: 'Đã khớp', value: items && matched.length, hint: 'Đúng với danh sách', icon: PackageCheck, tone: 'bg-state-success-soft text-state-success' },
     { id: 'extra', label: 'Ngoài danh sách', value: items && extra.length, hint: 'Mã lạ, cần kiểm tra', icon: SearchX, tone: 'bg-state-danger-soft text-state-danger' },
   ];
   const itemRow = (item: StockCountItem) => <CountRow
     key={item.id}
+    scanned={scannedIds.has(item.id)}
     location={<LocationTag location={item.location} />}
     title={item.name}
     detail={<><span className="font-mono font-semibold">{item.barcode}</span> · {sourceLabels[item.sourceType] ?? '—'}</>}
     badge={item.status !== 'OnSale' && <Badge variant={statusBadgeVariant(item.status)} className="shrink-0">{item.status === 'IncidentPending' ? 'Đang có biên bản sự cố' : statusLabel(item.status)}</Badge>}
     action={canReportIncident && canReportProductIncident(item)
-      ? <Button variant="outline" size="sm" className="bg-white" aria-label={`Báo sự cố ${item.name}`} startIcon={<AlertTriangle size={14} aria-hidden="true" />} onClick={() => setIncidentCode(item.barcode)}>Báo sự cố</Button>
-      : onOpenProduct && <Button variant="ghost" size="sm" aria-label={`Xem ${item.name}`} onClick={() => onOpenProduct(item.barcode)}>Xem sản phẩm</Button>}
+      && <Button variant="outline" size="sm" className="bg-white" aria-label={`Báo sự cố ${item.name}`} startIcon={<AlertTriangle size={14} aria-hidden="true" />} onClick={() => setIncidentCode(item.barcode)}>Báo sự cố</Button>}
   />;
   const rows = view === 'extra'
     ? extra.map(barcode => <CountRow
@@ -171,8 +177,10 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
         <Button variant="ghost" size="sm" aria-label={`Bỏ mã ${barcode}`} title="Bỏ mã này" onClick={() => removeExtra(barcode)}><X size={15} aria-hidden="true" /></Button>
       </>}
     />)
-    : (view === 'matched' ? matched : missing).map(itemRow);
+    // Món vừa quét lên đầu để thấy ngay dấu check mà không phải cuộn.
+    : { all: [...matched, ...missing], matched, missing }[view].map(itemRow);
   const emptyText = {
+    all: 'Chưa có hàng nào tại cửa hàng',
     missing: total ? 'Đã quét đủ mọi sản phẩm' : 'Chưa có hàng nào tại cửa hàng',
     matched: 'Chưa quét món nào',
     extra: 'Không có mã lạ',
@@ -203,8 +211,8 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
       {error ? <ErrorState title="Không tải được danh sách kiểm kê" description={error} onRetry={() => setRetry(current => current + 1)} />
         : !items ? <SkeletonLoading variant="list" count={4} label="Đang tải danh sách kiểm kê..." />
         : <>
-          <form ref={formRef} onSubmit={submit} className="flex flex-wrap items-end gap-2">
-            <div className="min-w-56 flex-1"><Input
+          <form ref={formRef} onSubmit={submit} className="flex items-end gap-2">
+            <div className="min-w-0 flex-1"><Input
               autoFocus
               label="Quét hoặc nhập barcode"
               value={code}
@@ -212,17 +220,19 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
               autoComplete="off"
               spellCheck={false}
               onChange={event => setCode(event.target.value)}
-              placeholder="Đưa máy quét vào tem hoặc gõ mã"
+              placeholder="Quét tem hoặc gõ mã"
               startAdornment={<ScanBarcode size={17} aria-hidden="true" />}
             /></div>
-            <Button type="submit" disabled={!code.trim()}>Ghi nhận</Button>
-            <Button
-              variant="outline"
-              className="bg-white"
-              title="Quét bằng điện thoại hoặc camera"
-              startIcon={phoneConnected ? <Smartphone size={17} className="text-state-success" aria-hidden="true" /> : <ScanBarcode size={17} aria-hidden="true" />}
-              onClick={() => setScannerOpen(true)}
-            >{phoneConnected ? 'Điện thoại đang quét' : 'Quét bằng camera'}</Button>
+            {code.trim()
+              ? <Button key="submit" type="submit" className="min-w-32">Ghi nhận</Button>
+              : <Button
+                key="scan"
+                variant="outline"
+                className="min-w-32 bg-white"
+                title={phoneConnected ? 'Điện thoại đang kết nối và quét được' : 'Quét bằng điện thoại hoặc camera'}
+                startIcon={phoneConnected ? <Smartphone size={17} className="text-state-success" aria-hidden="true" /> : <ScanBarcode size={17} aria-hidden="true" />}
+                onClick={() => setScannerOpen(true)}
+              >Quét mã</Button>}
           </form>
 
           <div role="status"><ScanFeedback result={result} /></div>
@@ -237,7 +247,7 @@ export function StockCountModal({ canReportIncident, onClose, onIncidentCreated,
             </div>
           </div>
 
-          <ShopSummaryStrip cards={cards} loading={false} activeQuickFilter={view} onSelectQuickFilter={setView} ariaLabel="Kết quả kiểm kê" loadingLabel="Đang tải kết quả kiểm kê" gridClassName="grid-cols-3" />
+          <ShopSummaryStrip cards={cards} loading={false} activeQuickFilter={view} onSelectQuickFilter={setView} ariaLabel="Kết quả kiểm kê" loadingLabel="Đang tải kết quả kiểm kê" gridClassName="grid-cols-2 sm:grid-cols-4" />
 
           {rows.length
             ? <ul aria-label={cards.find(card => card.id === view)?.label} className="max-h-80 divide-y divide-border overflow-y-auto rounded-card border border-border">{rows}</ul>

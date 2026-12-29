@@ -122,9 +122,30 @@ test('stock count offers an incident report only for consigned goods on sale and
   const modal = await openModal();
   assert.match(modal.html(), /Chưa quét=3;Đã khớp=0;Ngoài danh sách=0/);
   assert.match(modal.html(), /aria-label="Báo sự cố Áo ký gửi"/);
-  assert.match(modal.html(), /aria-label="Xem Váy cửa hàng"/);
+  assert.doesNotMatch(modal.html(), /Xem sản phẩm/);
   assert.equal(modal.html().match(/>Báo sự cố</g).length, 1);
   assert.doesNotMatch((await openModal({ canReportIncident: false })).html(), /Báo sự cố/);
+});
+
+test('one button scans by camera or records the typed code, and scanned items move up with a check', async () => {
+  store.clear();
+  const modal = await openModal();
+  const input = () => find(modal.tree(), node => node.props?.label === 'Quét hoặc nhập barcode');
+  assert.ok(modal.button('Quét mã'));
+  assert.equal(modal.button('Ghi nhận'), undefined);
+  modal.button('Quét mã').props.onClick();
+  assert.equal(find(modal.tree(), node => node.type === Scanner).props.open, true);
+
+  input().props.onChange({ target: { value: 'kg-002' } });
+  assert.equal(modal.button('Ghi nhận').props.type, 'submit');
+  assert.equal(modal.button('Quét mã'), undefined);
+  find(modal.tree(), node => node.type === 'form').props.onSubmit({ preventDefault: () => {} });
+  assert.equal(input().props.value, '');
+  assert.ok(modal.button('Quét mã'));
+
+  const rows = find(modal.tree(), node => node.type === 'ul').props.children;
+  assert.deepEqual(rows.map(row => [row.props.title, row.props.scanned]), [['Đầm chờ xử lý', true], ['Áo ký gửi', false], ['Váy cửa hàng', false]]);
+  assert.match(modal.html(), /Đã quét/);
 });
 
 test('phone scans are all counted, unknown codes can be looked up and the report marks the product', async () => {
