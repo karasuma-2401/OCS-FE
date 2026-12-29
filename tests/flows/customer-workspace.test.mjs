@@ -124,61 +124,102 @@ test('record destinations enforce permissions and use the exact identifier for e
   assert.equal(positivePage('-1'), 1); assert.equal(positivePage('3'), 3);
 });
 
-test('customer profile saves only after a change and keeps identity fields locked', async () => {
-  const profile = { id: 'customer-1', fullName: 'Ngoc', phoneNumber: '0901234567', email: 'ngoc@example.com', identityNumber: null, address: 'Quận 3', bankCode: 'VCB', bankAccountNumber: '123456', bankAccountHolderName: 'NGOC', version: 4, profileVersion: 7 };
-  const overview = { ...profile, createdAt: '2026-09-21T03:00:00Z' };
-  const slots = [{}, false, '', false];
+// Renders the shared customer form with stored hook state, so a test can type, save and look again.
+function customerForm(props) {
+  const slots = [false, '', ''];
   const guard = { current: false };
-  const calls = [], saved = [];
-  let failure = null, cursor = 0;
-  const Card = () => null, Form = () => null, Input = () => null, Button = () => null;
-  const { CustomerProfileCard } = compile('../../src/components/shop/customers/CustomerProfileCard.tsx', {
-    react: { ...React, useRef: () => guard, useState: () => { const i = cursor++; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; } },
+  let cursor = 0;
+  const Input = () => null, Button = () => null, AlertBanner = () => null, InlineError = () => null;
+  const { CustomerFields, customerChanged } = compile('../../src/components/shop/customers/CustomerFields.tsx', {
+    react: { ...React, useRef: () => guard, useState: () => { const i = cursor++; return [slots[i], value => { slots[i] = value; }]; } },
     'lucide-react': { LockKeyhole: () => null },
     '@/api/auth': { parseProblemDetails: error => ({ title: error.message }) },
-    '@/api/contracts': { updateContractCustomer: async customer => { calls.push(customer); if (failure) throw failure; return customer; } },
+    '@/utils/validation': compile('../../src/utils/validation.ts'),
     './customerPresentation': { date: value => value },
-    '@/components/shared': { AlertBanner: () => null, Button, Card, Form, Input },
+    '@/components/shared': { AlertBanner, Button, InlineError, Input },
   });
   const collect = (node, type) => [node].flat(Infinity).flatMap(item => item?.props ? [...(item.type === type ? [item.props] : []), ...collect(item.props.children, type)] : []);
-  const view = (editable = profile) => {
+  return () => {
     cursor = 0;
-    const tree = CustomerProfileCard({ overview, profile: editable, onSaved: value => saved.push(value) });
-    return { inputs: Object.fromEntries(collect(tree, Input).map(input => [input.label, input])), buttons: collect(tree, Button).map(button => button.children), cancel: collect(tree, Button)[0]?.onClick, submit: () => collect(tree, Form)[0].onSubmit({ preventDefault() {} }) };
+    const tree = CustomerFields(props);
+    const inputs = Object.fromEntries(collect(tree, Input).map(input => [input.label, input]));
+    const buttons = collect(tree, Button);
+    return {
+      inputs, buttons: buttons.map(button => button.children), changed: customerChanged(props.value, props.saved),
+      locked: Object.keys(inputs).filter(label => inputs[label].disabled),
+      click: async label => { buttons.find(button => button.children === label).onClick(); await new Promise(setImmediate); },
+      error: collect(tree, InlineError)[0]?.children, success: collect(tree, AlertBanner)[0]?.message,
+    };
   };
+}
+const customer = { fullName: 'Ngoc', phoneNumber: '0901234567', email: 'ngoc@example.com', identityNumber: null, address: 'Quận 3', bankCode: 'VCB', bankAccountNumber: '123456', bankAccountHolderName: 'NGOC' };
+
+test('an existing customer keeps phone and email locked and offers saving only after a change', async () => {
+  let failure = null, saves = 0;
+  const props = { value: { ...customer }, saved: customer, canEdit: true, createdAt: '2026-09-21T03:00:00Z', onChange: (field, value) => { props.value = { ...props.value, [field]: value }; }, onCancel: () => { props.value = customer; }, onSave: async () => { saves++; if (failure) throw failure; props.saved = props.value; } };
+  const view = customerForm(props);
   const type = (label, value) => view().inputs[label].onChange({ target: { value } });
-  const locked = inputs => Object.keys(inputs).filter(label => inputs[label].disabled);
 
-  assert.deepEqual(locked(view().inputs), ['Họ và tên', 'Số điện thoại', 'Ngày tạo hồ sơ']);
-  assert.equal(locked(view(null).inputs).length, 9);
+  assert.deepEqual(view().locked, ['Họ và tên', 'Số điện thoại', 'Email', 'Ngày tạo hồ sơ']);
   assert.deepEqual(view().buttons, []);
-  await view().submit();
-  assert.deepEqual(calls, []);
-
   type('Địa chỉ', 'Quận 1');
-  assert.deepEqual(view().buttons, ['Hủy', 'Lưu thông tin']);
-  type('Địa chỉ', 'Quận 3');
+  assert.deepEqual(view().buttons, ['Hủy', 'Cập nhật hồ sơ']);
+  type('Địa chỉ', ' Quận 3 ');
+  assert.equal(view().changed, false);
   assert.deepEqual(view().buttons, []);
 
   type('Số tài khoản', '');
-  await view().submit();
-  assert.deepEqual(calls, []);
-  assert.match(slots[2], /đầy đủ ngân hàng/);
-  view().cancel();
+  await view().click('Cập nhật hồ sơ');
+  assert.equal(saves, 0);
+  assert.match(view().error, /đầy đủ ngân hàng/);
+  await view().click('Hủy');
   assert.equal(view().inputs['Số tài khoản'].value, '123456');
+  assert.equal(view().error, undefined);
 
-  type('Email', 'moi@example.com');
-  assert.match(view().inputs.Email.helperText, /kích hoạt lại/);
+  type('Giấy tờ định danh', '079000000001');
   failure = new Error('Email hoặc giấy tờ đã được sử dụng.');
-  await view().submit();
-  assert.equal(slots[2], failure.message);
-  assert.equal(view().inputs.Email.value, 'moi@example.com');
-  assert.deepEqual(saved, []);
+  await view().click('Cập nhật hồ sơ');
+  assert.equal(view().error, failure.message);
+  assert.equal(view().inputs['Giấy tờ định danh'].value, '079000000001');
   failure = null;
   const current = view();
-  await Promise.all([current.submit(), current.submit()]);
-  assert.equal(calls.length, 2);
-  assert.deepEqual(calls[1], { ...profile, email: 'moi@example.com' });
-  assert.equal(saved.length, 1);
-  assert.deepEqual(slots, [{}, false, '', true]);
+  await Promise.all([current.click('Cập nhật hồ sơ'), current.click('Cập nhật hồ sơ')]);
+  assert.equal(saves, 2);
+  assert.deepEqual(view().buttons, []);
+  assert.match(view().success, /Đã cập nhật/);
+
+  props.canEdit = false;
+  assert.equal(view().locked.length, 9);
+});
+
+test('a missing email can be added once and a new customer starts with every field open', async () => {
+  const saved = { ...customer, email: null };
+  const existing = { value: { ...saved, email: 'sai-email' }, saved, canEdit: true, onChange() {}, onSave: async () => assert.fail('invalid email must not be saved') };
+  const existingView = customerForm(existing);
+  assert.deepEqual(existingView().locked, ['Họ và tên', 'Số điện thoại']);
+  assert.match(existingView().inputs.Email.helperText, /không đổi được/);
+  await existingView().click('Cập nhật hồ sơ');
+  assert.match(existingView().error, /email/);
+
+  let created = 0;
+  const added = { value: { fullName: 'Lan', phoneNumber: '123' }, saved: null, canEdit: false, onChange() {}, onSave: async () => { created++; } };
+  const newView = customerForm(added);
+  assert.deepEqual(newView().locked, []);
+  assert.deepEqual(newView().buttons, ['Thêm khách hàng']);
+  await newView().click('Thêm khách hàng');
+  assert.equal(created, 0);
+  assert.match(newView().error, /số điện thoại hợp lệ/);
+  added.value = { fullName: 'Lan', phoneNumber: '0987654321' };
+  await newView().click('Thêm khách hàng');
+  assert.equal(created, 1);
+  assert.match(newView().success, /Đã thêm/);
+});
+
+test('every screen that looks a customer up uses the shared customer form', () => {
+  for (const file of ['shop/customers/CustomerProfileCard', 'shop/reception/ConsignmentReceptionModal', 'shop/buyout/BuyoutCreateForm']) {
+    assert.match(readFileSync(new URL(`../../src/components/${file}.tsx`, import.meta.url), 'utf8'), /<CustomerFields\b/, file);
+  }
+  const intake = readFileSync(new URL('../../src/pages/ContractIntakePage.tsx', import.meta.url), 'utf8');
+  assert.match(intake, /<CustomerFields\b/);
+  assert.match(intake, /<ReceptionCustomerLookup\b/);
 });

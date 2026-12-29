@@ -7,7 +7,6 @@ import {
   createContract,
   previewContractWeb,
   getIntakeTemplate,
-  findContractCustomer,
   getContractCustomer,
   getContractEmployee,
   getContractOptions,
@@ -24,9 +23,11 @@ import {
 import { ContractSignature } from '@/components/shop/ContractSignature';
 import { CatalogCombobox, CatalogTextCombobox } from '@/components/shop/catalog/CatalogCombobox';
 import { ContractMoneyInput } from '@/components/shop/ContractMoneyInput';
+import { CustomerFields } from '@/components/shop/customers/CustomerFields';
+import { ReceptionCustomerLookup } from '@/components/shop/reception/ReceptionCustomerLookup';
 import { LocationCombobox } from '@/components/shop/inventory/LocationCombobox';
 import { prepareCameraPhoto } from '@/components/shop/contractCamera';
-import { Camera, Check, Eye, FilePlus2, Images, Plus, Printer, RefreshCw, Search, Trash2, Undo2 } from 'lucide-react';
+import { Camera, Check, Eye, FilePlus2, Images, Plus, Printer, RefreshCw, Trash2 } from 'lucide-react';
 import { barcodeApi } from '@/api/barcode';
 import { BarcodeSymbol } from '@/components/shop/BarcodeLabels';
 import {
@@ -78,17 +79,6 @@ const emptyProduct = (barcode: string): ContractProduct => ({
   images: [],
 });
 
-const customerFields: { key: keyof GuestCustomer; label: string; type?: string; maxLength: number; required?: boolean }[] = [
-  { key: 'fullName', label: 'Họ và tên', maxLength: 200, required: true },
-  { key: 'phoneNumber', label: 'Số điện thoại', type: 'tel', maxLength: 10, required: true },
-  { key: 'email', label: 'Email', type: 'email', maxLength: 254 },
-  { key: 'identityNumber', label: 'CCCD / giấy tờ', maxLength: 20 },
-  { key: 'address', label: 'Địa chỉ', maxLength: 500 },
-  { key: 'bankCode', label: 'Mã ngân hàng', maxLength: 50 },
-  { key: 'bankAccountNumber', label: 'Số tài khoản nhận tiền', maxLength: 50 },
-  { key: 'bankAccountHolderName', label: 'Tên chủ tài khoản', maxLength: 200 },
-];
-
 const EXPIRY_OPTIONS = [
   { value: 'Return', label: 'Trả lại khách hàng' },
   { value: 'Donate', label: 'Quyên góp' },
@@ -116,11 +106,10 @@ export function ContractIntakePage() {
   const [generatingBarcode, setGeneratingBarcode] = useState(false);
   const [imageError, setImageError] = useState<{ index: number; message: string } | null>(null);
   const [readingSignature, setReadingSignature] = useState(false);
-  const [customerNotice, setCustomerNotice] = useState('');
   const [guest, setGuest] = useState<GuestCustomer>(emptyGuest);
   const [isGuest, setIsGuest] = useState(false);
   const [saveCustomer, setSaveCustomer] = useState(false);
-  const [phone, setPhone] = useState('');
+  const [customerQuery, setCustomerQuery] = useState('');
   const [options, setOptions] = useState<ContractOptions | null>(null);
   const [products, setProducts] = useState<ContractProduct[]>([]);
   const [signedAt, setSignedAt] = useState('');
@@ -234,47 +223,44 @@ export function ContractIntakePage() {
 
   if (!permitted) return <Navigate to="/unauthorized" replace />;
 
-  const lookup = async () => {
-    setError('');
+  const clearCustomer = () => {
     setCustomer(null);
+    setSavedCustomer(null);
     setIsGuest(false);
     setSaveCustomer(false);
-    if (!/^0\d{9}$/.test(phone.trim())) {
-      setError('Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0.');
-      return;
-    }
+  };
+
+  const selectCustomer = async (id: string) => {
+    setError('');
+    clearCustomer();
     setLookingUp(true);
     try {
-      const found = await findContractCustomer(phone.trim());
+      const found = await getContractCustomer(id);
       setCustomer(found);
       setSavedCustomer(found);
+      setCustomerQuery(`${found.fullName} · ${found.phoneNumber}`);
     } catch (err) {
-      const problem = parseProblemDetails(err);
-      if (problem.status === 404) {
-        setGuest({ ...emptyGuest(), phoneNumber: phone.trim() });
-        setIsGuest(true);
-      } else setError(problem.title || 'Không thể tra cứu khách hàng.');
+      setError(parseProblemDetails(err).title || 'Không thể tải hồ sơ khách hàng.');
     } finally {
       setLookingUp(false);
     }
   };
 
-  const customerDirty = Boolean(
-    customer && savedCustomer && customerFields.some(field => (customer[field.key] || '') !== (savedCustomer[field.key] || '')),
-  );
+  const startGuest = () => {
+    const query = customerQuery.trim();
+    clearCustomer();
+    setGuest({ ...emptyGuest(), phoneNumber: /^0\d{9}$/.test(query) ? query : '' });
+    setIsGuest(true);
+  };
 
   const updateCustomer = async () => {
-    if (!customer || updatingCustomer) return;
+    if (!customer) return;
     setError('');
-    setCustomerNotice('');
     setUpdatingCustomer(true);
     try {
       const updated = await updateContractCustomer(customer);
       setCustomer(updated);
       setSavedCustomer(updated);
-      setCustomerNotice('Đã cập nhật hồ sơ khách hàng.');
-    } catch (err) {
-      setError(parseProblemDetails(err).title || 'Không thể cập nhật hồ sơ khách hàng.');
     } finally {
       setUpdatingCustomer(false);
     }
@@ -542,38 +528,20 @@ export function ContractIntakePage() {
 
             {direct && (
               <div className="mb-6 rounded-xl border border-border bg-surface-dashboard/60 p-4">
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="w-full max-w-xs">
-                    <Input variant="filter"
-                      id="lookup-phone"
-                      label="Tra cứu khách theo số điện thoại"
-                      placeholder="Nhập 10 chữ số (bắt đầu bằng 0)"
-                      value={phone}
-                      disabled={lookingUp || updatingCustomer || saving}
-                      maxLength={10}
-                      type="tel"
-                      startAdornment={<Search size={16} aria-hidden="true" />}
-                      onChange={e => {
-                        setPhone(e.target.value);
-                        setCustomer(null);
-                        setIsGuest(false);
-                        setSaveCustomer(false);
-                      }}
-                    />
-                  </div>
-                  <Button
-                    variant="primary"
-                    loading={lookingUp}
-                    loadingText="Đang tìm..."
-                    disabled={updatingCustomer || saving}
-                    onClick={() => void lookup()}
-                  >
-                    Tra cứu
-                  </Button>
-                </div>
-                <p className="mt-2 text-xs text-muted">
-                  Nếu chưa có hồ sơ, nhập thông tin khách vãng lai bên dưới.
-                </p>
+                <ReceptionCustomerLookup
+                  label="Tên hoặc số điện thoại"
+                  placeholder="Nhập tên hoặc số điện thoại để tìm khách hàng"
+                  value={customerQuery}
+                  loading={lookingUp}
+                  disabled={updatingCustomer || saving}
+                  selected={Boolean(customer || isGuest)}
+                  onChange={value => {
+                    setCustomerQuery(value);
+                    clearCustomer();
+                  }}
+                  onSelect={candidate => void selectCustomer(candidate.id)}
+                  onCreate={startGuest}
+                />
               </div>
             )}
 
@@ -603,71 +571,30 @@ export function ContractIntakePage() {
                       <h2 className="text-base font-bold text-brand-ink">Thông tin khách hàng và nhận tiền</h2>
                       <p className="mt-0.5 text-xs text-muted">
                         {!customer && !isGuest
-                          ? 'Tra cứu số điện thoại khách hàng để bắt đầu nhập hợp đồng.'
+                          ? 'Tra cứu khách hàng để bắt đầu nhập hợp đồng.'
                           : customer
-                            ? 'Họ tên và số điện thoại được khóa. Những thay đổi khác sẽ lưu cùng hợp đồng; dùng nút cập nhật nếu muốn lưu vào hồ sơ khách.'
+                            ? canUpdateCustomer
+                              ? 'Những thay đổi sẽ lưu cùng hợp đồng; bấm “Cập nhật hồ sơ” nếu muốn lưu vào hồ sơ khách.'
+                              : 'Những thay đổi chỉ lưu cùng hợp đồng.'
                             : 'Khách vãng lai: nhập thông tin để ghi nhận trên hợp đồng.'}
                       </p>
                     </div>
 
                     {(customer || isGuest) && (
                       <>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          {customerFields.map(field => (
-                            <Input
-                              key={field.key}
-                              label={`${field.label}${field.required && !customer ? ' *' : ''}`}
-                              type={field.type || 'text'}
-                              maxLength={field.maxLength}
-                              required={!customer && field.required}
-                              disabled={
-                                saving ||
-                                updatingCustomer ||
-                                Boolean(customer && (field.key === 'fullName' || field.key === 'phoneNumber'))
-                              }
-                              value={(customer ? customer[field.key] : guest[field.key]) || ''}
-                              onChange={e => {
-                                const value = e.target.value;
-                                if (customer) {
-                                  setCustomer(current => (current ? { ...current, [field.key]: value } : null));
-                                  setCustomerNotice('');
-                                } else {
-                                  setGuest(current => ({ ...current, [field.key]: value }));
-                                }
-                              }}
-                            />
-                          ))}
-                        </div>
-
-                        {customer && canUpdateCustomer && (
-                          <div className="space-y-2 pt-1">
-                            <div className="flex flex-wrap items-center gap-2.5">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                loading={updatingCustomer}
-                                loadingText="Đang cập nhật..."
-                                disabled={!customerDirty}
-                                onClick={() => void updateCustomer()}
-                              >
-                                Cập nhật thông tin khách hàng
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                disabled={!customerDirty || updatingCustomer}
-                                onClick={() => setCustomer(savedCustomer)}
-                                startIcon={<Undo2 size={14} aria-hidden="true" />}
-                              >
-                                Hoàn tác
-                              </Button>
-                              {customerNotice && <Badge variant="success">{customerNotice}</Badge>}
-                            </div>
-                            <p className="text-xs text-muted">
-                              Đổi email đăng nhập sẽ thu hồi phiên hiện tại của khách và yêu cầu kích hoạt lại.
-                            </p>
-                          </div>
-                        )}
+                        <CustomerFields
+                          title="Thông tin hồ sơ"
+                          value={customer || guest}
+                          saved={customer ? savedCustomer : null}
+                          canEdit
+                          disabled={saving}
+                          onChange={(field, value) => {
+                            if (customer) setCustomer(current => (current ? { ...current, [field]: value } : null));
+                            else setGuest(current => ({ ...current, [field]: value }));
+                          }}
+                          onCancel={() => setCustomer(savedCustomer)}
+                          onSave={customer && canUpdateCustomer ? updateCustomer : undefined}
+                        />
 
                         {isGuest && (
                           <div className="space-y-2 pt-1">

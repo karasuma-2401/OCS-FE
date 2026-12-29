@@ -11,7 +11,7 @@ import { SafeMoneyInput, validReceptionPrice } from '@/components/shop/ContractM
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
 import { ReceptionTimeline } from './ReceptionTimeline';
 import { ReceptionCustomerLookup } from './ReceptionCustomerLookup';
-import { ReceptionCustomerFields } from './ReceptionCustomerFields';
+import { CustomerFields, customerChanged } from '@/components/shop/customers/CustomerFields';
 import { buyoutsApi, type BuyoutCustomer } from '@/api/buyouts';
 import {
   X,
@@ -49,7 +49,6 @@ import {
   capitalizeFirstLetter,
   emptyExtra,
   emptyItemForm,
-  extraFields,
   showReceptionError,
   type ConsignmentItemRow,
   type CustomerExtra,
@@ -173,8 +172,9 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
   const [createdContract, setCreatedContract] = useState<ReceptionContractResult | null>(null);
   const [printModalOpen, setPrintModalOpen] = useState(false);
 
-  const customerDirty = Boolean(customerProfile && savedCustomer && (customerEmail !== (savedCustomer.email || '') || extraFields.some(([field]) => (customerProfile[field] || '') !== (savedCustomer[field] || ''))));
   const customerExtra: CustomerExtra = customerProfile ? { identityNumber: customerProfile.identityNumber || '', address: customerProfile.address || '', bankCode: customerProfile.bankCode || '', bankAccountNumber: customerProfile.bankAccountNumber || '', bankAccountHolderName: customerProfile.bankAccountHolderName || '' } : guestExtra;
+  const customerValues = { fullName: customerName, phoneNumber: customerPhone, email: customerEmail, ...customerExtra };
+  const customerDirty = Boolean(customerProfile) && customerChanged(customerValues, savedCustomer);
   const selectCustomer = async (candidate: BuyoutCustomer) => {
     setLookingUpCustomer(true); setCustomerMessage(''); setCustomerProfile(null); setSavedCustomer(null); setNewCustomer(false); setVerifiedPhone('');
     try {
@@ -184,24 +184,15 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
     } catch { setCustomerMessage('Không thể tải hồ sơ khách hàng. Vui lòng thử lại.'); }
     finally { setLookingUpCustomer(false); }
   };
-  const createCustomer = async () => {
-    if (!customerName.trim() || !/^0\d{9}$/.test(customerPhone.trim())) { showReceptionError('Vui lòng nhập họ tên và số điện thoại hợp lệ.'); return; }
-    setLookingUpCustomer(true);
-    try {
-      const found = await buyoutsApi.createCustomer({ fullName: customerName.trim(), phoneNumber: customerPhone.trim(), email: customerEmail.trim(), ...customerExtra });
-      setCustomerProfile(found); setSavedCustomer(found); setCustomerName(found.fullName); setCustomerPhone(found.phoneNumber); setCustomerEmail(found.email || '');
-      setCustomerQuery(found.fullName + ' · ' + found.phoneNumber); setVerifiedPhone(found.phoneNumber); setNewCustomer(false); setCustomerMessage('Đã thêm hồ sơ khách hàng.'); setFieldErrors({});
-    } catch (error) { showReceptionError(parseProblemDetails(error).detail || parseProblemDetails(error).title || 'Không thể thêm khách hàng.'); }
-    finally { setLookingUpCustomer(false); }
-  };
-  const saveCustomerProfile = async () => {
-    if (!customerProfile || !customerDirty) return;
+  const saveCustomer = async () => {
     setLookingUpCustomer(true); setCustomerMessage('');
     try {
-      const updated = await updateContractCustomer({ ...customerProfile, email: customerEmail });
-      setCustomerProfile(updated); setSavedCustomer(updated); setCustomerEmail(updated.email || ''); setCustomerMessage('Đã cập nhật hồ sơ khách hàng.');
-    } catch (error) { setCustomerMessage(parseProblemDetails(error).title || 'Không thể cập nhật hồ sơ khách hàng.'); }
-    finally { setLookingUpCustomer(false); }
+      const updated = customerProfile
+        ? await updateContractCustomer({ ...customerProfile, email: customerEmail })
+        : await buyoutsApi.createCustomer({ ...customerValues, fullName: customerName.trim(), phoneNumber: customerPhone.trim(), email: customerEmail.trim() });
+      setCustomerProfile(updated); setSavedCustomer(updated); setCustomerName(updated.fullName); setCustomerPhone(updated.phoneNumber); setCustomerEmail(updated.email || '');
+      setCustomerQuery(updated.fullName + ' · ' + updated.phoneNumber); setVerifiedPhone(updated.phoneNumber); setNewCustomer(false); setFieldErrors({});
+    } finally { setLookingUpCustomer(false); }
   };
   const reloadAppointmentCustomer = async () => {
     if (!initialAppointment) return;
@@ -1159,10 +1150,10 @@ export const ConsignmentReceptionModal: React.FC<ConsignmentReceptionModalProps>
               {customerHistoryCount > 0 && <p className="mt-2 text-sm text-muted">Khách đã ký gửi {customerHistoryCount} món.</p>}
               {initialAppointment && !customerProfile && customerMessage && <Button className="mt-3" variant="outline" loading={lookingUpCustomer} onClick={() => void reloadAppointmentCustomer()}>Tải lại hồ sơ</Button>}
             </div>
-            {(customerProfile || newCustomer) && <ReceptionCustomerFields
-              value={{ fullName: customerName, phoneNumber: customerPhone, email: customerEmail, ...customerExtra }}
-              errors={fieldErrors} isNew={newCustomer} canEdit={canUpdateCustomer} dirty={customerDirty} saving={lookingUpCustomer}
-              onSave={newCustomer ? () => void createCustomer() : () => void saveCustomerProfile()}
+            {(customerProfile || newCustomer) && <CustomerFields title="Thông tin hồ sơ"
+              value={customerValues} saved={newCustomer ? null : savedCustomer} canEdit={canUpdateCustomer} disabled={lookingUpCustomer}
+              errors={{ ...fieldErrors, fullName: fieldErrors.customerName, phoneNumber: fieldErrors.customerPhone, email: fieldErrors.customerEmail }}
+              onSave={saveCustomer} onCancel={() => { setCustomerProfile(savedCustomer); setCustomerEmail(savedCustomer?.email || ''); clearFieldError('customerName'); }}
               onChange={(field, value) => {
                 clearFieldError(field === 'fullName' ? 'customerName' : field === 'phoneNumber' ? 'customerPhone' : field === 'email' ? 'customerEmail' : field);
                 if (field === 'fullName') setCustomerName(value);

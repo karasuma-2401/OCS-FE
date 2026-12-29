@@ -259,11 +259,6 @@ export async function listContracts(params: number | ContractFilterParams = 1): 
   }));
 }
 
-export async function findContractCustomer(phone: string): Promise<ContractCustomer> {
-  const response = await apiClient.get<ContractCustomer>('/contracts/customers/by-phone', { params: { phone } });
-  return response.data;
-}
-
 export async function getContractCustomer(id: string): Promise<ContractCustomer> {
   const response = await apiClient.get<ContractCustomer>(`/contracts/customers/${encodeURIComponent(id)}`);
   return response.data;
