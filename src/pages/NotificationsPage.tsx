@@ -61,7 +61,7 @@ type ReadFilterKey = 'all' | 'unread' | 'today_unread' | 'read';
 type ViewMode = 'split' | 'list';
 
 export const NotificationsPage: React.FC = () => {
-  const { isStaffOrAdmin } = useAuth();
+  const { canUseShop } = useAuth();
   const center = useNotificationCenter();
   const toast = useToast();
   const navigate = useNavigate();
@@ -273,7 +273,7 @@ export const NotificationsPage: React.FC = () => {
 
   const handleSelectItem = useCallback(
     (item: Notification) => {
-      const targetLink = resolveNotificationTargetLink(item, isStaffOrAdmin);
+      const targetLink = resolveNotificationTargetLink(item, canUseShop);
       if (viewMode === 'list') {
         if (!item.isRead) void center?.markAsRead(item.id);
         if (targetLink && targetLink !== location.pathname) {
@@ -297,13 +297,13 @@ export const NotificationsPage: React.FC = () => {
         });
       }
     },
-    [viewMode, center, isStaffOrAdmin, navigate, location.pathname],
+    [viewMode, center, canUseShop, navigate, location.pathname],
   );
 
   const handleOpenItemTarget = useCallback(
     (item: Notification) => {
       if (!item.isRead) void center?.markAsRead(item.id);
-      const targetLink = resolveNotificationTargetLink(item, isStaffOrAdmin);
+      const targetLink = resolveNotificationTargetLink(item, canUseShop);
       if (targetLink && targetLink !== location.pathname) {
         navigate(targetLink);
       } else {
@@ -312,7 +312,7 @@ export const NotificationsPage: React.FC = () => {
         setSelectedId(item.id);
       }
     },
-    [center, isStaffOrAdmin, navigate, location.pathname],
+    [center, canUseShop, navigate, location.pathname],
   );
 
   const handleStepInspector = useCallback(
@@ -416,7 +416,7 @@ export const NotificationsPage: React.FC = () => {
     };
   }, [searchQuery, categoryFilter, summaryPreset, readFilter, unreadCount]);
 
-  if (isStaffOrAdmin && location.pathname === '/notifications') {
+  if (canUseShop && location.pathname === '/notifications') {
     return <Navigate to="/shop/notifications" replace />;
   }
 
@@ -460,7 +460,7 @@ export const NotificationsPage: React.FC = () => {
     ? getNotificationCategoryMeta(selectedNotification)
     : null;
   const inspectorTargetLink = selectedNotification
-    ? resolveNotificationTargetLink(selectedNotification, isStaffOrAdmin)
+    ? resolveNotificationTargetLink(selectedNotification, canUseShop)
     : '';
   const inspectorDetails = selectedNotification
     ? parseNotificationDetails(selectedNotification.title, selectedNotification.content)
@@ -485,7 +485,7 @@ export const NotificationsPage: React.FC = () => {
   );
 
   const content = (
-    <div className="space-y-4" data-paper={isStaffOrAdmin ? 'white' : undefined}>
+    <div className="space-y-4" data-paper={canUseShop ? 'white' : undefined}>
       {/* 4-Card Interactive Editorial Summary Strip */}
       <NotificationSummaryStrip
         todayUnreadCount={todayUnreadCount}
@@ -1112,7 +1112,7 @@ export const NotificationsPage: React.FC = () => {
                       >
                         {getNotificationActionLabel(
                           resolveNotificationCategory(selectedNotification),
-                          isStaffOrAdmin,
+                          canUseShop,
                         )}
                       </Button>
                     )}
@@ -1165,7 +1165,7 @@ export const NotificationsPage: React.FC = () => {
     </div>
   );
 
-  if (isStaffOrAdmin) {
+  if (canUseShop) {
     const fallbackWorkspace = screenPaths.dashboard;
     return (
       <ContractPageLayout

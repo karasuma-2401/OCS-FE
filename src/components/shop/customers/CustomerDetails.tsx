@@ -9,8 +9,8 @@ import { CustomerProfileCard } from './CustomerProfileCard';
 import { accountStatuses, date, historyTabs, money, statusText, statusTone } from './customerPresentation';
 
 export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOpenRecord, onUpdated }: { id: string; onClose: () => void; onUpdated?: () => void; initialTab?: string | null; initialPage?: number; onOpenRecord: (target: string, tab: CustomerHistoryKind, page: number) => void }) {
-  const { user, hasRole, hasPermission } = useAuth();
-  const canUpdate = hasRole('Admin') || ['appointments.staff.reception', 'customers.read', 'customers.update'].every(hasPermission);
+  const { user, hasPermission } = useAuth();
+  const canUpdate = ['appointments.staff.reception', 'customers.read', 'customers.update'].every(hasPermission);
   const [overview, setOverview] = useState<CustomerOverview | null>(null);
   const [profile, setProfile] = useState<ContractCustomer | null>(null);
   const [history, setHistory] = useState<CustomerPage<CustomerHistoryRow> | null>(null);
@@ -58,7 +58,7 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
       headerClassName: 'w-28 text-center whitespace-nowrap',
       cellClassName: 'text-center whitespace-nowrap',
       render: row => {
-        const target = customerRecordTarget(tab, row, user?.permissions ?? [], user?.roles ?? []);
+        const target = customerRecordTarget(tab, row, user?.permissions ?? []);
         return target
           ? <TableDetailButton onClick={() => { setSelectedRow(`${row.id}-${row.reference}-${row.at}`); onOpenRecord(target, tab, page); }} />
           : <span className="text-xs text-muted">Chưa có quyền truy cập</span>;
@@ -84,7 +84,7 @@ export function CustomerDetails({ id, onClose, initialTab, initialPage = 1, onOp
           if (next !== null) { event.preventDefault(); setTab(historyTabs[next].id); setPage(1); document.getElementById(`customer-tab-${historyTabs[next].id}`)?.focus(); }
         }} onClick={() => { setTab(item.id); setPage(1); }}>{item.label}</Button>)}</div>
         <div id="customer-history" role="tabpanel" aria-labelledby={`customer-tab-${tab}`}>
-          {historyError ? <ErrorState title="Không thể tải lịch sử" description={historyError} onRetry={() => setAttempt(v => v + 1)} /> : <Table columns={columns} data={history?.items || []} rowKey={row => `${row.id}-${row.reference}-${row.at}`} selectedRowKey={selectedRow} selectionAppearance="accent" onRowClick={row => setSelectedRow(`${row.id}-${row.reference}-${row.at}`)} onRowDoubleClick={row => { const rowKey = `${row.id}-${row.reference}-${row.at}`; setSelectedRow(rowKey); const target = customerRecordTarget(tab, row, user?.permissions ?? [], user?.roles ?? []); if (target) onOpenRecord(target, tab, page); }} loading={!history} className="rounded-none border-0 !bg-white" emptyTitle="Chưa có lịch sử" emptyMessage={`Khách hàng chưa có dữ liệu ${selectedTab.label.toLocaleLowerCase('vi-VN')}.`} />}
+          {historyError ? <ErrorState title="Không thể tải lịch sử" description={historyError} onRetry={() => setAttempt(v => v + 1)} /> : <Table columns={columns} data={history?.items || []} rowKey={row => `${row.id}-${row.reference}-${row.at}`} selectedRowKey={selectedRow} selectionAppearance="accent" onRowClick={row => setSelectedRow(`${row.id}-${row.reference}-${row.at}`)} onRowDoubleClick={row => { const rowKey = `${row.id}-${row.reference}-${row.at}`; setSelectedRow(rowKey); const target = customerRecordTarget(tab, row, user?.permissions ?? []); if (target) onOpenRecord(target, tab, page); }} loading={!history} className="rounded-none border-0 !bg-white" emptyTitle="Chưa có lịch sử" emptyMessage={`Khách hàng chưa có dữ liệu ${selectedTab.label.toLocaleLowerCase('vi-VN')}.`} />}
           {history && history.totalCount > history.pageSize && <div className="border-t border-border p-3"><Pagination page={page} totalPages={Math.ceil(history.totalCount / history.pageSize)} onPageChange={setPage} /></div>}
         </div>
       </section>

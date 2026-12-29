@@ -49,7 +49,7 @@ export interface NotificationCenterContextValue {
 const NotificationCenterContext = createContext<NotificationCenterContextValue | null>(null);
 
 export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { user, isStaffOrAdmin } = useAuth();
+  const { user, canUseShop } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -163,7 +163,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
           title,
           content,
         },
-        isStaffOrAdmin,
+        canUseShop,
       );
 
       const isSamePage =
@@ -195,7 +195,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
               : undefined,
       });
     },
-    [fetchNotifications, isStaffOrAdmin, markAsRead, navigate],
+    [fetchNotifications, canUseShop, markAsRead, navigate],
   );
 
   const fcmHook = useFcm({

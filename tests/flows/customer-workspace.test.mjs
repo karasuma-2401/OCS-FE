@@ -110,13 +110,13 @@ test('customer directory selects rows without opening details and only opens fro
 test('record destinations enforce permissions and use the exact identifier for every history kind', () => {
   const permissions = compile('../../src/auth/permissions.ts');
   const { customerRecordTarget, customerReturnUrl, positivePage } = compile('../../src/components/shop/customers/customerNavigation.ts', { '@/auth/permissions': permissions });
-  const available = ['appointments.staff.reception', 'appointments.staff.read', 'screens.consignment', 'screens.inventory', 'products.read', 'settlements.read', 'withdrawals.read', 'expiry.read', 'incidents.read'];
+  const available = ['contracts.read', 'appointments.staff.read', 'screens.consignment', 'screens.inventory', 'products.read', 'settlements.read', 'withdrawals.read', 'expiry.read', 'incidents.read'];
   const expected = { contracts: 'contractId', products: 'productId', payouts: 'payout', buyouts: 'buyoutId', appointments: 'appointmentId', withdrawals: 'requestId', expiry: 'expiryId', incidents: 'report' };
   for (const [kind, key] of Object.entries(expected)) {
     const row = { id: 'record-1', reference: 'BAR-123' };
-    const url = new URL(customerRecordTarget(kind, row, available, ['Manager']), 'https://ocs.example');
+    const url = new URL(customerRecordTarget(kind, row, available), 'https://ocs.example');
     assert.equal(url.searchParams.get(key), row.id);
-    assert.equal(customerRecordTarget(kind, row, [], ['Staff']), null);
+    assert.equal(customerRecordTarget(kind, row, []), null);
   }
   assert.equal(customerReturnUrl('?customerReturn=https://evil.example'), null);
   assert.equal(customerReturnUrl('?customerReturn=//evil.example'), null);

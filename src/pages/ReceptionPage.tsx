@@ -15,8 +15,8 @@ export function ReceptionPage() {
   const appointmentId = params.get('appointmentId');
   const direct = params.get('direct') === '1';
   const legacyBuyout = direct && !appointmentId && params.get('type') === 'buyout';
-  const { hasPermission, hasRole } = useAuth();
-  const canConsign = hasRole('Admin') || (hasPermission('appointments.staff.reception') && hasPermission('customers.read') && (!appointmentId || hasPermission('appointments.staff.read')));
+  const { hasPermission } = useAuth();
+  const canConsign = hasPermission('appointments.staff.reception') && hasPermission('customers.read') && (!appointmentId || hasPermission('appointments.staff.read'));
   const canBuyout = hasPermission('products.read') && hasPermission('products.create');
   const { from, backTo, backLabel, query } = receptionOrigin(params);
   const buyoutPath = `/shop/reception/buyout/new?direct=1${query}`;

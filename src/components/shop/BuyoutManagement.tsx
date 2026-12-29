@@ -28,9 +28,9 @@ export function BuyoutManagement() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const requestedBuyoutId = params.get('buyoutId');
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const canCreate = hasPermission('products.create');
-  const canReview = hasPermission('products.approve') && Boolean(user?.roles?.some(role => role === 'Manager' || role === 'Admin'));
+  const canReview = hasPermission('products.approve');
   const [items, setItems] = useState<Buyout[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');

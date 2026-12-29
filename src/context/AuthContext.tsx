@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import type { User, RoleCode, LoginResponse } from '@/types';
 import { getMe, logout as apiLogout, login as apiLogin, type LoginRequest } from '@/api/auth';
 import { notificationApi } from '@/api/notificationApi';
+import { hasShopAccess } from '@/auth/permissions';
 import { clearFirebaseRegistration } from '@/config/firebase';
 import { setUnauthorizedHandler, clearCsrfToken } from '@/api/client';
 
@@ -13,7 +14,7 @@ export interface AuthContextType {
   expiresAt: string | null;
   isAuthenticated: boolean;
   isChecking: boolean;
-  isStaffOrAdmin: boolean;
+  canUseShop: boolean;
   bootstrapError: boolean;
   setAuthenticatedUser: (user: User, expiresAt: string) => void;
   login: (credentials: LoginRequest) => Promise<LoginResponse>;
@@ -250,8 +251,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return user?.permissions?.includes(permission) ?? false;
   }, [user]);
 
-  const isStaffOrAdmin =
-    hasRole('Admin') || hasRole('Manager') || hasRole('Staff');
+  const canUseShop = hasShopAccess(user?.permissions ?? []);
 
   const isAuthenticated = status === 'authenticated' && !!user;
   const isChecking = status === 'checking';
@@ -264,7 +264,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         expiresAt,
         isAuthenticated,
         isChecking,
-        isStaffOrAdmin,
+        canUseShop,
         bootstrapError,
         setAuthenticatedUser,
         login,

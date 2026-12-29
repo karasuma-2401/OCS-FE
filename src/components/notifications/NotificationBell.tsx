@@ -37,7 +37,7 @@ export function NotificationBell({
   active?: boolean;
 } = {}) {
   const center = useNotificationCenter();
-  const { user, isStaffOrAdmin } = useAuth();
+  const { user, canUseShop } = useAuth();
   const navigate = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -182,7 +182,7 @@ export function NotificationBell({
     return groupNotificationsByTime(recent);
   }, [notifications, activeFilter]);
 
-  const inboxRoute = isStaffOrAdmin ? '/shop/notifications' : '/notifications';
+  const inboxRoute = canUseShop ? '/shop/notifications' : '/notifications';
   const triggerAriaLabel =
     unreadCount > 0 ? `Thông báo (${unreadCount} chưa đọc)` : 'Thông báo';
 
@@ -421,7 +421,7 @@ export function NotificationBell({
                     </div>
                     <div className="divide-y divide-border/50">
                       {group.items.map((n) => {
-                        const targetLink = resolveNotificationTargetLink(n, isStaffOrAdmin);
+                        const targetLink = resolveNotificationTargetLink(n, canUseShop);
                         const compactSummary = formatNotificationCompactSummary(n.title, n.content);
 
                         return (

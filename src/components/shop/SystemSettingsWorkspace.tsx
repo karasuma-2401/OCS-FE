@@ -3,13 +3,14 @@ import { isAxiosError } from 'axios';
 import { History, RotateCcw, Save, Settings2, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { systemConfigApi, type SystemConfig } from '@/api/systemConfig';
+import { systemConfigApi, type ExpiryHandling, type SystemConfig } from '@/api/systemConfig';
 import { buyoutsApi, type BuyoutApprovalConfig } from '@/api/buyouts';
 import { parseProblemDetails } from '@/api/auth';
 import {
   AlertBanner,
   Button,
   Card,
+  Combobox,
   Input,
   Modal,
   PageHeaderCard,
@@ -18,6 +19,10 @@ import {
 import { FunctionPermissions } from './FunctionPermissions';
 import { BuyoutApprovalConfigPanel, type BuyoutApprovalDraft } from './buyout/BuyoutApprovalConfigPanel';
 import { AuditLogsPanel } from './audit-logs/AuditLogsPanel';
+
+const EXPIRY_OPTIONS = [{ value: 'Return', label: 'Trả lại khách' }, { value: 'Donate', label: 'Quyên góp' }];
+const MAX_CONSIGNMENT_DAYS = 365;
+const MAX_SLOT_CUSTOMERS = 200;
 
 type SettingsSubTab = 'permissions' | 'parameters' | 'audit-logs';
 
@@ -70,8 +75,9 @@ export const SystemSettingsWorkspace: React.FC = () => {
 };
 
 interface SystemConfigDraft {
-  /** Sửa ở Quản lý hợp đồng > Dữ liệu mặc định; ở đây chỉ gửi lại giá trị đang lưu. */
   consignmentDurationDays: string;
+  consignmentExpiryHandling: ExpiryHandling;
+  appointmentSlotMaxCustomers: string;
   earlyWithdrawalFeeRate: string;
   payoutAutoConfirmHours: string;
   commissionTierRates: {
@@ -85,6 +91,8 @@ interface SystemConfigDraft {
 
 const toDraft = (cfg: SystemConfig): SystemConfigDraft => ({
   consignmentDurationDays: String(cfg.consignmentDurationDays),
+  consignmentExpiryHandling: cfg.consignmentExpiryHandling,
+  appointmentSlotMaxCustomers: String(cfg.appointmentSlotMaxCustomers),
   earlyWithdrawalFeeRate: String(cfg.earlyWithdrawalFeeRate),
   payoutAutoConfirmHours: String(cfg.payoutAutoConfirmHours),
   commissionTierRates: {
@@ -104,6 +112,8 @@ const parseDraftNumber = (raw: string): number => {
 
 const toConfig = (d: SystemConfigDraft): SystemConfig => ({
   consignmentDurationDays: parseDraftNumber(d.consignmentDurationDays),
+  consignmentExpiryHandling: d.consignmentExpiryHandling,
+  appointmentSlotMaxCustomers: parseDraftNumber(d.appointmentSlotMaxCustomers),
   earlyWithdrawalFeeRate: parseDraftNumber(d.earlyWithdrawalFeeRate),
   payoutAutoConfirmHours: parseDraftNumber(d.payoutAutoConfirmHours),
   commissionTierRates: {
@@ -121,9 +131,6 @@ const toApprovalDraft = (config: BuyoutApprovalConfig): BuyoutApprovalDraft => (
 });
 
 function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
-  const { user, hasPermission } = useAuth();
-  const canReadBuyoutConfig = hasPermission('products.read');
-  const canUpdateBuyoutConfig = hasPermission('products.approve') && Boolean(user?.roles?.some(role => role === 'Manager' || role === 'Admin'));
   const [serverConfig, setServerConfig] = useState<SystemConfig | null>(null);
   const [draft, setDraft] = useState<SystemConfigDraft | null>(null);
   const [loading, setLoading] = useState(true);
@@ -133,12 +140,11 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [approvalConfig, setApprovalConfig] = useState<BuyoutApprovalConfig | null>(null);
   const [approvalDraft, setApprovalDraft] = useState<BuyoutApprovalDraft | null>(null);
-  const [approvalLoading, setApprovalLoading] = useState(canReadBuyoutConfig);
+  const [approvalLoading, setApprovalLoading] = useState(true);
   const [approvalError, setApprovalError] = useState('');
   const [needsReload, setNeedsReload] = useState(false);
 
   const loadApproval = useCallback(async () => {
-    if (!canReadBuyoutConfig) return;
     setApprovalLoading(true);
     setApprovalError('');
     try {
@@ -152,7 +158,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
     } finally {
       setApprovalLoading(false);
     }
-  }, [canReadBuyoutConfig]);
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -174,6 +180,12 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
   }, [load, loadApproval]);
 
   const validateDraft = (cfg: SystemConfig): string | null => {
+    if (!Number.isInteger(cfg.consignmentDurationDays) || cfg.consignmentDurationDays < 1 || cfg.consignmentDurationDays > MAX_CONSIGNMENT_DAYS) {
+      return `Thời hạn ký gửi mặc định phải là số nguyên từ 1 đến ${MAX_CONSIGNMENT_DAYS} ngày.`;
+    }
+    if (!Number.isInteger(cfg.appointmentSlotMaxCustomers) || cfg.appointmentSlotMaxCustomers < 1 || cfg.appointmentSlotMaxCustomers > MAX_SLOT_CUSTOMERS) {
+      return `Số khách tối đa mỗi khung giờ phải là số nguyên từ 1 đến ${MAX_SLOT_CUSTOMERS}.`;
+    }
     if (!Number.isInteger(cfg.payoutAutoConfirmHours) || cfg.payoutAutoConfirmHours < 1 || cfg.payoutAutoConfirmHours > 720) {
       return 'Thời gian Auto-confirm tất toán phải là số nguyên từ 1 đến 720 giờ.';
     }
@@ -191,7 +203,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
     serverConfig !== null &&
     draft !== null &&
     JSON.stringify(toDraft(serverConfig)) !== JSON.stringify(draft);
-  const approvalDirty = canReadBuyoutConfig && canUpdateBuyoutConfig && approvalConfig !== null && approvalDraft !== null &&
+  const approvalDirty = canUpdate && approvalConfig !== null && approvalDraft !== null &&
     JSON.stringify(toApprovalDraft(approvalConfig)) !== JSON.stringify(approvalDraft);
   const dirty = systemDirty || approvalDirty;
 
@@ -252,13 +264,13 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
       <PageHeaderCard
         icon={<Settings2 size={24} aria-hidden="true" />}
         title="Cấu hình tham số hệ thống"
-        description="Thiết lập thời hạn ký gửi, hoa hồng, phí rút sớm, thời gian xác nhận tất toán và tự duyệt thu mua đứt."
+        description="Thiết lập mặc định khi ký gửi, số khách mỗi khung giờ, hoa hồng, phí rút sớm, thời gian xác nhận tất toán và tự duyệt thu mua đứt."
         actions={
           <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" size="sm" startIcon={<RotateCcw size={15} />} onClick={() => { setNeedsReload(false); void load(); void loadApproval(); }} disabled={loading || approvalLoading || saving}>
             Tải lại
           </Button>
-          {(canUpdate || (canReadBuyoutConfig && canUpdateBuyoutConfig)) && <>
+          {canUpdate && <>
             <Button variant="outline" size="sm" disabled={!dirty || saving || loading || approvalLoading} onClick={() => {
               if (serverConfig) setDraft(toDraft(serverConfig));
               if (approvalConfig) setApprovalDraft(toApprovalDraft(approvalConfig));
@@ -275,6 +287,41 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         <SkeletonLoading variant="cards" count={2} label="Đang tải cấu hình hệ thống..." />
       ) : draft ? (
         <div className="grid gap-4 lg:grid-cols-2">
+          <Card className="!bg-surface-default !p-5" title="Hợp đồng ký gửi" description="Điền sẵn khi lập hợp đồng ký gửi, dùng chung cho mọi mẫu. Hợp đồng đã tạo không thay đổi.">
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <Input
+                type="number"
+                label="Thời hạn ký gửi mặc định (ngày)"
+                helperText={`Từ 1 đến ${MAX_CONSIGNMENT_DAYS} ngày.`}
+                min={1}
+                max={MAX_CONSIGNMENT_DAYS}
+                disabled={!canUpdate || saving}
+                value={draft.consignmentDurationDays}
+                onChange={e => setDraft({ ...draft, consignmentDurationDays: e.target.value })}
+              />
+              <Combobox
+                label="Xử lý mặc định khi hết hạn"
+                disabled={!canUpdate || saving}
+                options={EXPIRY_OPTIONS}
+                value={draft.consignmentExpiryHandling}
+                onChange={value => setDraft({ ...draft, consignmentExpiryHandling: value as ExpiryHandling })}
+              />
+            </div>
+          </Card>
+
+          <Card className="!bg-surface-default !p-5" title="Khung giờ hẹn" description="Điền sẵn khi thêm khung giờ mới. Khung giờ đã có giữ nguyên số khách của nó.">
+            <Input
+              type="number"
+              label="Số khách tối đa mặc định mỗi khung giờ"
+              helperText={`Từ 1 đến ${MAX_SLOT_CUSTOMERS} khách.`}
+              min={1}
+              max={MAX_SLOT_CUSTOMERS}
+              disabled={!canUpdate || saving}
+              value={draft.appointmentSlotMaxCustomers}
+              onChange={e => setDraft({ ...draft, appointmentSlotMaxCustomers: e.target.value })}
+            />
+          </Card>
+
           <Card className="!bg-surface-default !p-5" title="Phí và Thanh toán">
             <div className="space-y-4">
               <Input
@@ -369,7 +416,7 @@ function SystemParametersPanel({ canUpdate }: { canUpdate: boolean }) {
         </div>
       ) : null}
 
-      {canReadBuyoutConfig && <BuyoutApprovalConfigPanel canUpdate={canUpdateBuyoutConfig && !needsReload} draft={approvalDraft} onChange={setApprovalDraft} loading={approvalLoading} saving={saving} error={approvalError} onRetry={() => void loadApproval()} />}
+      <BuyoutApprovalConfigPanel canUpdate={canUpdate && !needsReload} draft={approvalDraft} onChange={setApprovalDraft} loading={approvalLoading} saving={saving} error={approvalError} onRetry={() => void loadApproval()} />
 
       <Modal
         open={confirmOpen}

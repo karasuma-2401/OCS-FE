@@ -110,9 +110,9 @@ function CopyStepControl({
 }
 
 export function BarcodePrintPage() {
-  const { hasRole } = useAuth();
+  const { hasPermission } = useAuth();
   const toast = useToast();
-  const canManageTemplate = hasRole('Admin') || hasRole('Manager');
+  const canManageTemplate = hasPermission('products.label-template.update');
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const initialQuery = searchParams.get('q') || '';

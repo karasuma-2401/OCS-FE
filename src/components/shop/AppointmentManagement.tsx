@@ -14,13 +14,13 @@ const localDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 
 const displayDate = (date: string) => date.split('-').reverse().join('/');
 
 export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => void } = {}) {
-  const { hasPermission, hasRole } = useAuth();
+  const { hasPermission } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const linked = useLinkedRecord(params.get('appointmentId'), appointmentApi.getById);
-  const canUpdate = hasRole('Admin') || hasPermission('appointments.staff.update');
-  const canReceive = hasRole('Admin') || (hasPermission('appointments.staff.reception') && hasPermission('customers.read'));
-  const canManage = hasRole('Admin') || hasRole('Manager');
+  const canUpdate = hasPermission('appointments.staff.update');
+  const canReceive = hasPermission('appointments.staff.reception') && hasPermission('customers.read');
+  const canManageSlots = hasPermission('appointments.slots.manage');
   const [dateMode, setDateMode] = useState<'upcoming' | 'today' | 'date'>('upcoming');
   const [date, setDate] = useState(() => localDate(new Date()));
   const [status, setStatus] = useState('');
@@ -115,7 +115,7 @@ export function AppointmentManagement({ onSwitchRole }: { onSwitchRole?: () => v
   return <section className="space-y-5" aria-labelledby="appointments-title">
     {linked.error && <AlertBanner variant="error" message={linked.error} action={{ label: 'Thử lại', onClick: linked.retry }} />}
     {notice && <Toast variant="success" title="Thành công" message={notice} onClose={() => setNotice('')} />}
-    <PageHeaderCard titleId="appointments-title" icon={<CalendarDays size={24} />} title="Lịch hẹn và tiếp nhận" description="Xem lịch hẹn và tiếp nhận khách ký gửi." actions={<>{onSwitchRole && <Button variant="outline" onClick={onSwitchRole}>Đổi vai trò</Button>}{canManage && <Button variant="outline" onClick={() => navigate('/shop/appointment-slots')}>Quản lý khung giờ</Button>}{canReceive && <Button onClick={() => navigate('/shop/reception/new?direct=1')}>Tiếp nhận khách trực tiếp</Button>}</>} />
+    <PageHeaderCard titleId="appointments-title" icon={<CalendarDays size={24} />} title="Lịch hẹn và tiếp nhận" description="Xem lịch hẹn và tiếp nhận khách ký gửi." actions={<>{onSwitchRole && <Button variant="outline" onClick={onSwitchRole}>Đổi vai trò</Button>}{canManageSlots && <Button variant="outline" onClick={() => navigate('/shop/appointment-slots')}>Quản lý khung giờ</Button>}{canReceive && <Button onClick={() => navigate('/shop/reception/new?direct=1')}>Tiếp nhận khách trực tiếp</Button>}</>} />
     <DetailSplitLayout open={Boolean(selected)}>
       <DataTableCard className="min-w-0 overflow-hidden !bg-white">
         <div className="border-b border-border px-4 py-5 sm:px-6">

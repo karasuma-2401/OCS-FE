@@ -37,8 +37,8 @@ test('ContractPageLayout renders ShopNavBar as direct flex child so sticky sideb
     },
     '@/auth/permissions': {
       screenOrder: [],
-      screenPermissions: {},
-      screenRequirements: {},
+      canAccessScreen: () => true,
+      contractsPath: () => '/shop/contracts',
     },
     '@/components/shared': {
       AlertBanner: () => null,

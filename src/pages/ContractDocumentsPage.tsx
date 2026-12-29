@@ -19,7 +19,6 @@ import {
 import { barcodeApi, type BarcodeLabelProduct } from '@/api/barcode';
 import { BarcodePrintDialog } from '@/components/shop/BarcodeLabels';
 import { getContractDetail, listContracts, type ContractListItem, type ContractDetail } from '@/api/contracts';
-import { ContractDefaultsPanel } from '@/components/shop/ContractDefaultsPanel';
 import { ListFilterChips, type ListFilterChip } from '@/components/shop/ListFilterChips';
 import { ShopSummaryStrip, type ShopSummaryCard } from '@/components/shop/ShopSummaryStrip';
 import { useAuth } from '@/context/AuthContext';
@@ -37,7 +36,6 @@ import {
   Modal,
   EmptyState,
   ErrorState,
-  FolderTabs,
   Input,
   ListCountSkeleton,
   Pagination,
@@ -50,7 +48,6 @@ import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 import { UnifiedContractSheet } from '@/components/shop/UnifiedContractSheet';
 import { printContractSheet } from '@/components/shop/printContractSheet';
 
-const TABS = [{ id: 'list', label: 'Danh sách hợp đồng' }, { id: 'defaults', label: 'Dữ liệu mặc định' }] as const;
 const PAGE_SIZE = 10;
 const API_PAGE_SIZE = 20;
 const MAX_SUMMARY_PAGES = 10000;
@@ -102,12 +99,10 @@ export function ContractListPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const linkedContractId = params.get('contractId');
-  const tab = params.get('tab') === 'defaults' ? 'defaults' : 'list';
-  const { hasRole, hasPermission } = useAuth();
-  const permitted = hasRole('Admin') || hasRole('Manager');
-  const canReceive =
-    hasRole('Admin') ||
-    (hasPermission('appointments.staff.reception') && hasPermission('customers.read'));
+  const { hasPermission } = useAuth();
+  const permitted = hasPermission('contracts.read');
+  const canManageTemplates = hasPermission('contracts.template.manage');
+  const canReceive = hasPermission('appointments.staff.reception') && hasPermission('customers.read');
 
   // Bộ lọc & phân trang (theo chuẩn trang Quản lý kho)
   const [page, setPage] = useState(1);
@@ -474,14 +469,14 @@ export function ContractListPage() {
       icon={<FileText size={24} aria-hidden="true" />}
       headerActions={
         <>
-          <Button
+          {canManageTemplates && <Button
             variant="outline"
             size="md"
             startIcon={<FileCog size={16} aria-hidden="true" />}
             onClick={() => navigate('/shop/contracts/template')}
           >
             Mẫu hợp đồng
-          </Button>
+          </Button>}
           {canReceive && (
             <Button
               size="md"
@@ -533,12 +528,7 @@ export function ContractListPage() {
         )}
 
         <div>
-          <FolderTabs tabs={TABS} value={tab} ariaLabel="Nội dung quản lý hợp đồng" onChange={next => setParams(current => {
-            const search = new URLSearchParams(current);
-            if (next === 'list') search.delete('tab'); else search.set('tab', next);
-            return search;
-          }, { replace: true })} />
-          {tab === 'defaults' ? <ContractDefaultsPanel /> : <DataTableCard className="min-w-0 !rounded-tl-none !bg-surface-default !p-0">
+          <DataTableCard className="min-w-0 !bg-surface-default !p-0">
             {/* Header & Bộ lọc theo chuẩn InventoryManagement */}
             <div className="border-b border-border px-4 py-5 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -725,7 +715,7 @@ export function ContractListPage() {
                 )}
               </div>
             )}
-          </DataTableCard>}
+          </DataTableCard>
         </div>
 
           {selectedId && (
@@ -911,9 +901,9 @@ export function ContractListPage() {
 
 export function ContractPdfPage() {
   const { id = '' } = useParams();
-  const { hasPermission, hasRole } = useAuth();
-  const canManage = hasRole('Admin') || hasRole('Manager');
-  const permitted = canManage || hasRole('Staff') || (hasPermission('appointments.staff.reception') && hasPermission('customers.read'));
+  const { hasPermission } = useAuth();
+  const canManage = hasPermission('contracts.read');
+  const permitted = canManage || (hasPermission('appointments.staff.reception') && hasPermission('customers.read'));
 
   const [contract, setContract] = useState<ContractDetail | null>(null);
   const [loading, setLoading] = useState(true);

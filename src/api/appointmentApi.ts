@@ -15,6 +15,10 @@ export const appointmentApi = {
   async getManagedTimeSlots(): Promise<ManagedTimeSlot[]> {
     return (await apiClient.get<ManagedTimeSlot[]>('/appointment-slots')).data;
   },
+  /** Số khách điền sẵn cho khung giờ mới, lấy từ Cấu hình tham số. */
+  async getTimeSlotDefaults(): Promise<{ maxCustomers: number }> {
+    return (await apiClient.get<{ maxCustomers: number }>('/appointment-slots/defaults')).data;
+  },
   async createTimeSlot(request: SaveManagedTimeSlot): Promise<ManagedTimeSlot> {
     return (await apiClient.post<ManagedTimeSlot>('/appointment-slots', request)).data;
   },

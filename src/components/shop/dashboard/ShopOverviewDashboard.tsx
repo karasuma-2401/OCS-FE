@@ -47,7 +47,7 @@ function formatShortTime(iso: string): string {
 }
 
 export function ShopOverviewDashboard() {
-  const { user, hasRole } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const permissions = user?.permissions ?? [];
   const access = getDashboardAccess(permissions);
@@ -181,8 +181,7 @@ export function ShopOverviewDashboard() {
     year: 'numeric',
   }).format(new Date(`${today}T00:00:00+07:00`));
 
-  const canOpenExpiry = canOpen('expiry') || hasRole('Admin');
-  const expiryHref = canOpenExpiry ? screenPaths.expiry : `${screenPaths.inventory}?status=Expired`;
+  const expiryHref = canOpen('expiry') ? screenPaths.expiry : `${screenPaths.inventory}?status=Expired`;
 
   const tasks: {
     id: string;

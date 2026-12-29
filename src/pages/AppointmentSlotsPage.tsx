@@ -6,7 +6,8 @@ import { Badge, Button, DataTableCard, Combobox, ErrorState, Input, ListCountSke
 import { ContractPageLayout } from '@/components/shop/ContractPageLayout';
 
 type FormState = { startTime: string; endTime: string; maxCustomers: string; isActive: boolean };
-const blank = (): FormState => ({ startTime: '', endTime: '', maxCustomers: '5', isActive: true });
+const FALLBACK_MAX_CUSTOMERS = 5;
+const blank = (maxCustomers = FALLBACK_MAX_CUSTOMERS): FormState => ({ startTime: '', endTime: '', maxCustomers: String(maxCustomers), isActive: true });
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Đang áp dụng' },
   { value: 'inactive', label: 'Ngừng áp dụng' },
@@ -21,21 +22,24 @@ export function AppointmentSlotsPage() {
   const [open, setOpen] = useState(false);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [editing, setEditing] = useState<ManagedTimeSlot | null>(null);
-  const [form, setForm] = useState<FormState>(blank);
+  const [defaultMaxCustomers, setDefaultMaxCustomers] = useState(FALLBACK_MAX_CUSTOMERS);
+  const [form, setForm] = useState<FormState>(() => blank());
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
     let active = true;
     setLoading(true); setError('');
-    appointmentApi.getManagedTimeSlots().then(data => { if (active) setSlots(data); })
+    // Thiếu giá trị mặc định thì vẫn xem và thêm khung giờ được, chỉ điền sẵn số dự phòng.
+    const defaults = appointmentApi.getTimeSlotDefaults().catch(() => null);
+    Promise.all([appointmentApi.getManagedTimeSlots(), defaults]).then(([data, value]) => { if (active) { setSlots(data); if (value) setDefaultMaxCustomers(value.maxCustomers); } })
       .catch(() => { if (active) setError('Không thể tải danh sách khung giờ.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [retry]);
   const openEditor = (slot: ManagedTimeSlot | null) => {
     setEditing(slot); setFormError('');
-    setForm(slot ? { startTime: slot.startTime.slice(0, 5), endTime: slot.endTime.slice(0, 5), maxCustomers: String(slot.maxCustomers), isActive: slot.isActive } : blank());
+    setForm(slot ? { startTime: slot.startTime.slice(0, 5), endTime: slot.endTime.slice(0, 5), maxCustomers: String(slot.maxCustomers), isActive: slot.isActive } : blank(defaultMaxCustomers));
     setOpen(true);
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -56,7 +60,7 @@ export function AppointmentSlotsPage() {
     } finally { setSaving(false); }
   };
 
-  return <ContractPageLayout title="Quản lý khung giờ hẹn" description="Thiết lập giờ tiếp nhận và số khách tối đa cho mỗi khung giờ trong một ngày." icon={<Clock3 size={22} aria-hidden="true" />} headerActions={<Button startIcon={<Plus size={16} aria-hidden="true" />} onClick={() => openEditor(null)}>Thêm khung giờ</Button>} backTo="/shop/consignment" backLabel="Lịch hẹn và tiếp nhận">
+  return <ContractPageLayout title="Quản lý khung giờ hẹn" description="Thiết lập giờ tiếp nhận và số khách tối đa cho mỗi khung giờ trong một ngày." icon={<Clock3 size={22} aria-hidden="true" />} headerActions={<Button disabled={loading} startIcon={<Plus size={16} aria-hidden="true" />} onClick={() => openEditor(null)}>Thêm khung giờ</Button>} backTo="/shop/consignment" backLabel="Lịch hẹn và tiếp nhận">
     <div className="space-y-5">
       {notice && <Toast variant="success" title="Thành công" message={notice} onClose={() => setNotice('')} />}
       <DataTableCard className="!overflow-hidden !bg-white !p-0">
@@ -88,7 +92,7 @@ export function AppointmentSlotsPage() {
       <form id="slot-form" onSubmit={event => void submit(event)} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2"><TimePicker label="Giờ bắt đầu" required disabled={editing?.hasAppointments} value={form.startTime} onChange={startTime => setForm(current => ({ ...current, startTime }))} /><TimePicker label="Giờ kết thúc" required disabled={editing?.hasAppointments} value={form.endTime} onChange={endTime => setForm(current => ({ ...current, endTime }))} /></div>
         {editing?.hasAppointments && <p className="text-xs leading-5 text-muted">Không thể đổi giờ vì đã có lịch hẹn sử dụng khung giờ này.</p>}
-        <Input label="Số khách tối đa mỗi ngày" type="number" min={1} max={200} step={1} required value={form.maxCustomers} onChange={event => setForm({ ...form, maxCustomers: event.target.value })} />
+        <Input label="Số khách tối đa mỗi ngày" type="number" min={1} max={200} step={1} required helperText={editing ? undefined : 'Điền sẵn theo Cấu hình tham số, có thể sửa riêng cho khung giờ này.'} value={form.maxCustomers} onChange={event => setForm({ ...form, maxCustomers: event.target.value })} />
         {editing && <Combobox label={<span className="font-medium normal-case tracking-normal">Trạng thái</span>} surfaceClassName="bg-paper !rounded-control" value={form.isActive ? 'active' : 'inactive'} options={STATUS_OPTIONS} onChange={value => setForm(current => ({ ...current, isActive: value === 'active' }))} />}
       </form>
     </Modal>
